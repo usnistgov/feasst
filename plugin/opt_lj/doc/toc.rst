@@ -1,5 +1,6 @@
 
 .. toctree::
 
+   VisitModelFlat
    VisitModelOptLJ
    VisitModelOptRPM

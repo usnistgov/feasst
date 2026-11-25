@@ -304,6 +304,7 @@
 #include "system/include/visit_model_bond.h"
 #include "system/include/visit_model_cutoff_outer.h"
 #include "system/include/long_range_corrections.h"
+#include "opt_lj/include/visit_model_flat.h"
 #include "opt_lj/include/visit_model_opt_lj.h"
 #include "system/include/visit_model_cell.h"
 #include "system/include/visit_model_intra.h"
