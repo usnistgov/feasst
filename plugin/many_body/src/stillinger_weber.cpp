@@ -142,18 +142,54 @@ void StillingerWeber::precompute(Configuration * config, ModelParams * params) {
 void StillingerWeber::serialize(std::ostream& ostr) const {
   ostr << class_name_ << " ";
   serialize_model_(ostr);
-  feasst_serialize_version(1676, ostr);
+  feasst_serialize_version(1677, ostr);
   feasst_serialize(gamma_index_, ostr);
   feasst_serialize(sw_table_size_, ostr);
   feasst_serialize(sw_table_hs_, ostr);
+  feasst_serialize(sw_lambda_, ostr);
+  feasst_serialize(cos_sw_theta_, ostr);
+  feasst_serialize_fstobj(exp_g_drc_, ostr);
+  // The two body model is either StillingerWeberTwoBody (1), or a
+  // ModelTwoBodyTable (2) if precompute was called with sw_table_size > 0.
+  const ModelTwoBody * two_body = get_two_body();
+  int two_body_type = 0;
+  if (two_body) {
+    if (two_body->class_name() == "StillingerWeberTwoBody") {
+      two_body_type = 1;
+    } else if (two_body->class_name() == "ModelTwoBodyTable") {
+      two_body_type = 2;
+    } else {
+      FATAL("unrecognized two body model: " << two_body->class_name());
+    }
+  }
+  feasst_serialize(two_body_type, ostr);
+  if (two_body) {
+    two_body->serialize(ostr);
+  }
 }
 
 StillingerWeber::StillingerWeber(std::istream& istr) : ModelThreeBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 1676, "unrecognized version: " << version);
+  ASSERT(version != 1676, "This StillingerWeber was serialized (e.g., in a " <<
+    "checkpoint file) by a version of FEASST that did not store all of the " <<
+    "parameters, and cannot be restarted.");
+  ASSERT(version == 1677, "unrecognized version: " << version);
   feasst_deserialize(&gamma_index_, istr);
   feasst_deserialize(&sw_table_size_, istr);
   feasst_deserialize(&sw_table_hs_, istr);
+  feasst_deserialize(&sw_lambda_, istr);
+  feasst_deserialize(&cos_sw_theta_, istr);
+  feasst_deserialize_fstobj(&exp_g_drc_, istr);
+  int two_body_type;
+  feasst_deserialize(&two_body_type, istr);
+  if (two_body_type == 1) {
+    set_two_body(std::make_unique<StillingerWeberTwoBody>(istr));
+  } else if (two_body_type == 2) {
+    set_two_body(std::make_unique<ModelTwoBodyTable>(istr));
+  } else {
+    ASSERT(two_body_type == 0,
+      "unrecognized two body model: " << two_body_type);
+  }
 }
 
 double StillingerWeber::energy3body(
