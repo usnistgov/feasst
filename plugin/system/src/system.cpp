@@ -358,7 +358,14 @@ void System::revert(const Select& select, const int config) {
 }
 
 void System::check(const int config) const {
-  unoptimized_[config].check(*configurations_[config]);
+  // If there are optimized potentials, then only they are computed for each
+  // trial, and the unoptimized potentials are computed only for the entire
+  // configuration (e.g., by CheckEnergy). Thus, the information that the
+  // unoptimized potentials store between trials (e.g., the structure factors
+  // of Ewald) is not current, and is not checked.
+  if (!is_optimized_) {
+    unoptimized_[config].check(*configurations_[config]);
+  }
   optimized_[config].check(*configurations_[config]);
   if (num_references(config) > 0) {
     for (const PotentialFactory& ref : references_[config]) {

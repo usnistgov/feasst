@@ -1,3 +1,4 @@
+#include <string>
 #include "utils/test/utils.h"
 #include "math/include/random_mt19937.h"
 #include "configuration/include/domain.h"
@@ -27,6 +28,12 @@
 #include "charge/include/charge_screened.h"
 #include "charge/include/utils.h"
 #include "charge/test/charge_utils.h"
+#include "charge/include/ewald.h"
+#include "charge/include/charge_screened_intra.h"
+#include "charge/include/charge_self.h"
+#include "system/include/visit_model_cutoff_outer.h"
+#include "system/include/visit_model_bond.h"
+#include "system/include/long_range_corrections.h"
 
 namespace feasst {
 
@@ -248,6 +255,34 @@ TEST(MonteCarlo, spce_npt) {
     {"WriteCheckpoint", {{}}},
   }}, true);
   //EXPECT_EQ("ModelTwoBodyTable", mc->system().potential(1).model().class_name());
+}
+
+// With optimized potentials, the unoptimized Ewald is only computed for the
+// entire configuration by CheckEnergy, and its checks are not run.
+TEST(MonteCarlo, spce_optimized_check) {
+  MonteCarlo mc;
+  mc.set(MakeRandomMT19937({{"seed", "123"}}));
+  const std::string alpha = str(5.6/20.);
+  mc.set(spce({{"alpha", alpha}, {"kmax_squared", "38"}}));
+  mc.add_to_optimized(MakePotential(MakeEwald({{"alpha", alpha},
+                                               {"kmax_squared", "38"}})));
+  mc.add_to_optimized(MakePotential(MakeModelTwoBodyFactory(
+    MakeLennardJones(), MakeChargeScreened({{"erfc_table_size", "2e4"}})),
+    MakeVisitModelCutoffOuter()));
+  mc.add_to_optimized(MakePotential(MakeChargeScreenedIntra(),
+                                    MakeVisitModelBond()));
+  mc.add_to_optimized(MakePotential(MakeChargeSelf()));
+  mc.add_to_optimized(MakePotential(MakeLongRangeCorrections()));
+  mc.set(MakeThermoParams({{"beta", str(1/kelvin2kJpermol(525))},
+                           {"chemical_potential", "-20"}}));
+  mc.set(MakeMetropolis());
+  mc.add(MakeTrialTranslate({{"weight", "1."}, {"tunable_param", "0.275"}}));
+  mc.add(MakeTrialRotate({{"weight", "1."}, {"tunable_param", "0.2"}}));
+  mc.add(MakeTrialTransfer({{"weight", "2."}, {"particle_type", "0"}}));
+  mc.add(MakeCheckEnergy({{"trials_per_update", "100"},
+                          {"tolerance", "1e-8"}}));
+  mc.attempt(3e3);
+  EXPECT_GT(mc.configuration().num_particles(), 3);
 }
 
 }  // namespace feasst

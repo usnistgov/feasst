@@ -271,7 +271,8 @@ class System {
   /// Return the brief status for periodic output.
   std::string status() const;
 
-  /// Run checks.
+  /// Run checks of the potentials that are computed for each trial: the
+  /// optimized potentials if there are any, otherwise the unoptimized.
   void check(const int config = 0) const;
 
   /// Serialize

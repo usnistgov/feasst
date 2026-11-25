@@ -847,7 +847,15 @@ void Ewald::check(const Configuration& config) const {
   }
   for (int sp = 0; sp < sel.num_particles(); ++sp) {
     const int part = sel.particle_index(sp);
-    if (!is_equal(eikn[sp], eik()[part], tolerance)) {
+    if (sp >= static_cast<int>(eikn.size()) ||
+        part >= static_cast<int>(eik().size())) {
+      ss << "part " << part << " sp " << sp << " is beyond the size of eikn: "
+         << eikn.size() << " or eik: " << eik().size() << std::endl;
+    } else if (eikn[sp].size() != eik()[part].size()) {
+      ss << "part " << part << " sp " << sp << " has " << eikn[sp].size()
+         << " sites in eikn but " << eik()[part].size() << " in eik"
+         << std::endl;
+    } else if (!is_equal(eikn[sp], eik()[part], tolerance)) {
       ss << "part " << part << " sp " << sp
          << " eikn " << feasst_str(eikn[sp])
          << " eik " << feasst_str(eik()[part])
