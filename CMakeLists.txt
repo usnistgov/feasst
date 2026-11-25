@@ -372,6 +372,12 @@ if (${_index} GREATER -1)
   target_link_libraries(feasstmodel_expanded feasstflat_histogram)
 endif()
 
+# many_body
+list (FIND FEASST_PLUGINS "many_body" _index)
+if (${_index} GREATER -1)
+  target_link_libraries(feasstmany_body feasstsystem)
+endif()
+
 # server
 list (FIND FEASST_PLUGINS "server" _index)
 if (${_index} GREATER -1)
@@ -660,6 +666,12 @@ list (FIND FEASST_PLUGINS "monte_carlo" _index)
 if (${_index} GREATER -1)
   add_executable (feasst ${CMAKE_SOURCE_DIR}/plugin/feasst/src/feasst.cpp)
   target_link_libraries (feasst LINK_PUBLIC feasstlib)
+  # Classes are found by name when their plugin library is loaded. Linkers
+  # that use --as-needed by default (e.g., Ubuntu) drop the plugins that the
+  # executable does not otherwise reference (e.g., opt_lj).
+  if (UNIX AND NOT APPLE)
+    target_link_options(feasst PRIVATE "LINKER:--no-as-needed")
+  endif()
 #  add_executable (rst ${CMAKE_SOURCE_DIR}/plugin/feasst/src/restart.cpp)
 #  target_link_libraries (rst LINK_PUBLIC feasstlib)
 endif()
