@@ -118,6 +118,13 @@ class ModelParam {
   // resize is_mixed_override_ by setting to false by default but not
   // overwriting any that were previously set to true.
   void override_resize_();
+
+  // Return the registered object of this class (see deserialize_map), whose
+  // combining rule is used to store only the mixed values that differ from
+  // the rule, or NULL if the class is not registered.
+  ModelParam * registered_() const;
+  void serialize_mixed_(std::ostream& ostr) const;
+  void deserialize_mixed_(std::istream& istr);
 };
 
 }  // namespace feasst

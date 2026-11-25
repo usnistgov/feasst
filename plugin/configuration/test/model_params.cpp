@@ -1,5 +1,8 @@
 #include <cmath>
+#include <memory>
+#include <sstream>
 #include <string>
+#include <vector>
 #include "utils/test/utils.h"
 #include "configuration/test/config_utils.h"
 #include "configuration/include/configuration.h"
@@ -55,6 +58,58 @@ TEST(ModelParams, max) {
   ModelParams params2 = test_serialize(params);
   EXPECT_EQ(params.select("charge").mixed_values(), params2.select("charge").mixed_values());
   DEBUG(params2.str());
+}
+
+TEST(ModelParams, serialize_mixed) {
+  Configuration config;
+  config.add_particle_type("../particle/spce.txt");
+  config.add_particle_type("../particle/lj.txt");
+  ModelParams params = config.model_params();
+  EXPECT_EQ(3, params.size());
+  params.set("sigma", 0, 2, 1.2345);
+  ModelParams params2 = test_serialize(params);
+  for (const std::string& name : {"epsilon", "sigma", "cutoff", "charge"}) {
+    EXPECT_EQ(params.select(name).values(), params2.select(name).values());
+    EXPECT_EQ(params.select(name).mixed_values(),
+              params2.select(name).mixed_values());
+    EXPECT_EQ(params.select(name).mixed_max(),
+              params2.select(name).mixed_max());
+  }
+
+  // Only the mixed values that differ from the combining rule are stored.
+  std::stringstream ss;
+  params.select("sigma").serialize(ss);
+  EXPECT_EQ(ss.str(), "sigma 4796 3 3.1655578900000001 0 1 1 4 0 2 2 0 2 "
+    "1.2344999999999999 1.2344999999999999 1 4 0 2 2 0 6095 ");
+
+  // The override remains after mixing again.
+  params2.set("sigma", 1, 2.);
+  EXPECT_EQ(1.2345, params2.select("sigma").mixed_value(0, 2));
+  EXPECT_EQ(1.5, params2.select("sigma").mixed_value(1, 2));
+
+  // A value of -0 is serialized as 0, so all mixed values are stored.
+  params2.set("charge", 1, -0.);
+  std::stringstream ss3;
+  params2.select("charge").serialize(ss3);
+  EXPECT_EQ(0, static_cast<int>(
+    ss3.str().find("charge 4796 3 -0.84760000000000002 0 0 0 3 3 ")));
+  std::stringstream ss4;
+  params2.serialize(ss4);
+  ModelParams params3(ss4);
+  EXPECT_EQ(params2.select("charge").mixed_values(),
+            params3.select("charge").mixed_values());
+}
+
+TEST(ModelParam, deserialize_4795) {
+  std::stringstream ss("sigma 4795 2 1 3 2 2 1 2.5 2 2.5 3 "
+                       "2 2 0 1 2 1 0 6095 ");
+  std::shared_ptr<ModelParam> sigma = ModelParam().deserialize(ss);
+  EXPECT_EQ(sigma->mixed_values(),
+    std::vector<std::vector<double> >({{1., 2.5}, {2.5, 3.}}));
+  std::stringstream ss2;
+  sigma->serialize(ss2);
+  EXPECT_EQ(ss2.str(), "sigma 4796 2 1 3 1 4 0 1 1 0 2 2.5 2.5 1 4 0 1 1 0 "
+    "6095 ");
 }
 
 }  // namespace feasst

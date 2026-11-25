@@ -1,6 +1,12 @@
 
 #include <cmath>
+#include <cstring>
 #include <algorithm>
+#include <limits>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
 #include "utils/include/file.h"
 #include "utils/include/arguments.h"
 #include "utils/include/debug.h"
@@ -18,10 +24,144 @@ namespace feasst {
 FEASST_MAPPER(ModelParam,);
 
 void ModelParam::serialize_model_param_(std::ostream& ostr) const {
-  feasst_serialize_version(4795, ostr);
+  feasst_serialize_version(4796, ostr);
   feasst_serialize(values_, ostr);
-  feasst_serialize(mixed_values_, ostr);
-  feasst_serialize(is_mixed_override_, ostr);
+  serialize_mixed_(ostr);
+}
+
+namespace {
+
+bool is_identical(const double value1, const double value2) {
+  return std::memcmp(&value1, &value2, sizeof(double)) == 0;
+}
+
+// Return true if feasst_deserialize(double) reads back exactly the value
+// written by feasst_serialize(double), which writes -0 and subnormals as 0.
+bool is_serialized_exactly(const double value) {
+  return !std::isnan(value) &&
+    (std::abs(value) >= std::numeric_limits<double>::min() ||
+     (value == 0. && !std::signbit(value)));
+}
+
+}  // namespace
+
+ModelParam * ModelParam::registered_() const {
+  std::map<std::string, std::shared_ptr<ModelParam> >& map =
+    ModelParam().deserialize_map();
+  auto iter = map.find(class_name_);
+  if (iter == map.end()) {
+    return NULL;
+  }
+  return iter->second.get();
+}
+
+void ModelParam::serialize_mixed_(std::ostream& ostr) const {
+  // If the mixed values are square, find those that differ (bit by bit) from
+  // the combining rule, which reproduces the rest exactly from the values
+  // (if they are serialized exactly). Store only those, unless they are more
+  // than half (e.g., for parameters set by set_param).
+  const int num = size();
+  ModelParam * rule = registered_();
+  bool is_square = static_cast<int>(mixed_values_.size()) == num;
+  for (const std::vector<double>& mixed : mixed_values_) {
+    if (static_cast<int>(mixed.size()) != num) {
+      is_square = false;
+    }
+  }
+  for (const double value : values_) {
+    if (!is_serialized_exactly(value)) {
+      rule = NULL;
+    }
+  }
+  std::vector<int> types;
+  std::vector<double> mixed;
+  if (rule && is_square) {
+    for (int type1 = 0; type1 < num; ++type1) {
+      for (int type2 = 0; type2 < num; ++type2) {
+        const double value = mixed_values_[type1][type2];
+        if (!is_identical(value,
+                          rule->mix_(values_[type1], values_[type2]))) {
+          types.push_back(type1);
+          types.push_back(type2);
+          mixed.push_back(value);
+        }
+      }
+    }
+  }
+  const bool is_rule = rule && is_square &&
+    2*static_cast<int>(mixed.size()) <= num*num;
+  feasst_serialize(is_rule, ostr);
+  if (is_rule) {
+    feasst_serialize(types, ostr);
+    feasst_serialize(mixed, ostr);
+  } else {
+    feasst_serialize(mixed_values_, ostr);
+  }
+
+  // Similarly, store only the pairs in is_mixed_override_ that are true.
+  bool is_override_square = static_cast<int>(is_mixed_override_.size()) == num;
+  for (const std::vector<bool>& is_override : is_mixed_override_) {
+    if (static_cast<int>(is_override.size()) != num) {
+      is_override_square = false;
+    }
+  }
+  types.clear();
+  if (is_override_square) {
+    for (int type1 = 0; type1 < num; ++type1) {
+      for (int type2 = 0; type2 < num; ++type2) {
+        if (is_mixed_override_[type1][type2]) {
+          types.push_back(type1);
+          types.push_back(type2);
+        }
+      }
+    }
+  }
+  const bool is_override_pairs = is_override_square &&
+    static_cast<int>(types.size()) <= num*num;
+  feasst_serialize(is_override_pairs, ostr);
+  if (is_override_pairs) {
+    feasst_serialize(types, ostr);
+  } else {
+    feasst_serialize(is_mixed_override_, ostr);
+  }
+}
+
+void ModelParam::deserialize_mixed_(std::istream& istr) {
+  bool is_rule;
+  feasst_deserialize(&is_rule, istr);
+  if (is_rule) {
+    ModelParam * rule = registered_();
+    ASSERT(rule, "unrecognized class_name: " << class_name_);
+    std::vector<int> types;
+    std::vector<double> mixed;
+    feasst_deserialize(&types, istr);
+    feasst_deserialize(&mixed, istr);
+    resize(size(), size(), &mixed_values_);
+    for (int type1 = 0; type1 < size(); ++type1) {
+      for (int type2 = 0; type2 < size(); ++type2) {
+        mixed_values_[type1][type2] =
+          rule->mix_(values_[type1], values_[type2]);
+      }
+    }
+    for (int index = 0; index < static_cast<int>(mixed.size()); ++index) {
+      mixed_values_[types[2*index]][types[2*index + 1]] = mixed[index];
+    }
+  } else {
+    feasst_deserialize(&mixed_values_, istr);
+  }
+
+  bool is_override_pairs;
+  feasst_deserialize(&is_override_pairs, istr);
+  if (is_override_pairs) {
+    std::vector<int> types;
+    feasst_deserialize(&types, istr);
+    is_mixed_override_.assign(size(), std::vector<bool>(size(), false));
+    for (int index = 0; index < static_cast<int>(types.size()); index += 2) {
+      is_mixed_override_[types[index]][types[index + 1]] = true;
+    }
+  } else {
+    feasst_deserialize(&is_mixed_override_, istr);
+  }
 }
 
 void ModelParam::serialize(std::ostream& ostr) const {
@@ -32,10 +172,15 @@ void ModelParam::serialize(std::ostream& ostr) const {
 ModelParam::ModelParam(std::istream& istr) {
   istr >> class_name_;
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 4795, "unrecognized version: " << version);
+  ASSERT(version >= 4795 && version <= 4796,
+    "unrecognized version: " << version);
   feasst_deserialize(&values_, istr);
-  feasst_deserialize(&mixed_values_, istr);
-  feasst_deserialize(&is_mixed_override_, istr);
+  if (version >= 4796) {
+    deserialize_mixed_(istr);
+  } else {
+    feasst_deserialize(&mixed_values_, istr);
+    feasst_deserialize(&is_mixed_override_, istr);
+  }
   set_max_and_mixed();
 }
 
