@@ -39,8 +39,13 @@ double StillingerWeberTwoBody::energy(
   //TRACE("cutoff " << cutoff);
   const double r = std::sqrt(squared_distance);
   //TRACE("r " << r);
-  if (std::abs(cutoff - r) < NEAR_ZERO) {
+  // The energy is zero at and beyond the cutoff, where the exponential is
+  // infinite (or nearly), and NEAR_INFINITY at zero distance, where the
+  // powers are infinite or undefined.
+  if (std::abs(cutoff - r) < NEAR_ZERO || r >= cutoff) {
     return 0.;
+  } else if (squared_distance == 0.) {
+    return NEAR_INFINITY;
   }
   const double sigma = model_params.select(sigma_index()).mixed_values()[type1][type2];
   //TRACE("sigma " << sigma);
@@ -201,16 +206,22 @@ double StillingerWeber::energy3body(
     const int type2,
     const int type3,
     const ModelParams& model_params) {
+  const ModelParam& cutoff = model_params.select(cutoff_index());
+  const double cutoff12 = cutoff.mixed_values()[type1][type2];
+  const double cutoff13 = cutoff.mixed_values()[type1][type3];
   const double d12 = std::sqrt(squared_distance12);
   const double d13 = std::sqrt(squared_distance13);
+  // The radial terms are zero at and beyond the cutoff, where the exponential
+  // is infinite or undefined. At zero distance, the angle is undefined (and
+  // the two-body energy is NEAR_INFINITY).
+  if (d12 >= cutoff12 || d13 >= cutoff13 || d12 == 0. || d13 == 0.) {
+    return 0.;
+  }
   const double cosa = r12.dot_product(r13)/d12/d13;
   // assume theta and lambda are constant values
   const double dcosa = cosa - cos_sw_theta_;
   // assume epsilon123 is the same as epsilon12
   const double epsilon123 = model_params.select(epsilon_index()).mixed_values()[type1][type2];
-  const ModelParam& cutoff = model_params.select(cutoff_index());
-  const double cutoff12 = cutoff.mixed_values()[type1][type2];
-  const double cutoff13 = cutoff.mixed_values()[type1][type3];
   if (exp_g_drc_.size() == 0) {
     const ModelParam& sigma = model_params.select(sigma_index());
     const double sigma12 = sigma.mixed_values()[type1][type2];
