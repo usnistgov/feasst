@@ -339,6 +339,12 @@ std::shared_ptr<VisitModel> VisitModel::factory(const std::string name, argtype 
 }
 
 void VisitModel::serialize_visit_model_(std::ostream& ostr) const {
+  serialize_visit_model_(ostr, data_, manual_data_);
+}
+
+void VisitModel::serialize_visit_model_(std::ostream& ostr,
+    const SynchronizeData& data,
+    const SynchronizeData& manual_data) const {
   feasst_serialize_version(545, ostr);
   feasst_serialize(energy_, ostr);
   feasst_serialize(epsilon_index_, ostr);
@@ -347,8 +353,8 @@ void VisitModel::serialize_visit_model_(std::ostream& ostr) const {
   feasst_serialize(charge_index_, ostr);
   feasst_serialize(energy_cutoff_, ostr);
   feasst_serialize_fstdr(inner_, ostr);
-  feasst_serialize_fstobj(data_, ostr);
-  feasst_serialize_fstobj(manual_data_, ostr);
+  feasst_serialize_fstobj(data, ostr);
+  feasst_serialize_fstobj(manual_data, ostr);
 }
 
 VisitModel::VisitModel(std::istream& istr) {

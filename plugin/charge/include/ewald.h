@@ -323,6 +323,24 @@ class Ewald : public VisitModel {
 
   void resize_eik_(const Configuration& config);
   void resize_eik_(const std::vector<std::vector<std::vector<double> > >& eik2);
+
+  // Return the indices of the eik with kx, ky and kz = 0, in the order:
+  // real x, imaginary x, real y, imaginary y, real z and imaginary z.
+  std::vector<int> eik_zero_indices_() const;
+
+  // Set all eik of a site from those with kx, ky and kz = 1, by recursion.
+  void eik_by_recursion_(const double eikrx1, const double eikix1,
+    const double eikry1, const double eikiy1,
+    const double eikrz1, const double eikiz1,
+    double * eik) const;
+
+  // Serialize eik, storing only the eik with kx, ky and kz = 1 of each site
+  // for which eik_by_recursion_ reproduces the rest exactly.
+  void serialize_eik_(
+    const std::vector<std::vector<std::vector<double> > >& eik,
+    std::ostream& ostr) const;
+  void deserialize_eik_(std::istream& istr,
+    std::vector<std::vector<std::vector<double> > > * eik) const;
 };
 
 inline std::shared_ptr<Ewald> MakeEwald(argtype args = argtype()) {

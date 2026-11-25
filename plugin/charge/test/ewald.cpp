@@ -1,4 +1,7 @@
 #include <cmath>
+#include <iterator>
+#include <sstream>
+#include <string>
 #include <vector>
 #include "utils/test/utils.h"
 #include "configuration/test/config_utils.h"
@@ -64,6 +67,36 @@ TEST(Ewald, ewald) {
   model.compute(&config, ewald2.get());
   ewald2->finalize(Select(), &config);
   EXPECT_NEAR(ewald2->energy(), en, 1e-12);
+}
+
+TEST(Ewald, serialize_eik) {
+  Configuration config = spce_sample1();
+  auto ewald = MakeEwald({
+    {"alpha", str(5.6/config.domain().inscribed_sphere_diameter())},
+    {"kmax_squared", "27"}
+  });
+  ewald->precompute(&config, config.get_model_params());
+  ModelEmpty model;
+  model.compute(&config, ewald.get());
+  ewald->finalize(config.selection_of_all(), &config);
+  auto ewald2 = test_serialize<Ewald, VisitModel>(*ewald);
+  const Ewald& ewald3 = static_cast<const Ewald&>(*ewald2);
+  ASSERT_FALSE(ewald->eik().empty());
+  EXPECT_EQ(ewald->eik(), ewald3.eik());
+
+  // eik and eik_new store 6 values per site instead of all of them.
+  int num_eik = 0;
+  for (const std::vector<std::vector<double> >& eik_part : ewald->eik()) {
+    for (const std::vector<double>& eik_site : eik_part) {
+      num_eik += static_cast<int>(eik_site.size());
+    }
+  }
+  std::stringstream ss;
+  ewald->serialize(ss);
+  std::istringstream iss(ss.str());
+  const int num_words = std::distance(std::istream_iterator<std::string>(iss),
+                                      std::istream_iterator<std::string>());
+  EXPECT_LT(num_words, num_eik/2);
 }
 
 TEST(Ewald, system) {

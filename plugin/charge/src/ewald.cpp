@@ -1,5 +1,9 @@
-#include <iostream>
+#include <algorithm>
 #include <cmath>  // isnan, pow
+#include <cstring>
+#include <iostream>
+#include <limits>
+#include <vector>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
 #include "utils/include/utils.h"  // find_in_list
@@ -264,6 +268,155 @@ void Ewald::resize_eik_(
   }
 }
 
+namespace {
+
+// Return true if feasst_deserialize(double) reads back exactly the value
+// written by feasst_serialize(double), which writes -0 and subnormals as 0.
+bool is_serialized_exactly(const double value) {
+  return !std::isnan(value) &&
+    (std::abs(value) >= std::numeric_limits<double>::min() ||
+     (value == 0. && !std::signbit(value)));
+}
+
+}  // namespace
+
+std::vector<int> Ewald::eik_zero_indices_() const {
+  const int rx0 = 0;
+  const int ry0 = rx0 + kxmax_ + kymax_ + 1;
+  const int rz0 = ry0 + kymax_ + kzmax_ + 1;
+  const int ix0 = rz0 + kzmax_ + 1;
+  const int iy0 = ix0 + kxmax_ + kymax_ + 1;
+  const int iz0 = iy0 + kymax_ + kzmax_ + 1;
+  return {rx0, ix0, ry0, iy0, rz0, iz0};
+}
+
+void Ewald::eik_by_recursion_(const double eikrx1, const double eikix1,
+    const double eikry1, const double eikiy1,
+    const double eikrz1, const double eikiz1,
+    double * eikn) const {
+  const std::vector<int> zero = eik_zero_indices_();
+  const int eikrx0_index = zero[0];
+  const int eikix0_index = zero[1];
+  const int eikry0_index = zero[2];
+  const int eikiy0_index = zero[3];
+  const int eikrz0_index = zero[4];
+  const int eikiz0_index = zero[5];
+  eikn[eikrx0_index] = 1.;
+  eikn[eikix0_index] = 0.;
+  eikn[eikry0_index] = 1.;
+  eikn[eikiy0_index] = 0.;
+  eikn[eikrz0_index] = 1.;
+  eikn[eikiz0_index] = 0.;
+  eikn[eikrx0_index + 1] = eikrx1;
+  eikn[eikix0_index + 1] = eikix1;
+  eikn[eikry0_index + 1] = eikry1;
+  eikn[eikiy0_index + 1] = eikiy1;
+  eikn[eikrz0_index + 1] = eikrz1;
+  eikn[eikiz0_index + 1] = eikiz1;
+  eikn[eikry0_index - 1] = eikn[eikry0_index + 1];
+  eikn[eikiy0_index - 1] = -eikn[eikiy0_index + 1];
+  eikn[eikrz0_index - 1] = eikn[eikrz0_index + 1];
+  eikn[eikiz0_index - 1] = -eikn[eikiz0_index + 1];
+  for (int kx = 2; kx <= kxmax_; ++kx) {
+    const double eikr2 = eikn[eikrx0_index + kx - 1]*eikn[eikrx0_index + 1] -
+      eikn[eikix0_index + kx - 1]*eikn[eikix0_index + 1];
+    eikn[eikrx0_index + kx] = eikr2;
+    const double eiki2 = eikn[eikrx0_index + kx - 1]*eikn[eikix0_index + 1] +
+      eikn[eikix0_index + kx - 1]*eikn[eikrx0_index + 1];
+    eikn[eikix0_index + kx] = eiki2;
+  }
+  for (int ky = 2; ky <= kymax_; ++ky) {
+    const double eikr2 = eikn[eikry0_index + ky - 1]*eikn[eikry0_index + 1] -
+      eikn[eikiy0_index + ky - 1]*eikn[eikiy0_index + 1];
+    eikn[eikry0_index + ky] = eikr2;
+    const double eiki2 = eikn[eikry0_index + ky - 1]*eikn[eikiy0_index + 1] +
+      eikn[eikiy0_index + ky - 1]*eikn[eikry0_index + 1];
+    eikn[eikiy0_index + ky] = eiki2;
+    eikn[eikry0_index - ky] = eikr2;
+    eikn[eikiy0_index - ky] = -eiki2;
+  }
+  for (int kz = 2; kz <= kzmax_; ++kz) {
+    const double eikr2 = eikn[eikrz0_index + kz - 1]*eikn[eikrz0_index + 1] -
+      eikn[eikiz0_index + kz - 1]*eikn[eikiz0_index + 1];
+    eikn[eikrz0_index + kz] = eikr2;
+    const double eiki2 = eikn[eikrz0_index + kz - 1]*eikn[eikiz0_index + 1] +
+      eikn[eikiz0_index + kz - 1]*eikn[eikrz0_index + 1];
+    eikn[eikiz0_index + kz] = eiki2;
+    eikn[eikrz0_index - kz] = eikr2;
+    eikn[eikiz0_index - kz] = -eiki2;
+  }
+}
+
+void Ewald::serialize_eik_(
+    const std::vector<std::vector<std::vector<double> > >& eik,
+    std::ostream& ostr) const {
+  // For each site, if the recursion from the eik of kx, ky and kz = 1
+  // reproduces all eik exactly (bit by bit), and those six are serialized
+  // exactly, store only those six.
+  const int num_eik = 2*(num_kx_ + num_ky_ + num_kz_);
+  const std::vector<int> zero = eik_zero_indices_();
+  std::vector<double> eik_rec(num_eik);
+  ostr << eik.size() << " ";
+  for (const std::vector<std::vector<double> >& eik_part : eik) {
+    ostr << eik_part.size() << " ";
+    for (const std::vector<double>& eik_site : eik_part) {
+      bool is_rec = static_cast<int>(eik_site.size()) == num_eik &&
+                    zero[5] + std::max(1, kzmax_) < num_eik;
+      if (is_rec) {
+        for (const int index : zero) {
+          if (!is_serialized_exactly(eik_site[index + 1])) {
+            is_rec = false;
+          }
+        }
+      }
+      if (is_rec) {
+        eik_by_recursion_(eik_site[zero[0] + 1], eik_site[zero[1] + 1],
+                          eik_site[zero[2] + 1], eik_site[zero[3] + 1],
+                          eik_site[zero[4] + 1], eik_site[zero[5] + 1],
+                          eik_rec.data());
+        is_rec = std::memcmp(eik_site.data(), eik_rec.data(),
+                             num_eik*sizeof(double)) == 0;
+      }
+      feasst_serialize(is_rec, ostr);
+      if (is_rec) {
+        for (const int index : zero) {
+          feasst_serialize(eik_site[index + 1], ostr);
+        }
+      } else {
+        feasst_serialize(eik_site, ostr);
+      }
+    }
+  }
+}
+
+void Ewald::deserialize_eik_(std::istream& istr,
+    std::vector<std::vector<std::vector<double> > > * eik) const {
+  const int num_eik = 2*(num_kx_ + num_ky_ + num_kz_);
+  int num_part;
+  istr >> num_part;
+  eik->resize(num_part);
+  for (std::vector<std::vector<double> >& eik_part : *eik) {
+    int num_site;
+    istr >> num_site;
+    eik_part.resize(num_site);
+    for (std::vector<double>& eik_site : eik_part) {
+      bool is_rec;
+      feasst_deserialize(&is_rec, istr);
+      if (is_rec) {
+        std::vector<double> first(6);
+        for (double& value : first) {
+          feasst_deserialize(&value, istr);
+        }
+        eik_site.resize(num_eik);
+        eik_by_recursion_(first[0], first[1], first[2], first[3], first[4],
+                          first[5], eik_site.data());
+      } else {
+        feasst_deserialize(&eik_site, istr);
+      }
+    }
+  }
+}
+
 void Ewald::update_struct_fact_eik(const Select& selection,
     const Configuration&  config,
     const std::vector<double>& wave_prefactor,
@@ -362,14 +515,9 @@ void Ewald::update_struct_fact_eik(const Select& selection,
         } else {
           std::vector<double> * eikn = &(*eik_new)[select_index][ss_index];
           const_eikn = const_cast<std::vector<double>*>(eikn);
-          (*eikn)[eikrx0_index] = 1.;
-          (*eikn)[eikix0_index] = 0.;
-          (*eikn)[eikry0_index] = 1.;
-          (*eikn)[eikiy0_index] = 0.;
-          (*eikn)[eikrz0_index] = 1.;
-          (*eikn)[eikiz0_index] = 0.;
 
-          // calculate eik of kx = +/-1 explicitly
+          // calculate eik of kx, ky and kz = 1 explicitly, the rest by
+          // recursion
           const std::vector<double>& pos = config.select_particle(part_index).site(site_index).position().coord();
           const double x = pos[0];
           const double y = pos[1];
@@ -380,46 +528,9 @@ void Ewald::update_struct_fact_eik(const Select& selection,
           const double vdotr = vy*y + vz*z;
           //const double wdotr = 2.*PI*z/lz;
           const double wdotr = wz*z;
-          (*eikn)[eikrx0_index + 1] = std::cos(udotr);
-          (*eikn)[eikix0_index + 1] = std::sin(udotr);
-          (*eikn)[eikry0_index + 1] = std::cos(vdotr);
-          (*eikn)[eikiy0_index + 1] = std::sin(vdotr);
-          (*eikn)[eikrz0_index + 1] = std::cos(wdotr);
-          (*eikn)[eikiz0_index + 1] = std::sin(wdotr);
-          (*eikn)[eikry0_index - 1] = (*eikn)[eikry0_index + 1];
-          (*eikn)[eikiy0_index - 1] = -(*eikn)[eikiy0_index + 1];
-          (*eikn)[eikrz0_index - 1] = (*eikn)[eikrz0_index + 1];
-          (*eikn)[eikiz0_index - 1] = -(*eikn)[eikiz0_index + 1];
-
-          // compute remaining eik by recursion
-          for (int kx = 2; kx <= kxmax_; ++kx) {
-            const double eikr2 = (*eikn)[eikrx0_index + kx - 1]*(*eikn)[eikrx0_index + 1] -
-              (*eikn)[eikix0_index + kx - 1]*(*eikn)[eikix0_index + 1];
-            (*eikn)[eikrx0_index + kx] = eikr2;
-            const double eiki2 = (*eikn)[eikrx0_index + kx - 1]*(*eikn)[eikix0_index + 1] +
-              (*eikn)[eikix0_index + kx - 1]*(*eikn)[eikrx0_index + 1];
-            (*eikn)[eikix0_index + kx] = eiki2;
-          }
-          for (int ky = 2; ky <= kymax_; ++ky) {
-            const double eikr2 = (*eikn)[eikry0_index + ky - 1]*(*eikn)[eikry0_index + 1] -
-              (*eikn)[eikiy0_index + ky - 1]*(*eikn)[eikiy0_index + 1];
-            (*eikn)[eikry0_index + ky] = eikr2;
-            const double eiki2 = (*eikn)[eikry0_index + ky - 1]*(*eikn)[eikiy0_index + 1] +
-              (*eikn)[eikiy0_index + ky - 1]*(*eikn)[eikry0_index + 1];
-            (*eikn)[eikiy0_index + ky] = eiki2;
-            (*eikn)[eikry0_index - ky] = eikr2;
-            (*eikn)[eikiy0_index - ky] = -eiki2;
-          }
-          for (int kz = 2; kz <= kzmax_; ++kz) {
-            const double eikr2 = (*eikn)[eikrz0_index + kz - 1]*(*eikn)[eikrz0_index + 1] -
-              (*eikn)[eikiz0_index + kz - 1]*(*eikn)[eikiz0_index + 1];
-            (*eikn)[eikrz0_index + kz] = eikr2;
-            const double eiki2 = (*eikn)[eikrz0_index + kz - 1]*(*eikn)[eikiz0_index + 1] +
-              (*eikn)[eikiz0_index + kz - 1]*(*eikn)[eikrz0_index + 1];
-            (*eikn)[eikiz0_index + kz] = eiki2;
-            (*eikn)[eikrz0_index - kz] = eikr2;
-            (*eikn)[eikiz0_index - kz] = -eiki2;
-          }
+          eik_by_recursion_(std::cos(udotr), std::sin(udotr),
+                            std::cos(vdotr), std::sin(vdotr),
+                            std::cos(wdotr), std::sin(wdotr), eikn->data());
         }
 
         // compute structure factor
@@ -471,8 +582,13 @@ void Ewald::update_struct_fact_eik(const Select& selection,
 
 void Ewald::serialize(std::ostream& ostr) const {
   ostr << class_name_ << " ";
-  serialize_visit_model_(ostr);
-  feasst_serialize_version(320, ostr);
+  // The eik and eik_new are serialized below in a more compact form.
+  SynchronizeData data = data_;
+  data.get_dble_4D()->clear();
+  SynchronizeData manual_data = manual_data_;
+  manual_data.get_dble_3D()->clear();
+  serialize_visit_model_(ostr, data, manual_data);
+  feasst_serialize_version(321, ostr);
   feasst_serialize_sp(tolerance_, ostr);
   feasst_serialize_sp(tolerance_num_sites_, ostr);
   feasst_serialize_sp(alpha_arg_, ostr);
@@ -497,12 +613,14 @@ void Ewald::serialize(std::ostream& ostr) const {
   //feasst_serialize(wz_, ostr);
 //  feasst_serialize(struct_fact_real_new_, ostr);
 //  feasst_serialize(struct_fact_imag_new_, ostr);
+  serialize_eik_(eik_new(), ostr);
+  serialize_eik_(eik(), ostr);
   DEBUG("size: " << ostr.tellp());
 }
 
 Ewald::Ewald(std::istream& istr) : VisitModel(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 320 && version <= 320, version);
+  ASSERT(version >= 320 && version <= 321, version);
 //  feasst_deserialize(tolerance_, istr);
 //  feasst_deserialize(alpha_arg_, istr);
   double value;
@@ -574,6 +692,11 @@ Ewald::Ewald(std::istream& istr) : VisitModel(istr) {
     feasst_deserialize(&b, istr);
     *struct_fact_real_new_() = a;
     *struct_fact_imag_new_() = b;
+  }
+  if (version >= 321) {
+    data_.get_dble_4D()->resize(1);
+    deserialize_eik_(istr, eik_new_());
+    deserialize_eik_(istr, eik_());
   }
 }
 

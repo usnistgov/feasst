@@ -204,6 +204,11 @@ class VisitModel {
   std::string class_name_ = "VisitModel";
   void serialize_visit_model_(std::ostream& ostr) const;
 
+  // Same as above, but serialize the given data in place of data_ and
+  // manual_data_ (e.g., when a derived class serializes some of them itself).
+  void serialize_visit_model_(std::ostream& ostr, const SynchronizeData& data,
+    const SynchronizeData& manual_data) const;
+
   // HWH hacky addition for optimization: also, prep inner for reverting,
   // because this is called at beginning of every pair-wise selection compute
   // optimization to avoid repeated construction of Position.
