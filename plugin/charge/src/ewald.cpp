@@ -13,7 +13,49 @@
 #include "system/include/synchronize_data.h"
 #include "charge/include/ewald.h"
 
+#if defined(__GNUC__) || defined(__clang__)
+  #define FEASST_RESTRICT __restrict__
+#elif defined(_MSC_VER)
+  #define FEASST_RESTRICT __restrict
+#else
+  #define FEASST_RESTRICT
+#endif
+
 namespace feasst {
+
+namespace {
+
+// Number of integers that describe a row of wave vectors (see wave_rows_).
+constexpr int WAVE_ROW = 5;
+
+// Group the wave vectors into rows of consecutive kz with the same kx and ky.
+void build_wave_rows(const std::vector<int>& wave_num,
+                     std::vector<int> * rows) {
+  rows->clear();
+  const int num_vectors = static_cast<int>(wave_num.size())/3;
+  for (int k = 0; k < num_vectors; ++k) {
+    const int kx = wave_num[3*k], ky = wave_num[3*k + 1],
+              kz = wave_num[3*k + 2];
+    const int last = static_cast<int>(rows->size()) - WAVE_ROW;
+    if (last >= 0 && (*rows)[last] == kx && (*rows)[last + 1] == ky &&
+        (*rows)[last + 2] + (*rows)[last + 3] == kz) {
+      ++(*rows)[last + 3];
+    } else {
+      rows->insert(rows->end(), {kx, ky, kz, 1, k});
+    }
+  }
+}
+
+// Return the number of wave vectors in the rows.
+int num_in_wave_rows(const std::vector<int>& rows) {
+  int num = 0;
+  for (int row = 0; row < static_cast<int>(rows.size()); row += WAVE_ROW) {
+    num += rows[row + 3];
+  }
+  return num;
+}
+
+}  // namespace
 
 FEASST_MAPPER(Ewald,);
 
@@ -183,6 +225,7 @@ void Ewald::precompute(Configuration * config, ModelParams * params) {
   update_kmax_squared_(*config, kmax_squared_());
   update_wave_vectors(*config, kmax_squared(), wave_prefactor_(), &wave_num_,
                       ux_(), &uy_, &uz_, vy_(), &vz_, wz_());
+  build_wave_rows(wave_num_, &wave_rows_);
   struct_fact_real_()->resize(wave_prefactor().size());
   struct_fact_imag_()->resize(wave_prefactor().size());
   resize_struct_fact_new_(wave_prefactor().size());
@@ -236,7 +279,6 @@ void Ewald::update_struct_fact_eik(const Select& selection,
 //  ASSERT(sf_real->size() == struct_fact_real().size(),
 //    "While struct_fact_real_ is of size: " << struct_fact_real().size() <<
 //    " struct_fact_real is of size: " << sf_real->size());
-  std::stringstream ss;
 //  const Domain& domain = config.domain();
 //  const double lx = domain.side_length(0);
 //  const double ly = domain.side_length(1);
@@ -248,6 +290,22 @@ void Ewald::update_struct_fact_eik(const Select& selection,
 //               twopily = 2.*PI/ly,
 //               twopilz = 2.*PI/lz;
   const int state = selection.trial_state();
+
+  // The rows of wave vectors are stored for wave_num_ and wave_num_new_, and
+  // otherwise found here.
+  std::vector<int> local_rows;
+  const std::vector<int> * rows = NULL;
+  if (&wave_num == &wave_num_) {
+    rows = &wave_rows_;
+  } else if (&wave_num == &wave_num_new_) {
+    rows = &wave_rows_new_;
+  }
+  if (!rows || 3*num_in_wave_rows(*rows) != static_cast<int>(wave_num.size())) {
+    build_wave_rows(wave_num, &local_rows);
+    rows = &local_rows;
+  }
+  ASSERT(3*static_cast<int>(wave_prefactor.size()) ==
+         static_cast<int>(wave_num.size()), "size mismatch");
 
   // resize eik_new
   {
@@ -367,31 +425,44 @@ void Ewald::update_struct_fact_eik(const Select& selection,
         // compute structure factor
         const int type = site.type();
         const double charge = config.model_params().select(charge_index()).value(type);
-        for (int k_index = 0; k_index < static_cast<int>(wave_prefactor.size()); ++k_index) {
-          const int kdim = dimension_*k_index;
-          const double kx = wave_num[kdim];
-          const double ky = wave_num[kdim + 1];
-          const double kz = wave_num[kdim + 2];
-          TRACE("k " << k_index << " kx " << kx << " ky " << ky << " kz " << kz << " size " << wave_prefactor.size() << " kdim " << kdim);
-          const double eikrx = (*const_eikn)[eikrx0_index + kx];
-          const double eikix = (*const_eikn)[eikix0_index + kx];
-          const double eikry = (*const_eikn)[eikry0_index + ky];
-          const double eikiy = (*const_eikn)[eikiy0_index + ky];
-          const double eikrz = (*const_eikn)[eikrz0_index + kz];
-          const double eikiz = (*const_eikn)[eikiz0_index + kz];
-          TRACE("eik[r,i]x " << eikrx << " " << eikix << " y " << eikry << " " << eikiy << " z " << eikrz << " " << eikiz << " sz " << const_eikn->size());
-          const double eikr = eikrx*eikry*eikrz
-                     - eikix*eikiy*eikrz
-                     - eikix*eikry*eikiz
-                     - eikrx*eikiy*eikiz;
-          const double eiki = -eikix*eikiy*eikiz
-                     + eikrx*eikry*eikiz
-                     + eikrx*eikiy*eikrz
-                     + eikix*eikry*eikrz;
-          TRACE("charge " << charge << " eikr " << eikr << " eiki " << eiki << " sign " << struct_sign);
-          TRACE(sf_real->size());
-          (*sf_real)[k_index] += struct_sign*charge*eikr;
-          (*sf_imag)[k_index] += struct_sign*charge*eiki;
+        // A site without charge does not contribute.
+        if (charge == 0.) {
+          continue;
+        }
+        // For each row of wave vectors with the same kx and ky, the kz are
+        // consecutive in eik. The operations for each wave vector are the
+        // same as for each wave vector in wave_num.
+        const double sign_charge = struct_sign*charge;
+        const double * eikn = const_eikn->data();
+        double * sfr = sf_real->data();
+        double * sfi = sf_imag->data();
+        for (int row = 0; row < static_cast<int>(rows->size());
+             row += WAVE_ROW) {
+          const int kx = (*rows)[row], ky = (*rows)[row + 1];
+          const int kz_first = (*rows)[row + 2], num = (*rows)[row + 3];
+          const int k_first = (*rows)[row + 4];
+          const double eikrx = eikn[eikrx0_index + kx];
+          const double eikix = eikn[eikix0_index + kx];
+          const double eikry = eikn[eikry0_index + ky];
+          const double eikiy = eikn[eikiy0_index + ky];
+          const double * FEASST_RESTRICT rz = eikn + eikrz0_index + kz_first;
+          const double * FEASST_RESTRICT iz = eikn + eikiz0_index + kz_first;
+          double * FEASST_RESTRICT sfr_row = sfr + k_first;
+          double * FEASST_RESTRICT sfi_row = sfi + k_first;
+          for (int i = 0; i < num; ++i) {
+            const double eikrz = rz[i];
+            const double eikiz = iz[i];
+            const double eikr = eikrx*eikry*eikrz
+                       - eikix*eikiy*eikrz
+                       - eikix*eikry*eikiz
+                       - eikrx*eikiy*eikiz;
+            const double eiki = -eikix*eikiy*eikiz
+                       + eikrx*eikry*eikiz
+                       + eikrx*eikiy*eikrz
+                       + eikix*eikry*eikrz;
+            sfr_row[i] += sign_charge*eikr;
+            sfi_row[i] += sign_charge*eiki;
+          }
         }
       }
     }
@@ -489,6 +560,7 @@ Ewald::Ewald(std::istream& istr) : VisitModel(istr) {
   feasst_deserialize(&num_kz_, istr);
   //feasst_deserialize(&wave_prefactor_, istr);
   feasst_deserialize(&wave_num_, istr);
+  build_wave_rows(wave_num_, &wave_rows_);
   //feasst_deserialize(&ux_, istr);
   feasst_deserialize(&uy_, istr);
   feasst_deserialize(&uz_, istr);
@@ -540,6 +612,7 @@ void Ewald::compute(
   update_wave_vectors(*config, kmax_squared_new(), wave_prefactor_new_(),
                       &wave_num_new_, ux_new_(), &uy_new_, &uz_new_,
                       vy_new_(), &vz_new_, wz_new_());
+  build_wave_rows(wave_num_new_, &wave_rows_new_);
   resize_struct_fact_new_(wave_prefactor_new().size());
   update_struct_fact_eik(config->group_select(group_index), *config,
                          wave_prefactor_new(),
@@ -661,6 +734,7 @@ void Ewald::finalize(const Select& select, Configuration * config) {
     if (select.trial_state() == 4) {
       *wave_prefactor_() = wave_prefactor_new();
       wave_num_ = wave_num_new_;
+      wave_rows_ = wave_rows_new_;
       *kmax_squared_() = kmax_squared_new();
       *ux_() = ux_new();
       uy_ = uy_new_;

@@ -1,4 +1,5 @@
 #include <cmath>
+#include <vector>
 #include "utils/test/utils.h"
 #include "configuration/test/config_utils.h"
 #include "math/include/random_mt19937.h"
@@ -6,6 +7,11 @@
 #include "system/include/system.h"
 #include "charge/include/slab_correction.h"
 #include "charge/include/ewald.h"
+#include "configuration/include/select.h"
+#include "configuration/include/domain.h"
+#include "configuration/include/model_params.h"
+#include "math/include/constants.h"
+#include "utils/include/io.h"
 #include "charge/include/utils.h"
 #include "charge/test/charge_utils.h"
 #include "charge/test/system_example.h"
@@ -200,6 +206,97 @@ TEST(Ewald, srsw_ref_config) {
   EXPECT_NEAR(system.stored_energy_profile()[3], -6046.43627, 1e-4);
   EXPECT_NEAR(system.stored_energy_profile()[4], 95078.89447, 1e-4);
   EXPECT_NEAR(system.stored_energy_profile()[5], -96297.75579, 1e-4);
+}
+
+// The structure factor computed by rows of wave vectors is the same as for
+// each wave vector, as computed before the rows.
+TEST(Ewald, struct_fact_rows) {
+  for (const bool zero_charge : {false, true}) {
+    auto config = MakeConfiguration({{"side_length", "20,21,22"},
+      {"xy", "1."}, {"xz", "-1.5"}, {"yz", "0.8"},
+      {"particle_type", "spce:../particle/spce_new.txt"},
+      {"add_num_spce_particles", "10"}});
+    RandomMT19937 random({{"seed", "123"}});
+    for (int part = 0; part < config->num_particles(); ++part) {
+      Select select;
+      select.add_particle(config->particle(part), part);
+      config->displace_particle(select,
+        config->domain().random_position(&random));
+    }
+    if (zero_charge) {
+      config->set_model_param("charge", 1, 0.);
+    }
+    Ewald ewald({{"alpha", str(5.6/20.)}, {"kxmax", "7"}, {"kymax", "7"},
+                 {"kzmax", "7"}});
+    ewald.precompute(config.get(), config->get_model_params());
+    for (const double kmax : {3., 7.}) {
+      const double kmax_squared = std::pow(2.*PI*kmax/20., 2);
+      std::vector<double> wavep;
+      std::vector<int> waven;
+      double ux, uy, uz, vy, vz, wz;
+      ewald.update_wave_vectors(*config, kmax_squared, &wavep, &waven,
+                                &ux, &uy, &uz, &vy, &vz, &wz);
+      const int num = static_cast<int>(wavep.size());
+      EXPECT_GT(num, 10);
+      std::vector<double> sfr(num, 0.), sfi(num, 0.);
+      std::vector<std::vector<std::vector<double> > > eik;
+      const Select& all = config->selection_of_all();
+      ewald.update_struct_fact_eik(all, *config, wavep, waven,
+        ux, uy, uz, vy, vz, wz, &sfr, &sfi, &eik);
+
+      // the previous computation, from the same eik
+      const int kxmax = ewald.kxmax(), kymax = ewald.kymax(),
+                kzmax = ewald.kzmax();
+      const int eikrx0_index = 0;
+      const int eikry0_index = eikrx0_index + kxmax + kymax + 1;
+      const int eikrz0_index = eikry0_index + kymax + kzmax + 1;
+      const int eikix0_index = eikrz0_index + kzmax + 1;
+      const int eikiy0_index = eikix0_index + kxmax + kymax + 1;
+      const int eikiz0_index = eikiy0_index + kymax + kzmax + 1;
+      std::vector<double> ref_r(num, 0.), ref_i(num, 0.);
+      for (int sp = 0; sp < all.num_particles(); ++sp) {
+        const int part = all.particle_index(sp);
+        for (int ss = 0; ss < all.num_sites(sp); ++ss) {
+          const int site = all.site_index(sp, ss);
+          const int type = config->select_particle(part).site(site).type();
+          const double charge =
+            config->model_params().select("charge").value(type);
+          const double struct_sign = 1.;
+          const std::vector<double>& e = eik[sp][ss];
+          for (int k = 0; k < num; ++k) {
+            const double kx = waven[3*k];
+            const double ky = waven[3*k + 1];
+            const double kz = waven[3*k + 2];
+            const double eikrx = e[eikrx0_index + kx];
+            const double eikix = e[eikix0_index + kx];
+            const double eikry = e[eikry0_index + ky];
+            const double eikiy = e[eikiy0_index + ky];
+            const double eikrz = e[eikrz0_index + kz];
+            const double eikiz = e[eikiz0_index + kz];
+            const double eikr = eikrx*eikry*eikrz
+                       - eikix*eikiy*eikrz
+                       - eikix*eikry*eikiz
+                       - eikrx*eikiy*eikiz;
+            const double eiki = -eikix*eikiy*eikiz
+                       + eikrx*eikry*eikiz
+                       + eikrx*eikiy*eikrz
+                       + eikix*eikry*eikrz;
+            ref_r[k] += struct_sign*charge*eikr;
+            ref_i[k] += struct_sign*charge*eiki;
+          }
+        }
+      }
+      int num_nonzero = 0;
+      for (int k = 0; k < num; ++k) {
+        EXPECT_EQ(ref_r[k], sfr[k]) << k;
+        EXPECT_EQ(ref_i[k], sfi[k]) << k;
+        if (sfr[k] != 0.) {
+          ++num_nonzero;
+        }
+      }
+      EXPECT_GT(num_nonzero, num/2);
+    }
+  }
 }
 
 }  // namespace feasst

@@ -249,6 +249,12 @@ class Ewald : public VisitModel {
   std::vector<int> wave_num_;
   std::vector<int> wave_num_new_;
 
+  // Temporary and not serialized.
+  // The wave vectors in rows of consecutive kz with the same kx and ky, in
+  // groups of WAVE_ROW integers: kx, ky, the first kz, the number of wave
+  // vectors and the index of the first, for wave_num_ and wave_num_new_.
+  std::vector<int> wave_rows_, wave_rows_new_;
+
   // synchronization data
   double stored_energy() const { return data_.dble_1D()[0]; }
   double * stored_energy_() { return &((*data_.get_dble_1D())[0]); }
