@@ -89,6 +89,108 @@ double ModelTwoBodyFactory::energy(
   return en;
 }
 
+void ModelTwoBodyFactory::find_two_body_() {
+  // Find the models as ModelTwoBody once, because dynamic_cast is slow, and
+  // again if any of the models changed.
+  bool is_same =
+    static_cast<int>(two_body_sources_.size()) == this->num() &&
+    static_cast<int>(two_body_models_.size()) == this->num();
+  for (int im = 0; is_same && im < this->num(); ++im) {
+    is_same = (two_body_sources_[im] == models_[im].get());
+  }
+  if (!is_same) {
+    two_body_models_.clear();
+    two_body_sources_.clear();
+    is_two_body_ = true;
+    for (int im = 0; im < this->num(); ++im) {
+      ModelTwoBody * model = dynamic_cast<ModelTwoBody *>(models_[im].get());
+      two_body_models_.push_back(model);
+      two_body_sources_.push_back(models_[im].get());
+      if (!model) {
+        is_two_body_ = false;
+      }
+    }
+  }
+}
+
+bool ModelTwoBodyFactory::pair_terms(
+    const int type1,
+    const int type2,
+    const ModelParams& model_params,
+    PairTerms * terms) {
+  find_two_body_();
+  // derived classes do not inherit this optimization.
+  if (!is_two_body_ || class_name() != "ModelTwoBodyFactory") {
+    return false;
+  }
+  *terms = PairTerms();
+  for (ModelTwoBody * model : two_body_models_) {
+    PairTerms model_terms;
+    if (!model->pair_terms(type1, type2, model_params, &model_terms)) {
+      return false;
+    }
+    if (model_terms.lj) {
+      if (terms->lj || model_terms.coulomb) {
+        return false;
+      }
+      terms->lj = true;
+      terms->lj_sigma_squared = model_terms.lj_sigma_squared;
+      terms->lj_four_epsilon = model_terms.lj_four_epsilon;
+      terms->lj_hard_sphere_squared = model_terms.lj_hard_sphere_squared;
+      terms->lj_shift = model_terms.lj_shift;
+      terms->lj_energy_shift = model_terms.lj_energy_shift;
+      terms->lj_force_shift = model_terms.lj_force_shift;
+      terms->lj_force_shift_value = model_terms.lj_force_shift_value;
+      terms->lj_cutoff = model_terms.lj_cutoff;
+    } else if (model_terms.coulomb) {
+      if (terms->coulomb) {
+        return false;
+      }
+      terms->coulomb = true;
+      terms->coulomb_prefactor = model_terms.coulomb_prefactor;
+      terms->coulomb_hard_sphere_squared =
+        model_terms.coulomb_hard_sphere_squared;
+      terms->coulomb_alpha = model_terms.coulomb_alpha;
+      terms->coulomb_max_cutoff = model_terms.coulomb_max_cutoff;
+      terms->coulomb_table = model_terms.coulomb_table;
+    } else {
+      return false;
+    }
+  }
+  return terms->lj || terms->coulomb;
+}
+
+void ModelTwoBodyFactory::energies(
+    const double * squared_distance,
+    const int num,
+    const int type1,
+    const int type2,
+    const ModelParams& model_params,
+    double * energy) {
+  assert_separate_(squared_distance, num, energy);
+  find_two_body_();
+  // derived classes do not inherit this optimization.
+  if (!is_two_body_ || class_name() != "ModelTwoBodyFactory") {
+    ModelTwoBody::energies(squared_distance, num, type1, type2, model_params,
+                           energy);
+    return;
+  }
+  // The energies of the models are added in the same order as energy.
+  if (static_cast<int>(energies_.size()) < num) {
+    energies_.resize(num);
+  }
+  for (int i = 0; i < num; ++i) {
+    energy[i] = 0.;
+  }
+  for (int im = 0; im < this->num(); ++im) {
+    two_body_models_[im]->energies(
+      squared_distance, num, type1, type2, model_params, energies_.data());
+    for (int i = 0; i < num; ++i) {
+      energy[i] += energies_[i];
+    }
+  }
+}
+
 void ModelTwoBodyFactory::serialize(std::ostream& ostr) const {
   ostr << class_name_ << " ";
   serialize_model_two_body_factory_(ostr);

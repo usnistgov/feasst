@@ -97,6 +97,41 @@ double LennardJonesAlpha::energy(
   }
 }
 
+bool LennardJonesAlpha::is_lennard_jones_() const {
+  return alpha_ == 6. && delta_sigma_index_ == -1 && lambda_index_ == -1;
+}
+
+void LennardJonesAlpha::energies(
+    const double * squared_distance,
+    const int num,
+    const int type1,
+    const int type2,
+    const ModelParams& model_params,
+    double * energy) {
+  assert_separate_(squared_distance, num, energy);
+  // derived classes do not inherit this optimization.
+  if (class_name() == "LennardJonesAlpha" && is_lennard_jones_()) {
+    energies_lennard_jones_(squared_distance, num, type1, type2, model_params,
+                            energy);
+  } else {
+    ModelTwoBody::energies(squared_distance, num, type1, type2, model_params,
+                           energy);
+  }
+}
+
+bool LennardJonesAlpha::pair_terms(
+    const int type1,
+    const int type2,
+    const ModelParams& model_params,
+    PairTerms * terms) {
+  // derived classes do not inherit this optimization.
+  if (class_name() != "LennardJonesAlpha" || !is_lennard_jones_()) {
+    return false;
+  }
+  lennard_jones_terms_(type1, type2, model_params, terms);
+  return true;
+}
+
 double LennardJonesAlpha::du_dr(
     const double distance,
     const int type1,

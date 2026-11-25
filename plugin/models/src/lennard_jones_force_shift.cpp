@@ -64,4 +64,51 @@ double LennardJonesForceShift::energy(
   return en - shift - (distance - cutoff)*force_shift;
 }
 
+void LennardJonesForceShift::energies(
+    const double * squared_distance,
+    const int num,
+    const int type1,
+    const int type2,
+    const ModelParams& model_params,
+    double * energy) {
+  assert_separate_(squared_distance, num, energy);
+  // derived classes do not inherit this optimization.
+  if (class_name() == "LennardJonesForceShift" && is_lennard_jones_()) {
+    energies_lennard_jones_(squared_distance, num, type1, type2, model_params,
+                            energy);
+    const double shift = shift_.mixed_values()[type1][type2];
+    const double force_shift = force_shift_.mixed_values()[type1][type2];
+    const double cutoff =
+      model_params.select(cutoff_index()).mixed_values()[type1][type2];
+    for (int i = 0; i < num; ++i) {
+      // The absolute value does not change a squared distance, but shows
+      // compilers that sqrt cannot fail, which is required to vectorize the
+      // loop without -fno-math-errno.
+      const double distance = std::sqrt(std::abs(squared_distance[i]));
+      energy[i] = energy[i] - shift - (distance - cutoff)*force_shift;
+    }
+  } else {
+    ModelTwoBody::energies(squared_distance, num, type1, type2, model_params,
+                           energy);
+  }
+}
+
+bool LennardJonesForceShift::pair_terms(
+    const int type1,
+    const int type2,
+    const ModelParams& model_params,
+    PairTerms * terms) {
+  // derived classes do not inherit this optimization.
+  if (class_name() != "LennardJonesForceShift" || !is_lennard_jones_()) {
+    return false;
+  }
+  lennard_jones_terms_(type1, type2, model_params, terms);
+  terms->lj_force_shift = true;
+  terms->lj_energy_shift = shift_.mixed_values()[type1][type2];
+  terms->lj_force_shift_value = force_shift_.mixed_values()[type1][type2];
+  terms->lj_cutoff =
+    model_params.select(cutoff_index()).mixed_values()[type1][type2];
+  return true;
+}
+
 }  // namespace feasst

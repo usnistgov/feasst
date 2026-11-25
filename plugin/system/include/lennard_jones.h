@@ -40,6 +40,20 @@ class LennardJones : public ModelTwoBody {
       const int type2,
       const ModelParams& model_params) override;
 
+  void energies(
+      const double * squared_distance,
+      const int num,
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      double * energy) override;
+
+  bool pair_terms(
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      PairTerms * terms) override;
+
   /// Return the threshold for hard sphere interaction.
   double hard_sphere_threshold() const;
   const double& hard_sphere_threshold_sq() const {
@@ -56,6 +70,22 @@ class LennardJones : public ModelTwoBody {
   //@}
  protected:
   void serialize_lennard_jones_(std::ostream& ostr) const;
+
+  // Set the Lennard-Jones terms of LennardJones::energy.
+  void lennard_jones_terms_(
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      PairTerms * terms) const;
+
+  // The energies of LennardJones::energy in a loop without branches.
+  void energies_lennard_jones_(
+      const double * squared_distance,
+      const int num,
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      double * energy) const;
 
  private:
   double hard_sphere_threshold_sq_;

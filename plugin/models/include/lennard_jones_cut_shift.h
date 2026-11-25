@@ -54,6 +54,20 @@ class LennardJonesCutShift : public LennardJonesAlpha {
   explicit LennardJonesCutShift(std::istream& istr);
   virtual ~LennardJonesCutShift() {}
 
+  void energies(
+      const double * squared_distance,
+      const int num,
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      double * energy) override;
+
+  bool pair_terms(
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      PairTerms * terms) override;
+
 private:
   EnergyAtCutOff shift_;
 };

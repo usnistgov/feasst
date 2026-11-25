@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <string>
 #include <fstream>
 #include "utils/include/arguments.h"
@@ -133,6 +134,32 @@ double Table1D::forward_difference_interpolation(const double value0) const {
   const double rtrn_val = t1 + (t2 - t1)*xi*0.5;
   TRACE("rtrn_val: " << rtrn_val);
   return rtrn_val;
+}
+
+void Table1D::forward_difference_interpolation(const double * values,
+    const int num_values, double * results) const {
+  // The same operations as above for each value, without branches.
+  // The neighbors beyond the last value are the last value, as above.
+  // A value beyond the table is found after the loop, and its index is
+  // limited to the table inside the loop.
+  const int size = num();
+  const int last = size - 1;
+  const double * data = data_.data();
+  int max_k = 0;
+  for (int i = 0; i < num_values; ++i) {
+    const double sds = values[i]/bin_spacing_;
+    const int k = static_cast<int>(sds);
+    max_k = std::max(max_k, k);
+    const double xi = sds - k;
+    const int k0 = std::min(k, last);
+    const double vk = data[k0];
+    const double vk1 = data[std::min(k0 + 1, last)];
+    const double vk2 = data[std::min(k0 + 2, last)];
+    const double t1 = vk + (vk1 - vk) * xi;
+    const double t2 = vk1 + (vk2 - vk1) * (xi - 1.);
+    results[i] = t1 + (t2 - t1)*xi*0.5;
+  }
+  ASSERT(max_k < size, "k: " << max_k << " beyond num: " << size);
 }
 
 void Table1D::serialize(std::ostream& ostr) const {

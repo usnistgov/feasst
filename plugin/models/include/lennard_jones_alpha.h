@@ -83,6 +83,20 @@ class LennardJonesAlpha : public LennardJones {
     const int type2,
     const ModelParams& model_params) override;
 
+  void energies(
+      const double * squared_distance,
+      const int num,
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      double * energy) override;
+
+  bool pair_terms(
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      PairTerms * terms) override;
+
   /// Return the derivative in the potential energy with respect to distance.
   double du_dr(
     const double distance,
@@ -110,6 +124,10 @@ class LennardJonesAlpha : public LennardJones {
   //@}
  protected:
   void serialize_lennard_jones_alpha_(std::ostream& ostr) const;
+
+  // Return true if LennardJonesAlpha::energy is the same as
+  // LennardJones::energy (alpha is 6 without delta_sigma or lambda).
+  bool is_lennard_jones_() const;
 
  private:
   double alpha_;

@@ -110,6 +110,11 @@ class Table1D : virtual public Table {
   /// See Allen and Tildesley, 5.2.2, Booth 1972
   virtual double forward_difference_interpolation(const double value0) const;
 
+  /// Same as above for num values, which may be the same array as results.
+  /// Derived classes that override the above must also override this.
+  virtual void forward_difference_interpolation(const double * values,
+    const int num_values, double * results) const;
+
   double minimum() const override;
   double maximum() const override;
 

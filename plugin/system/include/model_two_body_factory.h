@@ -38,7 +38,9 @@ class ModelTwoBodyFactory : public ModelTwoBody {
 
   /// Add a two body model.
   void add(std::shared_ptr<ModelTwoBody> model) {
-    models_.push_back(model); }
+    models_.push_back(model);
+    two_body_models_.clear();
+    two_body_sources_.clear(); }
 
   /// Return the number of two body models.
   int num() const { return static_cast<int>(models_.size()); }
@@ -51,6 +53,24 @@ class ModelTwoBodyFactory : public ModelTwoBody {
       const int type1,
       const int type2,
       const ModelParams& model_params) override;
+
+  /// Same as energy for many pairs, using ModelTwoBody::energies of each
+  /// model (see ModelTwoBody::energies).
+  void energies(
+      const double * squared_distance,
+      const int num,
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      double * energy) override;
+
+  /// The terms of each model, if each is given by PairTerms, and there is no
+  /// more than one Lennard-Jones and one Coulomb term.
+  bool pair_terms(
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      PairTerms * terms) override;
 
   void precompute(Configuration * config, ModelParams * params) override;
 
@@ -66,6 +86,16 @@ class ModelTwoBodyFactory : public ModelTwoBody {
  protected:
   void serialize_model_two_body_factory_(std::ostream& ostr) const;
   std::vector<std::shared_ptr<Model> > models_;
+
+ private:
+  // temporary and not serialized
+  std::vector<double> energies_;
+  // The models as ModelTwoBody, and the models that they were found from.
+  std::vector<ModelTwoBody *> two_body_models_;
+  std::vector<const Model *> two_body_sources_;
+  bool is_two_body_ = false;
+  // Find the models as ModelTwoBody, if not already or if they changed.
+  void find_two_body_();
 };
 
 inline std::shared_ptr<ModelTwoBodyFactory> MakeModelTwoBodyFactory(

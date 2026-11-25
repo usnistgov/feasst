@@ -144,7 +144,14 @@ bool RecursiveTable1D::is_equal(const RecursiveTable1D& table) const {
   return false;
 }
 
-RecursiveTable2D::RecursiveTable2D(argtype * args) : Table2D(args) {}
+void RecursiveTable1D::forward_difference_interpolation(const double * values,
+    const int num_values, double * results) const {
+  FATAL("not implemented.");
+}
+
+RecursiveTable2D::RecursiveTable2D(argtype * args) : Table2D(args) {
+  resize(num0(), num1(), &nested_);
+}
 RecursiveTable2D::RecursiveTable2D(argtype args) : RecursiveTable2D(&args) { feasst_check_all_used(args); }
 RecursiveTable2D::~RecursiveTable2D() {}
 

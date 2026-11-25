@@ -49,6 +49,21 @@ class ChargeScreened : public ModelTwoBody {
       const int type2,
       const ModelParams& model_params) override;
 
+  /// Same as energy for many pairs (see ModelTwoBody::energies).
+  void energies(
+      const double * squared_distance,
+      const int num,
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      double * energy) override;
+
+  bool pair_terms(
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      PairTerms * terms) override;
+
   void precompute(Configuration * config, ModelParams * params) override;
 
   /// Return the erfc table.

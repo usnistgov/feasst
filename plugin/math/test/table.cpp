@@ -1,4 +1,5 @@
 #include <cmath>
+#include <vector>
 #include "utils/test/utils.h"
 #include "math/include/table.h"
 #include "math/include/constants.h"
@@ -97,6 +98,37 @@ TEST(Table6D, interpolate) {
   EXPECT_EQ(table2->bin_to_value(0, 1), 1);
   EXPECT_EQ(table2->value_to_nearest_bin(0, 0.45), 0);
   EXPECT_EQ(table2->value_to_nearest_bin(0, 0.501), 1);
+}
+
+// The interpolation of many values is the same as of each value.
+TEST(Table1D, forward_difference_interpolation_many) {
+  auto table = MakeTable1D({{"num", "101"}});
+  for (int bin = 0; bin < table->num(); ++bin) {
+    const double x = table->bin_value(bin);
+    table->set_data(bin, std::erfc(3.*x + 0.1)/(x + 0.1));
+  }
+  std::vector<double> values;
+  for (int i = 0; i <= 1000; ++i) {
+    values.push_back(0.001*i);
+  }
+  values.push_back(0.999999999);
+  std::vector<double> results(values.size());
+  table->forward_difference_interpolation(values.data(),
+    static_cast<int>(values.size()), results.data());
+  for (int i = 0; i < static_cast<int>(values.size()); ++i) {
+    EXPECT_EQ(table->forward_difference_interpolation(values[i]), results[i]);
+  }
+  // the results may be the same array as the values
+  table->forward_difference_interpolation(values.data(),
+    static_cast<int>(values.size()), values.data());
+  EXPECT_EQ(results, values);
+
+  // a value beyond the table is an error, as for one value
+  std::vector<double> beyond = {0.5, 1.5, 0.2};
+  TRY(
+    table->forward_difference_interpolation(beyond.data(), 3, results.data());
+    CATCH_PHRASE("beyond num");
+  );
 }
 
 }  // namespace feasst

@@ -33,6 +33,20 @@ class LennardJonesForceShift : public LennardJonesAlpha {
       const int type2,
       const ModelParams& model_params) override;
 
+  void energies(
+      const double * squared_distance,
+      const int num,
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      double * energy) override;
+
+  bool pair_terms(
+      const int type1,
+      const int type2,
+      const ModelParams& model_params,
+      PairTerms * terms) override;
+
   std::shared_ptr<Model> create(std::istream& istr) const override {
     return std::make_shared<LennardJonesForceShift>(istr); }
   std::shared_ptr<Model> create(argtype * args) const override {

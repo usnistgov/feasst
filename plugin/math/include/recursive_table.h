@@ -46,6 +46,8 @@ class RecursiveTable1D : public Table1D, public RTable {
   double linear_interpolation(const double value0) const override;
   double linear_interpolation(const std::vector<double>& values) const override;
   double forward_difference_interpolation(const double value0) const override;
+  void forward_difference_interpolation(const double * values,
+    const int num_values, double * results) const override;
 
   /// Combine independently-generated tables into one (from parallel build).
   RecursiveTable1D combine(const std::vector<const RecursiveTable1D *>& tables) const;

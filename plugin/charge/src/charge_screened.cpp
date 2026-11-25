@@ -76,6 +76,73 @@ double ChargeScreened::energy(
   }
 }
 
+void ChargeScreened::energies(
+    const double * squared_distance,
+    const int num,
+    const int type1,
+    const int type2,
+    const ModelParams& model_params,
+    double * energy) {
+  assert_separate_(squared_distance, num, energy);
+  // derived classes do not inherit this optimization.
+  if (class_name() != "ChargeScreened") {
+    ModelTwoBody::energies(squared_distance, num, type1, type2, model_params,
+                           energy);
+    return;
+  }
+  // The same operations as energy for each pair, with the parameters and
+  // table lookups done once. The hard sphere is applied in a separate loop.
+  const double prefactor = model_params.select(charge_index()).mixed_values()
+    [type1][type2]*conversion_factor_;
+  if (erfc_) {
+    const double mixed_max_cutoff =
+      model_params.select(cutoff_index()).mixed_max();
+    for (int i = 0; i < num; ++i) {
+      energy[i] = squared_distance[i]/mixed_max_cutoff/mixed_max_cutoff;
+    }
+    erfc_->forward_difference_interpolation(energy, num, energy);
+    for (int i = 0; i < num; ++i) {
+      energy[i] = prefactor*energy[i];
+    }
+  } else {
+    // Distances within the hard sphere, which are replaced below, are
+    // increased to avoid infinite or undefined intermediate values.
+    for (int i = 0; i < num; ++i) {
+      const double r2 = (squared_distance[i] < hard_sphere_threshold_sq_) ?
+                        hard_sphere_threshold_sq_ : squared_distance[i];
+      const double distance = std::sqrt(r2);
+      energy[i] = prefactor*std::erfc(alpha_*distance)/distance;
+    }
+  }
+  for (int i = 0; i < num; ++i) {
+    energy[i] = (squared_distance[i] < hard_sphere_threshold_sq_) ?
+                NEAR_INFINITY : energy[i];
+  }
+}
+
+bool ChargeScreened::pair_terms(
+    const int type1,
+    const int type2,
+    const ModelParams& model_params,
+    PairTerms * terms) {
+  // derived classes do not inherit this optimization.
+  if (class_name() != "ChargeScreened") {
+    return false;
+  }
+  *terms = PairTerms();
+  terms->coulomb = true;
+  terms->coulomb_prefactor = model_params.select(charge_index()).mixed_values()
+    [type1][type2]*conversion_factor_;
+  terms->coulomb_hard_sphere_squared = hard_sphere_threshold_sq_;
+  terms->coulomb_alpha = alpha_;
+  terms->coulomb_table = erfc_.get();
+  if (erfc_) {
+    terms->coulomb_max_cutoff =
+      model_params.select(cutoff_index()).mixed_max();
+  }
+  return true;
+}
+
 void ChargeScreened::precompute(Configuration * config, ModelParams * params) {
   Model::precompute(config, params);
   alpha_ = params->property("alpha");
