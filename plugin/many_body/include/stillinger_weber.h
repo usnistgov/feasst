@@ -72,6 +72,24 @@ class StillingerWeber : public ModelThreeBody {
       const int type3,
       const ModelParams& model_params) override;
 
+  /**
+    Return the radial part of the three-body term between two sites,
+    \f$\exp\left(\frac{\gamma_{ij} \sigma_{ij}}{r_{ij}-r_{c,ij}}\right)\f$,
+    as computed in energy3body (e.g., from the table if sw_table_size > 0),
+    which is zero at and beyond the cutoff.
+   */
+  double radial3body(
+      const double distance,
+      const int type1,
+      const int type2,
+      const ModelParams& model_params) const;
+
+  /// Return the constant three-body parameter lambda.
+  double sw_lambda() const { return sw_lambda_; }
+
+  /// Return the cosine of the constant three-body parameter theta.
+  double cos_sw_theta() const { return cos_sw_theta_; }
+
   ModelTwoBody * two_body() const;
   std::shared_ptr<Model> create(std::istream& istr) const override {
     return std::make_shared<StillingerWeber>(istr); }

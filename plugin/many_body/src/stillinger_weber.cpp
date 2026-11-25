@@ -242,6 +242,28 @@ double StillingerWeber::energy3body(
   }
 }
 
+double StillingerWeber::radial3body(
+    const double distance,
+    const int type1,
+    const int type2,
+    const ModelParams& model_params) const {
+  const double cutoff =
+    model_params.select(cutoff_index()).mixed_values()[type1][type2];
+  // As in energy3body, zero at and beyond the cutoff.
+  if (distance >= cutoff) {
+    return 0.;
+  }
+  if (exp_g_drc_.size() == 0) {
+    const double sigma =
+      model_params.select(sigma_index()).mixed_values()[type1][type2];
+    const double gamma =
+      model_params.select(gamma_index_).mixed_values()[type1][type2];
+    return std::exp(gamma*sigma/(distance - cutoff));
+  }
+  return exp_g_drc_[type1][type2].forward_difference_interpolation(
+    distance/cutoff);
+}
+
 FEASST_MAPPER_RENAME(AStillingerWeber, A_sw,);
 
 void AStillingerWeber::serialize(std::ostream& ostr) const {

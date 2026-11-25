@@ -252,6 +252,7 @@
 #include "confinement/include/model_table_cartesian_1d.h"
 #include "confinement/include/model_table_cartesian_2d_integr.h"
 #include "many_body/include/stillinger_weber.h"
+#include "many_body/include/visit_model_cell_opt_sw.h"
 #include "math/include/utils_math.h"
 #include "math/include/recursive_table.h"
 #include "math/include/constants.h"
