@@ -54,8 +54,17 @@ void ZeroBackground::run(MonteCarlo * mc) {
   }
   DEBUG("args " << str(args));
   const double current_energy = mc->get_system()->energy();
-  auto bg = MakeBackground({{"constant", str(-current_energy)}});
-  mc->add(std::make_shared<Potential>(bg, args));
+  mc->add(std::make_shared<Potential>(
+    MakeBackground({{"constant", str(-current_energy)}}), args));
+
+  // If there are optimized potentials, then also add the background to them.
+  // Otherwise, the optimized and unoptimized potentials would not be the same
+  // (e.g., as required by CheckEnergy).
+  if (mc->system().optimized(configuration_index_).num() > 0) {
+    mc->add_to_optimized(std::make_shared<Potential>(
+      MakeBackground({{"constant", str(-current_energy)}}), args),
+      configuration_index_);
+  }
 }
 
 }  // namespace feasst

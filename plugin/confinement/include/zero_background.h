@@ -11,6 +11,9 @@ namespace feasst {
 /**
   Add the negative of the current energy as Background so that the total energy
   is now zero.
+  If there are optimized potentials (e.g., OptPotential), then the Background
+  is also added to them. Thus, add the optimized potentials before
+  ZeroBackground.
  */
 class ZeroBackground : public Action {
  public:
