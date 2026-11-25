@@ -6,6 +6,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "utils/include/revision.h"
 
 namespace feasst {
 
@@ -467,6 +468,47 @@ class Configuration {
   /// Add a particle of a given type without using ghosts.
   void add_non_ghost_particle_of_type(const int type);
 
+  /**
+    Return the revision number of the particle (see new_revision).
+    It changes whenever the particle changes in any way through the
+    Configuration: positions, orientations, site and particle types, physical
+    sites, properties, or when it is added, removed (becomes a ghost) or
+    revived.
+    It also changes for all particles when the volume changes, or when the
+    Configuration is read (deserialized).
+    It does not change if only the Domain changes (e.g., set_side_lengths).
+    The numbers are unique across all Configurations and are not serialized.
+    Thus, a cache that stored the number of a particle may use its stored
+    information if, and only if, the current number is the same, even if
+    the Configuration is a copy.
+    The index may include ghost particles.
+   */
+  uint64_t particle_revision(const int particle_index) const;
+
+  /// Return the revision numbers of all particles, including ghosts.
+  const std::vector<uint64_t>& particle_revisions() const {
+    return particle_revision_; }
+
+  /// Return the revision number of the Configuration, which changes whenever
+  /// the revision of any particle changes (see particle_revision).
+  uint64_t revision() const { return revision_; }
+
+  /**
+    If the Configuration had the given revision number, and the changes since
+    are remembered (i.e., there were not many), then set the indices of the
+    particles that changed since, in the order of the changes (an index may
+    be repeated), and return true.
+    Otherwise, return false (e.g., there were too many changes, the volume
+    changed, or the revision is not of this Configuration or its copies).
+    In that case, compare the revision of each particle instead.
+   */
+  bool particles_changed_since(const uint64_t revision,
+                               std::vector<int> * indices) const;
+
+  /// Return true if the particle is a ghost (i.e., it was removed).
+  /// The index may include ghost particles.
+  bool is_ghost(const int particle_index) const;
+
   //@}
   /** @name Sites
     Modify properties of sites directly.
@@ -588,6 +630,28 @@ class Configuration {
   explicit Configuration(std::istream& istr);
 
  private:
+  // The revisions are temporary and not serialized.
+  uint64_t revision_ = new_revision();
+  std::vector<uint64_t> particle_revision_;
+  // The last changes in a circular buffer: the revision after each change,
+  // and the index of the particle, or -1 for all particles.
+  std::vector<uint64_t> change_revision_;
+  std::vector<int> change_particle_;
+  int change_next_ = 0;
+  int num_changes_ = 0;
+  // Within a batch of changes (e.g., the sites of a particle in
+  // update_positions), consecutive changes of the same particle are
+  // remembered as one, because no cache can see the revisions between them.
+  int change_batch_depth_ = 0;
+  bool newest_change_in_batch_ = false;
+  struct ChangeBatch_;
+  std::vector<char> is_ghost_;
+  // Give the particle a new revision number.
+  void touch_(const int particle_index);
+  // Give all particles a new revision number.
+  void touch_all_();
+  void record_change_(const int particle_index);
+
   std::shared_ptr<ParticleFactory> particle_types_;
   std::shared_ptr<ParticleFactory> unique_types_;
   std::shared_ptr<ParticleFactory> particles_;

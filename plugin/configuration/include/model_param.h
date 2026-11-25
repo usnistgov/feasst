@@ -6,6 +6,7 @@
 #include <memory>
 #include <vector>
 #include <string>
+#include "utils/include/revision.h"
 #include "configuration/include/properties.h"
 
 namespace feasst {
@@ -31,7 +32,9 @@ class ModelParam {
 
   /// Set the value of the site type.
   void set(const int site_type, const double value) {
-    values_[site_type] = value; }
+    values_[site_type] = value;
+    touch_();
+  }
 
   /// Add a new site type. If the site does not contain the model parameter,
   /// then add the default value.
@@ -75,6 +78,10 @@ class ModelParam {
   /// Return the mixed maximum.
   double mixed_max() const;
 
+  /// Return the revision number (see new_revision), which changes whenever
+  /// the values or the mixed values change. It is not serialized.
+  uint64_t revision() const { return revision_; }
+
   virtual double compute(const int type1, const int type2,
     const ModelParams& model_params) { return 0.; }
 
@@ -105,6 +112,8 @@ class ModelParam {
   void serialize_model_param_(std::ostream& ostr) const;
 
  private:
+  uint64_t revision_ = new_revision();
+  void touch_() { revision_ = new_revision(); }
   std::vector<double> values_;
   std::vector<std::vector<double> > mixed_values_;
   double max_value_;

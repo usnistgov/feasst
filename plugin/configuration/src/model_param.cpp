@@ -185,6 +185,7 @@ ModelParam::ModelParam(std::istream& istr) {
 }
 
 void ModelParam::set_max_and_mixed() {
+  touch_();
   if (values_.size() > 0) {
     max_value_ = *std::max_element(values_.begin(), values_.end());
     if (mixed_values_.size() > 0) {
@@ -209,6 +210,7 @@ std::shared_ptr<ModelParam> ModelParam::create(argtype * args) const {
 }
 
 void ModelParam::add(const double value) {
+  touch_();
   values_.push_back(value);
   max_value_ = *std::max_element(values_.begin(), values_.end());
 }
@@ -231,6 +233,7 @@ void ModelParam::add(const Particle& particle) {
 }
 
 void ModelParam::mix() {
+  touch_();
   resize(size(), size(), &mixed_values_);
   override_resize_();
   for (int index1 = 0; index1 < size(); ++index1) {
@@ -248,6 +251,7 @@ void ModelParam::mix() {
 void ModelParam::set_mixed(const int site_type1,
     const int site_type2,
     const double value) {
+  touch_();
   mixed_values_[site_type1][site_type2] = value;
   mixed_values_[site_type2][site_type1] = value;
   override_resize_();
@@ -287,6 +291,7 @@ void ModelParam::set_param(const ModelParams& existing) {
 }
 
 void ModelParam::override_resize_() {
+  touch_();
   // assumes square size
   const int previous_size = static_cast<int>(is_mixed_override_.size());
   resize(size(), size(), &is_mixed_override_);

@@ -139,7 +139,9 @@ class ModelParams : public PropertiedEntity {
 
   /// Add a custom model parameter
   void add(std::shared_ptr<ModelParam> param) {
-    params_.push_back(param); }
+    params_.push_back(param);
+    revision_ = new_revision();
+  }
 
   /// Return the model parameter with the corresponding index.
   const ModelParam& select(const int index) const;
@@ -178,10 +180,26 @@ class ModelParams : public PropertiedEntity {
   /// Return a deep copy of self.
   ModelParams deep_copy() const;
 
+  /**
+    Return a revision number (see new_revision) that changes whenever the
+    values of any parameter (see ModelParam::revision), the parameters, the
+    properties (e.g., the alpha of Ewald) or the physical constants change.
+    It is not serialized.
+   */
+  uint64_t revision() const;
+
+  // The following hide those of PropertiedEntity to update the revision.
+  void add_property(const std::string name, const double value) override;
+  void add_or_set_property(const std::string name, const double value);
+  void set_property(const std::string name, const double value);
+  void set_property(const int index, const double value);
+  void set_properties(const Properties& properties);
+
   void serialize(std::ostream& ostr) const;
   explicit ModelParams(std::istream& istr);
 
  private:
+  uint64_t revision_ = new_revision();
   std::vector<std::shared_ptr<ModelParam> > params_;
   std::shared_ptr<PhysicalConstants> physical_constants_;
 

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "utils/include/arguments.h"
 #include "utils/include/utils.h"
 #include "utils/include/debug.h"
@@ -13,6 +14,7 @@
 #include "configuration/include/domain.h"
 #include "configuration/include/select.h"
 #include "configuration/include/physical_constants.h"
+#include "utils/include/revision.h"
 #include "configuration/include/configuration.h"
 
 namespace feasst {
@@ -210,9 +212,135 @@ void Configuration::add_particle_type(const std::string file_name,
   num_particles_of_type_.push_back(0);
 }
 
+namespace {
+
+// The number of changes that are remembered by particles_changed_since.
+constexpr int NUM_CHANGES = 64;
+
+}  // namespace
+
+struct Configuration::ChangeBatch_ {
+  explicit ChangeBatch_(Configuration * config) : config_(config) {
+    if (config_->change_batch_depth_++ == 0) {
+      config_->newest_change_in_batch_ = false;
+    }
+  }
+  ~ChangeBatch_() {
+    if (--config_->change_batch_depth_ == 0) {
+      config_->newest_change_in_batch_ = false;
+    }
+  }
+  Configuration * config_;
+};
+
+void Configuration::record_change_(const int particle_index) {
+  if (static_cast<int>(change_revision_.size()) != NUM_CHANGES) {
+    change_revision_.assign(NUM_CHANGES, 0);
+    change_particle_.assign(NUM_CHANGES, -1);
+    change_next_ = 0;
+    num_changes_ = 0;
+  }
+  // Consecutive changes of the same particle in a batch are combined.
+  if (particle_index >= 0 && change_batch_depth_ > 0 &&
+      newest_change_in_batch_) {
+    const int newest = (change_next_ + NUM_CHANGES - 1) % NUM_CHANGES;
+    if (change_particle_[newest] == particle_index) {
+      change_revision_[newest] = revision_;
+      return;
+    }
+  }
+  change_revision_[change_next_] = revision_;
+  change_particle_[change_next_] = particle_index;
+  change_next_ = (change_next_ + 1) % NUM_CHANGES;
+  num_changes_ = std::min(num_changes_ + 1, NUM_CHANGES);
+  newest_change_in_batch_ = (change_batch_depth_ > 0);
+}
+
+void Configuration::touch_(const int particle_index) {
+  const int num = particles_->num();
+  ASSERT(particle_index >= 0 && particle_index < num,
+    "particle_index: " << particle_index << " is beyond the number of " <<
+    "particles: " << num);
+  while (static_cast<int>(particle_revision_.size()) < num) {
+    particle_revision_.push_back(new_revision());
+  }
+  if (static_cast<int>(is_ghost_.size()) < num) {
+    is_ghost_.resize(num, 0);
+  }
+  // Within a batch, a particle that is the newest change already has a
+  // revision that no cache has seen.
+  if (change_batch_depth_ > 0 && newest_change_in_batch_ &&
+      change_particle_[(change_next_ + NUM_CHANGES - 1) % NUM_CHANGES] ==
+        particle_index) {
+    return;
+  }
+  revision_ = new_revision();
+  particle_revision_[particle_index] = revision_;
+  record_change_(particle_index);
+}
+
+void Configuration::touch_all_() {
+  const int num = particles_->num();
+  particle_revision_.resize(num);
+  for (uint64_t& revision : particle_revision_) {
+    revision = new_revision();
+  }
+  is_ghost_.assign(num, 0);
+  for (const std::shared_ptr<Select>& ghosts : ghosts_) {
+    for (const int index : ghosts->particle_indices()) {
+      is_ghost_[index] = 1;
+    }
+  }
+  revision_ = new_revision();
+  record_change_(-1);
+}
+
+uint64_t Configuration::particle_revision(const int particle_index) const {
+  ASSERT(particle_index >= 0 &&
+         particle_index < static_cast<int>(particle_revision_.size()),
+    "particle_index: " << particle_index << " is beyond the number of " <<
+    "particles: " << particle_revision_.size());
+  return particle_revision_[particle_index];
+}
+
+bool Configuration::particles_changed_since(const uint64_t revision,
+    std::vector<int> * indices) const {
+  indices->clear();
+  if (revision == revision_) {
+    return true;
+  }
+  // Find the change with the revision, from the newest.
+  for (int age = 0; age < num_changes_; ++age) {
+    const int position = (change_next_ + NUM_CHANGES - 1 - age) % NUM_CHANGES;
+    if (change_revision_[position] == revision) {
+      // the newer changes, from the oldest.
+      for (int newer = age - 1; newer >= 0; --newer) {
+        const int index = change_particle_[
+          (change_next_ + NUM_CHANGES - 1 - newer) % NUM_CHANGES];
+        if (index < 0) {
+          indices->clear();
+          return false;
+        }
+        indices->push_back(index);
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+bool Configuration::is_ghost(const int particle_index) const {
+  ASSERT(particle_index >= 0 &&
+         particle_index < static_cast<int>(is_ghost_.size()),
+    "particle_index: " << particle_index << " is beyond the number of " <<
+    "particles: " << is_ghost_.size());
+  return is_ghost_[particle_index] != 0;
+}
+
 void Configuration::add_(const Particle particle) {
   Particle part = particle;
   particles_->add(part);
+  touch_(particles_->num() - 1);
   for (std::shared_ptr<Select> select : group_selects_) {
     add_to_selection_(particles_->num() - 1, select.get());
   }
@@ -237,6 +365,8 @@ void Configuration::add_particle_of_type(const int type) {
     add_non_ghost_particle_of_type(type);
   } else {
     const int index = ghosts_[type]->particle_index(0);
+    touch_(index);
+    is_ghost_[index] = 0;
     ghosts_[type]->remove_particle(index);
     for (std::shared_ptr<Select> select : group_selects_) {
       add_to_selection_(index, select.get());
@@ -249,6 +379,8 @@ void Configuration::add_particle_of_type(const int type) {
 void Configuration::remove_particle_(const int particle_index) {
   // HWH optimization: this randomly generated string is expensive.
   // reset_unique_indices_();
+  touch_(particle_index);
+  is_ghost_[particle_index] = 1;
   const int type = particles_->particle(particle_index).type();
   --num_particles_of_type_[type];
   ghosts_[type]->add_particle(select_particle(particle_index), particle_index);
@@ -277,6 +409,7 @@ void Configuration::remove_particle(const Select& selection) {
 void Configuration::displace_particle_(const int particle_index,
                                        const Position &displacement) {
   particles_->displace(particle_index, displacement);
+  touch_(particle_index);
   position_tracker_(particle_index);
 }
 
@@ -286,6 +419,7 @@ void Configuration::displace_site_(const int particle_index,
   Position pos = displacement;
   pos.add(select_particle(particle_index).site(site_index).position());
   particles_->replace_position(particle_index, site_index, pos);
+  touch_(particle_index);
   position_tracker_(particle_index, site_index);
 }
 
@@ -314,6 +448,7 @@ void Configuration::replace_position_(const int particle_index,
   ASSERT(select_particle(particle_index).num_sites() ==
          replacement.num_sites(), "size error");
   particles_->replace_position(particle_index, replacement);
+  touch_(particle_index);
   position_tracker_(particle_index);
 }
 
@@ -321,6 +456,7 @@ void Configuration::replace_position_(const int particle_index,
                                       const int site_index,
                                       const Position& replacement) {
   particles_->replace_position(particle_index, site_index, replacement);
+  touch_(particle_index);
   position_tracker_(particle_index, site_index);
 }
 
@@ -433,6 +569,7 @@ bool Configuration::are_all_sites_physical() const {
 
 void Configuration::update_positions(
     const std::vector<std::vector<double> > coords) {
+  ChangeBatch_ batch(this);
   if (coords.size() == 0) {
     return;
   }
@@ -467,6 +604,7 @@ void Configuration::update_positions(
 void Configuration::update_positions(
     const std::vector<std::vector<double> > coords,
     const std::vector<std::vector<double> > eulers) {
+  ChangeBatch_ batch(this);
   update_positions(coords);
   //ASSERT(dimension() == 3, "Eulers require 3 dimensions.");
   Euler euler;
@@ -483,11 +621,13 @@ void Configuration::update_positions(
       site->set_euler(euler);
       ++iter_site;
     }
+    touch_(part_index);
   }
 }
 
 void Configuration::displace(const Select& selection,
                              const Position &displacement) {
+  ChangeBatch_ batch(this);
   for (int sp = 0; sp < selection.num_particles(); ++sp) {
     const int particle_index = selection.particle_index(sp);
     for (const int& site_index : selection.site_indices(sp)) {
@@ -526,6 +666,7 @@ void Configuration::init_selection_(Select * group_select) const {
 
 void Configuration::update_positions(const Select& select,
                                      const bool no_wrap) {
+  ChangeBatch_ batch(this);
   int pindex = 0;
   for (int particle_index : select.particle_indices()) {
     int sindex = 0;
@@ -569,6 +710,7 @@ void Configuration::update_positions(const Select& select,
           ASSERT(sindex < static_cast<int>(select.site_eulers()[pindex].size()),
             "error");
           site->set_euler(select.site_eulers()[pindex][sindex]);
+          touch_(particle_index);
         }
         ++sindex;
       }
@@ -653,6 +795,8 @@ void Configuration::revive(const Select& selection) {
       "attempting to revive a particle that isn't a ghost");
     ++num_particles_of_type_[type];
     DEBUG("ghost particles " << ghosts_[type]->num_particles());
+    touch_(particle_index);
+    is_ghost_[particle_index] = 0;
     ghosts_[type]->remove_particle(particle_index);
     for (std::shared_ptr<Select> select : group_selects_) {
       add_to_selection_(particle_index, select.get());
@@ -723,6 +867,7 @@ void Configuration::set_selection_physical(const Select& select,
         site_indices[ss_index],
         phys);
     }
+    touch_(select.particle_indices()[sp_index]);
   }
 }
 
@@ -774,6 +919,7 @@ void Configuration::set_site_type(const int particle_type,
   for (int particle = 0; particle < particles_->num(); ++particle) {
     if (particles_->particle(particle).type() == particle_type) {
       particles_->set_site_type(particle, site, site_type);
+      touch_(particle);
     }
   }
 }
@@ -943,10 +1089,12 @@ Configuration::Configuration(std::istream& istr) {
     feasst_deserialize(&name_, istr);
   }
   feasst_deserialize_endcap("Configuration", istr);
+  touch_all_();
 }
 
 void Configuration::copy_particles(const Configuration& config,
     const bool add_missing) {
+  ChangeBatch_ batch(this);
   for (int ipart = 0; ipart < num_particles(); ++ipart) {
     const int type1 = particle(ipart).type();
     const int nsite1 = particle(ipart).num_sites();
@@ -1004,6 +1152,7 @@ void Configuration::set_particle_type(const int ptype,
                                       const Select& select) {
   for (int particle_index : select.particle_indices()) {
     Particle * part = particles_->get_particle(particle_index);
+    touch_(particle_index);
     --num_particles_of_type_[part->type()];
     part->set_type(ptype);
     ++num_particles_of_type_[part->type()];
@@ -1045,6 +1194,7 @@ void Configuration::change_volume(const double delta_volume,
   if (boolean("scale_particles", args, true)) {
     particles_->scale_particle_positions(dimen, factor);
   }
+  touch_all_();
   position_tracker_();
 }
 
@@ -1205,13 +1355,17 @@ const Particle& Configuration::select_particle(const int index) const {
 void Configuration::set_property(const std::string name,
     const double value,
     const int particle_index) {
-  particles_->set_property(name, value, particle_index); }
+  particles_->set_property(name, value, particle_index);
+  touch_(particle_index);
+}
 
 void Configuration::add_site_property(const std::string name,
     const double value,
     const int particle_index,
     const int site_index) {
-  particles_->add_site_property(name, value, particle_index, site_index); }
+  particles_->add_site_property(name, value, particle_index, site_index);
+  touch_(particle_index);
+}
 
 void Configuration::add_or_set_site_property(const std::string name,
     const double value,
@@ -1219,24 +1373,31 @@ void Configuration::add_or_set_site_property(const std::string name,
     const int site_index) {
   particles_->add_or_set_site_property(name, value,
     particle_index, site_index);
+  touch_(particle_index);
 }
 
 void Configuration::set_site_property(const std::string name,
     const double value,
     const int particle_index,
     const int site_index) {
-  particles_->set_site_property(name, value, particle_index, site_index); }
+  particles_->set_site_property(name, value, particle_index, site_index);
+  touch_(particle_index);
+}
 
 void Configuration::set_site_property(const int index,
     const double value,
     const int particle_index,
     const int site_index) {
-  particles_->set_site_property(index, value, particle_index, site_index); }
+  particles_->set_site_property(index, value, particle_index, site_index);
+  touch_(particle_index);
+}
 
 void Configuration::replace_properties_(const int particle_index,
                          const int site_index,
                          const Properties& prop) {
-  particles_->replace_properties(particle_index, site_index, prop); }
+  particles_->replace_properties(particle_index, site_index, prop);
+  touch_(particle_index);
+}
 
 const Particle& Configuration::particle_(const int index) {
   return particles_->particle(index); }

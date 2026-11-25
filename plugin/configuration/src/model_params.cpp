@@ -246,6 +246,42 @@ void ModelParams::set(const std::string& filename,
 void ModelParams::set_physical_constants(
     std::shared_ptr<PhysicalConstants> constants) {
   physical_constants_ = constants;
+  revision_ = new_revision();
+}
+
+uint64_t ModelParams::revision() const {
+  // The revisions increase, so the largest changes if any of them changes.
+  uint64_t revision = revision_;
+  for (const std::shared_ptr<ModelParam>& param : params_) {
+    revision = std::max(revision, param->revision());
+  }
+  return revision;
+}
+
+void ModelParams::add_property(const std::string name, const double value) {
+  PropertiedEntity::add_property(name, value);
+  revision_ = new_revision();
+}
+
+void ModelParams::add_or_set_property(const std::string name,
+                                      const double value) {
+  PropertiedEntity::add_or_set_property(name, value);
+  revision_ = new_revision();
+}
+
+void ModelParams::set_property(const std::string name, const double value) {
+  PropertiedEntity::set_property(name, value);
+  revision_ = new_revision();
+}
+
+void ModelParams::set_property(const int index, const double value) {
+  PropertiedEntity::set_property(index, value);
+  revision_ = new_revision();
+}
+
+void ModelParams::set_properties(const Properties& properties) {
+  PropertiedEntity::set_properties(properties);
+  revision_ = new_revision();
 }
 
 void ModelParams::check() const {
