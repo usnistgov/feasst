@@ -5,7 +5,8 @@
 
 namespace feasst {
 
-FEASST_MAPPER(CutoffOuter,);
+// The particle files use the name of the parameter, cutoff_outer.
+FEASST_MAPPER_RENAME(CutoffOuter, cutoff_outer,);
 
 void CutoffOuter::serialize(std::ostream& ostr) const {
   ostr << class_name_ << " ";
