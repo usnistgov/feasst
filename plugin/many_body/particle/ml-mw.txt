@@ -1,0 +1,10 @@
+# FEASST particle file (https://doi.org/10.18434/M3S095)
+# ML-mW https://doi.org/10.1038/s41467-018-08222-6 (SI Table 1)
+
+Site Properties
+
+0 sigma=1.884015 epsilon=28.68354547494609 cutoff=4.00329072108 gamma=1.207943 A_sw=7.111598 B_sw=1.991526 P_sw=4.011214 Q_sw=0
+
+Sites
+
+0 0 0.0 0.0 0.0

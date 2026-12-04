@@ -4794,6 +4794,11 @@
       "The square well model is defined as\n\n\\f$U(r) = \\left\\{ \\begin{array}{lr} \\infty & r < \\sigma \\\\ -\\epsilon & \\sigma \\le r \\le r_c \\\\ 0 & r > r_c \\end{array} \\right.\\f$ "
     ],
     [
+      "StillingerWeber",
+      "StillingerWeber",
+      "\\rst The Stillinger-Weber three-body model.\\ :footcite:p:`stillinger_computer_1985` This implementation was inspired by LAMMPS.\\ :footcite:p:`thompson_lammps_2022` \\endrst\n\nSee https://docs.lammps.org/pair_sw.html\n\n\\f$U_2(r_{ij}) = A_{ij}\\epsilon_{ij}\\left[B_{ij}\\left(\\frac{\\sigma_{ij}}{r_{ij}}\\right)^{P_{ij}}-\\left(\\frac{\\sigma_{ij}}{r_{ij}}\\right)^{Q_{ij}}\\right]\\exp\\left(\\frac{\\sigma_{ij}}{r_{ij}-r_{c,ij}}\\right)\\f$\n\n\\f$U_3(r_{ij}, r_{ik}, \\theta_{ijk}) = \\lambda_{ijk} \\epsilon_{ijk}(\\cos\\theta_{ijk} - \\cos\\theta_{0,ijk})^2\\exp\\left(\\frac{\\gamma_{ij} \\sigma_{ij}}{r_{ij}-r_{c,ij}}\\right)\\exp\\left(\\frac{\\gamma_{ik} \\sigma_{ik}}{r_{ik}-r_{c,ik}}\\right)\\f$\n\nwhere \\f$\\cos\\theta_{ijk} = \\frac{\\vec{r}_{ij} \\cdot \\vec{r}_{ik}}{|\\vec{r}_{ij}| |\\vec{r}_{ik}|}\\f$, \\f$r_{c,ij}\\f$ is the CutOff distance between site types \\f$i\\f$ and \\f$j\\f$, \\f$U_2 = 0\\f$ when \\f$r_{ij} > r_{c,ij}\\f$ and \\f$U_3 = 0\\f$ if \\f$r_{ij} > r_{c,ij}\\f$ or \\f$r_{ik} > r_{c,ik}\\f$.\n\nThe current implementation does not handle generic three body parameters and mixing rules. Thus, the following assumptions:\n\n1. \\f$\\epsilon_{ijk} = epsilon_{ij}\\f$\n\n2. \\f$\\lambda_{ijk}\\f$ is a constant and given by an input argument sw_lambda.\n\n3. \\f$\\theta_{0,ijk}\\f$ is a constant and given by an input argument sw_theta_degrees.\n\n\\rst References:\n\n.. footbibliography:: \\endrst "
+    ],
+    [
       "TablePotential",
       "TablePotential",
       "Represent isotropic interactions using a tabular potential that is precomputed and read from a file.\n\nFor an isotropic site, the radial distance, r, between the centers is scaled as \\f$z=[(r^\\gamma - r_h^\\gamma)/(r_c^\\gamma - r_h^\\gamma)]\\f$ which varies from z=0 at the hard contact distance, \\f$r_h\\f$, to \\f$z=1\\f$ at the cutoff, \\f$r_c\\f$. A stretching parameter, \\f$\\gamma\\f$, increases the resolution at shorter distances when negative.\n\nThe default value of \\f$\\gamma=-2\\f$ avoids the expensive sqrt operation, but can also be problematic if \\f$r_h \\approx 0\\f$. For \\f$r_h \\approx 0\\f$, \\f$\\gamma=1\\f$ may be more appropriate.\n\nInterpolation uses Table1D::forward_difference_interpolation.\n\nThe format of the tabular potential stored in a file is as follows.\n\nThe first line should be 'site_types=' followed by comma-separated values for the names of each of the site types (e.g., \"site_types=O,H\" will expect tables for sites of type name \"O\" and H\").\n\nThe table for each unique pair of site types is required. For example, if the first line is as follows: \"site_types=O,H\" then the first table will be for interactions of site type O with site type O (i.e., O-O), the second table will be for O-H interactions, and the third table will be for H-H interactions.\n\nFor each pair of site types, a table is given by the following lines.\n\n1. \"gamma [value]\" is the optional stretching exponential. If this line is not provided, then the default value of -2 is used. 2. \"inner [value]\" is the inner hard cutoff distance (required). 3. The last line is space-separated values of the potential energy uniformly in the z range of [0, 1]. "
@@ -8464,6 +8469,38 @@
       "block_file",
       "Accumulator__optional__",
       "If not empty (default empty), output the block standard deviation as a function of block sizes. ",
+      ""
+    ]
+  ],
+  "StillingerWeber": [],
+  "StillingerWeber__optional__": [
+    [
+      "[Finish \"StillingerWeber\"]",
+      "StillingerWeber__optional__",
+      ""
+    ],
+    [
+      "sw_lambda",
+      "StillingerWeber__optional__",
+      "the constant value of the three body parameter above (default: 23.15). ",
+      ""
+    ],
+    [
+      "sw_theta_degrees",
+      "StillingerWeber__optional__",
+      "the constant value of the three body parameter above in units of degrees (default: 109.47). ",
+      ""
+    ],
+    [
+      "sw_table_size",
+      "StillingerWeber__optional__",
+      "size of foward-difference-interpolated table (default: 0). If 0, do not use table. The three body table is 10 times smaller. ",
+      ""
+    ],
+    [
+      "sw_table_hs",
+      "StillingerWeber__optional__",
+      "when using table and r < threshold*sigma, return NEAR_INFINITY (default: 0.5). ",
       ""
     ]
   ],
@@ -13564,6 +13601,8 @@
       "ModelTwoBodyTable",
       "PairDistributionInner",
       "SquareWell",
+      "StillingerWeber",
+      "StillingerWeberTwoBody",
       "TablePotential",
       "TwoBodyAlpha",
       "TwoBodyTable",
@@ -13726,7 +13765,9 @@
       "ConstrainVolumeByCutoff"
     ],
     "ModelParam": [
+      "AStillingerWeber",
       "Anisotropic",
+      "BStillingerWeber",
       "Charge",
       "CosPatchAngle",
       "CutOff",
@@ -13742,7 +13783,9 @@
       "MieLambdaR",
       "MiePrefactor",
       "ModelLJShapeEnergyAtCutoff",
+      "PStillingerWeber",
       "PatchAngle",
+      "QStillingerWeber",
       "Sigma",
       "SpherocylinderLength"
     ],
@@ -14238,9 +14281,17 @@
       "# FEASST particle file (https://doi.org/10.18434/M3S095)\n\nSite Types\n\n0 sigma=0.5 lambda=0.5 delta_sigma=0.5 epsilon=1 cutoff=3\n\nSites\n\n0 0 0.0 0.0 0.0\n",
       "plugin/models/particle/ljlambda.txt"
     ],
+    "ml-mw.txt": [
+      "# FEASST particle file (https://doi.org/10.18434/M3S095)\n# ML-mW https://doi.org/10.1038/s41467-018-08222-6 (SI Table 1)\n\nSite Properties\n\n0 sigma=1.884015 epsilon=28.68354547494609 cutoff=4.00329072108 gamma=1.207943 A_sw=7.111598 B_sw=1.991526 P_sw=4.011214 Q_sw=0\n\nSites\n\n0 0 0.0 0.0 0.0\n",
+      "plugin/many_body/particle/ml-mw.txt"
+    ],
     "monomer.txt": [
       "# FEASST particle file (https://doi.org/10.18434/M3S095)\n# the last site doesn't interact (placeholder to become dimer)\n\nSite Types\n\n0 sigma 1.0 epsilon 1.0 cutoff 3.0\n1 sigma 0.0 epsilon 0.0 cutoff 0.0\n\nSites\n\n0 0  0.5 0 0\n1 1 -0.5 0 0\n",
       "plugin/morph/particle/monomer.txt"
+    ],
+    "mw.txt": [
+      "# FEASST particle file (https://doi.org/10.18434/M3S095)\n# mW https://doi.org/10.1021/jp805227c\n\nSite Properties\n\n0 sigma=2.3925 epsilon=25.894776 cutoff=4.3065 gamma=1.2 A_sw=7.049556277 B_sw=0.6022245584 P_sw=4 Q_sw=0\n\nSites\n\n0 0 0.0 0.0 0.0\n",
+      "plugin/many_body/particle/mw.txt"
     ],
     "n-butane.txt": [
       "# FEASST particle file (https://doi.org/10.18434/M3S095)\n# TraPPE http://trappe.oit.umn.edu/\n# n-butane\n#\n# Units\n# length: Angstrom\n# energy: kJ/mol\n# charge: elementary\n\nSite Types\n\nCH3 sigma=3.75 epsilon=0.8148173365790174 cutoff=14 charge=0\nCH2 sigma=3.95 epsilon=0.3824652804350490 cutoff=14 charge=0\n\nSites\n\n0 CH3 0.00 0.00 0.00\n1 CH2 1.54 0.00 0.00\n2 CH2 1.54 1.54 0.00\n3 CH3 1.54 1.54 1.54\n\nBond Types\n\nCC RigidBond length=1.54 delta=0.0001\n\nBonds\n\n0 CC 0 1\n1 CC 1 2\n2 CC 2 3\n\nAngle Types\n\nCCC AngleHarmonic equilibrium_degrees=114 k_energy_per_radian_sq=259.82695681728876\n\nAngles\n\n0 CCC 0 1 2\n1 CCC 1 2 3\n\nDihedral Types\n\nCCCC DihedralTraPPE c0=0 c1=2.951883663322944 c2=-0.5669632059318694 c3=6.579400558997022\n\nDihedrals\n\n0 CCCC 0 1 2 3\n",
@@ -14683,10 +14734,22 @@
       "plugin/models/particle/ljlambda.txt"
     ],
     [
+      "ml-mw.txt",
+      "particles_select1",
+      "# This file is located in /feasst/plugin/many_body/particle/ml-mw.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n# ML-mW https://doi.org/10.1038/s41467-018-08222-6 (SI Table 1)\n\nSite Properties\n\n0 sigma=1.884015 epsilon=28.68354547494609 cutoff=4.00329072108 gamma=1.207943 A_sw=7.111598 B_sw=1.991526 P_sw=4.011214 Q_sw=0\n\nSites\n\n0 0 0.0 0.0 0.0\n",
+      "plugin/many_body/particle/ml-mw.txt"
+    ],
+    [
       "monomer.txt",
       "particles_select1",
       "# This file is located in /feasst/plugin/morph/particle/monomer.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n# the last site doesn't interact (placeholder to become dimer)\n\nSite Types\n\n0 sigma 1.0 epsilon 1.0 cutoff 3.0\n1 sigma 0.0 epsilon 0.0 cutoff 0.0\n\nSites\n\n0 0  0.5 0 0\n1 1 -0.5 0 0\n",
       "plugin/morph/particle/monomer.txt"
+    ],
+    [
+      "mw.txt",
+      "particles_select1",
+      "# This file is located in /feasst/plugin/many_body/particle/mw.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n# mW https://doi.org/10.1021/jp805227c\n\nSite Properties\n\n0 sigma=2.3925 epsilon=25.894776 cutoff=4.3065 gamma=1.2 A_sw=7.049556277 B_sw=0.6022245584 P_sw=4 Q_sw=0\n\nSites\n\n0 0 0.0 0.0 0.0\n",
+      "plugin/many_body/particle/mw.txt"
     ],
     [
       "n-butane.txt",
@@ -15188,10 +15251,22 @@
       "plugin/models/particle/ljlambda.txt"
     ],
     [
+      "ml-mw.txt",
+      "particles_select1",
+      "# This file is located in /feasst/plugin/many_body/particle/ml-mw.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n# ML-mW https://doi.org/10.1038/s41467-018-08222-6 (SI Table 1)\n\nSite Properties\n\n0 sigma=1.884015 epsilon=28.68354547494609 cutoff=4.00329072108 gamma=1.207943 A_sw=7.111598 B_sw=1.991526 P_sw=4.011214 Q_sw=0\n\nSites\n\n0 0 0.0 0.0 0.0\n",
+      "plugin/many_body/particle/ml-mw.txt"
+    ],
+    [
       "monomer.txt",
       "particles_select1",
       "# This file is located in /feasst/plugin/morph/particle/monomer.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n# the last site doesn't interact (placeholder to become dimer)\n\nSite Types\n\n0 sigma 1.0 epsilon 1.0 cutoff 3.0\n1 sigma 0.0 epsilon 0.0 cutoff 0.0\n\nSites\n\n0 0  0.5 0 0\n1 1 -0.5 0 0\n",
       "plugin/morph/particle/monomer.txt"
+    ],
+    [
+      "mw.txt",
+      "particles_select1",
+      "# This file is located in /feasst/plugin/many_body/particle/mw.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n# mW https://doi.org/10.1021/jp805227c\n\nSite Properties\n\n0 sigma=2.3925 epsilon=25.894776 cutoff=4.3065 gamma=1.2 A_sw=7.049556277 B_sw=0.6022245584 P_sw=4 Q_sw=0\n\nSites\n\n0 0 0.0 0.0 0.0\n",
+      "plugin/many_body/particle/mw.txt"
     ],
     [
       "n-butane.txt",
