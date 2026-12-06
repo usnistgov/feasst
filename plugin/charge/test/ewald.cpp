@@ -249,7 +249,7 @@ TEST(Ewald, struct_fact_rows) {
       {"xy", "1."}, {"xz", "-1.5"}, {"yz", "0.8"},
       {"particle_type", "spce:../particle/spce_new.txt"},
       {"add_num_spce_particles", "10"}});
-    RandomMT19937 random({{"seed", "123"}});
+    RandomMT19937 random(argtype({{"seed", "123"}}));
     for (int part = 0; part < config->num_particles(); ++part) {
       Select select;
       select.add_particle(config->particle(part), part);
