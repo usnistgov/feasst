@@ -25,7 +25,8 @@ void file_backup(const std::string& file_name,
 /// Return the number of lines in the file.
 int num_lines(const std::string& file_name);
 
-/// Return true if the two files are the same
+/// Return true if the two files are the same.
+/// Return false if either file cannot be opened.
 bool compare_files(const std::string& filename1, const std::string& filename2);
 
 /// Remove file

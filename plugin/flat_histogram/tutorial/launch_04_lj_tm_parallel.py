@@ -40,7 +40,8 @@ def parse(fstprt='/feasst/particle/lj_new.txt',
           procs_per_job=1,
           tpc=int(1e6),
           collect_flatness=20,
-          min_flatness=25):
+          min_flatness=25,
+          check_energy_decimal_places=4):
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('--feasst_exe', type=str, default='feasst', help='FEASST executable')
@@ -56,6 +57,7 @@ def parse(fstprt='/feasst/particle/lj_new.txt',
                         help='Minimum number of sweeps defined in https://dx.doi.org/10.1063/1.4918557')
     parser.add_argument('--collect_flatness', type=int, default=collect_flatness, help='WL flatness to begin collection matrix')
     parser.add_argument('--min_flatness', type=int, default=min_flatness, help='WL flatness to begin transition matrix')
+    parser.add_argument('--check_energy_decimal_places', type=int, default=4)
     parser.add_argument('--cubic_side_length', type=float, default=cubic_side_length,
                         help='cubic periodic boundary length')
     parser.add_argument('--tpc', type=int, default=tpc, help='trials per cycle')
@@ -117,7 +119,7 @@ RandomMT19937 seed={seed}
 ThermoParams beta={beta} chemical_potential={mu_init}
 Metropolis
 {nvt_trials}
-CheckEnergy trials_per_update={tpc} decimal_places=4
+CheckEnergy trials_per_update={tpc} decimal_places={check_energy_decimal_places}
 Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
 
 # gcmc initialization and nvt equilibration

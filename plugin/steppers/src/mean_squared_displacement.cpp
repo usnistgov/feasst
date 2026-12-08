@@ -114,7 +114,7 @@ void MeanSquaredDisplacement::update_msd_(const int updates,
     for (int sel_site = 0;
          sel_site < select.num_sites(select_index);
          ++sel_site) {
-      const int site_index = select.site_index(particle_index, sel_site);
+      const int site_index = select.site_index(select_index, sel_site);
       double rsq = 0;
       for (int dim = 0; dim < config.dimension(); ++dim) {
         const double ro = old_parts.site_positions()[select_index][sel_site].coord(dim);

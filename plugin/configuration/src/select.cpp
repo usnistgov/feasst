@@ -449,28 +449,10 @@ Select::Select(std::istream& sstr) {
   feasst_deserialize(&particle_indices_, sstr);
   feasst_deserialize(&site_indices_, sstr);
   feasst_deserialize(&trial_state_, sstr);
-  // HWH for unknown reasons, this deserialization isn't working
-  // feasst_deserialize(excluded_, sstr);
-  // feasst_deserialize_fstobj(new_bond_, sstr);
-  // feasst_deserialize(old_bond_, sstr);
-  int existing;
-  sstr >> existing;
-  if (existing != 0) {
-    excluded_ = std::make_shared<Select>(sstr);
-  }
-  sstr >> existing;
-  if (existing != 0) {
-    new_bond_ = std::make_shared<Select>(sstr);
-  }
-  sstr >> existing;
-  if (existing != 0) {
-    old_bond_ = std::make_shared<Select>(sstr);
-  }
-  // feasst_deserialize(group_, sstr);
-  sstr >> existing;
-  if (existing != 0) {
-    group_ = std::make_shared<Group>(sstr);
-  }
+  feasst_deserialize(&excluded_, sstr);
+  feasst_deserialize(&new_bond_, sstr);
+  feasst_deserialize(&old_bond_, sstr);
+  feasst_deserialize(&group_, sstr);
   feasst_deserialize_fstobj(&site_positions_, sstr);
   feasst_deserialize_fstobj(&site_properties_, sstr);
   feasst_deserialize_endcap("Select", sstr);

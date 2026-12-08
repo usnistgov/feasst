@@ -33,4 +33,16 @@ TEST(Debug, feasst_dir_trim_) {
   EXPECT_EQ(8, dir.size());
 }
 
+// The macro must not hide a variable named ss in the message.
+TEST(Debug, message_with_ss) {
+  if (VERBOSE_LEVEL >= 3) {
+    std::stringstream ss;
+    ss << "hello";
+    testing::internal::CaptureStdout();
+    INFO(ss.str());
+    const std::string output = testing::internal::GetCapturedStdout();
+    EXPECT_NE(std::string::npos, output.find("hello"));
+  }
+}
+
 }  // namespace feasst

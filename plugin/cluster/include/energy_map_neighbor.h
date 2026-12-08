@@ -209,6 +209,21 @@ class EnergyMapNeighbor : public EnergyMap {
     }
   }
 
+  // Add energy to both site1 of part1 and site2 of part2.
+  // Use a negative energy to remove.
+  void add_energy_(const int part1, const int site1,
+                   const int part2, const int site2, const double energy);
+
+  // For each map_ entry of part1,site1 -> part2,site2, there is an inverse
+  // entry of part2,site2 -> part1,site1 with opposite pbcs.
+  // Add the inverse of map1, the data of the former.
+  void add_inverse_(const int part1, const int site1,
+                    const int part2, const int site2, const map1type& map1);
+
+  // Remove the inverse entry, and clear part2 if it has no more neighbors.
+  void remove_inverse_(const int part1, const int site1,
+                       const int part2, const int site2);
+
   void sort_clean_map_();
   void sort_map_new_();
   void size_map_();

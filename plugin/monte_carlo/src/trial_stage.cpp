@@ -172,31 +172,9 @@ TrialStage::TrialStage(std::istream& istr) {
   if (version >= 136) {
     feasst_deserialize(&ref_, istr);
   }
-  // HWH for unknown reasons, this function template doesn't work
-  //feasst_deserialize_fstdr(perturb_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      perturb_ = perturb_->deserialize(istr);
-    }
-  }
-  // HWH for unknown reasons, this function template doesn't work
-  //feasst_deserialize_fstdr(select_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      select_ = select_->deserialize(istr);
-    }
-  }
-//  feasst_deserialize(rosenbluth_, istr);
-// HWH for unknown reasons, this function template does not work.
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      rosenbluth_ = std::make_shared<Rosenbluth>(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&perturb_, istr);
+  feasst_deserialize_fstdr(&select_, istr);
+  feasst_deserialize(&rosenbluth_, istr);
   feasst_deserialize(&is_new_only_, istr);
 }
 

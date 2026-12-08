@@ -74,6 +74,41 @@ TEST(IO, is_found_in) {
   EXPECT_FALSE(is_found_in("empty", "this"));
 }
 
+TEST(IO, replace_all) {
+  std::string str = "[s]_[s].txt";
+  EXPECT_TRUE(replace_all("[s]", "1", &str));
+  EXPECT_EQ("1_1.txt", str);
+  EXPECT_FALSE(replace_all("[s]", "1", &str));
+  str = "aba";
+  EXPECT_TRUE(replace_all("a", "aa", &str));
+  EXPECT_EQ("aabaa", str);
+}
+
+TEST(IO, str_to_number) {
+  EXPECT_EQ(12, str_to_int("12"));
+  EXPECT_EQ(-12, str_to_int(" -12 \r"));
+  EXPECT_EQ(5, str_to_int("5.0"));
+  EXPECT_EQ(1000000, str_to_int("1e6"));
+  EXPECT_EQ(9007199254740993, str_to_int64("9007199254740993"));
+  EXPECT_EQ(1.5, str_to_double("1.5"));
+  EXPECT_EQ(-1500, str_to_double(" -1.5e3 \r"));
+  for (const std::string junk : {"12abc", "1,000", "5,6", "1.5abc", "1 2", "300K", ""}) {
+    TRY(
+      str_to_int(junk);
+      CATCH_PHRASE("was expected to be an integer");
+    );
+    TRY(
+      str_to_double(junk);
+      CATCH_PHRASE("was expected to be a double precision number");
+    );
+  }
+  // site type names in FileXYZ
+  for (const std::string name : {"C", "He", "methyl", "2H", "1a", "1.5", "1e30"}) {
+    EXPECT_EQ(-1, str_to_int(name, false));
+  }
+  EXPECT_EQ(2, str_to_int("2", false));
+}
+
 TEST(IO, sized_int_to_str) {
   EXPECT_EQ("01", sized_int_to_str(1, 16));
 }

@@ -82,14 +82,7 @@ PerturbAddAVB::PerturbAddAVB(std::istream& istr)
   const int version = feasst_deserialize_version(istr);
   ASSERT(2908 == version, "mismatch version: " << version);
   feasst_deserialize(&delay_add_, istr);
-  // HWH for unknown reasons, this function template does not work.
-  // feasst_deserialize_fstdr(move_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-     move_ = std::make_shared<PerturbMoveAVB>(istr);
-    }
-  }
+  feasst_deserialize(&move_, istr);
 }
 
 void PerturbAddAVB::serialize(std::ostream& ostr) const {

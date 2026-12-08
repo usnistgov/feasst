@@ -34,8 +34,9 @@ void TrialCompute::compute_rosenbluth(
     return;
   }
   double ln_rosenbluth = 0.;
-  double energy_change = 0.;
   bool reference_used = false;
+  // sum the stage energies separately for each configuration.
+  std::vector<double> energy_change(system->num_configurations(), 0.);
   std::vector<int> configs_used;
   for (TrialStage* stage : *stages) {
     DEBUG("*** Attempting stage. old: " << old << " ***");
@@ -76,7 +77,7 @@ void TrialCompute::compute_rosenbluth(
       ln_rosenbluth += stage->rosenbluth().ln_total_rosenbluth();
       DEBUG("adding to new energy " << energy);
     }
-    energy_change += energy;
+    energy_change[config] += energy;
     if (stage->reference() >= 0) reference_used = true;
   }
 
@@ -125,15 +126,15 @@ void TrialCompute::compute_rosenbluth(
           const std::vector<double>& en_profile_full = system->stored_energy_profile(conf);
           DEBUG("en_full: " << en_full);
           DEBUG("en_profile_full: " << feasst_str(en_profile_full));
-          DEBUG("energy ref: " << energy_change);
-          acceptance->set_energy_ref(energy_change, conf);
+          DEBUG("energy ref: " << energy_change[conf]);
+          acceptance->set_energy_ref(energy_change[conf], conf);
           DEBUG("old " << old);
           DEBUG("trial_state " << trial_state);
           if (old == 1) {
             acceptance->set_energy_old(en_full, conf);
             acceptance->set_energy_profile_old(en_profile_full, conf);
             const double ln_met = -1.*system->thermo_params().beta()*
-              (-en_full + energy_change);
+              (-en_full + energy_change[conf]);
             DEBUG("ln_met " << ln_met);
             acceptance->add_to_ln_metropolis_prob(ln_met);
           } else {
@@ -141,7 +142,7 @@ void TrialCompute::compute_rosenbluth(
             acceptance->set_energy_profile_new(en_profile_full, conf);
             DEBUG("updated energy_new " << acceptance->energy_new(conf));
             const double ln_met = -1.*system->thermo_params().beta()*
-              (en_full - energy_change);
+              (en_full - energy_change[conf]);
             DEBUG("ln_met " << ln_met);
             acceptance->add_to_ln_metropolis_prob(ln_met);
           }

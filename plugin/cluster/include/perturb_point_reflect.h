@@ -8,7 +8,10 @@
 namespace feasst {
 
 /**
-  Translate the positions of the selection.
+  Reflect the positions of the selection through a point.
+  In 3D, this replaces each particle with its mirror image.
+  Thus, particles cannot have dihedrals with energies that depend on the sign of
+  the angle (see BondFourBody::is_mirror_symmetric).
  */
 class PerturbPointReflect : public PerturbMove {
  public:
@@ -38,6 +41,9 @@ class PerturbPointReflect : public PerturbMove {
   virtual ~PerturbPointReflect() {}
 
  private:
+  void check_mirror_symmetric_(const System& system,
+    const TrialSelect& select) const;
+
   // temporary objects
   Position reflect_;
 };

@@ -90,6 +90,8 @@ The format for each line (i.e., each dihedral) in this section is as follows:
 
 [dihedral name] [dihedral type name] [site name i] [site name j] [site name k] [site name l]
 
+Dihedral angles are signed and in the range (-180, 180] degrees, where 0 is cis and 180 is trans.
+The order of the sites is reversible: ijkl and lkji have the same sign.
 For more information on the dihedral definition, see :cpp:func:`torsion_angle_radians <feasst::Position::torsion_angle_radians()>`.
 
 Comments

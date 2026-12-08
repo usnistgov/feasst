@@ -213,25 +213,8 @@ TrialMorphExpanded::TrialMorphExpanded(std::istream& istr) : Trial(istr) {
   ASSERT(class_name_ == "TrialMorphExpanded", "name: " << class_name_);
   const int version = feasst_deserialize_version(istr);
   ASSERT(2030 == version, "mismatch version: " << version);
-  int dim1;
-  istr >> dim1;
-  grow_.resize(dim1);
-  for (int index = 0; index < dim1; ++index) {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      grow_[index] = grow_[index]->deserialize(istr);
-    }
-  }
-  istr >> dim1;
-  shrink_.resize(dim1);
-  for (int index = 0; index < dim1; ++index) {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      shrink_[index] = shrink_[index]->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&grow_, istr);
+  feasst_deserialize_fstdr(&shrink_, istr);
   feasst_deserialize(&current_state_, istr);
 }
 

@@ -31,7 +31,6 @@ class VisitModelInnerServer : public VisitModelInner {
  public:
   //@{
   /** @name Arguments
-    - ignore_energy: do not read the energy table (default: false).
     - server_sites: comma-separated list of site type names to include with
       this potential.
     - Server arguments.

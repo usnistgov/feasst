@@ -168,15 +168,7 @@ Stepper::Stepper(std::istream& istr) {
     feasst_deserialize(&config_, istr);
   }
   feasst_deserialize(&rewrite_header_, istr);
-//  feasst_deserialize(accumulator_, istr);
-// HWH for unknown reasons, this function template does not work.
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      accumulator_ = std::make_shared<Accumulator>(istr);
-    }
-  }
+  feasst_deserialize(&accumulator_, istr);
   if (version >= 499) {
     feasst_deserialize_fstobj(&data_, istr);
   }

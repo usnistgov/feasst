@@ -38,11 +38,15 @@ class Checkpoint {
       terminate (default: -1).
       Termination may be detected in Bash shell using "$? != 0".
     - checkpoint_file: The file name to output the Checkpoint file.
+      If empty, do not write a file (default: empty).
     - writes_per_backup: Create a unique checkpoint file name every this many
       times that a checkpoint is written (default: -1).
       If -1, only backup the previous file by appending its name with ".bak".
-      Otherwise, if > 0, append each backup with an integer count beginning
-      with 0.
+      Otherwise, if > 0, append each unique backup with an integer count
+      beginning with 0.
+      For example, if 5, the fifth checkpoint is renamed with an appended 0 when
+      the sixth is written, and the tenth with an appended 1.
+      The other checkpoints are appended with ".bak", as described above.
    */
   explicit Checkpoint(argtype args = argtype());
 
@@ -55,16 +59,16 @@ class Checkpoint {
   double num_hours() const { return num_hours_; }
 
   /// Write the checkpoint to file. If the file exists, create backup.
+  /// The checkpoint is first written to a temporary file, with ".tmp" appended
+  /// to the name.
+  /// If that fails (e.g., the disk is full), then warn, do not change the
+  /// existing file or backup, and return false.
   template <typename T>
-  void write(const T& obj, const std::string append_backup = ".bak") const {
-    if (checkpoint_file_.empty() || checkpoint_file_ == " ") return;
-    file_backup(checkpoint_file_, append_backup);
-    std::ofstream file(checkpoint_file_.c_str(),
-      std::ofstream::out | std::ofstream::trunc);
+  bool write(const T& obj, const std::string append_backup = ".bak") const {
+    if (checkpoint_file_.empty() || checkpoint_file_ == " ") return true;
     std::stringstream ss;
     obj.serialize(ss);
-    file << ss.str();
-    file.close();
+    return write_(ss.str(), append_backup);
   }
 
   /// Write object to checkpoint_file if num_hours has passed since previous.
@@ -77,11 +81,20 @@ class Checkpoint {
     if (is_write) previous_hours_ = hours;
     if (is_write || is_terminate) {
       std::string append_backup = ".bak";
-      if (writes_per_backup_ > 0) {
-        ++previous_backup_;
-        file_backup(checkpoint_file_, feasst::str(previous_backup_));
+      const int previous_backup = previous_backup_;
+      const int writes_since_backup = writes_since_backup_;
+      if (writes_per_backup_ > 0 && file_exists(checkpoint_file_)) {
+        ++writes_since_backup_;
+        if (writes_since_backup_ >= writes_per_backup_) {
+          writes_since_backup_ = 0;
+          ++previous_backup_;
+          append_backup = feasst::str(previous_backup_);
+        }
       }
-      write(obj, append_backup);
+      if (!write(obj, append_backup)) {
+        previous_backup_ = previous_backup;
+        writes_since_backup_ = writes_since_backup;
+      }
     }
     if (is_terminate) {
       FATAL("Terminating because Checkpoint has reached the user input " <<
@@ -118,11 +131,15 @@ class Checkpoint {
 
   //@}
  private:
+  bool write_(const std::string& contents,
+    const std::string& append_backup) const;
+
   std::string checkpoint_file_;
   double num_hours_ = 0;
   double num_hours_terminate_ = 0;
   int writes_per_backup_;
   int previous_backup_ = -1;
+  int writes_since_backup_ = 0;
 
   // temporary, not to be checkpointed
   double first_hours_ = -1.;

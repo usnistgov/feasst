@@ -1,7 +1,10 @@
+#include <cmath>
+#include <deque>
 #include <limits>
 #include <sstream>
 #include "utils/test/utils.h"
-#include "utils/include/serialize.h"
+#include "utils/include/checkpoint.h"
+#include "utils/include/serialize_extra.h"
 
 namespace feasst {
 
@@ -25,6 +28,44 @@ TEST(Serialize, inf) {
   feasst_deserialize(&inf2, ss);
   DEBUG(inf2);
   EXPECT_EQ(inf, inf2);
+}
+
+// Values after inf or nan must also be read correctly.
+TEST(Serialize, inf_nan_float_and_deque) {
+  const float inf = std::numeric_limits<float>::infinity();
+  const std::vector<std::vector<float> > vec = {{1.5, inf}, {-inf, std::nanf("")}, {3}};
+  const std::deque<double> deq = {1.5, inf, -inf, 1e-320, std::nan(""), 3};
+  std::stringstream ss;
+  feasst_serialize(vec, ss);
+  feasst_serialize(deq, ss);
+  feasst_serialize(7, ss);
+  std::vector<std::vector<float> > vec2;
+  std::deque<double> deq2;
+  int seven;
+  feasst_deserialize(&vec2, ss);
+  feasst_deserialize(&deq2, ss);
+  feasst_deserialize(&seven, ss);
+  EXPECT_EQ(vec[0], vec2[0]);
+  EXPECT_EQ(-inf, vec2[1][0]);
+  EXPECT_TRUE(std::isnan(vec2[1][1]));
+  EXPECT_EQ(vec[2], vec2[2]);
+  ASSERT_EQ(6, deq2.size());
+  for (const int i : {0, 1, 2, 3, 5}) EXPECT_EQ(deq[i], deq2[i]);
+  EXPECT_TRUE(std::isnan(deq2[4]));
+  EXPECT_EQ(7, seven);
+}
+
+// Floats require 9 digits to be exactly recovered.
+TEST(Serialize, float_precision) {
+  float val = 1000.;
+  for (int i = 0; i < 1000; ++i) {
+    val = std::nextafter(val, 2000.f);
+    std::stringstream ss;
+    feasst_serialize(val, ss);
+    float val2;
+    feasst_deserialize(&val2, ss);
+    EXPECT_EQ(val, val2);
+  }
 }
 
 TEST(Serialize, zero) {
@@ -52,6 +93,84 @@ TEST(Serialize, argtype) {
   EXPECT_EQ(args, args2);
   EXPECT_EQ(args2["hi"], "you");
   EXPECT_EQ(args2["0"], "12");
+}
+
+// A short string that appears to begin at a position beyond 2 GB.
+class LargeBuffer : public std::stringbuf {
+ public:
+  explicit LargeBuffer(const std::string& str) : std::stringbuf(str) {}
+ protected:
+  pos_type seekoff(off_type off, std::ios_base::seekdir dir,
+      std::ios_base::openmode mode) override {
+    if (dir == std::ios_base::beg) off -= begin_;
+    const off_type pos = std::stringbuf::seekoff(off, dir, mode);
+    return pos == off_type(-1) ? pos_type(pos) : pos_type(pos + begin_);
+  }
+  pos_type seekpos(pos_type pos, std::ios_base::openmode mode) override {
+    return seekoff(off_type(pos), std::ios_base::beg, mode);
+  }
+ private:
+  const off_type begin_ = 3000000000;
+};
+
+struct LargeTest {
+  std::string name;
+  std::shared_ptr<LargeTest> create(std::istream& istr) const {
+    auto obj = std::make_shared<LargeTest>();
+    istr >> obj->name;
+    return obj;
+  }
+};
+
+TEST(Serialize, template_deserialize_beyond_2GB) {
+  std::map<std::string, std::shared_ptr<LargeTest> > map;
+  map["LargeTest"] = std::make_shared<LargeTest>();
+  LargeBuffer buffer("first LargeTest last");
+  std::istream istr(&buffer);
+  std::string word;
+  istr >> word;
+  EXPECT_GT(static_cast<int64_t>(istr.tellg()), 3000000000);
+  EXPECT_EQ("LargeTest", template_deserialize(map, istr, true)->name);
+  istr >> word;
+  EXPECT_EQ("last", word);
+}
+
+TEST(Serialize, shared_ptr) {
+  std::vector<std::vector<std::shared_ptr<Checkpoint> > > vec(2), vec2;
+  vec[1] = {nullptr, MakeCheckpoint({{"num_hours", "3"}})};
+  std::stringstream ss;
+  feasst_serialize(vec, ss);
+  feasst_serialize_sp(std::make_shared<double>(2.5), ss);
+  feasst_serialize_sp(std::make_shared<int>(4), ss);
+  feasst_serialize_sp(std::shared_ptr<int>(), ss);
+  feasst_deserialize(&vec2, ss);
+  ASSERT_EQ(2, vec2.size());
+  EXPECT_TRUE(vec2[0].empty());
+  ASSERT_EQ(2, vec2[1].size());
+  EXPECT_FALSE(vec2[1][0]);
+  ASSERT_TRUE(vec2[1][1]);
+  EXPECT_EQ(3, vec2[1][1]->num_hours());
+  std::shared_ptr<double> dbl;
+  feasst_deserialize_sp(&dbl, ss);
+  EXPECT_EQ(2.5, *dbl);
+  std::shared_ptr<int> integer;
+  feasst_deserialize_sp(&integer, ss);
+  EXPECT_EQ(4, *integer);
+  feasst_deserialize_sp(&integer, ss);
+  EXPECT_FALSE(integer);
+}
+
+TEST(Serialize, empty_string) {
+  const argtype args = {{"a", "x"}, {"b", ""}};
+  std::stringstream ss;
+  feasst_serialize(args, ss);
+  argtype args2;
+  feasst_deserialize(&args2, ss);
+  EXPECT_EQ(args, args2);
+  feasst_serialize(std::string(), ss);
+  std::string str = "previous";
+  feasst_deserialize(&str, ss);
+  EXPECT_TRUE(str.empty());
 }
 
 TEST(Serialize, arglist) {

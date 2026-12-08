@@ -9,7 +9,7 @@
 namespace feasst {
 
 /**
-  \f$ f(x) = \sum_{i=0}^n A_n(x - x_0)^i \f$
+  \f$ f(x) = \sum_{i=0}^n A_i(x - x_0)^i \f$
   where A_0 = f(x_0).
  */
 class FormulaPolynomial : public Formula {

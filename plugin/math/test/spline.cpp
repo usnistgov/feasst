@@ -60,4 +60,26 @@ TEST(LinearSpline1D, gaussian) {
   }
 }
 
+// A bilinear function is exactly interpolated, including on the edges.
+TEST(LinearSpline2D, edges) {
+  auto func = [](const double x, const double y) { return 1 + 2*x - 3*y + 4*x*y; };
+  const int numx = 4, numy = 6;
+  vec2 values(numx, std::vector<double>(numy));
+  for (int ix = 0; ix < numx; ++ix) {
+    for (int iy = 0; iy < numy; ++iy) {
+      values[ix][iy] = func(ix/(numx - 1.), iy/(numy - 1.));
+    }
+  }
+  LinearSpline2D spline = test_serialize(LinearSpline2D(values));
+  for (const double x : {0., 0.3, 1./3., 0.99, 1.}) {
+    for (const double y : {0., 0.2, 0.55, 0.99, 1.}) {
+      EXPECT_NEAR(func(x, y), spline.interpolate(x, y), 1e-14);
+    }
+  }
+  TRY(
+    LinearSpline2D({{1., 2.}});
+    CATCH_PHRASE("at least two values");
+  );
+}
+
 }  // namespace feasst

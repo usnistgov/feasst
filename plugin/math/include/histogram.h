@@ -25,8 +25,9 @@ class Histogram {
   //@{
   /** @name Arguments
     - width: constant bin width (optional)
-    - max: maximum value (required)
-    - min: minimum value (default: 0)
+    - max: the center of the last bin. Required if width is given, and
+      otherwise not used. (max - min) must be a multiple of width.
+    - min: the center of the first bin. Only used with width (default: 0).
    */
   explicit Histogram(argtype args = argtype());
   explicit Histogram(argtype * args);
@@ -53,7 +54,8 @@ class Histogram {
   /// This makes the histogram expandable.
   void set_width_center(const double width, const double center);
 
-  /// Same as above, but initializes histogram from min to max values.
+  /// Same as above, but initializes histogram with the centers of the
+  /// first and last bins given by min and max, respectively.
   void set_width_min_max(const double width, const double min,
     const double max);
 
@@ -70,10 +72,10 @@ class Histogram {
   /// The edges or boundaries of the contiguous set of bins.
   const std::deque<double>& edges() const { return edges_; }
 
-  /// Return the maximum edge.
+  /// Return the maximum edge (not the max argument, which is a bin center).
   double max() const { return edges_.back(); }
 
-  /// Return the minimum edge.
+  /// Return the minimum edge (not the min argument, which is a bin center).
   double min() const { return edges_.front(); }
 
   /// Return the number of bins.

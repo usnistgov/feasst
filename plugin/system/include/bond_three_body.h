@@ -83,8 +83,8 @@ class BondThreeBody {
   std::string class_name() const { return class_name_; }
   virtual void serialize(std::ostream& ostr) const;
   virtual std::shared_ptr<BondThreeBody> create(std::istream& istr) const;
-  std::map<std::string, std::shared_ptr<BondThreeBody> >& deserialize_map();
-  std::shared_ptr<BondThreeBody> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<BondThreeBody> >& deserialize_map();
+  static std::shared_ptr<BondThreeBody> deserialize(std::istream& istr);
   virtual ~BondThreeBody() {}
 
  protected:

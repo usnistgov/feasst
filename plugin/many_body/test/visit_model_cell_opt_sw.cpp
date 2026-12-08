@@ -33,7 +33,7 @@ Configuration mw_config(const bool tilted) {
     args.insert({"yz", "0.8"});
   }
   Configuration config(args);
-  RandomMT19937 random({{"seed", "123"}});
+  RandomMT19937 random(argtype({{"seed", "123"}}));
   for (int part = 0; part < config.num_particles(); ++part) {
     Select select;
     select.add_particle(config.particle(part), part);
@@ -127,7 +127,7 @@ void compare_central_sums(const bool tilted, argtype sw_args) {
   opt.check(config);
   expect_same_energies(&config, model.get(), &ref, &opt);
 
-  RandomMT19937 random({{"seed", "789"}});
+  RandomMT19937 random(argtype({{"seed", "789"}}));
   for (int trial = 0; trial < 60; ++trial) {
     const int part = random.uniform(0, config.num_particles() - 1);
     Select select;
@@ -274,7 +274,7 @@ void compare_sw_changes(const bool tilted, argtype sw_args,
 
   // Move a particle near another without finalize (sometimes with), and
   // compute both and a third.
-  RandomMT19937 random({{"seed", "246"}});
+  RandomMT19937 random(argtype({{"seed", "246"}}));
   for (int move = 0; move < 40; ++move) {
     const int part_a = random.uniform(0, 149);
     const int part_b = random.uniform(0, 149);

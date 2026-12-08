@@ -104,10 +104,10 @@ FAIL() << "Did not find expected failure."; \
 # define FEASST_MACRO_OUTPUT(message, name, level) \
 { \
   if (feasst::VERBOSE_LEVEL >= level) { \
-    std::stringstream ss; \
-    ss << " [" << feasst::feasst_dir_trim_(__FILE__) << ":" << __LINE__ \
+    std::stringstream macro_ss_; \
+    macro_ss_ << " [" << feasst::feasst_dir_trim_(__FILE__) << ":" << __LINE__ \
               << "] " << message; \
-    feasst_macro_output(name, ss.str()); \
+    feasst_macro_output(name, macro_ss_.str()); \
   } \
 }
 

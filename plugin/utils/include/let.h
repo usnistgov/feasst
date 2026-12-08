@@ -19,6 +19,7 @@ class Let {
       The variable name must be enclosed in square brackets, [].
       The value of the variable is then given after the equal sign and can
       contain any number of possible delimitors.
+      A variable cannot be defined again with a different value.
    */
   explicit Let(argtype args = argtype()) {}
   //@}

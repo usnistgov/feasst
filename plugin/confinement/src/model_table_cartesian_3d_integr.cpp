@@ -133,18 +133,7 @@ ModelTableCart3DIntegr::ModelTableCart3DIntegr(std::istream& istr)
   : ModelOneBody(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version >= 6937 && version <= 6938, "unrecognized verison: " << version);
-  int dim1;
-  istr >> dim1;
-  tables_.resize(dim1);
-  for (int index = 0; index < dim1; ++index) {
-    // HWH for unk..
-    //feasst_deserialize(table_, istr);
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      tables_[index] = std::make_shared<Table3D>(istr);
-    }
-  }
+  feasst_deserialize(&tables_, istr);
   feasst_deserialize(&site_types_, istr);
   if (version >= 6938) {
     feasst_deserialize(&scale_, istr);

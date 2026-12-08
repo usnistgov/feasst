@@ -74,18 +74,7 @@ void CollectionMatrixSplice::serialize(std::ostream& ostr) const {
 CollectionMatrixSplice::CollectionMatrixSplice(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version == 2974, "version: " << version);
-  // HWH for unknown reasons, this does not work
-  //feasst_deserialize(&clones_, istr);
-  int dim1;
-  istr >> dim1;
-  clones_.resize(dim1);
-  for (int index = 0; index < dim1; ++index) {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      clones_[index] = std::make_shared<MonteCarlo>(istr);
-    }
-  }
+  feasst_deserialize(&clones_, istr);
   feasst_deserialize(&min_window_size_, istr);
   feasst_deserialize(&hours_per_, istr);
   feasst_deserialize(&ln_prob_file_, istr);
@@ -93,14 +82,7 @@ CollectionMatrixSplice::CollectionMatrixSplice(std::istream& istr) {
   feasst_deserialize(&num_adjust_per_write_, istr);
   feasst_deserialize(&num_adjust_since_write_, istr);
   feasst_deserialize(&bounds_file_, istr);
-  // HWH for unknown reasons, this function template does not work.
-  //feasst_deserialize(checkpoint_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      checkpoint_ = std::make_shared<Checkpoint>(istr);
-    }
-  }
+  feasst_deserialize(&checkpoint_, istr);
   feasst_deserialize_endcap("CollectionMatrixSplice", istr);
 }
 

@@ -780,6 +780,50 @@ TEST(MonteCarlo, equipartition_tetramer_harmonic_LONG) { test_equipartition("tet
 TEST(MonteCarlo, equipartition_tetramer_branched_LONG) { test_equipartition("tetramer_branched"); }
 TEST(MonteCarlo, equipartition_pentamer_harmonic_LONG) { test_equipartition("pentamer_harmonic"); }
 
+// Dihedral energies of grown sites must match the energies of their positions.
+TEST(MonteCarlo, signed_dihedral) {
+  for (const std::string name : {"harmonic", "periodic", "rigid"}) {
+    MonteCarlo mc;
+    mc.add(MakeConfiguration({
+      {"particle_type", "../plugin/chain/test/data/tetramer_signed_" + name + ".txt"},
+      {"add_num_0_particles", "1"},
+      {"cubic_side_length", "100"}}));
+    mc.add(MakePotential(MakeIdealGas()));
+    mc.set(MakeThermoParams({{"beta", "1"}}));
+    mc.set(MakeMetropolis());
+    // grow from both ends
+    mc.add(MakeTrialGrow({{{"particle_type", "0"}, {"dihedral", "1"},
+      {"mobile_site", "3"}, {"anchor_site", "2"}, {"anchor_site2", "1"}, {"anchor_site3", "0"}}}));
+    mc.add(MakeTrialGrow({{{"particle_type", "0"}, {"dihedral", "1"},
+      {"mobile_site", "0"}, {"anchor_site", "1"}, {"anchor_site2", "2"}, {"anchor_site3", "3"}}}));
+    mc.add(MakeCheckEnergy({{"trials_per_update", "1"}, {"decimal_places", "6"}}));
+    Accumulator sine;
+    for (int i = 0; i < 1e4; ++i) {
+      mc.attempt(1);
+      const Particle& part = mc.configuration().particle(0);
+      const double phi = part.site(0).position().torsion_angle_radians(
+        part.site(1).position(), part.site(2).position(), part.site(3).position());
+      sine.accumulate(std::sin(phi));
+    }
+    if (name == "harmonic") {
+      // <sin(phi)> = sin(phi0)*exp(-variance/2), where variance = 1/(2*k)
+      EXPECT_NEAR(std::sin(-PI/3.)*std::exp(-1./40.), sine.average(), 0.02);
+    } else if (name == "periodic") {
+      double numerator = 0., denominator = 0.;
+      for (int i = 0; i < 1e4; ++i) {
+        const double phi = 2.*PI*i/1e4;
+        const double boltzmann = std::exp(
+          std::cos(phi - 50.*PI/180.) - 0.7*std::cos(3.*phi));
+        numerator += std::sin(phi)*boltzmann;
+        denominator += boltzmann;
+      }
+      EXPECT_NEAR(numerator/denominator, sine.average(), 0.04);
+    } else {
+      EXPECT_NEAR(-1., sine.average(), 1e-8);
+    }
+  }
+}
+
 TEST(MonteCarlo, single_butane) {
   MonteCarlo mc;
   //mc.set(MakeRandomMT19937({{"seed", "123"}}));
@@ -819,7 +863,15 @@ TEST(MonteCarlo, single_butane) {
 //  INFO(bonds->dihedral_hist(0).str());
 //  std::ofstream ss("tmp/butane_dihedral.txt");
 //  ss << bonds->dihedral_hist(0).str();
-  EXPECT_NEAR(bonds->dihedral_hist(0).histogram()[19], 700, 70);
+  // trans is split between the bins next to -PI and PI
+  const Histogram& hist = bonds->dihedral_hist(0);
+  double num_trans = 0;
+  for (int bin = 0; bin < hist.size(); ++bin) {
+    if (std::abs(hist.center_of_bin(bin)) > PI*(1. - 1./bins)) {
+      num_trans += hist.histogram()[bin];
+    }
+  }
+  EXPECT_NEAR(num_trans, 700, 70);
 }
 
 TEST(MonteCarlo, ethane) {

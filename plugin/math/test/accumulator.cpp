@@ -2,6 +2,7 @@
 #include "math/include/formula.h"
 #include "math/include/accumulator.h"
 #include "math/include/constants.h"
+#include "math/include/random_mt19937.h"
 
 namespace feasst {
 
@@ -100,6 +101,87 @@ TEST(Accumulator, serialize_with_inf) {
   acc.accumulate(std::numeric_limits<long double>::max());
   acc.accumulate(std::numeric_limits<long double>::max());
 //  Accumulator acc2 = test_serialize(acc);
+}
+
+TEST(Accumulator, block_average_of_constant) {
+  Accumulator acc;
+  // enough values to make new, larger block sizes.
+  for (int i = 0; i < 6400; ++i) acc.accumulate(-1000.);
+  EXPECT_GT(acc.block_size().back(), 32);
+  for (const std::vector<double>& blocks : acc.blocks()) {
+    for (const double block : blocks) {
+      EXPECT_NEAR(block, -1000., 1e-10);
+    }
+  }
+  EXPECT_NEAR(acc.block_stdev(), 0., 1e-10);
+}
+
+// The blocks do not depend on the number of moments.
+TEST(Accumulator, blocks_with_one_moment) {
+  Accumulator one(argtype({{"num_moments", "1"}})), five;
+  for (int i = 0; i < 1000; ++i) {
+    one.accumulate(i);
+    five.accumulate(i);
+  }
+  EXPECT_EQ(1000, one.num_values());
+  EXPECT_EQ(five.block_size(), one.block_size());
+  EXPECT_EQ(five.blocks(), one.blocks());
+}
+
+TEST(Accumulator, serialize_last_value) {
+  Accumulator acc(argtype({{"max_block_operations", "0"}, {"num_moments", "2"}}));
+  acc.accumulate(3.);
+  acc.accumulate(5.);
+  EXPECT_EQ(5., test_serialize(acc).last_value());
+
+  // checkpoints before the last value was serialized.
+  std::stringstream ss("8773 5 3 2 2 8 0 0 0 0 0 7 ");
+  Accumulator old(ss);
+  EXPECT_EQ(4., old.average());
+  EXPECT_TRUE(std::isnan(old.last_value()));
+  int next;
+  ss >> next;
+  EXPECT_EQ(7, next);
+}
+
+// Valgrind emulates long double with only double precision, which is insufficient.
+TEST(Accumulator, stdev_with_large_average_NOVALGRIND) {
+  for (const double av : {0., 1e6, 1e8}) {
+    Accumulator acc;
+    for (int i = 0; i < 1000; ++i) acc.accumulate(av + (i % 2 == 0 ? 1. : -1.));
+    EXPECT_NEAR(acc.stdev(), std::sqrt(1000./999.), 0.01);
+  }
+}
+
+// Compare many independent, identical distributions of uncorrelated values.
+TEST(Accumulator, block_statistics) {
+  RandomMT19937 random(argtype({{"seed", "1234"}}));
+  const int num_samples = 500, num_values = 500;
+  Accumulator block_stdev, std_of_std;
+  int num_different = 0;
+  std::shared_ptr<Accumulator> previous;
+  for (int sample = 0; sample < num_samples; ++sample) {
+    // use enough operations that the block size of the first is always one.
+    auto acc = MakeAccumulator({{"max_block_operations", "10"}});
+    for (int i = 0; i < num_values; ++i) acc->accumulate(random.standard_normal());
+    block_stdev.accumulate(acc->block_stdev(0));
+    std_of_std.accumulate(acc->block_std_of_std(0));
+    if (previous && !acc->is_equivalent(*previous, 2)) ++num_different;
+    previous = acc;
+  }
+  EXPECT_NEAR(std_of_std.average()/block_stdev.stdev(), 1., 0.2);
+  // approximately 5% are expected to differ by more than two stdev.
+  EXPECT_NEAR(num_different/static_cast<double>(num_samples), 0.05, 0.04);
+}
+
+TEST(Accumulator, reset_partial_blocks) {
+  Accumulator acc;
+  acc.accumulate(100.);
+  acc.reset();
+  acc.accumulate(0.);
+  acc.accumulate(0.);
+  EXPECT_EQ(acc.blocks()[1].size(), 1);
+  EXPECT_EQ(acc.blocks()[1][0], 0.);
 }
 
 }  // namespace feasst

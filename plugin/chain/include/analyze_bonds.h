@@ -12,7 +12,13 @@
 namespace feasst {
 
 /**
-  Compute the distribution and moments of each type of bond and angle.
+  Compute the distribution and moments of each type of bond, angle and dihedral.
+
+  Dihedrals are signed and in the range \f$(-\pi, \pi]\f$ (see
+  Position::torsion_angle_radians).
+  Because \f$-\pi\f$ and \f$\pi\f$ are the same dihedral, the average and other
+  moments are not meaningful if the distribution includes trans.
+  Use the histogram instead.
  */
 class AnalyzeBonds : public Analyze {
  public:
@@ -45,7 +51,8 @@ class AnalyzeBonds : public Analyze {
   /// Return the average angle in radians.
   const Accumulator& angle(const int type) const { return angle_[type]; }
 
-  /// Return the average dihedral in radians.
+  /// Return the average signed dihedral in radians.
+  /// This is not meaningful if the distribution includes trans (see above).
   const Accumulator& dihedral(const int type) const { return dihedral_[type]; }
 
   /// Return the histogram of bond length.
@@ -55,7 +62,7 @@ class AnalyzeBonds : public Analyze {
   const Histogram& angle_hist(const int type) const {
     return angle_hist_[type]; }
 
-  /// Return the histogram of dihedral in radians.
+  /// Return the histogram of signed dihedral in radians.
   const Histogram& dihedral_hist(const int type) const {
     return dihedral_hist_[type]; }
 

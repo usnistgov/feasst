@@ -78,10 +78,13 @@ class Accumulator {
     /// Use the given operation.
     /// If -1, have the maximum stdev over all blocks.
     const int num_op = -1,
-    /// If num_op == -1, minimum number of blocks to consider stdev.
+    /// If num_op == -1, only consider operations with more than this many blocks.
     const int min_blocks = 10) const;
 
   /// Return standard deviation of the standard deviation of the block average.
+  /// For n blocks, this is block_stdev/sqrt(2(n-1)), as described in
+  /// Flyvbjerg, http://dx.doi.org/10.1063/1.457480
+  /// Return 0 if there are less than three blocks.
   double block_std_of_std(const int num_op = 0) const;
 
   /// Return the block averages
@@ -174,7 +177,7 @@ class Accumulator {
   //@}
  private:
   double max_, min_;
-  double last_value_;
+  double last_value_ = 0.;
   std::vector<long double> val_moment_;
   std::string block_file_;
 

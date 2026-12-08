@@ -101,8 +101,8 @@ class ModelParam {
   virtual void serialize(std::ostream& ostr) const;
   virtual std::shared_ptr<ModelParam> create(std::istream& istr) const;
   virtual std::shared_ptr<ModelParam> create(argtype * args) const;
-  std::map<std::string, std::shared_ptr<ModelParam> >& deserialize_map();
-  std::shared_ptr<ModelParam> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<ModelParam> >& deserialize_map();
+  static std::shared_ptr<ModelParam> deserialize(std::istream& istr);
   std::shared_ptr<ModelParam> factory(const std::string name, argtype * args);
   explicit ModelParam(std::istream& istr);
   virtual ~ModelParam() {}

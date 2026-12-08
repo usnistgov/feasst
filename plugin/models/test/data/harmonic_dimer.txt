@@ -1,0 +1,18 @@
+# FEASST particle file (https://doi.org/10.18434/M3S095)
+
+Site Types
+
+A sigma=1 epsilon=1 cutoff=1
+
+Bond Types
+
+B BondHarmonic equilibrium_length=1 k_energy_per_length_sq=5
+
+Sites
+
+A0 A 0 0 0
+A1 A 1.2 0 0
+
+Bonds
+
+B0 B A0 A1

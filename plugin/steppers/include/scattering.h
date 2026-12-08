@@ -16,9 +16,9 @@ namespace feasst {
 
   where \f$r\f$ is the position of site \f$i\f$, \f$q\f$ is the frequency and
   \f$f_i\f$ are the scattering lengths, assumed to be
-  spherical with a radius, \f$R_i = \sigma_i\f$.
+  spherical with a radius, \f$R_i = \sigma_i/2\f$.
 
-  \f$f(qR) = 3 V(R) \frac{\sin(qR)-qR\cos(qr)}{q^3R^3}\f$,
+  \f$f(qR) = 3 V(R) \frac{\sin(qR)-qR\cos(qR)}{q^3R^3}\f$,
 
   \f$V(R)=\frac{4}{3}\pi R^3\f$.
 

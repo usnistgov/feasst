@@ -43,11 +43,14 @@ void GoldenSearch::bracket(double * a, double * b, Formula * formula) {
   double d = *a + (*b - *a)*invphi;
   while (std::abs(c - d) > tol) {
     DEBUG("a: " << *a << " b: " << *b << " c: " << c << " d: " << d);
+    const double previous_a = *a, previous_b = *b;
     if (formula->evaluate(c) < formula->evaluate(d)) {
       *b = d;
     } else {
       *a = c;
     }
+    // stop if the tolerance is smaller than double precision.
+    if (*a == previous_a && *b == previous_b) return;
     c = *b - (*b - *a)*invphi;
     d = *a + (*b - *a)*invphi;
   }

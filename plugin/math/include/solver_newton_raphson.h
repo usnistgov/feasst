@@ -13,8 +13,12 @@ namespace feasst {
 typedef std::map<std::string, std::string> argtype;
 
 /**
-  Find roots for the continuous function f(x) within the interval [a, b]
-  assuming that f(a)*f(b)<0,
+  Find a root of the differentiable function f(x) by beginning with
+  Solver::guess and repeating \f$x \rightarrow x - f(x)/f'(x)\f$ until
+  \f$|f(x)/f'(x)|\f$ is less than Solver::tolerance.
+  This requires Formula::derivative.
+  There is no bound on x, so convergence depends on the guess.
+  If not converged (e.g., x is not finite, or too many iterations), then error.
  */
 class SolverNewtonRaphson : public Solver {
  public:

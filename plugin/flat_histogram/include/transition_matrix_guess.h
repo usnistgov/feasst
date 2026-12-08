@@ -23,6 +23,7 @@ class TransitionMatrixGuess : public Bias {
     - TransitionMatrix arguments.
     - min_collect_sweeps: Begin using the TransitionMatrix bias when this many
       sweeps has been reached (default: 10).
+      Until then, use the guess.
     - ln_prob_file: name of file containing one number for each line
       corresponding to the LnProbability of each Macrostate.
    */

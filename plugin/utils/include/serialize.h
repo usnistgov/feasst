@@ -23,10 +23,10 @@ typedef std::map<std::string, std::string> argtype;
   Each serialization function has an accompying deserialization function which
   performs the inverse operation.
 
-  Note that some deserialization functions of derived objects do not work as
-  the commented templates.
-  But when the source code is copied to the specific object's deserialization
-  function, then it does work, for unknown reasons.
+  Deserialization functions take a pointer to the object, including when the
+  object is itself a shared pointer.
+  For example, feasst_deserialize(&shared_ptr, istr).
+  The exception is a single unique pointer, which is given by reference.
 
   For this function, serialize a boolean value.
  */
@@ -49,6 +49,9 @@ void feasst_serialize(const float val, std::ostream& ostr);
 
 /// Deserialize double. Handle inf.
 void feasst_deserialize(double * val, std::istream& istr);
+
+/// Deserialize float. Handle inf and nan.
+void feasst_deserialize(float * val, std::istream& istr);
 
 /// Serialize long double.
 void feasst_serialize(const long double& val, std::ostream& ostr);
@@ -174,6 +177,9 @@ void feasst_deserialize(std::deque<T> * deque, std::istream& istr) {
   }
 }
 
+/// Deserialize 1D deque of doubles. Handle inf and nan.
+void feasst_deserialize(std::deque<double> * deque, std::istream& istr);
+
 /// Deserialize the boolean 1D vector.
 inline void feasst_deserialize(std::vector<bool> * vector, std::istream& istr) {
   int num;
@@ -270,18 +276,18 @@ inline void feasst_serialize_sp(const std::shared_ptr<double> ptr,
   }
 }
 
-// HWH for unknown reasons, this function template does not work.
-// /// Deserialize double stored as shared pointer
-// inline void feasst_deserialize(std::shared_ptr<double> ptr,
-//     std::istream& istr) {
-//   int existing;
-//   istr >> existing;
-//   if (existing != 0) {
-//     double value;
-//     istr >> value;
-//     ptr = std::make_shared<double>(value);
-//   }
-// }
+/// Deserialize double or int stored as shared pointer.
+template <typename T>
+void feasst_deserialize_sp(std::shared_ptr<T> * ptr, std::istream& istr) {
+  int existing;
+  istr >> existing;
+  ptr->reset();
+  if (existing != 0) {
+    T value;
+    feasst_deserialize(&value, istr);
+    *ptr = std::make_shared<T>(value);
+  }
+}
 
 /// Serialize int stored as shared pointer
 inline void feasst_serialize_sp(const std::shared_ptr<int> ptr,
@@ -294,19 +300,6 @@ inline void feasst_serialize_sp(const std::shared_ptr<int> ptr,
   }
 }
 
-// HWH for unknown reasons, this function template does not work.
-// /// Deserialize int stored as shared pointer
-// inline void feasst_deserialize(std::shared_ptr<int> ptr,
-//     std::istream& istr) {
-//   int existing;
-//   istr >> existing;
-//   if (existing != 0) {
-//     int value;
-//     istr >> value;
-//     ptr = std::make_shared<int>(value);
-//   }
-// }
-
 /// Serialize feasst object stored as shared pointer
 template <typename T>
 void feasst_serialize(const std::shared_ptr<T> ptr, std::ostream& ostr) {
@@ -318,16 +311,18 @@ void feasst_serialize(const std::shared_ptr<T> ptr, std::ostream& ostr) {
   }
 }
 
-// HWH for unknown reasons, this function template does not work.
-// /// Deserialize feasst object stored as shared pointer
-// template <typename T>
-// void feasst_deserialize(std::shared_ptr<T> ptr, std::istream& istr) {
-//   int existing;
-//   istr >> existing;
-//   if (existing != 0) {
-//     ptr = std::make_shared<T>(istr);
-//   }
-// }
+/// Deserialize feasst object stored as shared pointer.
+/// If the object may be a derived class, use feasst_deserialize_fstdr instead.
+/// This is also used by the vector template above.
+template <typename T>
+void feasst_deserialize(std::shared_ptr<T> * ptr, std::istream& istr) {
+  int existing;
+  istr >> existing;
+  ptr->reset();
+  if (existing != 0) {
+    *ptr = std::make_shared<T>(istr);
+  }
+}
 
 /// Serialize feasst object stored as unique pointer
 template <typename T>
@@ -378,16 +373,17 @@ void feasst_serialize_fstdr(std::shared_ptr<T> ptr, std::ostream& ostr) {
   feasst_serialize(ptr, ostr);
 }
 
-// HWH for unknown reasons, this function template does not work.
-// /// Deserialize feasst derived object stored as shared pointer
-// template <typename T>
-// void feasst_deserialize_fstdr(std::shared_ptr<T> ptr, std::istream& istr) {
-//   int existing;
-//   istr >> existing;
-//   if (existing != 0) {
-//     ptr = ptr->deserialize(istr);
-//   }
-// }
+/// Deserialize feasst derived object stored as shared pointer.
+/// The base class, T, must have a static deserialize function.
+template <typename T>
+void feasst_deserialize_fstdr(std::shared_ptr<T> * ptr, std::istream& istr) {
+  int existing;
+  istr >> existing;
+  ptr->reset();
+  if (existing != 0) {
+    *ptr = T::deserialize(istr);
+  }
+}
 
 /// Serialize vector of shared pointers of feasst objects
 template <typename T>
@@ -399,19 +395,6 @@ void feasst_serialize(const std::vector<std::shared_ptr<T> >& vector,
   }
 }
 
-//  HWH for unknown reasons, this function template does not work.
-/// Deserialize vector of shared pointers of feasst objects
-// template <typename T>
-// void feasst_deserialize(std::vector<std::shared_ptr<T> > * vector,
-//     std::istream& istr) {
-//   int dim1;
-//   istr >> dim1;
-//   vector->resize(dim1);
-//   for (int index = 0; index < dim1; ++index) {
-//     feasst_deserialize((*vector)[index], istr);
-//   }
-// }
-
 /// Serialize vector of shared pointers of feasst derived objects
 template <typename T>
 void feasst_serialize_fstdr(const std::vector<std::shared_ptr<T> >& vector,
@@ -422,18 +405,17 @@ void feasst_serialize_fstdr(const std::vector<std::shared_ptr<T> >& vector,
   }
 }
 
-//  HWH for unknown reasons, this function template does not work.
-// /// Deserialize vector of shared pointers of feasst derived objects
-// template <typename T>
-// void feasst_deserialize_fstdr(std::vector<std::shared_ptr<T> > * vector,
-//     std::istream& istr) {
-//   int dim1;
-//   istr >> dim1;
-//   vector->resize(dim1);
-//   for (int index = 0; index < dim1; ++index) {
-//     feasst_deserialize_fstdr((*vector)[index], istr);
-//   }
-// }
+/// Deserialize vector of shared pointers of feasst derived objects
+template <typename T>
+void feasst_deserialize_fstdr(std::vector<std::shared_ptr<T> > * vector,
+    std::istream& istr) {
+  int dim1;
+  istr >> dim1;
+  vector->resize(dim1);
+  for (int index = 0; index < dim1; ++index) {
+    feasst_deserialize_fstdr(&(*vector)[index], istr);
+  }
+}
 
 /// Serialize a map of shared pointers of feasst objects
 template <typename T>
@@ -456,12 +438,7 @@ void feasst_deserialize(std::map<std::string, std::shared_ptr<T> > * map,
     std::string name;
     feasst_deserialize(&name, istr);
     std::shared_ptr<T> obj;
-    //feasst_deserialize_sp(obj, istr);
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      obj = std::make_shared<T>(istr);
-    }
+    feasst_deserialize(&obj, istr);
     map->insert({name, obj});
   }
 }

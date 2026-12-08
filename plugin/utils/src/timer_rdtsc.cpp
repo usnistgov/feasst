@@ -45,6 +45,8 @@ void TimerRDTSC::add() {
 void TimerRDTSC::erase(const int index) {
   if (index == previous_index_) {
     start(-1);
+  } else if (index < previous_index_) {
+    --previous_index_;
   }
   ticks_.erase(ticks_.begin() + index);
 }

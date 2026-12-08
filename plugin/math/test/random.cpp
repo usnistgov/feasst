@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <vector>
 #include <fstream>
@@ -155,6 +156,73 @@ TEST(RandomModulo, serialize) {
   );
 }
 
+// Generators that are seeded within the same second are different.
+TEST(Random, seed_by_time) {
+  for (std::shared_ptr<Random> random : gens) {
+    std::vector<double> first;
+    for (int i = 0; i < 10; ++i) {
+      random->seed_by_time();
+      first.push_back(random->uniform());
+    }
+    std::sort(first.begin(), first.end());
+    EXPECT_FALSE(has_duplicate(first));
+  }
+}
+
+TEST(RandomModulo, invalid_seed) {
+  for (const std::string seed : {"0", "-1", "2147483647"}) {
+    TRY(
+      MakeRandomModulo({{"seed", seed}});
+      CATCH_PHRASE("RandomModulo requires 0 < seed");
+    );
+  }
+}
+
+TEST(RandomMT19937, standard_normal_state) {
+  // an unseeded generator is seeded by time, rather than a fixed default.
+  RandomMT19937 unseeded;
+  std::normal_distribution<double> normal(0., 1.);
+  std::mt19937 fixed;
+  EXPECT_NE(normal(fixed), unseeded.standard_normal());
+
+  // normal numbers are generated in pairs. Serialize between a pair.
+  RandomMT19937 random(argtype({{"seed", "123"}}));
+  const double first = random.standard_normal();
+  RandomMT19937 random2 = test_serialize(random);
+  for (int i = 0; i < 5; ++i) {
+    EXPECT_EQ(random.standard_normal(), random2.standard_normal());
+  }
+  EXPECT_EQ(random.uniform(), random2.uniform());
+
+  // Seed between a pair.
+  random.seed(123);
+  EXPECT_EQ(first, random.standard_normal());
+  random.seed(123);
+  EXPECT_EQ(first, random.standard_normal());
+}
+
+// Checkpoints from before the normal distribution was serialized.
+TEST(RandomMT19937, deserialize_version_101) {
+  RandomMT19937 random(argtype({{"seed", "123"}}));
+  std::stringstream ss;
+  random.serialize(ss);
+  std::string old = ss.str();
+  ASSERT_TRUE(replace(" 102 ", " 101 ", &old));
+  // remove the normal distribution, which follows 624 words and a position.
+  std::stringstream in(old), out;
+  std::string word;
+  while (in >> word && word != "101") out << word << " ";
+  out << "101 ";
+  for (int i = 0; i < 625; ++i) {
+    in >> word;
+    out << word << " ";
+  }
+  out << "EndRandomMT19937 ";
+  RandomMT19937 random2(out);
+  EXPECT_EQ(random.uniform(), random2.uniform());
+  EXPECT_EQ(random.standard_normal(), random2.standard_normal());
+}
+
 TEST(RandomMT19937, serialize) {
   RandomMT19937 random;
   random.seed_by_time();
@@ -200,6 +268,19 @@ TEST(Random, rotation_tunable) {
     CATCH_PHRASE("must be -1 or > 0");
   );
   RotationMatrix rotmat = ran->rotation(3, 0);
+}
+
+// The size of the given temporary position does not change the rotation.
+TEST(Random, rotation_with_any_size) {
+  RotationMatrix expected;
+  for (const int size : {4, 3, 2, 0}) {
+    RandomMT19937 random(argtype({{"seed", "123"}}));
+    Position quaternion(size);
+    RotationMatrix rotation;
+    random.rotation(3, &quaternion, &rotation);
+    if (size == 4) expected = rotation;
+    EXPECT_TRUE(expected.is_equal(rotation));
+  }
 }
 
 TEST(Random, rotation) {

@@ -73,8 +73,8 @@ class PhysicalConstants {
   virtual void serialize(std::ostream& ostr) const = 0;
   virtual std::shared_ptr<PhysicalConstants> create(
     std::istream& istr) const = 0;
-  std::map<std::string, std::shared_ptr<PhysicalConstants> >& deserialize_map();
-  std::shared_ptr<PhysicalConstants> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<PhysicalConstants> >& deserialize_map();
+  static std::shared_ptr<PhysicalConstants> deserialize(std::istream& istr);
   explicit PhysicalConstants(std::istream& istr) {
     istr >> class_name_; }
   virtual ~PhysicalConstants() {}

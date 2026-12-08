@@ -106,10 +106,24 @@ double Matrix::determinant() const {
     << matrix_[0].size());
 }
 
+// The inverse is the adjugate (transposed cofactors) divided by the determinant.
+// See https://en.wikipedia.org/wiki/Adjugate_matrix
 void Matrix::invert() {
   const double det = determinant();
   ASSERT(std::abs(det) > NEAR_ZERO, "not invertible");
-  transpose();
+  const std::vector<std::vector<double> > m = matrix_;
+  if (num_rows() == 2) {
+    matrix_ = {{m[1][1], -m[0][1]}, {-m[1][0], m[0][0]}};
+  } else {
+    // cyclic indices include the sign of the cofactor.
+    for (int row = 0; row < 3; ++row) {
+      const int r1 = (row + 1) % 3, r2 = (row + 2) % 3;
+      for (int col = 0; col < 3; ++col) {
+        const int c1 = (col + 1) % 3, c2 = (col + 2) % 3;
+        matrix_[col][row] = m[r1][c1]*m[r2][c2] - m[r1][c2]*m[r2][c1];
+      }
+    }
+  }
   multiply(1./det);
 }
 
@@ -315,7 +329,11 @@ void RotationMatrix::vector_onto_vector(const Position& vec1,
   Position tmp_pos(3);
   Matrix tmp_mat;
   vector_onto_vector(vec1, vec2, &tmp_pos, &tmp_mat);
-  check();
+  // Precision is lost as the vectors become antiparallel, so use a larger
+  // tolerance than RotationMatrix::check.
+  ASSERT(std::abs(determinant() - 1.) < 1e-8, "The vectors " << vec1.str() <<
+    " and " << vec2.str() << " are too close to antiparallel. determinant: "
+    << determinant());
 }
 
 }  // namespace feasst

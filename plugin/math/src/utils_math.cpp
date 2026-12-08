@@ -22,9 +22,15 @@ std::vector<double> cumulative_probability(
     prob[index] = accumulator;
   }
   TRACE("prob " << feasst_str(prob));
-  ASSERT(std::abs(prob.back() - 1.) < NEAR_ZERO,
-    "cumulative probability must end in 1. " <<
-    MAX_PRECISION << prob.back());
+  // round off error increases with the number of weights.
+  const double last = prob.back();
+  ASSERT(std::abs(last - 1.) < 1e-10,
+    "cumulative probability must end in 1. " << MAX_PRECISION << last);
+  // End in exactly 1. If the last weights are zero, they share the same value as
+  // the last nonzero weight, and must continue to do so to never be selected.
+  for (double& value : prob) {
+    if (value >= last || value > 1.) value = 1.;
+  }
   return prob;
 }
 
@@ -80,6 +86,23 @@ std::vector<double> range(const double lower, const double upper, const int num)
     xs[i] = xs[i - 1] + dx;
   }
   return xs;
+}
+
+double minimum_cubic(const double a0, const double a1, const double a2,
+    const double a3) {
+  auto poly = [&](const double x) { return a0 + x*(a1 + x*(a2 + x*a3)); };
+  double min = std::min(poly(-1.), poly(1.));
+  auto check = [&](const double x) {
+    if (x > -1. && x < 1.) min = std::min(min, poly(x));
+  };
+  // roots of the derivative, a1 + 2*a2*x + 3*a3*x^2, without cancellation.
+  const double discriminant = a2*a2 - 3.*a1*a3;
+  if (discriminant >= 0.) {
+    const double q = -(a2 + std::copysign(std::sqrt(discriminant), a2));
+    if (a3 != 0.) check(q/(3.*a3));
+    if (q != 0.) check(a1/q);
+  }
+  return min;
 }
 
 }  // namespace feasst

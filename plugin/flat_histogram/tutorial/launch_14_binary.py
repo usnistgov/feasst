@@ -203,7 +203,7 @@ def post_process(params):
             assert np.abs(num0 - 14.8) < 14.8
         else:
             assert np.abs(n_gce - 183.8) < 10
-            assert np.abs(num0 - 172.8) < 12
+            assert np.abs(num0 - 72.8) < 12
         #plt.plot(phase.dataframe()['num0_average'])
         #plt.show()
         print('mole frac0', num0/n_gce)

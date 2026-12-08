@@ -262,6 +262,45 @@ TEST(Arguments, IF) {
   EXPECT_EQ("True", list[0][0].first);
 }
 
+TEST(Arguments, nested_IF) {
+  // each If is either defined (?y) or not (?)
+  for (const std::string outer : {"?y", "?"}) {
+    for (const std::string inner : {"?y", "?"}) {
+      const std::string nested = "If defined=" + inner + "\nC\nElse\nD\nEndIf\n";
+      const std::string in = inner == "?y" ? "C" : "D";
+      std::stringstream ss;
+      ss << "If defined=" << outer << "\nA\nElse\n" << nested << "EndIf";
+      std::vector<arglist> list = parse_mcs(ss);
+      ASSERT_EQ(1, list[0].size());
+      EXPECT_EQ(outer == "?y" ? "A" : in, list[0][0].first);
+      std::stringstream ss2;
+      ss2 << "If defined=" << outer << "\n" << nested << "Else\nB\nEndIf";
+      list = parse_mcs(ss2);
+      ASSERT_EQ(1, list[0].size());
+      EXPECT_EQ(outer == "?y" ? in : "B", list[0][0].first);
+    }
+  }
+  // an inner If without an Else, inside of an Else.
+  std::stringstream ss3;
+  ss3 << "If defined=?\nA\nElse\nIf defined=?y\nB\nEndIf\nEndIf";
+  std::vector<arglist> list = parse_mcs(ss3);
+  ASSERT_EQ(1, list[0].size());
+  EXPECT_EQ("B", list[0][0].first);
+  // a false comparison does not use the condition of the outer If.
+  std::stringstream ss4;
+  ss4 << "If defined=?y\nIf 1=2\nWrong\nEndIf\nEndIf";
+  EXPECT_EQ(0, parse_mcs(ss4)[0].size());
+}
+
+TEST(Arguments, repeated_variable) {
+  std::stringstream ss;
+  ss << "Let [s]=run\nFor [i]=1,2\nA a=[s][i].txt b=[s][i]_[i].csv\nEndFor";
+  std::vector<arglist> list = parse_mcs(ss);
+  ASSERT_EQ(2, list[0].size());
+  EXPECT_EQ("a=run1.txt b=run1_1.csv", str(list[0][0].second));
+  EXPECT_EQ("a=run2.txt b=run2_2.csv", str(list[0][1].second));
+}
+
 TEST(Arguments, Let) {
   std::stringstream ss;
   ss << "Let [hi]=yo\nLet [hi2]=[hi]2\n[hi2]";
@@ -269,11 +308,50 @@ TEST(Arguments, Let) {
   EXPECT_EQ("yo2", list[0][0].first);
 }
 
+TEST(Arguments, For_without_arguments) {
+  TRY(
+    std::stringstream ss("For\nA\nEndFor");
+    parse_mcs(ss);
+    CATCH_PHRASE("For requires one argument");
+  );
+}
+
+TEST(Arguments, repeated_Let) {
+  // an identical Let is allowed, such as with multiple MonteCarlo.
+  std::stringstream ss;
+  ss << "MonteCarlo\nLet [a]=x\nLet [b]=[a] y=2\nA z=[a]\n"
+     << "MonteCarlo\nLet [a]=x\nLet [b]=[a] y=2\nB z=[b]";
+  std::vector<arglist> list = parse_mcs(ss);
+  ASSERT_EQ(3, list.size());
+  ASSERT_EQ(1, list[2].size());
+  EXPECT_EQ("B", list[2][0].first);
+  EXPECT_EQ("y=2 z=x", str(list[2][0].second));
+
+  // variables in the name of another variable
+  std::stringstream ss2;
+  ss2 << "Let [i]=1\nLet [a_[i]]=x\nLet [a_[i]]=x\nA z=[a_1]";
+  list = parse_mcs(ss2);
+  EXPECT_EQ("z=x", str(list[0][0].second));
+
+  TRY(
+    std::stringstream ss3("Let [a]=x\nLet [a]=y");
+    parse_mcs(ss3);
+    CATCH_PHRASE("is already defined with a different value");
+  );
+}
+
 TEST(Arguments, comments) {
   std::stringstream ss;
   ss << "Write #ok this is a comment";
   std::vector<arglist> list = parse_mcs(ss);
   EXPECT_EQ("Write", list[0][0].first);
+
+  std::stringstream ss2;
+  ss2 << "# one # two\n # one # two\nWrite a=b # one # two=2 ## three\nWrite c=d#";
+  list = parse_mcs(ss2);
+  ASSERT_EQ(2, list[0].size());
+  EXPECT_EQ("a=b", str(list[0][0].second));
+  EXPECT_EQ("c=d", str(list[0][1].second));
 }
 
 }  // namespace feasst

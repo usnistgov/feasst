@@ -621,50 +621,13 @@ void Ewald::serialize(std::ostream& ostr) const {
 Ewald::Ewald(std::istream& istr) : VisitModel(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version >= 320 && version <= 321, version);
-//  feasst_deserialize(tolerance_, istr);
-//  feasst_deserialize(alpha_arg_, istr);
-  double value;
-  int existing;
-  istr >> existing;
-  if (existing != 0) {
-    istr >> value;
-    tolerance_ = std::make_shared<double>(value);
-  }
-  istr >> existing;
-  if (existing != 0) {
-    istr >> existing;
-    tolerance_num_sites_ = std::make_shared<int>(existing);
-  }
-  istr >> existing;
-  if (existing != 0) {
-    istr >> value;
-    alpha_arg_ = std::make_shared<double>(value);
-  }
-  //feasst_deserialize(kxmax_arg_, istr);
-  //feasst_deserialize(kymax_arg_, istr);
-  //feasst_deserialize(kzmax_arg_, istr);
-  //feasst_deserialize(kmax_sq_arg_, istr);
-  int int_value;
-  istr >> existing;
-  if (existing != 0) {
-    istr >> int_value;
-    kxmax_arg_ = std::make_shared<int>(int_value);
-  }
-  istr >> existing;
-  if (existing != 0) {
-    istr >> int_value;
-    kymax_arg_ = std::make_shared<int>(int_value);
-  }
-  istr >> existing;
-  if (existing != 0) {
-    istr >> int_value;
-    kzmax_arg_ = std::make_shared<int>(int_value);
-  }
-  istr >> existing;
-  if (existing != 0) {
-    istr >> int_value;
-    kmax_sq_arg_ = std::make_shared<int>(int_value);
-  }
+  feasst_deserialize_sp(&tolerance_, istr);
+  feasst_deserialize_sp(&tolerance_num_sites_, istr);
+  feasst_deserialize_sp(&alpha_arg_, istr);
+  feasst_deserialize_sp(&kxmax_arg_, istr);
+  feasst_deserialize_sp(&kymax_arg_, istr);
+  feasst_deserialize_sp(&kzmax_arg_, istr);
+  feasst_deserialize_sp(&kmax_sq_arg_, istr);
   feasst_deserialize(&kxmax_, istr);
   feasst_deserialize(&kymax_, istr);
   feasst_deserialize(&kzmax_, istr);

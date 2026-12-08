@@ -89,7 +89,10 @@ class Table1D : virtual public Table {
   void set_data(const int dim0, const double value) { data_[dim0] = value; }
 
   /// Set the data.
-  void set_data(const std::vector<double>& data) { data_ = data; }
+  void set_data(const std::vector<double>& data) {
+    data_ = data;
+    calc_d_();
+  }
 
   /// Return the data.
   const std::vector<double>& data() const { return data_; }
@@ -195,7 +198,10 @@ class Table2D : virtual public Table {
     data_[dim0][dim1] = value; }
 
   /// Set the data.
-  void set_data(const fvec2& data) { data_ = data; }
+  void set_data(const fvec2& data) {
+    data_ = data;
+    calc_d_();
+  }
 
   /// Return the data.
   const fvec2& data() const { return data_; }
@@ -296,7 +302,10 @@ class Table3D : virtual public Table {
     const double value) { data_[dim0][dim1][dim2] = value; }
 
   /// Set the data.
-  void set_data(const fvec3& data) { data_ = data; }
+  void set_data(const fvec3& data) {
+    data_ = data;
+    calc_d_();
+  }
 
   /// Return the data.
   const fvec3& data() const { return data_; }
@@ -412,7 +421,10 @@ class Table4D : virtual public Table {
     const double value) { data_[dim0][dim1][dim2][dim3] = value; }
 
   /// Set the data.
-  void set_data(const fvec4& data) { data_ = data; }
+  void set_data(const fvec4& data) {
+    data_ = data;
+    calc_d_();
+  }
 
   /// Return the data.
   const fvec4& data() const { return data_; }
@@ -483,7 +495,7 @@ class Table5D : virtual public Table {
     - num1: number of values in second dimension (default: 1).
     - num2: number of values in third dimension (default: 1).
     - num3: number of values in fourth dimension (default: 1).
-    - num4: number of values in fourth dimension (default: 1).
+    - num4: number of values in fifth dimension (default: 1).
     - default_value: initialize data to this constant (default: 0).
    */
   explicit Table5D(argtype args = argtype());
@@ -533,7 +545,10 @@ class Table5D : virtual public Table {
   const fvec5& data() const { return data_; }
 
   /// Set the data.
-  void set_data(const fvec5& data) { data_ = data; }
+  void set_data(const fvec5& data) {
+    data_ = data;
+    calc_d_();
+  }
 
   /// Add the values of the given table.
   void add(const Table5D& table);
@@ -607,8 +622,8 @@ class Table6D : virtual public Table {
     - num1: number of values in second dimension (default: 1).
     - num2: number of values in third dimension (default: 1).
     - num3: number of values in fourth dimension (default: 1).
-    - num4: number of values in fourth dimension (default: 1).
-    - num5: number of values in fourth dimension (default: 1).
+    - num4: number of values in fifth dimension (default: 1).
+    - num5: number of values in sixth dimension (default: 1).
     - default_value: initialize data to this constant (default: 0).
    */
   explicit Table6D(argtype args = argtype());
@@ -658,7 +673,10 @@ class Table6D : virtual public Table {
     data_[dim0][dim1][dim2][dim3][dim4][dim5] = value; }
 
   /// Set the data.
-  void set_data(const fvec6& data) { data_ = data; }
+  void set_data(const fvec6& data) {
+    data_ = data;
+    calc_d_();
+  }
 
   /// Return the data.
   const fvec6& data() const { return data_; }

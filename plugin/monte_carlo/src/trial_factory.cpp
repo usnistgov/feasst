@@ -212,20 +212,7 @@ TrialFactory::TrialFactory(std::istream& istr) : Trial(istr) {
   // ASSERT(class_name_ == "TrialFactory", "name: " << class_name_);
   const int version = feasst_deserialize_version(istr);
   ASSERT(version >= 189 && version <= 190, "mismatch version: " << version);
-  // HWH for unknown reasons, this function template does not work.
-  // feasst_deserialize(&trials_, istr);
-  { int dim1;
-    istr >> dim1;
-    trials_.resize(dim1);
-    for (int index = 0; index < dim1; ++index) {
-      // feasst_deserialize_fstobj((trials_)[index], istr);
-      int existing;
-      istr >> existing;
-      if (existing != 0) {
-        trials_[index] = trials_[index]->deserialize(istr);
-      }
-    }
-  }
+  feasst_deserialize_fstdr(&trials_, istr);
   if (version <= 189) {
     FATAL("Cannot read version 189.");
     //feasst_deserialize(&cumulative_probability_, istr);

@@ -55,6 +55,7 @@ void PerturbDistance::move(const bool is_position_held,
   int max_attempt = 1e6;
   const double beta = system->thermo_params().beta();
   for (int attempt = 0; attempt < max_attempt; ++attempt) {
+    bond_energy = 0.;  // do not include the energy of rejected attempts
     move_once(is_position_held, system, select, random, &bond_energy);
     Potential * poten = system->get_potential(potential_acceptance_);
     DEBUG("sel " << select->mobile().str());

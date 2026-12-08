@@ -178,8 +178,8 @@ class TrialSelect {
   std::string class_name() const { return class_name_; }
   virtual void serialize(std::ostream& ostr) const;
   virtual std::shared_ptr<TrialSelect> create(std::istream& istr) const;
-  std::map<std::string, std::shared_ptr<TrialSelect> >& deserialize_map();
-  std::shared_ptr<TrialSelect> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<TrialSelect> >& deserialize_map();
+  static std::shared_ptr<TrialSelect> deserialize(std::istream& istr);
   virtual ~TrialSelect() {}
 
   //@}

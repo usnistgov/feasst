@@ -114,24 +114,7 @@ ModelTwoBodyTable::ModelTwoBodyTable(std::istream& istr) : ModelTwoBody(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(5937 == version, version);
   feasst_deserialize(&hard_sphere_threshold_inv_sq_, istr);
-  // HWH for unknown reasons, this function template does not work.
-  //feasst_deserialize(&table_, istr);
-  { int dim1;
-    istr >> dim1;
-    table_.resize(dim1);
-    for (int index1 = 0; index1 < dim1; ++index1) {
-      int dim2;
-      istr >> dim2;
-      table_[index1].resize(dim2);
-      for (int index2 = 0; index2 < dim2; ++index2) {
-        int existing;
-        istr >> existing;
-        if (existing != 0) {
-          table_[index1][index2] = std::make_shared<Table1D>(istr);
-        }
-      }
-    }
-  }
+  feasst_deserialize(&table_, istr);
   feasst_deserialize(cutoff_inv_sq_, istr);
 }
 

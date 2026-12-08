@@ -1,6 +1,7 @@
 #include <cmath>  // pow
 #include "utils/include/serialize_extra.h"
 #include "utils/test/utils.h"
+#include "configuration/include/model_params.h"
 #include "models/include/lennard_jones_cut_shift.h"
 #include "configuration/include/configuration.h"
 
@@ -53,6 +54,19 @@ TEST(LennardJonesCutShift, analytical_lambda) {
   shift->precompute(config.get(), config->get_model_params());
   EXPECT_NEAR(-0.002739720872119390 - -0.001087390195827500, shift->energy(2.5*2.5, 0, 0, config->model_params()), NEAR_ZERO);
   EXPECT_NEAR(NEAR_ZERO, shift->energy(3*3, 0, 0, config->model_params()), NEAR_ZERO);
+}
+
+TEST(LennardJonesCutShift, set_wca_with_delta_sigma) {
+  auto config = MakeConfiguration({{"cubic_side_length", "10"},
+    {"particle_type", "../plugin/models/particle/ljdelta.txt"}});
+  ModelParams params = config->model_params();
+  LennardJonesCutShift wca;
+  wca.set_wca(0, 0, &params);
+  wca.precompute(config.get(), &params);
+  // sigma = delta_sigma = 0.5
+  const double cutoff = params.select("cutoff").mixed_values()[0][0];
+  EXPECT_NEAR(std::pow(2., 1./6.) - 0.5, cutoff, 1e-12);
+  EXPECT_NEAR(0., wca.du_dr(cutoff, 0, 0, params), 1e-12);
 }
 
 }  // namespace feasst

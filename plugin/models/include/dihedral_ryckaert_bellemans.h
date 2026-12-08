@@ -20,6 +20,9 @@ class DihedralRyckaertBellemans : public BondFourBody {
  public:
   DihedralRyckaertBellemans() {}
   double energy(const double radians, const Bond& dihedral) const override;
+  double minimum_energy(const Dihedral& dihedral) const override;
+  bool is_mirror_symmetric(const Dihedral& dihedral) const override {
+    return true; }
   std::shared_ptr<BondFourBody> create(std::istream& istr) const override;
   void serialize(std::ostream& ostr) const override;
   explicit DihedralRyckaertBellemans(std::istream& istr);

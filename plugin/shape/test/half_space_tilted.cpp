@@ -48,4 +48,18 @@ TEST(HalfSpaceTilted, serialize) {
             half_space2.distance_from_origin());
 }
 
+TEST(HalfSpaceTilted, two_points_not_along_origin) {
+  // the plane y=0, although neither point is parallel to the normal.
+  HalfSpaceTilted half(Position({1, 0, 0}), Position({1, 1, 0}));
+  EXPECT_NEAR(half.distance_from_origin(), 0., NEAR_ZERO);
+  EXPECT_TRUE(half.is_inside(Position({0, 0.5, 0})));
+  EXPECT_FALSE(half.is_inside(Position({0, -0.5, 0})));
+
+  // both points are on the same side of the origin, and normal points to it.
+  HalfSpaceTilted half2(Position({0, 0, 3}), Position({0, 0, 1}));
+  EXPECT_NEAR(half2.distance_from_origin(), -3., NEAR_ZERO);
+  EXPECT_TRUE(half2.is_inside(Position({0, 0, 2})));
+  EXPECT_FALSE(half2.is_inside(Position({0, 0, 4})));
+}
+
 }  // namespace feasst

@@ -30,6 +30,7 @@ Solver::Solver(argtype args) {
   if (used("lower", args)) set_lower(dble("lower", &args));
   if (used("upper", args)) set_upper(dble("upper", &args));
   if (used("guess", args)) set_guess(dble("guess", &args));
+  feasst_check_all_used(args);
 }
 
 void Solver::serialize_solver_(std::ostream& ostr) const {

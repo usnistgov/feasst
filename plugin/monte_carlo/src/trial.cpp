@@ -338,30 +338,10 @@ Trial::Trial(std::istream& istr) {
   istr >> class_name_;
   const int version = feasst_deserialize_version(istr);
   ASSERT(version >= 570 && version <= 574, "mismatch version: " << version);
-  // HWH for unknown reasons, this function template does not work.
-  // feasst_deserialize(&stages_, istr);
-  { int dim1;
-    istr >> dim1;
-    stages_.resize(dim1);
-    for (int index = 0; index < dim1; ++index) {
-      // feasst_deserialize_fstobj((stages_)[index], istr);
-      int existing;
-      istr >> existing;
-      if (existing != 0) {
-        stages_[index] = std::make_shared<TrialStage>(istr);
-      }
-    }
-  }
+  feasst_deserialize(&stages_, istr);
 
   refresh_stages_ptr_();
-  // HWH for unknown reasons, this function template does not work.
-  //feasst_deserialize_fstdr(compute_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      compute_ = compute_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&compute_, istr);
   if (version <= 570) {
     FATAL("cannot read version 570.");
     //feasst_deserialize(&weight_, istr);

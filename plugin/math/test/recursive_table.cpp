@@ -41,4 +41,54 @@ TEST(RecursiveTable1D, linear) {
   EXPECT_NEAR(tab->linear_interpolation(0.45), 0.78, 1e-12);
 }
 
+// Return a table with the given value, and two levels of nested tables with
+// multiples of that value.
+template <typename T>
+T nested_table(const int dimension, const double value) {
+  auto args = [dimension](const double val) {
+    argtype args = {{"default_value", str(val)}};
+    if (dimension == 1) {
+      args["num"] = "3";
+    } else {
+      for (int dim = 0; dim < dimension; ++dim) {
+        args["num" + str(dim)] = dim == 0 ? "3" : "2";
+      }
+    }
+    return args;
+  };
+  T table(args(value)), nested(args(2*value)), nested2(args(3*value));
+  const std::vector<int> bins(dimension, 0);
+  nested.insert(bins, nested2);
+  table.insert(bins, nested);
+  return table;
+}
+
+template <typename T>
+void test_combine(const int dimension) {
+  // without nested tables
+  const T base(dimension == 1 ? argtype({{"num", "2"}, {"default_value", "4"}}) :
+                                argtype({{"num0", "2"}, {"default_value", "4"}}));
+  EXPECT_TRUE(base.is_equal(base.combine({&base, &base})));
+
+  // with nested tables
+  const T table = nested_table<T>(dimension, 1.);
+  const T combined = table.combine({&table, &table});
+  EXPECT_TRUE(table.is_equal(combined));
+  EXPECT_NEAR(3., combined.linear_interpolation(std::vector<double>(dimension, 0.1)), 1e-6);
+
+  // all levels of nested tables are added.
+  T added = nested_table<T>(dimension, 0.);
+  EXPECT_FALSE(table.is_equal(added));
+  for (int proc = 0; proc < 2; ++proc) added.add_rparallel(table, proc, 2);
+  EXPECT_TRUE(table.is_equal(added));
+}
+
+TEST(RecursiveTable, combine) {
+  test_combine<RecursiveTable1D>(1);
+  test_combine<RecursiveTable2D>(2);
+  test_combine<RecursiveTable3D>(3);
+  test_combine<RecursiveTable5D>(5);
+  test_combine<RecursiveTable6D>(6);
+}
+
 }  // namespace feasst

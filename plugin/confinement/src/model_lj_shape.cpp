@@ -74,14 +74,7 @@ ModelLJShape::ModelLJShape(std::istream& istr)
   feasst_deserialize(&alpha_, istr);
   feasst_deserialize(&delta_, istr);
   feasst_deserialize(&disable_shift_, istr);
-  // HWH for unknown reasons, this function template does not work
-  // feasst_deserialize_fstdr(shift_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      shift_ = std::make_shared<ModelLJShapeEnergyAtCutoff>(istr);
-    }
-  }
+  feasst_deserialize(&shift_, istr);
   feasst_deserialize(&wall_sigma_, istr);
   feasst_deserialize_fstobj(&mixed_sigma_, istr);
   feasst_deserialize(&wall_epsilon_, istr);

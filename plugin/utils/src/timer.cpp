@@ -34,8 +34,8 @@ void Timer::end() {
 }
 
 clock_t Timer::sum_clocks() const {
-  // HWH debug: does "0" on std::accumulate work OK?
-  return std::accumulate(clocks_.begin(), clocks_.end(), 0);
+  // the type of the initial value is the type of the sum, and int is too small.
+  return std::accumulate(clocks_.begin(), clocks_.end(), clock_t(0));
 }
 
 double Timer::hours(const int index) const {

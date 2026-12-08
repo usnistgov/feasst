@@ -148,8 +148,8 @@ void BondVisitor::compute_three(
             // In 2D, angle i-j-k is not the same as k-j-i.
             // angle i-j-k = 2pi - angle k-j-i
             if (ri->dimension() == 2) {
-              TRACE("site0 of angle " << angle.site(0));
-              if (angle.site(0) != site0_index) {
+              TRACE("site0 of angle " << angle_type.site(0));
+              if (angle_type.site(0) != site0_index) {
                 ri = &site2.position();
                 rk = &site0.position();
               }

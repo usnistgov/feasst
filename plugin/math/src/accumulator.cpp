@@ -1,3 +1,4 @@
+#include <cmath>
 #include <fstream>
 #include "utils/include/arguments.h"
 #include "utils/include/debug.h"
@@ -37,10 +38,18 @@ void Accumulator::accumulate(double value) {
     const double new_block_size = block_power_*block_size_.back();
     DEBUG("new_block_size " << new_block_size);
     if (std::abs(std::fmod(num_values(), new_block_size)) < 0.1) {
+      long double previous_sum;
+      if (num_moments() > 1) {
+        previous_sum = sum() - value;
+      } else {
+        // without the sum, use the only complete and incomplete largest blocks.
+        previous_sum = blocks_.back()[0]*block_size_.back() + sum_block_.back();
+      }
       block_size_.erase(block_size_.begin());
       block_size_.push_back(new_block_size);
       sum_block_.erase(sum_block_.begin());
-      sum_block_.push_back(sum());
+      // exclude the current value, which is added to all blocks below.
+      sum_block_.push_back(previous_sum);
       block_averages_.erase(block_averages_.begin());
       block_averages_.push_back(MakeAccumulator({{"max_block_operations", "0"},
         {"num_moments", feasst::str(num_moments())}}));
@@ -84,7 +93,7 @@ void Accumulator::reset() {
   block_averages_.resize(max_block_operations_);
   block_size_.resize(max_block_operations_);
   blocks_.resize(max_block_operations_);
-  sum_block_.resize(max_block_operations_, 0.0L);
+  sum_block_.assign(max_block_operations_, 0.0L);
   for (int bop = 0; bop < max_block_operations_; ++bop) {
     block_size_[bop] = std::pow(block_power_, bop);
     block_averages_[bop] = MakeAccumulator({{"max_block_operations", "0"},
@@ -108,10 +117,11 @@ double Accumulator::stdev() const {
     " should be greater than 2 to obtain a standard deviation.");
   double stdev = 0;
   if (num_values() > 1) {
-    const double fluct = sum_of_squared()/num_values()
-                       - std::pow(average(), 2);
+    // avoid loss of precision when the average is much larger than the stdev.
+    const long double av = sum()/num_values();
+    const long double fluct = sum_of_squared()/num_values() - av*av;
     if (fluct > 0.) {
-      stdev = sqrt(fluct*num_values()/(num_values() - 1));
+      stdev = std::sqrt(fluct*num_values()/(num_values() - 1));
     }
   }
   return stdev;
@@ -183,7 +193,7 @@ std::string Accumulator::str() const {
 }
 
 void Accumulator::serialize(std::ostream& ostr) const {
-  feasst_serialize_version(8773, ostr);
+  feasst_serialize_version(8774, ostr);
   feasst_serialize(max_, ostr);
   feasst_serialize(min_, ostr);
   feasst_serialize(val_moment_, ostr);
@@ -192,11 +202,13 @@ void Accumulator::serialize(std::ostream& ostr) const {
   feasst_serialize(sum_block_, ostr);
   feasst_serialize(blocks_, ostr);
   feasst_serialize(block_averages_, ostr);
+  feasst_serialize(last_value_, ostr);
+  feasst_serialize(block_file_, ostr);
 }
 
 Accumulator::Accumulator(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 8773, "unrecognized verison: " << version);
+  ASSERT(version >= 8773 && version <= 8774, "unrecognized version: " << version);
   feasst_deserialize(&max_, istr);
   feasst_deserialize(&min_, istr);
   feasst_deserialize(&val_moment_, istr);
@@ -204,17 +216,13 @@ Accumulator::Accumulator(std::istream& istr) {
   feasst_deserialize(&block_size_, istr);
   feasst_deserialize(&sum_block_, istr);
   feasst_deserialize(&blocks_, istr);
-  // feasst_deserialize(block_averages_, istr);
-  // HWH for unknown reasons, the above does not work.
-  int dim1;
-  istr >> dim1;
-  block_averages_.resize(dim1);
-  for (int index = 0; index < dim1; ++index) {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      block_averages_[index] = std::make_shared<Accumulator>(istr);
-    }
+  feasst_deserialize(&block_averages_, istr);
+  if (version >= 8774) {
+    feasst_deserialize(&last_value_, istr);
+    feasst_deserialize(&block_file_, istr);
+  } else {
+    // the last value is unknown.
+    last_value_ = std::nan("");
   }
 }
 
@@ -228,9 +236,9 @@ bool Accumulator::is_equivalent(const Accumulator& accum,
                                 const int num_op,
                                 const bool verbose) const {
   const double diff = accum.average() - average();
-  const double stdev = std::sqrt(pow(accum.block_stdev(num_op), 2)/
-    accum.block_averages_[num_op]->num_values() +
-    pow(block_stdev(num_op), 2)/block_averages_[num_op]->num_values());
+  // block_stdev is already the standard deviation of the average.
+  const double stdev = std::sqrt(std::pow(accum.block_stdev(num_op), 2) +
+                                 std::pow(block_stdev(num_op), 2));
   if (std::abs(diff) > t_factor*stdev) {
     if (verbose) {
       INFO(str() << " " << accum.str() << std::endl <<
@@ -266,8 +274,7 @@ double Accumulator::block_std_of_std(const int op) const {
   if (block_averages_[op]) {
     const double num_val = block_averages_[op]->num_values();
     if (num_val > 2) {
-      return std::pow(2*block_averages_[op]->central_moment(4)/
-                      std::pow(num_val - 1, 3), 1./4.);
+      return block_stdev(op)/std::sqrt(2.*(num_val - 1.));
     }
   }
   return 0.;

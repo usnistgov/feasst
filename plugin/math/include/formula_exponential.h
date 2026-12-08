@@ -16,6 +16,7 @@ class FormulaExponential : public Formula {
   /** @name Arguments
     args:
     - f0: function value at reference point (default: 0).
+      If 0, the function is zero for all x.
     - A: coefficient inside exponential (default: 1).
     - B: stretched exponential by power (default: 1).
    */

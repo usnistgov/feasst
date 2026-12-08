@@ -1,0 +1,28 @@
+# FEASST particle file (https://doi.org/10.18434/M3S095)
+
+Site Types
+
+A sigma=1 epsilon=1 cutoff=1
+
+Bond Types
+
+B RigidBond length=1 delta=0.0001
+
+Angle Types
+
+N RigidAngle degrees=180 delta=0.0001
+
+Sites
+
+A0 A 1 0 1
+A1 A 2 0 1
+A2 A 3 0 1
+
+Bonds
+
+B0 B A0 A1
+B1 B A1 A2
+
+Angles
+
+N0 N A0 A1 A2

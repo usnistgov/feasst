@@ -19,11 +19,13 @@ class ProgressReport {
   /**
     args:
     - num: number of iterations (default: 1).
-    - percent_per_write: report every this many percent progress made.
-      (default: 1e-5 e.g., 0.0001%)
+    - percent_per_write: report every time this much progress is made, given as
+      a fraction from 0 to 1 (default: 1e-5, e.g., 0.001%).
     - double_percent_per_write: if 1, double the percent per write each write.
-      Else if not 1, do not double (default: 1).
-    - max_percent_per_write: set a maximum to the precent write (default: 0.1).
+      Else if not 1, do not double, and percent_per_write must be >= 0.0001
+      (default: 1).
+    - max_percent_per_write: set a maximum to the percent per write, given as a
+      fraction from 0 to 1 (default: 0.1, e.g., 10%).
     - file_name: append report to this file. If empty, cout (default: empty).
     - task: description of task to output to user (default: empty).
    */
@@ -35,7 +37,7 @@ class ProgressReport {
   /// Reset the progress report.
   void reset(const std::string task = "");
 
-  /// Return the current progress percentage.
+  /// Return the current progress as a fraction from 0 to 1.
   double percent() const;
 
   /// Check on progress every iteration.
@@ -57,7 +59,7 @@ class ProgressReport {
   double last_percent_ = 0.;
   std::string file_name_;
   double starting_hours_;
-  int factor_ = 1;
+  double factor_ = 1.;
   int double_percent_per_write_;
   double max_percent_per_write_;
   std::string task_;

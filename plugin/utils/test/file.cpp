@@ -22,6 +22,8 @@ TEST(File, number_lines) {
 TEST(File, compare_files) {
   EXPECT_TRUE (compare_files("../plugin/aniso/test/data/fc.txt", "../plugin/aniso/test/data/fc.txt"));
   EXPECT_FALSE(compare_files("../plugin/aniso/test/data/fc.txt", "../plugin/aniso/test/data/rigid_and_connector.txt"));
+  EXPECT_FALSE(compare_files("tmp/not_a_file1", "tmp/not_a_file2"));
+  EXPECT_FALSE(compare_files("../plugin/aniso/test/data/fc.txt", "tmp/not_a_file2"));
 }
 
 TEST(File, remove_file) {

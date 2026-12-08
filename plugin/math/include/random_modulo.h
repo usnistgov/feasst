@@ -25,7 +25,7 @@ class RandomModulo : public Random {
  public:
   //@{
   /** @name Arguments
-    - Random arguments.
+    - Random arguments, except that seed must be > 0 and < 2147483647.
    */
   explicit RandomModulo(argtype args = argtype());
   explicit RandomModulo(argtype * args);

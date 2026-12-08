@@ -136,13 +136,7 @@ VisitModelInner::VisitModelInner(std::istream& istr) {
     feasst_deserialize(&epsilon_index_, istr);
     feasst_deserialize(&sigma_index_, istr);
   }
-  // HWH for unknown reasons, this function template does not work.
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      energy_map_ = energy_map_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&energy_map_, istr);
 }
 
 void VisitModelInner::query_ixn(const Select& select) {

@@ -1008,83 +1008,19 @@ Configuration::Configuration(std::istream& istr) {
     WARN("version of checkpoint: " << checkpoint_version << " is not the " <<
          "same as current version: " << FEASST_VERSION);
   }
-//  feasst_deserialize(particle_types_, istr);
-// HWH for unknown reasons, this function template does not work.
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      particle_types_ = std::make_shared<ParticleFactory>(istr);
-    }
-  }
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      unique_types_ = std::make_shared<ParticleFactory>(istr);
-    }
-  }
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      particles_ = std::make_shared<ParticleFactory>(istr);
-    }
-  }
-  // HWH for unknown reasons, this doesn't work
-  // feasst_deserialize(domain_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) domain_ = std::make_shared<Domain>(istr);
-  }
-  // feasst_deserialize(group_selects_, istr);
-//  HWH for unknown reasons, this function template does not work.
-  {
-    int dim1;
-    istr >> dim1;
-    group_selects_.resize(dim1);
-    for (int index = 0; index < dim1; ++index) {
-      int existing;
-      istr >> existing;
-      if (existing != 0) {
-        group_selects_[index] = std::make_shared<Select>(istr);
-      }
-    }
-  }
+  feasst_deserialize(&particle_types_, istr);
+  feasst_deserialize(&unique_types_, istr);
+  feasst_deserialize(&particles_, istr);
+  feasst_deserialize(&domain_, istr);
+  feasst_deserialize(&group_selects_, istr);
   feasst_deserialize(&group_store_particle_type_, istr);
   feasst_deserialize(&group_store_group_index_, istr);
-  // feasst_deserialize(ghosts_, istr);
-//  HWH for unknown reasons, this function template does not work.
-  {
-    int dim1;
-    istr >> dim1;
-    ghosts_.resize(dim1);
-    for (int index = 0; index < dim1; ++index) {
-      int existing;
-      istr >> existing;
-      if (existing != 0) {
-        ghosts_[index] = std::make_shared<Select>(istr);
-      }
-    }
-  }
+  feasst_deserialize(&ghosts_, istr);
   feasst_deserialize(&type_to_file_, istr);
   feasst_deserialize(&num_particles_of_type_, istr);
   feasst_deserialize(&wrap_, istr);
   feasst_deserialize(&num_cell_lists_, istr);
-//  feasst_deserialize(neighbor_criteria_, istr);
-// HWH for unknown reasons, this function template does not work.
-  {
-    int dim1;
-    istr >> dim1;
-    neighbor_criteria_.resize(dim1);
-    for (int index = 0; index < dim1; ++index) {
-      int existing;
-      istr >> existing;
-      if (existing != 0) {
-        neighbor_criteria_[index] = std::make_shared<NeighborCriteria>(istr);
-      }
-    }
-  }
+  feasst_deserialize(&neighbor_criteria_, istr);
   if (config_version >= 7200) {
     feasst_deserialize(&name_, istr);
   }

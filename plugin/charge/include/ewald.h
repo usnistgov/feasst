@@ -29,9 +29,9 @@ namespace feasst {
 
   \f$\vec{u} = 2\pi\vec{b}\times\vec{c}/V\f$
 
-  \f$\vec{v} = 2\pi\vec{b}\times\vec{c}/V\f$
+  \f$\vec{v} = 2\pi\vec{c}\times\vec{a}/V\f$
 
-  \f$\vec{w} = 2\pi\vec{b}\times\vec{c}/V\f$
+  \f$\vec{w} = 2\pi\vec{a}\times\vec{b}/V\f$
 
   See <a href="../tutorial/tutorial_0_spce_ref_config.html">this tutorial</a> for an example.
  */

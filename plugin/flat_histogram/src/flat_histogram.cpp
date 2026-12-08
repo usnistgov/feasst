@@ -185,22 +185,8 @@ FlatHistogram::FlatHistogram(std::istream& istr)
   : Criteria(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version == 6079, "version mismatch: " << version);
-  // feasst_deserialize_fstdr(bias_, istr);
-  { // HWH for unknown reasons the above template function does not work
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      bias_ = bias_->deserialize(istr);
-    }
-  }
-  // feasst_deserialize_fstdr(macrostate_, istr);
-  { // HWH for unknown reasons the above template function does not work
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      macrostate_ = macrostate_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&bias_, istr);
+  feasst_deserialize_fstdr(&macrostate_, istr);
   feasst_deserialize(&macrostate_old_, istr);
   feasst_deserialize(&macrostate_new_, istr);
   feasst_deserialize(&macrostate_current_, istr);

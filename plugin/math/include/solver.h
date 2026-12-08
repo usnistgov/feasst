@@ -60,8 +60,8 @@ class Solver {
   virtual std::string class_name() const { return class_name_; }
   virtual void serialize(std::ostream& ostr) const;
   virtual std::shared_ptr<Solver> create(std::istream& istr) const;
-  std::map<std::string, std::shared_ptr<Solver> >& deserialize_map();
-  std::shared_ptr<Solver> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<Solver> >& deserialize_map();
+  static std::shared_ptr<Solver> deserialize(std::istream& istr);
   explicit Solver(std::istream& istr);
   virtual ~Solver() {}
 

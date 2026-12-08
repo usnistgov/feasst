@@ -2,10 +2,12 @@
 #include "utils/include/arguments.h"
 #include "math/include/constants.h"
 #include "math/include/random.h"
+#include "configuration/include/bond.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/domain.h"
+#include "system/include/rigid_dihedral.h"
 #include "system/include/system.h"
 #include "monte_carlo/include/tunable.h"
 #include "monte_carlo/include/trial_select.h"
@@ -39,10 +41,30 @@ void PerturbPointReflect::update_selection(const Position& reflect,
   }
 }
 
+void PerturbPointReflect::check_mirror_symmetric_(const System& system,
+    const TrialSelect& select) const {
+  const Configuration& config = select.configuration(system);
+  RigidDihedral map;
+  for (const int part_index : select.mobile().particle_indices()) {
+    const int type = config.select_particle(part_index).type();
+    const Particle& unique_type = config.unique_type(type);
+    for (int dih = 0; dih < unique_type.num_dihedrals(); ++dih) {
+      const Dihedral& dihedral = unique_type.dihedral(dih);
+      ASSERT(map.deserialize_map().count(dihedral.model()) == 1,
+        dihedral.model() << " not found");
+      ASSERT(map.deserialize_map()[dihedral.model()]->is_mirror_symmetric(
+        dihedral), "PerturbPointReflect changes the sign of dihedral angles, but "
+        << "the energy of " << dihedral.model() << " in particle type " << type
+        << " depends on the sign.");
+    }
+  }
+}
+
 void PerturbPointReflect::move(
     const Position& reflect,
     System * system,
     TrialSelect * select) {
+  check_mirror_symmetric_(*system, *select);
   update_selection(reflect, select);
   system->get_configuration()->update_positions(select->mobile());
 }

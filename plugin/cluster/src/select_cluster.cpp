@@ -105,14 +105,7 @@ SelectCluster::SelectCluster(std::istream& istr)
   const int version = feasst_deserialize_version(istr);
   ASSERT(239 == version, "mismatch version: " << version);
   feasst_deserialize(&neighbor_, istr);
-  // HWH for unknown reasons, this function template does not work
-  // feasst_deserialize_fstdr(select_particle_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      select_particle_ = std::make_shared<TrialSelectParticle>(istr);
-    }
-  }
+  feasst_deserialize(&select_particle_, istr);
 }
 
 void SelectCluster::serialize_select_cluster_(std::ostream& ostr) const {

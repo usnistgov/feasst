@@ -158,6 +158,37 @@ bool EnergyMapNeighbor::is_map4_empty_(map4type * map4) {
   return true;
 }
 
+void EnergyMapNeighbor::add_energy_(const int part1, const int site1,
+    const int part2, const int site2, const double energy) {
+  *find_or_add_(site1, find_or_add_(part1, &energy_)) += energy;
+  *find_or_add_(site2, find_or_add_(part2, &energy_)) += energy;
+}
+
+void EnergyMapNeighbor::add_inverse_(const int part1, const int site1,
+    const int part2, const int site2, const map1type& map1) {
+  map2type * map2inv = find_or_add_(part1,
+                       find_or_add_(site2,
+                       find_or_add_(part2, map_())));
+  map1type * map1inv = find_or_add_(site1, map2inv);
+  *map1inv = map1;
+  invert_pbcs_(map1inv);
+  std::sort(map2inv->begin(), map2inv->end());
+}
+
+void EnergyMapNeighbor::remove_inverse_(const int part1, const int site1,
+    const int part2, const int site2) {
+  map4type * map4inv = find_or_add_(part2, map_());
+  map2type * map2inv = find_or_add_(part1, find_or_add_(site2, map4inv));
+  int index = -1;
+  const bool found = find_in_list(site1, *map2inv, &index);
+  ASSERT(found, "site1:" << site1 << " of part1:" << part1 << " not found in "
+    << "the neighbors of site2:" << site2 << " of part2:" << part2);
+  map2inv->erase(map2inv->begin() + index);
+  if (is_map4_empty_(map4inv)) {
+    *map4inv = map4type();
+  }
+}
+
 void EnergyMapNeighbor::remove_from_map_nvt_(const Select& select) {
   DEBUG("removing from NVT");
   // remove 1. part2 in selection not in new
@@ -196,31 +227,8 @@ void EnergyMapNeighbor::remove_from_map_nvt_(const Select& select) {
               // for removed part2, also remove perturbed indices
               for (const auto& mn1 : mn2.second) {
                 const int site2 = mn1.first;
-                DEBUG("en b4:" << feasst_str(energy_));
-                DEBUG("removing energy");
-                *find_or_add_(site1, find_or_add_(part1, &energy_)) -= mn1.second[0];
-                *find_or_add_(site2, find_or_add_(part2, &energy_)) -= mn1.second[0];
-                DEBUG(feasst_str(energy_));
-                //energy_[part1][site1] -= mn1.second[0];
-                //energy_[part2][site2] -= mn1.second[0];
-                map2type * map2inv = find_or_add_(part1,
-                                     find_or_add_(site2,
-                                     find_or_add_(part2, map_())));
-                int fsindex = -1;
-                const bool found = find_in_list(site1, *map2inv, &fsindex);
-                if (found) {
-                  map2inv->erase(map2inv->begin() + fsindex,
-                                 map2inv->begin() + fsindex + 1);
-                  map4type * map4inv = &(*map_())[part2];
-                  if (is_map4_empty_(map4inv)) {
-                    DEBUG("removing here");
-                    DEBUG("b4 clean:" << map_str());
-                    *map4inv = map4type();
-                    DEBUG("af clean:" << map_str());
-                  }
-                } else {
-                  FATAL(part2 << " not found");
-                }
+                add_energy_(part1, site1, part2, site2, -mn1.second[0]);
+                remove_inverse_(part1, site1, part2, site2);
               }
             }
           }
@@ -241,28 +249,14 @@ void EnergyMapNeighbor::remove_from_map_nvt_(const Select& select) {
                                   back_inserter(diff2));
               for (const auto& missing1 : diff2) {
                 const int site2 = missing1.first;
-                *find_or_add_(site1, find_or_add_(part1, &energy_)) -= missing1.second[0];
-                *find_or_add_(site2, find_or_add_(part2, &energy_)) -= missing1.second[0];
-                //energy_[part1][site1] -= missing1.second[0];
-                //energy_[part2][site2] -= missing1.second[0];
+                add_energy_(part1, site1, part2, site2, -missing1.second[0]);
                 int fsindex = -1;
-                bool found = find_in_list(site2, *map2, &fsindex);
+                const bool found = find_in_list(site2, *map2, &fsindex);
                 ASSERT(found, "err");
                 map2->erase(map2->begin() + fsindex,
                             map2->begin() + fsindex + 1);
                 // for removed site2, also remove perturbed index
-                map2type * map2inv = find_or_add_(part1,
-                                     find_or_add_(site2,
-                                     find_or_add_(part2, map_())));
-                fsindex = -1;
-                found = find_in_list(site1, *map2inv, &fsindex);
-                ASSERT(found, "err");
-                map2inv->erase(map2inv->begin() + fsindex,
-                               map2inv->begin() + fsindex + 1);
-                map4type * map4inv = &(*map_())[part2];
-                if (is_map4_empty_(map4inv)) {
-                  *map4inv = map4type();
-                }
+                remove_inverse_(part1, site1, part2, site2);
               }
             }
           }
@@ -301,17 +295,8 @@ void EnergyMapNeighbor::add_to_map_nvt_() {
         // for newly added part2, also add perturbed indices of each site
         for (const auto& mn1 : mn2.second) {
           const int site2 = mn1.first;
-          *find_or_add_(site1, find_or_add_(part1, &energy_)) += mn1.second[0];
-          *find_or_add_(site2, find_or_add_(part2, &energy_)) += mn1.second[0];
-          //energy_[part1][site1] += mn1.second[0];
-          //energy_[part2][site2] += mn1.second[0];
-          map2type * map2inv = find_or_add_(part1,
-                               find_or_add_(site2,
-                               find_or_add_(part2, map_())));
-          map1type * map1inv = find_or_add_(site1, map2inv);
-          *map1inv = mn1.second;
-          invert_pbcs_(map1inv);
-          std::sort(map2inv->begin(), map2inv->end());
+          add_energy_(part1, site1, part2, site2, mn1.second[0]);
+          add_inverse_(part1, site1, part2, site2, mn1.second);
         }
       }
 
@@ -332,21 +317,11 @@ void EnergyMapNeighbor::add_to_map_nvt_() {
           DEBUG("adding site2: " << site2);
           map1type * map1 = find_or_add_(site2, map2);
           *map1 = mn1.second;
-          *find_or_add_(site1, find_or_add_(part1, &energy_)) += mn1.second[0];
-          *find_or_add_(site2, find_or_add_(part2, &energy_)) += mn1.second[0];
-          //energy_[part1][site1] += mn1.second[0];
-          //energy_[part2][site2] += mn1.second[0];
+          add_energy_(part1, site1, part2, site2, mn1.second[0]);
           std::sort(map2->begin(), map2->end());
 
           // for newly added site2, also add perturbed index
-          // HWH copied from above
-          map2type * map2inv = find_or_add_(part1,
-                               find_or_add_(site2,
-                               find_or_add_(part2, map_())));
-          map1type * map1inv = find_or_add_(site1, map2inv);
-          *map1inv = mn1.second;
-          invert_pbcs_(map1inv);
-          std::sort(map2inv->begin(), map2inv->end());
+          add_inverse_(part1, site1, part2, site2, mn1.second);
         }
       }
     }
@@ -374,26 +349,8 @@ void EnergyMapNeighbor::remove_particle_from_map_(const Select& select) {
             for (const std::pair<int, map1type>& map1 : map2.second) {
               const int site2 = map1.first;
               DEBUG("site2 " << site2);
-              *find_or_add_(site1, find_or_add_(part1, &energy_)) -= map1.second[0];
-              *find_or_add_(site2, find_or_add_(part2, &energy_)) -= map1.second[0];
-              //energy_[part1][site1] -= map1.second[0];
-              //energy_[part2][site2] -= map1.second[0];
-              map2type * map2inv = find_or_add_(part1,
-                                   find_or_add_(site2,
-                                   find_or_add_(part2, map_())));
-              int fsindex = -1;
-              const bool found = find_in_list(site2, *map2inv, &fsindex);
-              if (found) {
-                DEBUG("erasing fsindex:" << fsindex);
-                map2inv->erase(map2inv->begin() + fsindex,
-                               map2inv->begin() + fsindex + 1);
-                map4type * map4inv = &(*map_())[part2];
-                if (is_map4_empty_(map4inv)) {
-                  *map4inv = map4type();
-                }
-              } else {
-                FATAL(site2 << " not found");
-              }
+              add_energy_(part1, site1, part2, site2, -map1.second[0]);
+              remove_inverse_(part1, site1, part2, site2);
             }
           }
         }
@@ -410,11 +367,11 @@ void EnergyMapNeighbor::add_particle_to_map_() {
   for (const std::pair<int, mn4type>& mn4 : *map_new_()) {
     const int part1 = mn4.first;
     DEBUG("part1 " << part1);
-    map4type * map4 = find_or_add_(part1, map_());
     for (const std::pair<int, map3type>& mn3 : mn4.second) {
       const int site1 = mn3.first;
       DEBUG("site1 " << site1);
-      map3type * map3 = find_or_add_(site1, map4);
+      // add_inverse_ may resize map_, so do not store a pointer to its elements
+      map3type * map3 = find_or_add_(site1, find_or_add_(part1, map_()));
       for (const std::pair<int, map2type>& mn2 : mn3.second) {
         const int part2 = mn2.first;
         DEBUG("part2 " << part2);
@@ -427,19 +384,8 @@ void EnergyMapNeighbor::add_particle_to_map_() {
           //DEBUG("en sz " << energy_.size());
           //DEBUG("en sz " << energy_[part1].size());
           //DEBUG("en sz " << energy_[part2].size());
-          *find_or_add_(site1, find_or_add_(part1, &energy_)) += mn1.second[0];
-          *find_or_add_(site2, find_or_add_(part2, &energy_)) += mn1.second[0];
-          //energy_[part1][site1] += mn1.second[0];
-          //energy_[part2][site2] += mn1.second[0];
-          // HWH copied from above.. make function
-          // perturb indices and add
-          map2type * map2inv = find_or_add_(part1,
-                               find_or_add_(site2,
-                               find_or_add_(part2, map_())));
-          map1type * map1inv = find_or_add_(site1, map2inv);
-          *map1inv = mn1.second;
-          invert_pbcs_(map1inv);
-          std::sort(map2inv->begin(), map2inv->end());
+          add_energy_(part1, site1, part2, site2, mn1.second[0]);
+          add_inverse_(part1, site1, part2, site2, mn1.second);
         }
       }
     }

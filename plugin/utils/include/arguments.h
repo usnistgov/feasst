@@ -56,7 +56,7 @@ double dble(const std::string& key, argtype * args,  const double dflt);
 /// Same as above, but with a default value should key not be in args.
 float flt(const std::string& key, argtype * args, const float dflt);
 
-/// Read an argument and remove it from args, then return as double.
+/// Read an argument and remove it from args, then return as integer.
 int integer(const std::string& key, argtype * args);
 
 /// Same as above, but with a default value should key not be in args.

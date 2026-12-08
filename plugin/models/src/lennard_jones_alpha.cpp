@@ -162,7 +162,13 @@ double LennardJonesAlpha::du_dr(
 void LennardJonesAlpha::set_wca(const int site_type1, const int site_type2,
     ModelParams * params) const {
   const double sigma = params->select("sigma").mixed_values()[site_type1][site_type2];
-  const double r_wca = std::pow(2, 1./alpha())*sigma;
+  double delta_sigma = 0.;
+  const int delta_sigma_index = params->index("delta_sigma");
+  if (delta_sigma_index != -1) {
+    delta_sigma = params->select(delta_sigma_index).mixed_values()[site_type1][site_type2];
+  }
+  // the minimum of the potential
+  const double r_wca = two_raised_inv_alpha_*(sigma + delta_sigma) - delta_sigma;
   params->set("cutoff", site_type1, site_type2, r_wca);
 }
 

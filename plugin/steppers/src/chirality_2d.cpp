@@ -39,9 +39,9 @@ void Chirality2D::initialize(MonteCarlo * mc) {
 }
 
 void Chirality2D::update(const MonteCarlo& mc) {
-  const Configuration& config = mc.system().configuration();
+  const Configuration& config = configuration(mc.system());
   int num_positive = 0;
-  for (int part_index : config.group_select(0).particle_indices()) {
+  for (int part_index : config.group_select(group_).particle_indices()) {
     const Particle& part = config.select_particle(part_index);
     const Bond& bond1 = config.particle_type(part.type()).bond(bond1_);
     const Bond& bond2 = config.particle_type(part.type()).bond(bond2_);
@@ -53,7 +53,7 @@ void Chirality2D::update(const MonteCarlo& mc) {
                         - part.site(bond2.site(0)).position().coord(dim));
     }
     const double cross_z = pos1.cross_product(pos2).coord(2);
-    if (cross_z) ++num_positive;
+    if (cross_z > 0) ++num_positive;
     if (sign_error_ != 0) {
       if (sign_error_ > 0 && cross_z > 0) FATAL("positive chirality");
       if (sign_error_ < 0 && cross_z < 0) FATAL("negative chirality");

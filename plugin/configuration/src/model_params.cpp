@@ -315,29 +315,8 @@ ModelParams::ModelParams(std::istream& istr)
 //  for (int index = 0; index < num; ++index) {
 //    params_[index] = std::make_shared<ModelParam>(istr);
 //  }
-  // HWH for unknown reasons, this function template does not work.
-  // feasst_deserialize(&params_, istr);
-  { int dim1;
-    istr >> dim1;
-    params_.resize(dim1);
-    for (int index = 0; index < dim1; ++index) {
-      // feasst_deserialize_fstobj((params_)[index], istr);
-      int existing;
-      istr >> existing;
-      DEBUG("existing: " << existing);
-      if (existing != 0) {
-        params_[index] = params_[index]->deserialize(istr);
-      }
-    }
-  }
-  // feasst_deserialize_fstdr(&physical_constants_, istr);
-  // HWH for unknown reasons, this function template does not work.
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      physical_constants_ = physical_constants_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&params_, istr);
+  feasst_deserialize_fstdr(&physical_constants_, istr);
 }
 
 double Epsilon::mix_(const double value1, const double value2) {

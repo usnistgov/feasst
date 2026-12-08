@@ -37,10 +37,11 @@ void WangLandau::flatness_update_() {
 }
 
 void WangLandau::infrequent_update(const Macrostate& macro) {
-  const int min_visit = *std::min_element(visited_states_.begin() + macro.soft_min(),
-                                          visited_states_.begin() + macro.soft_max());
-  const int num_visit = std::accumulate(visited_states_.begin() + macro.soft_min(),
-                                        visited_states_.begin() + macro.soft_max(), 0);
+  // soft_max is inclusive, while the end iterator is one past the last element.
+  const auto begin = visited_states_.begin() + macro.soft_min();
+  const auto end = visited_states_.begin() + macro.soft_max() + 1;
+  const int min_visit = *std::min_element(begin, end);
+  const int num_visit = std::accumulate(begin, end, 0);
   const double average = num_visit/static_cast<double>(macro.soft_max() - macro.soft_min() + 1);
   if ((min_visit >= min_visit_per_macro_) &&
       (min_visit >= flatness_threshold_ * average)) {

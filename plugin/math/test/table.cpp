@@ -17,6 +17,53 @@ TEST(Table1D, interpolate) {
   EXPECT_EQ(table2->value_to_nearest_bin(0.501), 1);
 }
 
+// Round off error near a bin must not shift the interpolation by an entire bin.
+TEST(Table1D, interpolate_at_bins) {
+  for (const int num : {11, 101, 181, 361, 1001}) {
+    Table1D table(argtype({{"num", str(num)}}));
+    for (int bin = 0; bin < num; ++bin) table.set_data(bin, bin);
+    for (int bin = 0; bin < num; ++bin) {
+      const double value = bin/static_cast<double>(num - 1);
+      for (const double val : {std::nextafter(value, 0.), value,
+                               std::nextafter(value, 1.)}) {
+        EXPECT_NEAR(table.linear_interpolation(val), bin, 1e-8);
+      }
+    }
+  }
+}
+
+TEST(Table, one_value_is_constant) {
+  const Table1D table1(argtype({{"default_value", "3"}}));
+  Table2D table2(argtype({{"num1", "2"}}));
+  table2.set_data(0, 1, 1.);
+  for (const double value : {0., 0.5, 1.}) {
+    EXPECT_EQ(3., table1.linear_interpolation(value));
+    EXPECT_EQ(3., table1.forward_difference_interpolation(value));
+    double result;
+    table1.forward_difference_interpolation(&value, 1, &result);
+    EXPECT_EQ(3., result);
+    EXPECT_NEAR(0.25, table2.linear_interpolation(value, 0.25), 1e-7);
+  }
+}
+
+TEST(Table, set_data_with_different_size) {
+  Table1D table1(argtype({{"num", "2"}}));
+  table1.set_data(std::vector<double>({0, 1, 2, 3, 4}));
+  EXPECT_EQ(0.25, table1.bin_spacing());
+  EXPECT_NEAR(0.4, table1.linear_interpolation(0.1), 1e-12);
+  EXPECT_NEAR(2.4, table1.linear_interpolation(0.6), 1e-12);
+  Table2D table2(argtype({{"num0", "2"}, {"num1", "2"}}));
+  table2.set_data(fvec2({{0, 1, 2}, {3, 4, 5}}));
+  EXPECT_EQ(1., table2.bin_spacing(0));
+  EXPECT_EQ(0.5, table2.bin_spacing(1));
+  EXPECT_NEAR(1.5 + 1.5, table2.linear_interpolation(0.5, 0.75), 1e-6);
+  Table6D table6;
+  table6.set_data(Table6D(argtype({{"num0", "2"}, {"num1", "3"}, {"num2", "2"},
+    {"num3", "2"}, {"num4", "2"}, {"num5", "5"}})).data());
+  EXPECT_EQ(0.5, table6.bin_spacing(1));
+  EXPECT_EQ(0.25, table6.bin_spacing(5));
+}
+
 TEST(Table1D, forward_difference_interpolate) {
   auto table = MakeTable1D({{"num", str(11)}, {"default_value", "0."}});
   for (int bin = 0; bin < table->num(); ++bin) {

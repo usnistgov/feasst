@@ -34,10 +34,16 @@ double RigidDihedral::energy(const double radians, const Bond& dihedral) const {
   const double theta = degrees_to_radians(dihedral.property("degrees"));
   const double delta = degrees_to_radians(dihedral.property("delta"));
   ASSERT(!std::isnan(radians), "radians is nan");
-  if (std::abs(radians - theta) > delta) {
+  if (std::abs(std::remainder(radians - theta, 2.*PI)) > delta) {
     return NEAR_INFINITY;
   }
   return 0.;
+}
+
+bool RigidDihedral::is_mirror_symmetric(const Dihedral& dihedral) const {
+  // only cis (0) and trans (180) are their own mirror image.
+  return std::abs(std::sin(degrees_to_radians(dihedral.property("degrees"))))
+    < 1e-8;
 }
 
 double RigidDihedral::random_dihedral_radians(const Dihedral& dihedral,

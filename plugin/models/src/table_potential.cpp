@@ -222,29 +222,22 @@ double TablePotential:: energy(
     const ModelParams& model_params) {
   TRACE("*** TablePotential ***");
   TRACE("type1 " << type1 << " type2 " << type2);
-  int ttype1 = type1;
-  int ttype2 = type2;
-  TRACE("ttype1 " << ttype1 << " ttype2 " << ttype2);
-
-  // enforce type1 <= type2 to avoid redundant tables.
-  bool flip = false;
-  if (ttype1 > ttype2) {
-    flip = true;
-  }
-  if (flip) {
-    feasst_swap(&ttype1, &ttype2);
-  }
-  TRACE("flip " << flip);
 
   // convert site type to table type
   TRACE("t2size " << t2index_.size());
-  int tabtype1 = t2index_[ttype1];
-  int tabtype2 = t2index_[ttype2];
+  int tabtype1 = t2index_[type1];
+  int tabtype2 = t2index_[type2];
   TRACE("tabtype1 " << tabtype1 << " tabtype2 " << tabtype2);
 
   // Do not compute energy if either site is not represented.
   if (tabtype1 == -1 || tabtype2 == -1) {
     return 0.;
+  }
+
+  // enforce tabtype1 <= tabtype2 because redundant tables are not stored.
+  // The order of the types in the table may differ from the Configuration.
+  if (tabtype1 > tabtype2) {
+    feasst_swap(&tabtype1, &tabtype2);
   }
 
   // check the inner cutoff.

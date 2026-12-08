@@ -338,26 +338,7 @@ void Clones::serialize(std::ostream& ostr) const {
 Clones::Clones(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version == 2845, "version: " << version);
-  // HWH for unknown reasons, this does not work
-  //feasst_deserialize(&clones_, istr);
-  int dim1;
-  istr >> dim1;
-  clones_.resize(dim1);
-  for (int index = 0; index < dim1; ++index) {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      clones_[index] = std::make_shared<MonteCarlo>(istr);
-    }
-  }
-//  // HWH for unknown reasons, this function template does not work.
-//  //feasst_deserialize(checkpoint_, istr);
-//  { int existing;
-//    istr >> existing;
-//    if (existing != 0) {
-//      checkpoint_ = std::make_shared<Checkpoint>(istr);
-//    }
-//  }
+  feasst_deserialize(&clones_, istr);
   feasst_deserialize_endcap("Clones", istr);
 }
 

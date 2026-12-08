@@ -200,18 +200,7 @@ void AnalyzeFactory::set_timer() {
 AnalyzeFactory::AnalyzeFactory(std::istream& istr) : Analyze(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version == 1640, "unrecognized verison: " << version);
-  // feasst_deserialize_fstdr(&analyzers_, istr);
-  // HWH for unknown reasons, function template doesn't work
-  int dim1;
-  istr >> dim1;
-  analyzers_.resize(dim1);
-  for (int index = 0; index < dim1; ++index) {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      analyzers_[index] = analyzers_[index]->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&analyzers_, istr);
   feasst_deserialize(timer_, istr);
 }
 

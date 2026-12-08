@@ -15,7 +15,7 @@ FEASST_MAPPER(TransitionMatrixGuess, argtype({{"min_sweeps", "1"}}));
 
 TransitionMatrixGuess::TransitionMatrixGuess(argtype * args) {
   class_name_ = "TransitionMatrixGuess";
-  min_collect_sweeps_ = integer("min_collect_sweeps", args, -1);
+  min_collect_sweeps_ = integer("min_collect_sweeps", args, 10);
   const std::string ln_prob_file = str("ln_prob_file", args, "");
   if (!ln_prob_file.empty()) {
     ln_prob_guess_ = std::make_unique<LnProbability>();

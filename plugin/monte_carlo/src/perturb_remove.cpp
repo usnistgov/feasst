@@ -64,14 +64,7 @@ PerturbRemove::PerturbRemove(std::istream& istr)
   ASSERT(class_name_ == "PerturbRemove", "name: " << class_name_);
   const int version = feasst_deserialize_version(istr);
   ASSERT(143 == version, "mismatch version: " << version);
-  // HWH for unknown reasons, this function template does not work.
-  // feasst_deserialize_fstdr(move_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      move_ = move_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&move_, istr);
 }
 
 void PerturbRemove::serialize(std::ostream& ostr) const {

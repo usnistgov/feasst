@@ -14,7 +14,8 @@ typedef std::map<std::string, std::string> argtype;
 
 /**
   Find roots for the continuous function f(x) within the interval [a, b]
-  assuming that f(a)*f(b)<0,
+  assuming that f(a)*f(b)<0.
+  The interval is given by Solver::lower and Solver::upper, in either order.
  */
 class SolverBisection : public Solver {
  public:

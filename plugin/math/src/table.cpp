@@ -61,6 +61,12 @@ double table_xd_(const double value0, const double d0, const int n0, int * i0, i
     << " If periodicity is disabled, place a hard wall at the boundaries.");
   TRACE("num0 " << n0);
   TRACE("value0 " << value0);
+  // With only one value, the table is constant.
+  if (n0 == 1) {
+    *i0 = 0;
+    *i02 = 0;
+    return 0.;
+  }
   // Numerical precision issue: If value is exactly 1, then i02 is exactly n0.
   if (value0 == 1.) {
     //*i02 = *i0;
@@ -78,13 +84,9 @@ double table_xd_(const double value0, const double d0, const int n0, int * i0, i
   TRACE("d0 " << d0);
   const double xd0 = (value0 - v0) / d0;
   TRACE("xd0 " << xd0);
-  if (xd0 < 0) {
-    if (-xd0 < 1e-14) {
-      return 0;
-    } else if (xd0 - 1. < 1e-14) {
-      return 1.;
-    }
-  }
+  // Numerical precision issue: the error in xd0 increases with n0.
+  if (xd0 < 0 && xd0 > -1e-8) return 0.;
+  if (xd0 > 1 && xd0 < 1 + 1e-8) return 1.;
   if (xd0 < 0 || xd0 > 1) {
     FATAL("num0 " << n0 << " value0 " << value0 << " i0 " << *i0
       << " i02 " << *i02 << " v0 " << v0 << " vv0 " << vv0
@@ -108,6 +110,7 @@ double Table1D::linear_interpolation(const double value0) const {
 }
 
 double Table1D::forward_difference_interpolation(const double value0) const {
+  if (num() == 1) return data_[0];
   const double sds = value0/bin_spacing_;
   TRACE("sds " << sds);
   const int k = static_cast<int>(sds);
@@ -145,6 +148,10 @@ void Table1D::forward_difference_interpolation(const double * values,
   const int size = num();
   const int last = size - 1;
   const double * data = data_.data();
+  if (size == 1) {
+    std::fill(results, results + num_values, data[0]);
+    return;
+  }
   int max_k = 0;
   for (int i = 0; i < num_values; ++i) {
     const double sds = values[i]/bin_spacing_;

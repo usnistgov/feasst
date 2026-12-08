@@ -193,8 +193,8 @@ class VisitModel {
     return std::make_shared<VisitModel>(istr); }
   virtual std::shared_ptr<VisitModel> create(argtype * args) const {
     return std::make_shared<VisitModel>(args); }
-  std::map<std::string, std::shared_ptr<VisitModel> >& deserialize_map();
-  std::shared_ptr<VisitModel> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<VisitModel> >& deserialize_map();
+  static std::shared_ptr<VisitModel> deserialize(std::istream& istr);
   std::shared_ptr<VisitModel> factory(const std::string name, argtype * args);
   explicit VisitModel(std::istream& istr);
   virtual ~VisitModel();

@@ -1,12 +1,13 @@
 
 #include <cmath>
+#include <algorithm>
 #include "utils/include/debug.h"
 #include "utils/include/arguments.h"
 #include "math/include/histogram.h"
 #include "math/include/formula_polynomial.h"
 #include "math/include/utils_math.h"
 #include "utils/include/io.h"
-#include "utils/include/serialize.h"
+#include "utils/include/serialize_extra.h"
 #include "math/include/constants.h"  // NEAR_ZERO
 #include "math/include/formula.h"
 
@@ -63,6 +64,7 @@ void Histogram::set_edges(const std::deque<double> edges) {
   ASSERT(edges.size() > 1, "must be more than 1 edge");
   edges_ = edges;
   set_not_expandable();
+  is_constant_width_ = 0;
   histogram_.resize(edges_.size() - 1);
 }
 
@@ -89,10 +91,12 @@ int Histogram::bin(const double value) const {
   int bin = 0;
   bool found = false;
   while (!found && bin < size()) {
-    if (value < edges_[bin + 1]) {
+    // the last bin includes its upper edge.
+    if (value < edges_[bin + 1] || bin == size() - 1) {
       found = true;
+    } else {
+      ++bin;
     }
-    ++bin;
   }
   ASSERT(found == true, "out of range");
   return bin;
@@ -110,7 +114,12 @@ void Histogram::add(const double value, const bool update) {
   // initialize histogram if not already and formula is set
   ASSERT(edges_.size() != 0, "size error");
   if ((value <= max()) && (value >= min())) {
-    if (update) ++histogram_[bin(value)];
+    if (update) {
+      // With constant width, the bin of a value on the minimum or maximum edge
+      // may be just outside of the histogram.
+      const int index = std::min(std::max(bin(value), 0), size() - 1);
+      ++histogram_[index];
+    }
   } else {
     // expand histogram if allowed and formula is available.
     ASSERT(bin_size_ != NULL && expandable_, "out of range");
@@ -136,6 +145,8 @@ void Histogram::add(const double value, const bool update) {
       }
       ASSERT(increment != kMaxIncrements, "size error");
     } else if (value < min()) {
+      // x0 is changed below, so do not share the formula with any copies.
+      if (bin_size_.use_count() > 1) bin_size_ = deep_copy_derived(bin_size_);
       while (found == 0 && increment < kMaxIncrements) {
         const double new_width = 2*(edges_.front() - bin_size_->evaluate(-1));
         edges_.push_front(edges_.front() - new_width);
@@ -174,14 +185,7 @@ Histogram::Histogram(std::istream& istr) {
   feasst_deserialize(&histogram_, istr);
   feasst_deserialize(&edges_, istr);
   feasst_deserialize(&expandable_, istr);
-  // feasst_deserialize_fstdr(bin_size_, istr);
-  { // HWH for unknown reasons the above template function does not work
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      bin_size_ = bin_size_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&bin_size_, istr);
   feasst_deserialize(&is_constant_width_, istr);
 }
 

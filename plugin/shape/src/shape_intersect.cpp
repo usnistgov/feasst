@@ -55,19 +55,8 @@ void ShapeIntersect::serialize_shape_intersect_(std::ostream& ostr) const {
 ShapeIntersect::ShapeIntersect(std::istream& istr) : Shape(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(822 == version, version);
-
-  // HWH for unknown reasons, below template isn't working in this case.
-  // feasst_deserialize_fstdr(shape1, istr);
-  // feasst_deserialize_fstdr(shape2, istr);
-  int existing;
-  istr >> existing;
-  if (existing != 0) {
-    shape1_ = shape1_->deserialize(istr);
-  }
-  istr >> existing;
-  if (existing != 0) {
-    shape2_ = shape2_->deserialize(istr);
-  }
+  feasst_deserialize_fstdr(&shape1_, istr);
+  feasst_deserialize_fstdr(&shape2_, istr);
 }
 
 void ShapeIntersect::set(std::shared_ptr<Shape> shape1,

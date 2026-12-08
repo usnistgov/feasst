@@ -72,6 +72,10 @@ bool range_equal(T1 first1, T1 last1, T2 first2, T2 last2) {
 bool compare_files(const std::string& filename1, const std::string& filename2) {
   std::ifstream file1(filename1);
   std::ifstream file2(filename2);
+  if (!file1.good() || !file2.good()) {
+    WARN("Cannot open " << filename1 << " and/or " << filename2);
+    return false;
+  }
 
   std::istreambuf_iterator<char> begin1(file1);
   std::istreambuf_iterator<char> begin2(file2);

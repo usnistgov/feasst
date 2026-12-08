@@ -1,4 +1,5 @@
 #include <cmath>
+#include <cstdlib>
 #include <limits>
 #include "utils/include/debug.h"
 #include "utils/include/io.h"
@@ -22,6 +23,8 @@ void feasst_deserialize(std::string * str, std::istream& istr) {
   istr >> empty;
   if (empty != 0) {
     istr >> *str;
+  } else {
+    str->clear();
   }
 }
 
@@ -84,6 +87,29 @@ void feasst_deserialize(double * val, std::istream& ostr) {
     } catch (...) {
       *val = 2*std::numeric_limits<double>::max();
     }
+  }
+}
+
+// Streams write inf and nan, but cannot read them. Instead, use strtof/strtod.
+// As with streams, set the failbit if the value is not a number.
+void feasst_deserialize(float * val, std::istream& istr) {
+  std::string valstr;
+  istr >> valstr;
+  char * end;
+  *val = std::strtof(valstr.c_str(), &end);
+  if (valstr.empty() || *end != '\0') istr.setstate(std::ios::failbit);
+}
+
+void feasst_deserialize(std::deque<double> * deque, std::istream& istr) {
+  int num;
+  istr >> num;
+  deque->resize(num);
+  for (double& val : *deque) {
+    std::string valstr;
+    istr >> valstr;
+    char * end;
+    val = std::strtod(valstr.c_str(), &end);
+    if (valstr.empty() || *end != '\0') istr.setstate(std::ios::failbit);
   }
 }
 

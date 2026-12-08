@@ -27,4 +27,17 @@ TEST(FiniteCylinder, serialize) {
 //  }
 }
 
+TEST(FiniteCylinder, not_at_origin) {
+  for (const std::string xy : {"0,0,", "10,0,"}) {
+    auto cyl = MakeFiniteCylinder({{"radius", "1"}, {"first_point", xy + "1"},
+                                   {"second_point", xy + "3"}});
+    const double x = xy == "0,0," ? 0. : 10.;
+    EXPECT_FALSE(cyl->is_inside(Position({x, 0, 0.99})));
+    EXPECT_TRUE(cyl->is_inside(Position({x, 0, 1.01})));
+    EXPECT_TRUE(cyl->is_inside(Position({x, 0, 2.99})));
+    EXPECT_FALSE(cyl->is_inside(Position({x, 0, 3.01})));
+    EXPECT_FALSE(cyl->is_inside(Position({x, 1.01, 2})));
+  }
+}
+
 }  // namespace feasst

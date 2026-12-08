@@ -18,7 +18,10 @@ class Thread {
 
   /// Return true if the current iteration of a large task that is broken into
   /// chunks is to be performed by this processor.
+  /// Iterations are assigned to each thread in turn (e.g., round-robin), and not
+  /// as contiguous chunks.
   bool in_chunk(const int iteration,
+                /// This is not currently used.
                 const int total_iterations,
                 /// Index of node, for parallelizing over multiple nodes.
                 /// Each node is assumed to have the same number of threads.

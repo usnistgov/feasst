@@ -126,7 +126,7 @@ void PerturbDistanceAngle::place_in_circle(const double distance,
     DEBUG("ortho " << orthogonal_jk_.str());
     DEBUG("ortho dist " << MAX_PRECISION << orthogonal_jk_.squared_distance());
     if (orthogonal_jk_.squared_distance() < NEAR_ZERO) {
-      orthogonal_jk_.orthogonal(rj);
+      orthogonal_jk_.orthogonal(rjk_);
     }
   }
 

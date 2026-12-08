@@ -40,7 +40,7 @@ class RecursiveTable1D : public Table1D, public RTable {
   /// Insert a nested table.
   void insert(const std::vector<int>& bins, const RTable& nested) override;
 
-  /// Return the percentage of table that is nested.
+  /// Return the fraction (0 to 1) of table that is nested.
   double percent_nested() const;
 
   double linear_interpolation(const double value0) const override;
@@ -100,7 +100,7 @@ class RecursiveTable2D : public Table2D, public RTable {
   /// Return the total number of data points.
   int num_data() const;
 
-  /// Return the percentage of table that is nested.
+  /// Return the fraction (0 to 1) of table that is nested.
   double percent_nested() const;
 
   /// Return true if equal to the given table.
@@ -133,7 +133,7 @@ class RecursiveTable3D : public Table3D, public RTable {
   /// Insert a nested table.
   void insert(const std::vector<int>& bins, const RTable& nested) override;
 
-  /// Return the percentage of table that is nested.
+  /// Return the fraction (0 to 1) of table that is nested.
   double percent_nested() const;
 
   double linear_interpolation(const double value0, const double value1,
@@ -177,7 +177,7 @@ class RecursiveTable5D : public Table5D, public RTable {
   /// Insert a nested table.
   void insert(const std::vector<int>& bins, const RTable& nested) override;
 
-  /// Return the percentage of table that is nested.
+  /// Return the fraction (0 to 1) of table that is nested.
   double percent_nested() const;
 
   double linear_interpolation(const double value0, const double value1,
@@ -225,7 +225,7 @@ class RecursiveTable6D : public Table6D, public RTable {
   /// Insert a nested table.
   void insert(const std::vector<int>& bins, const RTable& nested) override;
 
-  /// Return the percentage of table that is nested.
+  /// Return the fraction (0 to 1) of table that is nested.
   double percent_nested() const;
 
   double linear_interpolation(const double value0, const double value1,

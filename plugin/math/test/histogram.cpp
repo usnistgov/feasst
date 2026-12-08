@@ -133,4 +133,49 @@ TEST(Histogram, args) {
   );
 }
 
+TEST(Histogram, bin_with_variable_width) {
+  Histogram hist;
+  hist.set_edges(std::vector<double>({0, 1, 3, 6}));
+  EXPECT_EQ(0, hist.bin(0.));
+  EXPECT_EQ(0, hist.bin(0.5));
+  EXPECT_EQ(1, hist.bin(1.));
+  EXPECT_EQ(1, hist.bin(2.));
+  EXPECT_EQ(2, hist.bin(5.));
+  EXPECT_EQ(2, hist.bin(6.));
+  hist.add(5.);
+  EXPECT_EQ(1, hist.histogram()[2]);
+
+  // variable edges replace a constant width
+  Histogram hist2;
+  hist2.set_width_center(1, 0);
+  hist2.set_edges(std::vector<double>({0, 1, 10, 100}));
+  EXPECT_EQ(2, hist2.bin(50.));
+}
+
+TEST(Histogram, add_on_edges) {
+  for (const std::string width : {"1", "0.1", "0.01"}) {
+    Histogram hist({{"width", width}, {"min", "1"}, {"max", "3"}});
+    const int size = hist.size();
+    hist.add(hist.min());
+    hist.add(hist.max());
+    EXPECT_EQ(size, hist.size());
+    EXPECT_EQ(1, hist.histogram().front());
+    EXPECT_EQ(1, hist.histogram().back());
+  }
+}
+
+// Expanding a histogram does not change how its copies expand.
+TEST(Histogram, expand_copy) {
+  Histogram hist;
+  hist.set_width_center(1, 0);
+  Histogram copy = hist;
+  hist.add(-3);
+  copy.add(-1);
+  copy.add(2);
+  EXPECT_EQ(std::deque<double>({-3.5, -2.5, -1.5, -0.5, 0.5}), hist.edges());
+  EXPECT_EQ(std::deque<double>({-1.5, -0.5, 0.5, 1.5, 2.5}), copy.edges());
+  hist.add(1);
+  EXPECT_EQ(1.5, hist.max());
+}
+
 }  // namespace feasst

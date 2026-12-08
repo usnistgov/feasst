@@ -19,12 +19,13 @@ std::shared_ptr<T> template_deserialize(
     /// Rewind istr position to read class name again (default: false).
     bool rewind = false) {
   std::string class_name;
-  int pos = istr.tellg();  // record position before reading
+  // record position before reading. Note that int is too small beyond 2 GB.
+  const std::streampos pos = istr.tellg();
   istr >> class_name;      // read class name
 
   // rewind position so constructors can reread class name.
   if (rewind) {
-    istr.seekg(pos, istr.beg);  // rewind to before reading the class name.
+    istr.seekg(pos);  // rewind to before reading the class name.
   }
   DEBUG("deserializing: " << class_name << " rewind? " << rewind);
   if (map.count(class_name) == 0) {

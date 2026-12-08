@@ -15,6 +15,11 @@ TEST(GoldenSearch, minimum) {
     {"upper", "100"},
     {"tolerance", str(1e-8)}}).minimum(poly.get());
   EXPECT_NEAR(res, 2.0001, 1e-6);
+  // a tolerance smaller than double precision
+  for (const std::string tolerance : {"0", "1e-17"}) {
+    EXPECT_NEAR(2.0001, GoldenSearch({{"lower", "-100"}, {"upper", "100"},
+      {"tolerance", tolerance}}).minimum(poly.get()), 1e-6);
+  }
 }
 
 }  // namespace feasst

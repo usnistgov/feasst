@@ -1,4 +1,5 @@
 #include "utils/test/utils.h"
+#include <fstream>
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "math/include/accumulator.h"
 #include "configuration/include/configuration.h"
@@ -41,6 +42,36 @@ TEST(MeanSquaredDisplacement, msd) {
   }));
   mc.attempt(1e3);
   auto mc2 = test_serialize_unique(mc);
+}
+
+// The index of a particle in a group is not the same as in the Configuration.
+TEST(MeanSquaredDisplacement, group) {
+  auto mc = MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "123"}}},
+    {"Configuration", {{"cubic_side_length", "20"},
+      {"particle_type", "lj:../particle/lj_new.txt,trimer:../particle/trimer.txt"},
+      {"add_num_lj_particles", "3"}, {"add_num_trimer_particles", "2"},
+      {"group", "tail"}, {"tail_site_type", "R"}}},
+    {"Potential", {{"VisitModel", "DontVisitModel"}}},
+    {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1,1"}}},
+    {"Metropolis", {{}}},
+    {"TrialTranslate", {{"particle_type", "trimer"}, {"tunable_param", "1"}}},
+    {"MeanSquaredDisplacement", {{"group_index", "1"},
+      {"trials_per_update", "1"}, {"trials_per_write", "10"},
+      {"output_file", "tmp/msd_group.txt"}}},
+    {"Run", {{"num_trials", "10"}}},
+  }}, true);
+  std::ifstream file("tmp/msd_group.txt");
+  int frame, num;
+  double msd;
+  file >> frame >> msd >> num;
+  EXPECT_EQ(0, frame);
+  EXPECT_NEAR(0., msd, NEAR_ZERO);
+  EXPECT_EQ(4, num);  // two R sites in each of the two trimers
+  file >> frame >> msd >> num;
+  EXPECT_EQ(1, frame);
+  EXPECT_GT(msd, 0.);
+  EXPECT_LT(msd, 3.);
 }
 
 }  // namespace feasst

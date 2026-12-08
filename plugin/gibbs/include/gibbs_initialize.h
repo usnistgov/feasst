@@ -61,8 +61,8 @@ class GibbsInitialize : public Modify {
     - particle_type: type of particle to consider density (default: 0).
     - fraction_particles_low_density: fractional amount of particles in the low
       density phase (default: 0.15).
-    - fraction_particles_low_density_tolerane: tolerance on the fractional
-      amount of particles in the low density phase (default: 0.05).
+    - frac_part_low_dens_tol: tolerance on the fractional amount of particles
+      in the low density phase (default: 0.05).
       When all tolerances are achieved, the Criteria is set to complete.
     - updates_density_equil: number of updates before computing average density
       (default: 1e7).

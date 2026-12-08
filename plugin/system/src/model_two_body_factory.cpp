@@ -206,21 +206,7 @@ ModelTwoBodyFactory::ModelTwoBodyFactory(std::istream& istr)
   : ModelTwoBody(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(573 == version, version);
-  { // HWH for unknown reasons, template deserialization fails here.
-    int dim1;
-    istr >> dim1;
-    models_.resize(dim1);
-    for (int index = 0; index < dim1; ++index) {
-      // feasst_deserialize_fstdr(models_[index], istr);
-      {
-        int existing;
-        istr >> existing;
-        if (existing != 0) {
-          models_[index] = models_[index]->deserialize(istr);
-        }
-      }
-    }
-  }
+  feasst_deserialize_fstdr(&models_, istr);
 }
 
 std::shared_ptr<ModelTwoBodyFactory> MakeModelTwoBodyFactory(

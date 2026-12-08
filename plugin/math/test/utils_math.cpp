@@ -19,6 +19,20 @@ TEST(UtilsMath, cumulative_probability) {
   EXPECT_NEAR(0.1 + 0.2 + 0.7, cpdf[2], NEAR_ZERO);
 }
 
+TEST(UtilsMath, cumulative_probability_many) {
+  for (int num = 1; num < 1000; ++num) {
+    std::vector<double> weights(num, 1.);
+    // trials with zero weight at the end are never selected.
+    weights.push_back(0.);
+    weights.push_back(0.);
+    const std::vector<double> cpdf = cumulative_probability(weights);
+    EXPECT_EQ(1., cpdf[num - 1]);
+    EXPECT_EQ(1., cpdf[num]);
+    EXPECT_EQ(1., cpdf[num + 1]);
+    EXPECT_TRUE(std::is_sorted(cpdf.begin(), cpdf.end()));
+  }
+}
+
 TEST(UtilsMath, minimum) {
   std::vector<double> data = {10, 9, 8, 8.5, 7, 0.122, 6, 8, 10};
   EXPECT_EQ(0.122, minimum(data));

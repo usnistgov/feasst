@@ -292,7 +292,9 @@ void Position::orthogonal(const Position& orthogonal) {
     coord_[2] = 0.;
   }
   normalize();
-  ASSERT(std::abs(dot_product(orthogonal)) < 100*NEAR_ZERO,
+  // round off error is proportional to the given distance.
+  ASSERT(std::abs(dot_product(orthogonal)) <
+    100*NEAR_ZERO*std::max(1., orthogonal.distance()),
     "self(" << str() << " is not orthogonal with: " << orthogonal.str() <<
     " if the dot product of the two is: " << dot_product(orthogonal));
 }
@@ -367,12 +369,14 @@ double Position::torsion_angle_radians(const Position& rj, const Position& rk,
   const double n2_mag = n2.distance();
   ASSERT(std::abs(n2_mag) > NEAR_ZERO, "n2 is too small");
   DEBUG("n2 " << n2.str());
-  double cos = n1.dot_product(n2)/n1_mag/n2_mag;
-  if (cos < -1) cos = -1.;
-  if (cos > 1) cos = 1.;
-  const double angle = std::acos(cos);
-  ASSERT(!std::isnan(angle), "angle: " << angle << " cos " << cos << " n1 "
-    << n1.str() << " n2 " << n2.str());
+  // sin and cos of the angle are both scaled by |n1||n2|
+  const double sin = rjk.distance()*rkl.dot_product(n2);
+  const double cos = n1.dot_product(n2);
+  double angle = std::atan2(sin, cos);
+  // atan2 returns -PI if sin is negative zero (or rounds to it).
+  if (angle <= -PI) angle = PI;
+  ASSERT(!std::isnan(angle), "angle: " << angle << " sin " << sin << " cos "
+    << cos << " n1 " << n1.str() << " n2 " << n2.str());
   return angle;
 }
 

@@ -34,9 +34,15 @@ double DihedralHarmonic::energy(const double radians, const Bond& dihedral) cons
   const double equil_radians =
     degrees_to_radians(dihedral.property("equilibrium_degrees"));
   const double k = dihedral.property("k_energy_per_radian_sq");
-  double delta_rad = radians - equil_radians;
+  const double delta_rad = std::remainder(radians - equil_radians, 2.*PI);
   DEBUG("delta_rad " << delta_rad);
   return k*delta_rad*delta_rad;
+}
+
+bool DihedralHarmonic::is_mirror_symmetric(const Dihedral& dihedral) const {
+  // only cis (0) and trans (180) are their own mirror image.
+  return std::abs(std::sin(degrees_to_radians(
+    dihedral.property("equilibrium_degrees")))) < 1e-8;
 }
 
 }  // namespace feasst

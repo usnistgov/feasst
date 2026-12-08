@@ -32,22 +32,28 @@ void SolverNewtonRaphson::serialize(std::ostream& ostr) const {
 
 double SolverNewtonRaphson::root(Formula * formula) {
   double x = guess();
-  double h = formula->evaluate(x)/formula->derivative(x);
-  double h_prev = 0.;
-  DEBUG(x);
-  while (std::abs(h) >= tolerance()) {
-    const double f = formula->evaluate(x);
-    DEBUG("f " << f);
-    const double fprime = formula->derivative(x);
-    DEBUG("fprime " << fprime);
-    h = f/fprime;
-    DEBUG(h + h_prev);
-    DEBUG("h " << h);
+  double f = formula->evaluate(x);
+  if (f == 0.) return x;
+  double h = f/formula->derivative(x);
+  const int max_iterations = 1e5;
+  int iteration = 0;
+  // Note that this also continues if h is nan, which is then found below.
+  while (!(std::abs(h) < tolerance())) {
+    f = formula->evaluate(x);
+    // check for the root because the derivative may also be zero.
+    if (f == 0.) return x;
+    h = f/formula->derivative(x);
+    DEBUG("x " << x << " f " << f << " h " << h);
+    // stop if the tolerance is smaller than double precision.
+    if (x - h == x) return x;
     x -= h;
-    DEBUG(x);
-    h_prev = h;
+    ASSERT(std::isfinite(x), "SolverNewtonRaphson did not converge, because x: "
+      << x << " is not finite. Try a different guess than " << guess());
+    ++iteration;
+    ASSERT(iteration < max_iterations, "SolverNewtonRaphson did not converge "
+      << "after " << max_iterations << " iterations. x: " << x << " h: " << h
+      << ". Try a different guess than " << guess());
   }
-  DEBUG("done");
   return x;
 }
 

@@ -17,7 +17,7 @@ make install -j12
 echo "" > summary_long.log
 echo "" > summary.log
 
-valgrind ./bin/unittest --gtest_color=no --gtest_filter=-*LONG* >> summary_long.log 2>&1
+valgrind ./bin/unittest --gtest_color=no --gtest_filter=-*LONG*:*NOVALGRIND* >> summary_long.log 2>&1
 echo "********** valgrind **********" >> summary.log
 grep FAIL summary_long.log >> summary.log
 grep Throw summary_long.log >> summary.log

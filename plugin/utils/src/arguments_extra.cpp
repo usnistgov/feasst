@@ -14,23 +14,39 @@ std::string str(const std::string& key, const argtype& args) {
   return std::string();
 }
 
+// If the line is a Let that defines the given [variable], return the position
+// of the value. Otherwise, return 0.
+static size_t let_value_position_(const std::string& line,
+    const std::string& variable) {
+  std::stringstream ss(line);
+  std::string major;
+  ss >> major;
+  if (major != "Let") return 0;
+  const size_t name = line.find('[');
+  if (name == std::string::npos) return 0;
+  if (line.compare(name, variable.size() + 1, variable + "=") != 0) return 0;
+  return name + variable.size() + 1;
+}
+
 std::pair<std::string, argtype> parse_line(const std::string line,
   argtype * variables,
   bool * assign_to_list) {
   DEBUG("line: " << line);
   // variable replacement if not Let
-  std::string new_line = line;
-  // remove anything after the # comment character
-  new_line = feasst::trim("#", line.c_str(), 0);
-  if (!new_line.empty()) {
-    if (new_line.back() == '#') new_line.pop_back();
-  }
+  // remove the first # comment character and anything after
+  std::string new_line = line.substr(0, line.find('#'));
   if (variables) {
     for (const auto& pair : *variables) {
-      std::stringstream ss3(line);
-      std::string major3;
-      ss3 >> major3;
-      replace(pair.first, pair.second, &new_line);
+      if (pair.first.front() == '[') {
+        // Do not replace the name of the variable in a repeated Let.
+        const size_t begin = let_value_position_(new_line, pair.first);
+        std::string replaced = new_line.substr(begin);
+        replace_all(pair.first, pair.second, &replaced);
+        new_line = new_line.substr(0, begin) + replaced;
+      } else {
+        // deprecated set_variable names do not require brackets.
+        replace(pair.first, pair.second, &new_line);
+      }
     }
   }
   DEBUG("new_line: " << new_line);
@@ -45,7 +61,6 @@ std::pair<std::string, argtype> parse_line(const std::string line,
       "Let requires an \"=\" to define a variable value");
     ASSERT(ss.str().find('[') != std::string::npos,
       "Let requires a [ to enclose a [variable]. " <<
-      "Also check that the variable was not preivously defined. " <<
       "Stopping at line:" << line);
     ASSERT(ss.str().find("]=") != std::string::npos,
       "Let requires a \"]=\" to enclose a [variable] and define its value.");
@@ -59,7 +74,7 @@ std::pair<std::string, argtype> parse_line(const std::string line,
     std::getline(ss2, value);
     //std::cout << "value:" << value << std::endl;
     //DEBUG("value:"<<value);
-    auto pair = variables->find(variable);
+    auto pair = variables->find("["+variable+"]");
     if (pair != variables->end()) {
       // Allow identical Let for monte_carlo tutorial 2 (multi-mc)
       ASSERT(pair->second == value, "variable:\"" << variable << "\" is already defined with a different value:" << value);
@@ -162,7 +177,7 @@ void replace_in_value(const std::string& from, const std::string& to,
                      arglist * args) {
   for (std::pair<std::string, argtype>& pair1 : *args) {
     for (auto& pair2 : pair1.second) {
-      replace(from, to, &pair2.second);
+      replace_all(from, to, &pair2.second);
     }
   }
 }
@@ -186,8 +201,7 @@ std::vector<double> parse_dimensional(const std::string& key, argtype * args,
 std::vector<std::pair<std::string, std::vector<std::string> > > parse_for(const argtype& cargs) {
   argtype args = cargs;
   std::vector<std::pair<std::string, std::vector<std::string> > > replace;
-  if (args.size() == 0) return replace;
-  ASSERT(args.size() == 1, "For takes only one argument at most, but " <<
+  ASSERT(args.size() == 1, "For requires one argument, but " <<
     args.size() << " arguments were given.");
 //  DEBUG(args.begin()->first);
   const std::string vars = args.begin()->first;
@@ -253,6 +267,9 @@ arglist parse_if(const arglist& list, int * first_end_if, int *last_if, int *las
     } else if (arg.first == "If") {
       ASSERT(arg.second.size() == 1, "If statement requires only one condition.");
       *last_if = iarg;
+      // forget the Else and condition of any outer or previous If.
+      *last_else = -1;
+      is_true = false;
       DEBUG("true " << str(arg.second));
       if (arg.second.begin()->first == arg.second.begin()->second) {
         is_true = true;
@@ -353,12 +370,12 @@ arglist expand_for(const arglist& list, int * first_end_for, int *last_for) {
           values.push_back(p.second);
         }
         for (const auto& vars : replace) {
-          feasst::replace(vars.first, vars.second[copy], &nwlst.back().first);
+          replace_all(vars.first, vars.second[copy], &nwlst.back().first);
           for (std::string& str : keys) {
-            feasst::replace(vars.first, vars.second[copy], &str);
+            replace_all(vars.first, vars.second[copy], &str);
           }
           for (std::string& str : values) {
-            feasst::replace(vars.first, vars.second[copy], &str);
+            replace_all(vars.first, vars.second[copy], &str);
           }
         }
         nwlst.back().second.clear();

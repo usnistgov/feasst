@@ -5,6 +5,7 @@
    TwoBodyTable
    DihedralRyckaertBellemans
    DihedralHarmonic
+   DihedralPeriodic
    Jagla
    FENE
    LennardJonesAlpha

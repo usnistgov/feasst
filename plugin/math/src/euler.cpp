@@ -1,4 +1,5 @@
 #include <cmath>
+#include <algorithm>
 #include "utils/include/serialize.h"
 #include "math/include/matrix.h"
 #include "math/include/euler.h"
@@ -38,12 +39,14 @@ void Euler::set(const Matrix& matrix) {
     if (std::abs(mat[2][2] - 1.) < 1e-12) {
       theta_ = std::acos(1.);
     } else {
-      theta_ = std::acos(mat[2][2]);
+      theta_ = std::acos(std::max(-1., mat[2][2]));
     }
     const double stheta = std::sin(theta_);
     if (std::abs(stheta) < 1e-8) {
       phi_ = 0.;
-      psi_ = std::atan2(mat[1][0], mat[0][0]);
+      // if theta is pi, instead of 0, then mat[1][0] is -sin(psi).
+      const double sign = mat[2][2] < 0 ? -1. : 1.;
+      psi_ = std::atan2(sign*mat[1][0], mat[0][0]);
     } else {
       phi_ = std::atan2(mat[0][2]/stheta, -mat[1][2]/stheta);
       psi_ = std::atan2(mat[2][0]/stheta,  mat[2][1]/stheta);

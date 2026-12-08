@@ -100,21 +100,29 @@ int num_spaces(const std::string str);
 /// Return true if substring is found inside of string.
 bool is_found_in(const std::string& str, const std::string& substr);
 
-/// Replace substring "from" in "str" to "to". Return true if replaced.
+/// Replace the first substring "from" in "str" to "to". Return true if replaced.
 /// https://stackoverflow.com/questions/3418231/replace-part-of-a-string-with-another-string
 bool replace(const std::string& from, const std::string& to, std::string * str);
 
+/// Same as above, but replace every occurrence of "from".
+bool replace_all(const std::string& from, const std::string& to,
+  std::string * str);
+
 /// Convert a string to an integer.
+/// The entire string must be an integer (e.g., 12abc or 1,000 are errors), but
+/// surrounding whitespace is ignored.
 int str_to_int(const std::string& str,
   /// Return a FATAL error if impossible. Otherwise, return -1.
   const bool fatal = true);
 
-/// Convert a string to a 64-bit integer.
+/// Same as above, but for a 64-bit integer.
 int64_t str_to_int64(const std::string& str,
   /// Return a FATAL error if impossible. Otherwise, return -1.
   const bool fatal = true);
 
-/// Convert a string to an double.
+/// Convert a string to a double.
+/// The entire string must be a number (e.g., 1.5abc or 1,000 are errors), but
+/// surrounding whitespace is ignored.
 double str_to_double(const std::string& str);
 
 /// Convert a string to a boolean.

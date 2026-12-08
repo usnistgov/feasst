@@ -325,4 +325,41 @@ TEST(MonteCarlo, binaryavb_LONG) {
             mc_noavb->analyze(0).accumulator(), z_factor, 0, true));
 }
 
+// Removing multi-site particles requires the correct site in the inverse map.
+TEST(MonteCarlo, dimer_transfer_energy_map_neighbor) {
+  std::vector<double> energy;
+  std::vector<int> num_particles;
+  for (const bool use_map : {false, true}) {
+    argtype potential = {{"Model", "LennardJones"}};
+    if (use_map) {
+      potential.insert({"EnergyMap", "EnergyMapNeighbor"});
+    }
+    MonteCarlo mc;
+    mc.set(MakeRandomMT19937({{"seed", "123"}}));
+    mc.add(MakeConfiguration({{"cubic_side_length", "8"},
+      {"particle_type", "dimer:../particle/dimer.txt"}}));
+    mc.add(MakePotential(potential));
+    mc.set(MakeThermoParams({{"beta", "0.7"}, {"chemical_potential", "-2"}}));
+    mc.set(MakeMetropolis());
+    mc.add(MakeTrialTranslate({{"tunable_param", "1"}}));
+    mc.add(MakeTrialTransfer({{"particle_type", "dimer"}, {"weight", "2"}}));
+    mc.add(MakeCheckEnergy({{"trials_per_update", "100"},
+                            {"decimal_places", "8"}}));
+    mc.attempt(2e3);
+    const Configuration& config = mc.configuration();
+    if (use_map) {
+      const EnergyMap& map =
+        mc.system().potential(0).visit_model().inner().energy_map();
+      map.check(config);
+      EXPECT_NEAR(mc.criteria().current_energy(), map.total_energy(), 1e-8);
+    }
+    EXPECT_GT(config.num_particles(), 1);
+    energy.push_back(mc.criteria().current_energy());
+    num_particles.push_back(config.num_particles());
+  }
+  // The map should not change the simulation.
+  EXPECT_EQ(num_particles[0], num_particles[1]);
+  EXPECT_NEAR(energy[0], energy[1], 1e-8);
+}
+
 }  // namespace feasst

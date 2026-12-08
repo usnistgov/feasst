@@ -80,13 +80,13 @@ class Random;
 
   \f$ lx = a \f$
 
-  \f$ ly = b \cos(\gamma) \f$
+  \f$ ly = b \sin(\gamma) \f$
 
-  \f$ lz = c \sqrt{1-\cos(\beta)^2-\eta} \f$
+  \f$ lz = c \sqrt{1-\cos(\beta)^2-\eta^2} \f$
 
   \f$ \eta = \frac{\cos(\alpha) - \cos(\gamma)\cos(\beta)}{\sin(\gamma)} \f$
 
-  \f$ xy = ly \cos(\gamma) \f$
+  \f$ xy = b \cos(\gamma) \f$
 
   \f$ xz = c \cos(\beta) \f$
 

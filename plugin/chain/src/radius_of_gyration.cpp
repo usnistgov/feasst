@@ -49,13 +49,14 @@ void RadiusOfGyration::update(const MonteCarlo& mc) {
       const Site& site = part.site(site_index);
       r_cm.add(site.position());
     }
-    r_cm.divide(selection.num_sites());
+    const int num_sites = selection.num_sites(select_index);
+    r_cm.divide(num_sites);
     double rg = 0.;
     for (int site_index : selection.site_indices(select_index)) {
       const Site& site = part.site(site_index);
       rg += site.position().squared_distance(r_cm);
     }
-    const double rgn = std::sqrt(rg/selection.num_sites());
+    const double rgn = std::sqrt(rg/num_sites);
     get_accumulator()->accumulate(rgn);
     if (hist_) {
       hist_->add(rgn);
@@ -97,15 +98,7 @@ RadiusOfGyration::RadiusOfGyration(std::istream& istr) : Analyze(istr) {
   feasst_deserialize(&group_index_, istr);
   feasst_deserialize_fstobj(&rg_e_, istr);
   feasst_deserialize_fstobj(&rg_e2_, istr);
-//  HWH for unknown reasons, this function template does not work.
-  //feasst_deserialize(hist_, istr);
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      hist_ = std::make_shared<Histogram>(istr);
-    }
-  }
+  feasst_deserialize(&hist_, istr);
 }
 
 RadiusOfGyration::RadiusOfGyration(const Analyze& energy) {

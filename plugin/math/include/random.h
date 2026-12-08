@@ -28,7 +28,8 @@ class Random {
   //@{
   /** @name Arguments
     - seed: Optional integer to seed the random number generator.
-      If no seed is provided, the time will be used to generate a seed.
+      If no seed is provided, the time and process ID will be used to generate
+      a seed, as described in seed_by_time.
       MonteCarlo simulations can be exactly reproduced with an identical seed.
    */
   explicit Random(argtype * args);
@@ -38,7 +39,11 @@ class Random {
    */
   //@{
 
-  /// Generate seed from time and date.
+  /// Generate seed from the time, process ID and the number of times this
+  /// function was called, so that simulations which begin at the same time have
+  /// different seeds.
+  /// The seed is printed, and may be used as the seed argument to reproduce the
+  /// simulation.
   void seed_by_time();
 
   /// Input seed by value for reproducibility.
@@ -138,7 +143,7 @@ class Random {
       If tunable == -1, generate a completely random rotation (default).
       Otherwise, In 3D, this is the relative weight of a random quaternion
       and a unit quaternion corresponding to no rotation.
-      In 2D, this is the maximum rotation angle.
+      In 2D, this is the maximum rotation angle, in degrees.
      */
     const double tunable = -1);
 
@@ -193,8 +198,8 @@ class Random {
   virtual void serialize(std::ostream& ostr) const = 0;
   virtual std::shared_ptr<Random> create(std::istream& istr) const = 0;
   virtual std::shared_ptr<Random> create(argtype * args) const = 0;
-  std::map<std::string, std::shared_ptr<Random> >& deserialize_map();
-  std::shared_ptr<Random> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<Random> >& deserialize_map();
+  static std::shared_ptr<Random> deserialize(std::istream& istr);
   std::shared_ptr<Random> factory(const std::string name, argtype * args);
   virtual ~Random() {}
 
@@ -207,10 +212,9 @@ class Random {
 
  protected:
   std::shared_ptr<Cache> cache_;
-
- private:
   bool is_seeded_ = false;
 
+ private:
   virtual void reseed_(const int seed) = 0;
   virtual double gen_uniform_() = 0;
   virtual int gen_uniform_(const int min, const int max);

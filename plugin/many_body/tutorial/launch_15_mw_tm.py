@@ -25,14 +25,15 @@ def parse(temperature=500):
           hours_terminate=5*24,
           cubic_side_length=20,
           max_particles=275,
-          window_alpha=1.5)
+          window_alpha=1.5,
+          check_energy_decimal_places=3)
     params['script'] = __file__
     params['prefix'] = 'mw_fh'
     params['sim_id_file'] = params['prefix']+ '_sim_ids.txt'
     params['system'] = """Configuration cubic_side_length={cubic_side_length} particle_type=lj:{fstprt}
 Let [SW]=Potential Model=StillingerWeber sw_lambda=23.15 sw_theta_degrees=109.47
 [SW]
-Opt[SW] VisitModel=VisitModelCell min_length=max_cutoff sw_table_size=1e4""".format(**params)
+Opt[SW] VisitModel=VisitModelCell sw_table_size=1e4""".format(**params)
     params['nvt_trials'] = """TrialTranslate weight=1 tunable_param=0.2"""
     return params, args
 
@@ -41,7 +42,7 @@ def post_process(params):
     if np.abs(params['beta'] - 0.24054471008545208) > 1e-5:
         return
     #lnpi = pd.read_csv(params['prefix']+'n0_lnpi.txt')
-    lnpi=macrostate_distribution.splice_files(prefix=params['prefix']+'n0s', suffix='_crit.csv', shift=False)
+    lnpi=macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False)
     lnpi.set_minimum_smoothing(50)
     #lnpi.set_dataframe(lnpi.dataframe()[:275])
     #lnpi.reweight(delta_beta_mu=-5.9, inplace=True)

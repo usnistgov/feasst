@@ -1,4 +1,5 @@
 
+#include <algorithm>
 #include <cmath>
 #include "utils/include/debug.h"
 #include "utils/include/serialize_extra.h"
@@ -47,11 +48,12 @@ double BondFourBody::energy(const Position& ri, const Position& rj,
 double BondFourBody::random_dihedral_radians(const Dihedral& dihedral,
     const double beta, const int dimension, Random * random) const {
   ASSERT(dimension == 3, "dihedrals only implemented in 3D");
+  const double min_energy = minimum_energy(dihedral);
   int attempt = 0;
   while (attempt < 1e6) {
     const double radians = 2*PI*random->uniform();
     const double en = energy(radians, dihedral);
-    if (random->uniform() < std::exp(-beta*en)) {
+    if (random->uniform() < std::exp(-beta*(en - min_energy))) {
       return radians;
     }
     ++attempt;

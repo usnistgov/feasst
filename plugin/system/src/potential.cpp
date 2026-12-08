@@ -300,44 +300,14 @@ Potential::Potential(std::istream& istr) {
   ASSERT(version >= 432 && version <= 433, "version mismatch: " << version);
   feasst_deserialize(&group_index_, istr);
   feasst_deserialize(&group_, istr);
-  // feasst_deserialize_fstdr(visit_model_, istr);
-  { // HWH for unknown reasons the above template function does not work
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      visit_model_ = visit_model_->deserialize(istr);
-    }
-  }
-  // feasst_deserialize_fstdr(model_, istr);
-  { // HWH for unknown reasons the above template function does not work
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      model_ = model_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&visit_model_, istr);
+  feasst_deserialize_fstdr(&model_, istr);
   feasst_deserialize(&stored_energy_, istr);
   feasst_deserialize(&model_params_override_, istr);
   if (model_params_override_) {
-//  HWH for unknown reasons, this function template does not work.
-    //feasst_deserialize(model_params_, istr);
-    {
-      int existing;
-      istr >> existing;
-      if (existing != 0) {
-        model_params_ = std::make_shared<ModelParams>(istr);
-      }
-    }
+    feasst_deserialize(&model_params_, istr);
   }
-  // HWH for unknown reasons, the below does not work
-  //feasst_deserialize(cache_, istr);
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      cache_ = std::make_shared<Cache>(istr);
-    }
-  }
+  feasst_deserialize(&cache_, istr);
   feasst_deserialize(&prevent_cache_, istr);
   feasst_deserialize(&table_size_, istr);
   feasst_deserialize(&table_hs_threshold_, istr);

@@ -87,15 +87,7 @@ Perturb::Perturb(std::istream& istr) {
   istr >> class_name_;
   const int version = feasst_deserialize_version(istr);
   ASSERT(902 == version, "mismatch version: " << version);
-//  feasst_deserialize(tunable_, istr);
-// HWH for unknown reasons, this function template does not work.
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      tunable_ = std::make_shared<Tunable>(istr);
-    }
-  }
+  feasst_deserialize(&tunable_, istr);
 }
 
 void Perturb::perturb(

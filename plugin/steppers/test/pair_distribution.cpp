@@ -1,4 +1,6 @@
 #include "utils/test/utils.h"
+#include "utils/include/io.h"
+#include <fstream>
 #include "math/include/utils_math.h"
 #include "math/include/random_mt19937.h"
 #include "configuration/include/configuration.h"
@@ -65,6 +67,35 @@ TEST(PairDistribution, gr_LONG) {
   EXPECT_EQ(gr[43].first, 1.0875);
   EXPECT_NEAR(gr[43].second[0][0], 2.65, 0.2);
   EXPECT_NEAR(en.average()/num, -5.517, 0.075);
+}
+
+TEST(PairDistribution, print_intra) {
+  auto mc = MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "123"}}},
+    {"Configuration", {{"cubic_side_length", "10"},
+      {"particle_type", "trimer:../particle/trimer.txt"},
+      {"add_num_trimer_particles", "20"}}},
+    {"Potential", {{"VisitModel", "DontVisitModel"}}},
+    {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1"}}},
+    {"Metropolis", {{}}},
+    {"TrialTranslate", {{"tunable_param", "4"}}},
+    {"PairDistribution", {{"print_intra", "true"}, {"dr", "0.25"},
+      {"trials_per_update", "10"}, {"trials_per_write", "1000"},
+      {"output_file", "tmp/gr_intra.csv"}}},
+    {"Run", {{"num_trials", "1000"}}},
+  }}, true);
+  // The columns are r,gA-A,hA-A,gA-R,hA-R,gR-R,hR-R
+  // The rigid bonds are on the edge of a bin, so sum over all bins.
+  std::ifstream file("tmp/gr_intra.csv");
+  std::string line;
+  std::getline(file, line);
+  std::getline(file, line);
+  double sum = 0.;
+  while (std::getline(file, line)) {
+    const std::vector<std::string> cols = split(line, ',');
+    if (cols.size() > 4) sum += std::stod(cols[4]);
+  }
+  EXPECT_NEAR(2., sum, 1e-3);
 }
 
 }  // namespace feasst

@@ -45,8 +45,8 @@ class TrialCompute {
   std::string class_name() const { return class_name_; }
   virtual void serialize(std::ostream& ostr) const;
   virtual std::shared_ptr<TrialCompute> create(std::istream& istr) const;
-  std::map<std::string, std::shared_ptr<TrialCompute> >& deserialize_map();
-  std::shared_ptr<TrialCompute> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<TrialCompute> >& deserialize_map();
+  static std::shared_ptr<TrialCompute> deserialize(std::istream& istr);
   virtual ~TrialCompute() {}
 
  protected:

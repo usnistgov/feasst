@@ -165,6 +165,7 @@ The following bonded interactions are typically specified in fstprt files (see :
    models/doc/BondHarmonic_arguments
    models/doc/AngleHarmonic_arguments
    models/doc/DihedralHarmonic_arguments
+   models/doc/DihedralPeriodic_arguments
    models/doc/DihedralTraPPE_arguments
    models/doc/DihedralRyckaertBellemans_arguments
    models/doc/FENE_arguments

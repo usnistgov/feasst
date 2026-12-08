@@ -73,4 +73,23 @@ TEST(Euler, compute_rotation_matrix) {
   }
 }
 
+TEST(Euler, set_with_theta_of_zero_or_pi) {
+  for (const double theta : {0., PI}) {
+    for (const double phi : {-2., 0., 0.3}) {
+      for (const double psi : {-3., -0.5, 0., 0.5, 2.}) {
+        RotationMatrix rot, rot2;
+        Euler(phi, theta, psi).compute_rotation_matrix(&rot);
+        Euler euler;
+        euler.set(rot);
+        euler.compute_rotation_matrix(&rot2);
+        for (int row = 0; row < 3; ++row) {
+          for (int col = 0; col < 3; ++col) {
+            EXPECT_NEAR(rot.value(row, col), rot2.value(row, col), 1e-12);
+          }
+        }
+      }
+    }
+  }
+}
+
 }  // namespace feasst

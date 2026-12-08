@@ -1,4 +1,5 @@
 
+#include <algorithm>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
 #include "math/include/spline.h"
@@ -38,6 +39,8 @@ double LinearSpline1D::interpolate(const double z) const {
 }
 
 LinearSpline2D::LinearSpline2D(const vec2& ycoord) {
+  ASSERT(ycoord.size() > 1 && ycoord[0].size() > 1,
+    "LinearSpline2D requires at least two values in each dimension.");
   values_ = ycoord;
   dx_ = 1./static_cast<double>(values_.size() - 1);
   dy_ = 1./static_cast<double>(values_[0].size() - 1);
@@ -61,15 +64,11 @@ LinearSpline2D::LinearSpline2D(std::istream& sstr) {
 double LinearSpline2D::interpolate(const double xs, const double ys) const {
   ASSERT(xs >= 0. && xs <= 1., "xs:" << xs);
   ASSERT(ys >= 0. && ys <= 1., "ys:" << ys);
-//  if (xs == 0 || ys == 0) {
-//    FATAL("imp");
-//    //return values_[0];
-//  } else if (xs == 1 || ys == 1) {
-//    FATAL("imp");
-//    //return values_.back();
-//  }
-  const int xbin = int(xs*static_cast<int>(values_.size() - 1));
-  const int ybin = int(ys*static_cast<int>(values_[0].size() - 1));
+  // If xs or ys is 1, interpolate at the upper edge of the last bin.
+  const int num_xbin = static_cast<int>(values_.size()) - 1;
+  const int num_ybin = static_cast<int>(values_[0].size()) - 1;
+  const int xbin = std::min(static_cast<int>(xs*num_xbin), num_xbin - 1);
+  const int ybin = std::min(static_cast<int>(ys*num_ybin), num_ybin - 1);
   const double xx = xs/dx_ - xbin;
   const double yy = ys/dy_ - ybin;
   const double c00 = values_[xbin][ybin];

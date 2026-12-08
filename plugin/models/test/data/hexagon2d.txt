@@ -1,0 +1,33 @@
+# FEASST particle file (https://doi.org/10.18434/M3S095)
+
+2 dimensions
+
+Site Types
+
+A sigma=1 epsilon=1 cutoff=1
+
+Bond Types
+
+B RigidBond length=1 delta=0.0001
+
+Angle Types
+
+N AngleHarmonic equilibrium_degrees=120 k_energy_per_radian_sq=1
+
+Sites
+
+A0 A 1 0
+A1 A 0.5 0.86602540378443864676
+A2 A -0.5 0.86602540378443864676
+A3 A -1 0
+
+Bonds
+
+B0 B A0 A1
+B1 B A1 A2
+B2 B A2 A3
+
+Angles
+
+N0 N A0 A1 A2
+N1 N A1 A2 A3

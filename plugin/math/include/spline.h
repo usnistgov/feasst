@@ -12,8 +12,7 @@ typedef std::map<std::string, std::string> argtype;
 
 /**
   Linear spline is the same as linear interpolation.
-  A piece-wise cubic polynomials with equal value at
-  each knot point.
+  A piece-wise linear polynomial with equal value at each knot point.
 
   \f$ y = C_0 + C_1 x \f$
  */
@@ -64,6 +63,8 @@ class QuadraticSpline1D {
   /// Initialize from a set y coordinates that are equally-spaced in x.
   /// The dimensionless variable z = (x - x_lower) / (x_upper - x_lower)
   /// spans the range from 0 to 1.
+  /// The right_endpoint_derivative is the change in y per knot spacing (e.g.,
+  /// dy/dz divided by the number of ycoord minus one).
   explicit QuadraticSpline1D(const std::vector<double>& ycoord, const double right_endpoint_derivative=0.);
 
   /// Interpolate as a function of z.

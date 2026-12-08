@@ -212,14 +212,6 @@ VisitModelInnerServer::VisitModelInnerServer(std::istream& istr) : VisitModelInn
     feasst_deserialize(&site_type_names_, istr);
   }
   feasst_deserialize(server_, istr);
-//  feasst_deserialize2(std::move(server_), istr);
-  //HWH for unknown reasons, this does not deserialize properly
-//  { int existing;
-//    istr >> existing;
-//    if (existing != 0) {
-//      server_ = std::make_unique<Server>(istr);
-//    }
-//  }
 }
 
 void VisitModelInnerServer::serialize(std::ostream& ostr) const {

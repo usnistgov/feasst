@@ -56,10 +56,15 @@ double SolverBrentDekker::root(Formula * formula) {
   double c = a;
   double fc = fa;
   bool mflag = true;
-  while (true) {
+  const int max_iterations = 1e5;
+  for (int iteration = 0; iteration < max_iterations; ++iteration) {
     if (absfb < tol) return b;
     if (absfa < tol) return a;
     if (std::abs(a - b) < tol) return 0.5*(a + b);
+    // stop if the tolerance is smaller than double precision.
+    // b is the best estimate.
+    const double mid = 0.5*(a + b);
+    if (mid == a || mid == b) return b;
     if ( (fa != fc) && (fb != fc) ) {
       // inverse quadratic interpolation
       s = a*fb*fc/(fa - fb)/(fa - fc)
@@ -103,6 +108,8 @@ double SolverBrentDekker::root(Formula * formula) {
       feasst_swap(&absfa, &absfb);
     }
   }
+  FATAL("SolverBrentDekker did not converge after " << max_iterations <<
+    " iterations. a: " << a << " b: " << b << " tolerance: " << tol);
 }
 
 }  // namespace feasst

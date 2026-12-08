@@ -40,7 +40,7 @@ class Position {
   /// Initialize coordinates on origin with given dimensionality.
   explicit Position(const int dimension) { set_to_origin(dimension); }
 
-  /// Return a copy of the position vector.
+  /// Return a constant reference to the position vector.
   const std::vector<double>& coord() const { return coord_;}
 
   /// Set position vector.
@@ -73,7 +73,8 @@ class Position {
   /// Same as above for 2D.
   void set_from_spherical(const double rho, const double theta);
 
-  /// Return the spherical coordinates (r, theta, phi).
+  /// Return the spherical coordinates (rho, theta, phi) as described above,
+  /// except that theta is in the range [-PI, PI].
   Position spherical() const;
 
   /// Optimized version of the above for an existing data structure.
@@ -163,7 +164,7 @@ class Position {
   /**
     Dihedral or torsion angles are defined by the angle between planes.
     For a molecule, these planes may be defined by four positions:
-    l - j - k - i. Note that the order is reversible.
+    i - j - k - l, where i is self. Note that the order is reversible.
 
     The normal of the first plane, \f$n_1\f$, is given by
 
@@ -179,12 +180,20 @@ class Position {
 
     and the dihedral angle, \f$\phi\f$, is given by
 
-    \f$\cos\phi = \frac{n_1 \cdot n_2}{|n_1||n_2|}\f$.
+    \f$\cos\phi = \frac{n_1 \cdot n_2}{|n_1||n_2|}\f$
+
+    \f$\sin\phi = \frac{|r_{jk}| r_{kl} \cdot n_2}{|n_1||n_2|}\f$.
+
+    The angle is signed and in the range \f$(-\pi, \pi]\f$.
+    The sign follows the IUPAC convention: when looking along the k - j bond,
+    the angle is positive if the front bond must be rotated clockwise to eclipse
+    the rear bond.
+    Mirror images have opposite signs.
 
     For more discussion, see https://en.wikipedia.org/wiki/Dihedral_angle
     or http://trappe.oit.umn.edu/torsion.html.
 
-    In this convention, a syn-periplanar (cis) configuration corresponds to 0
+    In this convention, a syn-periplanar (cis) configuration corresponds to 0,
     while a anti-periplaner (trans) corresponds to PI.
    */
   double torsion_angle_radians(const Position& rj, const Position& rk,

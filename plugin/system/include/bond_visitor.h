@@ -40,8 +40,8 @@ class BondVisitor {
   std::string class_name() const { return class_name_; }
   virtual void serialize(std::ostream& ostr) const;
   virtual std::shared_ptr<BondVisitor> create(std::istream& istr) const;
-  std::map<std::string, std::shared_ptr<BondVisitor> >& deserialize_map();
-  std::shared_ptr<BondVisitor> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<BondVisitor> >& deserialize_map();
+  static std::shared_ptr<BondVisitor> deserialize(std::istream& istr);
   explicit BondVisitor(std::istream& istr);
   virtual ~BondVisitor() {}
 

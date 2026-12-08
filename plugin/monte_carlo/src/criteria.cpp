@@ -235,20 +235,7 @@ Criteria::Criteria(std::istream& istr) {
   feasst_deserialize(&num_expanded_states_, istr);
   feasst_deserialize(&cycles_to_complete_, istr);
   feasst_deserialize(&phase_, istr);
-  // HWH for unknown reasons, this function template does not work.
-  // feasst_deserialize_fstdr(constraints_, istr);
-  { int dim1;
-    istr >> dim1;
-    constraints_.resize(dim1);
-    for (int index = 0; index < dim1; ++index) {
-      // feasst_deserialize_fstdr((*vector)[index], istr);
-      int existing;
-      istr >> existing;
-      if (existing != 0) {
-        constraints_[index] = constraints_[index]->deserialize(istr);
-      }
-    }
-  }
+  feasst_deserialize_fstdr(&constraints_, istr);
   feasst_deserialize_fstobj(&data_, istr);
 }
 

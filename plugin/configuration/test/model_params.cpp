@@ -68,7 +68,7 @@ TEST(ModelParams, serialize_mixed) {
   EXPECT_EQ(3, params.size());
   params.set("sigma", 0, 2, 1.2345);
   ModelParams params2 = test_serialize(params);
-  for (const std::string& name : {"epsilon", "sigma", "cutoff", "charge"}) {
+  for (const std::string name : {"epsilon", "sigma", "cutoff", "charge"}) {
     EXPECT_EQ(params.select(name).values(), params2.select(name).values());
     EXPECT_EQ(params.select(name).mixed_values(),
               params2.select(name).mixed_values());

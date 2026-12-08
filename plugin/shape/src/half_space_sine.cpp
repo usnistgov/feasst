@@ -147,14 +147,7 @@ HalfSpaceSine::HalfSpaceSine(std::istream& istr) : HalfSpace(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(2345 == version, version);
   feasst_deserialize(&wave_dimension_, istr);
-  // HWH for unknown reasons, this doesn't work
-  // feasst_deserialize(solver_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      solver_ = solver_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&solver_, istr);
   feasst_deserialize_fstobj(&sine_wave_, istr);
   init_sine_dist_deriv_();
 }

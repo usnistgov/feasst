@@ -171,14 +171,7 @@ CheckEnergy::CheckEnergy(std::istream& istr) : ModifyUpdateOnly(istr) {
   if (version >= 716) {
     feasst_deserialize(&decimal_places_, istr);
   }
-  // feasst_deserialize_fstdr(modify->check_, istr);
-  { // HWH for unknown reasons the above template function does not work
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      check_ = check_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&check_, istr);
 }
 
 }  // namespace feasst

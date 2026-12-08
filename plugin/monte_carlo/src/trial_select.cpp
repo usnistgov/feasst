@@ -140,33 +140,9 @@ TrialSelect::TrialSelect(std::istream& istr) {
   istr >> class_name_;
   const int version = feasst_deserialize_version(istr);
   ASSERT(version >= 273 && version <= 277, "mismatch version: " << version);
-//  feasst_deserialize(mobile_original_, istr);
-// HWH for unknown reasons, this function template does not work.
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      mobile_original_ = std::make_shared<Select>(istr);
-    }
-  }
-//  feasst_deserialize(mobile_, istr);
-// HWH for unknown reasons, this function template does not work.
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      mobile_ = std::make_shared<Select>(istr);
-    }
-  }
-//  feasst_deserialize(anchor_, istr);
-// HWH for unknown reasons, this function template does not work.
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      anchor_ = std::make_shared<Select>(istr);
-    }
-  }
+  feasst_deserialize(&mobile_original_, istr);
+  feasst_deserialize(&mobile_, istr);
+  feasst_deserialize(&anchor_, istr);
   if (version >= 275) {
     feasst_deserialize(&printable_, istr);
   }
@@ -183,15 +159,7 @@ TrialSelect::TrialSelect(std::istream& istr) {
   }
   feasst_deserialize(&is_particle_type_set_, istr);
   feasst_deserialize(&is_ghost_, istr);
-//  feasst_deserialize(properties_, istr);
-// HWH for unknown reasons, this function template does not work.
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-       properties_ = std::make_shared<Properties>(istr);
-    }
-  }
+  feasst_deserialize(&properties_, istr);
   feasst_deserialize(&aniso_index_, istr);
 }
 

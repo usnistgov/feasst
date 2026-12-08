@@ -56,6 +56,12 @@ TEST(Position, orthogonal) {
     random.unit_sphere_surface(&xa);
     xb.orthogonal(xa);
     EXPECT_NEAR(0, xa.dot_product(xb), NEAR_ZERO);
+    for (const double distance : {1e3, 1e6}) {
+      Position xc = xa;
+      xc.multiply(distance);
+      xb.orthogonal(xc);
+      EXPECT_NEAR(0, xa.dot_product(xb), NEAR_ZERO);
+    }
   }
 }
 
@@ -95,6 +101,28 @@ TEST(Position, vertex_angle_2d_chiral) {
 TEST(Position, torsion_angle_radians) {
   Position ri({0, 0, 0}), rj({1, 0, 0}), rk({1, 1, 0}), rl({1, 1, 1});
   EXPECT_DOUBLE_EQ(ri.torsion_angle_radians(rj, rk, rl), PI/2.);
+}
+
+TEST(Position, torsion_angle_radians_signed) {
+  // Look down the z-axis from l to i, with j at the origin and k behind.
+  const Position rj({0, 0, 0}), rk({0, 0, -1.5}), rl({2, 0, -2});
+  for (int degrees = -175; degrees <= 180; degrees += 5) {
+    const double phi = degrees*PI/180.;
+    const Position ri({std::cos(phi), std::sin(phi), 0.3});
+    const Position mirror({std::cos(phi), -std::sin(phi), 0.3});
+    EXPECT_NEAR(phi, ri.torsion_angle_radians(rj, rk, rl), 1e-14);
+    // the order is reversible
+    EXPECT_NEAR(phi, rl.torsion_angle_radians(rk, rj, ri), 1e-14);
+    if (degrees != 180) {
+      EXPECT_NEAR(-phi, mirror.torsion_angle_radians(rj, rk, rl), 1e-14);
+    }
+  }
+  // trans is always PI and never -PI
+  for (const double zero : {0., -0.}) {
+    const Position ri({-1, zero, 0.3});
+    EXPECT_DOUBLE_EQ(PI, ri.torsion_angle_radians(rj, rk, rl));
+    EXPECT_DOUBLE_EQ(PI, rl.torsion_angle_radians(rk, rj, ri));
+  }
 }
 
 TEST(Position, dimension) {

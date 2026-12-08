@@ -66,7 +66,7 @@ RandomMT19937 seed={seed}
 Configuration cubic_side_length={initial_cubic_side_length} particle_type=mw:{fstprt}
 Let [SW]=Potential Model=StillingerWeber sw_lambda=23.15 sw_theta_degrees=109.47
 [SW]
-Opt[SW] VisitModel=VisitModelCell min_length=max_cutoff sw_table_size=1e4
+Opt[SW] VisitModel=VisitModelCell sw_table_size=1e4
 ThermoParams beta={beta} chemical_potential=-1
 Metropolis
 TrialTranslate weight=1 tunable_param=2

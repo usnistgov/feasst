@@ -143,36 +143,11 @@ void PotentialFactory::serialize(std::ostream& sstr) const {
 PotentialFactory::PotentialFactory(std::istream& sstr) {
   const int version = feasst_deserialize_version(sstr);
   ASSERT(version >= 8655 && version <= 8656, "unrecognized verison: " << version);
-  // HWH for unknown reasons, this does not work
-  // feasst_deserialize(&potentials_, sstr);
-  int dim1;
-  sstr >> dim1;
-  potentials_.resize(dim1);
-  for (int index = 0; index < dim1; ++index) {
-    int existing;
-    sstr >> existing;
-    if (existing != 0) {
-      potentials_[index] = std::make_shared<Potential>(sstr);
-    }
-  }
+  feasst_deserialize(&potentials_, sstr);
   feasst_deserialize(&opt_overlap_, sstr);
   if (version >= 8656) {
     feasst_deserialize(&user_name_, sstr);
-    //  HWH for unknown reasons, this function template does not work.
-    //feasst_deserialize(&bonds_, sstr);
-    {
-      int dim1;
-      sstr >> dim1;
-      bonds_.resize(dim1);
-      for (int index = 0; index < dim1; ++index) {
-        //feasst_deserialize((*vector)[index], istr);
-        int existing;
-        sstr >> existing;
-        if (existing != 0) {
-          bonds_[index] = std::make_shared<BondVisitor>(sstr);
-        }
-      }
-    }
+    feasst_deserialize(&bonds_, sstr);
   }
 }
 

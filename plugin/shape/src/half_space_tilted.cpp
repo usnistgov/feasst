@@ -24,13 +24,8 @@ HalfSpaceTilted::HalfSpaceTilted(const Position& point0,
   unit_normal.subtract(point0);
   unit_normal.normalize();
   DEBUG("norm " << unit_normal.str());
-  double dist_from_origin;
-  const double point1_dist = point1.distance();
-  if (std::abs(point1_dist) > NEAR_ZERO) {
-    dist_from_origin = point1.dot_product(point0)/point1.distance();
-  } else {
-    dist_from_origin = -point0.distance();
-  }
+  // point0 is on the plane.
+  const double dist_from_origin = unit_normal.dot_product(point0);
   DEBUG("dist " << dist_from_origin);
   init_(unit_normal, dist_from_origin);
 }

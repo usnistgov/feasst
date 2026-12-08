@@ -703,42 +703,14 @@ MonteCarlo::MonteCarlo(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version >= 529 && version <= 532, "version: " << version);
   feasst_deserialize(system_, istr);
-  // feasst_deserialize_fstdr(criteria_, istr);
-  { // HWH for unknown reasons the above template function does not work
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      criteria_ = criteria_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&criteria_, istr);
   feasst_deserialize(trial_factory_, istr);
   feasst_deserialize(analyze_factory_, istr);
   feasst_deserialize(modify_factory_, istr);
   // HWH: set check energy every trial for testing: modify_factory_->get_modify(0)->set_trials_per_update(1);
-  // HWH for unknown reasons, this function template does not work.
-  //feasst_deserialize(checkpoint_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      checkpoint_ = std::make_shared<Checkpoint>(istr);
-    }
-  }
-  // HWH for unknown reasons, this function template does not work.
-  //feasst_deserialize_fstdr(random_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      random_ = random_->deserialize(istr);
-    }
-  }
-  // HWH for unknown reasons, this function template does not work.
-  //feasst_deserialize_fstdr(action_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      action_ = action_->deserialize(istr);
-    }
-  }
+  feasst_deserialize(&checkpoint_, istr);
+  feasst_deserialize_fstdr(&random_, istr);
+  feasst_deserialize_fstdr(&action_, istr);
   feasst_deserialize(&args_, istr);
   //if (version >= 530) {
   //  feasst_deserialize(&next_arg_, istr);

@@ -42,4 +42,13 @@ double DihedralTraPPE::energy(const double radians, const Bond& dihedral) const 
   return en;
 }
 
+double DihedralTraPPE::minimum_energy(const Dihedral& dihedral) const {
+  const double c0 = dihedral.property("c0");
+  const double c1 = dihedral.property("c1");
+  const double c2 = dihedral.property("c2");
+  const double c3 = dihedral.property("c3");
+  // cos(2x) = 2cos(x)^2 - 1 and cos(3x) = 4cos(x)^3 - 3cos(x)
+  return minimum_cubic(c0 + c1 + 2.*c2 + c3, c1 - 3.*c3, -2.*c2, 4.*c3);
+}
+
 }  // namespace feasst

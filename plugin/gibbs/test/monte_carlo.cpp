@@ -153,4 +153,50 @@ TEST(MonteCarlo, gibbs_morph_binary) {
   EXPECT_EQ(2, mc2->system().num_configurations());
 }
 
+// If the reference is the full potential, then the acceptance of each trial,
+// and thus the entire simulation, should be the same as without a reference.
+TEST(MonteCarlo, gibbs_morph_reference_is_full_potential) {
+  std::vector<double> energy;
+  std::vector<int> num;
+  for (const bool use_ref : {false, true}) {
+    argtype morph = {{"configs", "c0,c1"}, {"particle_type", "lj"},
+                     {"particle_type_morph", "atom"}};
+    if (use_ref) morph.insert({"ref", "full"});
+    auto mc = MakeMonteCarlo({{
+      {"RandomMT19937", {{"seed", "123"}}},
+      {"Configuration", {{"name", "c0"}, {"cubic_side_length", "5"},
+        {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"},
+        {"cutoff", "2"}, {"epsilonA", "3"}}},
+      {"Configuration", {{"name", "c1"}, {"cubic_side_length", "7"},
+        {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"},
+        {"cutoff", "2"}, {"epsilonA", "3"}}},
+      {"Potential", {{"config", "c0"}, {"Model", "LennardJones"}}},
+      {"Potential", {{"config", "c1"}, {"Model", "LennardJones"}}},
+      {"RefPotential", {{"ref", "full"}, {"config", "c0"}, {"Model", "LennardJones"}}},
+      {"RefPotential", {{"ref", "full"}, {"config", "c1"}, {"Model", "LennardJones"}}},
+      {"ThermoParams", {{"beta", "0.8"}, {"chemical_potential", "1,1"}}},
+      {"Metropolis", {{}}},
+      {"TrialTranslate", {{"config", "c0"}, {"tunable_param", "0.3"}}},
+      {"TrialTranslate", {{"config", "c1"}, {"tunable_param", "0.3"}}},
+      {"Run", {{"until_num_particles", "15"}, {"particle_type", "lj"},
+        {"config", "c0"}, {"Trial", "TrialAdd"}}},
+      {"Run", {{"until_num_particles", "15"}, {"particle_type", "atom"},
+        {"config", "c1"}, {"Trial", "TrialAdd"}}},
+      {"TrialGibbsMorph", morph},
+      {"CheckEnergy", {{"trials_per_update", "100"}, {"tolerance", "1e-8"}}},
+      {"Run", {{"num_trials", "2e3"}}},
+    }}, true);
+    // Morphs occur because each configuration began with only one type.
+    const Configuration& config = mc->configuration(0);
+    EXPECT_EQ(15, config.num_particles());
+    EXPECT_GT(config.num_particles_of_type(1), 0);
+    num.push_back(config.num_particles_of_type(1));
+    energy.push_back(mc->criteria().current_energy(0));
+    energy.push_back(mc->criteria().current_energy(1));
+  }
+  EXPECT_EQ(num[0], num[1]);
+  EXPECT_NEAR(energy[0], energy[2], 1e-8);
+  EXPECT_NEAR(energy[1], energy[3], 1e-8);
+}
+
 }  // namespace feasst

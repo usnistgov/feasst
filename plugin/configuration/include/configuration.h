@@ -6,6 +6,7 @@
 #include <map>
 #include <string>
 #include <vector>
+/// HWH refactor
 #include "utils/include/revision.h"
 
 namespace feasst {
@@ -468,6 +469,11 @@ class Configuration {
   /// Add a particle of a given type without using ghosts.
   void add_non_ghost_particle_of_type(const int type);
 
+
+  // HWH refactor, the following revision utilities from here to
+  // "particles_changed_since" are used by VisitModelFlat and
+  // VisitModelCellOptSW. Refactoring Configuration to structure of arrays, etc
+  // may make this code unnecessary.
   /**
     Return the revision number of the particle (see new_revision).
     It changes whenever the particle changes in any way through the
@@ -630,6 +636,9 @@ class Configuration {
   explicit Configuration(std::istream& istr);
 
  private:
+  /// HWH refactor: The following revision utilities from here to record_change_
+  /// are for VisitModelFlat and VisitModelCelOptSW. They may not be necessary
+  /// after Configuration is refactored.
   // The revisions are temporary and not serialized.
   uint64_t revision_ = new_revision();
   std::vector<uint64_t> particle_revision_;

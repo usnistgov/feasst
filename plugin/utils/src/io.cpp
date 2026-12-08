@@ -117,30 +117,43 @@ int str_to_int(const std::string& str, const bool fatal) {
   return static_cast<int>(val64);
 }
 
-int64_t str_to_int64(const std::string& str, const bool fatal) {
-  std::stringstream errmsg;
-  int64_t intVal = -1;
-  errmsg << str << " was " << "expected to be an integer.";
-  if (str.find('e') != std::string::npos) {
-    const double dble = str_to_double(str);
-    const int64_t intt = static_cast<int64_t>(dble);
-    ASSERT(std::abs(dble - static_cast<double>(intt)) < 1e-14,
-      errmsg.str());
-    return intt;
-  }
-  try {
-    intVal = std::stoll(str);
-  } catch (...) {
-    if (fatal) {
-      FATAL(errmsg.str());
-    } else {
-      return -1;
+// Return true if the entire string is a number, ignoring surrounding whitespace.
+static bool parse_double_(const std::string& str, double * value) {
+  std::stringstream ss(str);
+  ss >> *value;
+  if (ss.fail()) return false;
+  ss >> std::ws;
+  return ss.eof();
+}
+
+// Return true if the entire string is an integer, ignoring surrounding
+// whitespace. Integers may also be given as, for example, 1e6 or 5.0.
+static bool parse_int64_(const std::string& str, int64_t * value) {
+  double dble;
+  if (!parse_double_(str, &dble)) return false;
+  if (str.find_first_of(".eE") == std::string::npos) {
+    try {
+      *value = std::stoll(str);
+    } catch (...) {
+      return false;
     }
+    return true;
   }
-  const double dble = std::stod(str);
-  ASSERT(std::abs(dble - static_cast<double>(intVal)) < 1e-14,
-    errmsg.str());
-  return intVal;
+  const double max = std::pow(2., 63);
+  if (dble < -max || dble >= max) return false;
+  *value = static_cast<int64_t>(dble);
+  return std::abs(dble - static_cast<double>(*value)) < 1e-14;
+}
+
+int64_t str_to_int64(const std::string& str, const bool fatal) {
+  int64_t value;
+  if (!parse_int64_(str, &value)) {
+    if (fatal) {
+      FATAL(str << " was expected to be an integer.");
+    }
+    return -1;
+  }
+  return value;
 }
 
 bool str_to_bool(const std::string& str) {
@@ -162,11 +175,10 @@ bool str_to_bool(const std::string& str) {
 
 double str_to_double(const std::string& str) {
   DEBUG("str " << str);
-  std::stringstream ss(str);
   double double_value = -1;
-  ss >> double_value;
+  const bool is_number = parse_double_(str, &double_value);
   DEBUG("double_value " << MAX_PRECISION << double_value);
-  if (ss.fail()) {
+  if (!is_number) {
     FATAL("given(" << str <<
           ") but was expected to be a double precision number.");
   }
@@ -181,6 +193,20 @@ bool replace(const std::string& from, const std::string& to,
   }
   str->replace(start_pos, from.length(), to);
   return true;
+}
+
+bool replace_all(const std::string& from, const std::string& to,
+    std::string * str) {
+  if (from.empty()) return false;
+  bool replaced = false;
+  size_t pos = str->find(from);
+  while (pos != std::string::npos) {
+    str->replace(pos, from.length(), to);
+    replaced = true;
+    // skip the replacement, in case "to" contains "from".
+    pos = str->find(from, pos + to.length());
+  }
+  return replaced;
 }
 
 std::string sized_int_to_str(const int num, const int largest_num) {

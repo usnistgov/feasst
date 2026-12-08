@@ -40,14 +40,7 @@ ChargeScreened::ChargeScreened(std::istream& istr) : ModelTwoBody(istr) {
   feasst_deserialize(&conversion_factor_, istr);
   feasst_deserialize(&hard_sphere_threshold_sq_, istr);
   feasst_deserialize(&erfc_table_size_, istr);
-  // HWH for unknown reasons, this function template does not work.
-  // feasst_deserialize_fstdr(erfc_, istr);
-  { int existing;
-    istr >> existing;
-    if (existing != 0) {
-      erfc_ = std::make_shared<Table1D>(istr);//erfc_->deserialize(istr);
-    }
-  }
+  feasst_deserialize(&erfc_, istr);
 }
 
 double ChargeScreened::energy(

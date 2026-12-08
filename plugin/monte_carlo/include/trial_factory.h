@@ -147,7 +147,7 @@ class TrialFactoryNamed {
 //  virtual void serialize(std::ostream& ostr) const;
 //  virtual std::shared_ptr<TrialFactoryNamed> create(std::istream& istr) const;
   virtual std::shared_ptr<TrialFactoryNamed> create(argtype * args) const;
-  std::map<std::string, std::shared_ptr<TrialFactoryNamed> >& deserialize_map();
+  static std::map<std::string, std::shared_ptr<TrialFactoryNamed> >& deserialize_map();
 //  std::shared_ptr<TrialFactoryNamed> deserialize(std::istream& istr);
   std::shared_ptr<TrialFactoryNamed> factory(
     const std::string name, argtype * args);

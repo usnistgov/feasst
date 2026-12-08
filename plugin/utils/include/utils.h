@@ -14,7 +14,9 @@ namespace feasst {
 template<class T>
 bool find_in_list(const T& value,  /// search for this value
   const std::vector<T>& list,  /// list to search for value
-  int * index  /// return the last index in list where value was found
+  /// Return the first index in list where value was found.
+  /// If not found, return -1, except index is not changed if list is empty.
+  int * index
   ) {
   const int size = static_cast<int>(list.size());
   if (size == 0) return false;
@@ -170,6 +172,8 @@ bool has_duplicate(const std::vector<T>& vec) {
   return false;
 }
 
+/// Return true if the values are the same within tolerance.
+/// Two nan are considered equal, but nan is not equal to any other value.
 bool is_equal(double val1, double val2, const double tolerance = 1e-15);
 
 template<typename T1, typename T2>
@@ -177,6 +181,9 @@ bool is_equal(const std::pair<T1, std::vector<T2> >& pr1,
               const std::pair<T1, std::vector<T2> >& pr2,
               const double tolerance = 1e-15) {
   if (!is_equal(pr1.first, pr2.first, tolerance)) {
+    return false;
+  }
+  if (pr1.second.size() != pr2.second.size()) {
     return false;
   }
   for (int index = 0; index < static_cast<int>(pr1.second.size()); ++index) {

@@ -121,8 +121,8 @@ class VisitModelInner {
     return std::make_shared<VisitModelInner>(istr); }
   virtual std::shared_ptr<VisitModelInner> create(argtype * args) const {
     return std::make_shared<VisitModelInner>(args); }
-  std::map<std::string, std::shared_ptr<VisitModelInner> >& deserialize_map();
-  std::shared_ptr<VisitModelInner> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<VisitModelInner> >& deserialize_map();
+  static std::shared_ptr<VisitModelInner> deserialize(std::istream& istr);
   std::shared_ptr<VisitModelInner> factory(const std::string name,
                                            argtype * args);
   explicit VisitModelInner(std::istream& istr);

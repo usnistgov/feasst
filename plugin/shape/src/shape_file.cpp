@@ -73,13 +73,7 @@ void ShapeFile::serialize(std::ostream& ostr) const {
 ShapeFile::ShapeFile(std::istream& istr) : Shape(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(6473 == version, version);
-  // HWH for unknown reasons, below template isn't working in this case.
-  // feasst_deserialize_fstdr(shape, istr);
-  int existing;
-  istr >> existing;
-  if (existing != 0) {
-    shape_ = shape_->deserialize(istr);
-  }
+  feasst_deserialize_fstdr(&shape_, istr);
 }
 
 double ShapeFile::nearest_distance(const Position& point) const {

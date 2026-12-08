@@ -122,10 +122,10 @@ class Model {
   virtual std::shared_ptr<Model> create(argtype * args) const;
 
   // Returns a static mapping of class name to model.
-  std::map<std::string, std::shared_ptr<Model> >& deserialize_map();
+  static std::map<std::string, std::shared_ptr<Model> >& deserialize_map();
 
   /// Return a model given a serialization.
-  std::shared_ptr<Model> deserialize(std::istream& istr);
+  static std::shared_ptr<Model> deserialize(std::istream& istr);
 
   /// Return a model given arguments.
   std::shared_ptr<Model> factory(const std::string name, argtype * args);

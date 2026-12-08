@@ -22,6 +22,8 @@ double RandomModulo::gen_uniform_() {
 
 void RandomModulo::reseed_(const int seed) {
   TRACE("seed " << seed << " address " << this);
+  ASSERT(seed > 0 && seed < M_, "RandomModulo requires 0 < seed < " << M_ <<
+    ", but was given seed: " << seed);
   X_ = seed;
 }
 
@@ -29,6 +31,7 @@ RandomModulo::RandomModulo(argtype * args) : Random(args) {
   class_name_ = "RandomModulo";
   M_ = std::pow(2, 31) - 1;
   a_ = std::pow(7, 5);
+  X_ = 0;
   parse_seed_(args);
 }
 RandomModulo::RandomModulo(argtype args) : RandomModulo(&args) {

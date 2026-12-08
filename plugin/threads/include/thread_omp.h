@@ -7,6 +7,10 @@
 
 namespace feasst {
 
+/**
+  Construct inside of an OpenMP parallel region, because the number of threads
+  and thread index are obtained during construction.
+ */
 class ThreadOMP : public Thread {
  public:
   ThreadOMP();

@@ -19,7 +19,7 @@ class ScatteringFFTW : public Analyze {
   //@{
   /** @name Arguments
     - bin_spacing: maximum bin spacing in each dimension (default: 0.1).
-    - bin_per_side: if != -1, ignore bin spacing. (default: -1).
+    - bins_per_side: if != -1, ignore bin spacing. (default: -1).
       Instead, set the number of bins per side.
       Powers of two are faster for FFTW (assumes cubic Domain).
     - delta_rho: determines spacing of q values in 3D->1D integeration (default: 1).

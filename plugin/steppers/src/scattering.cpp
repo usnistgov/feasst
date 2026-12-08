@@ -43,8 +43,12 @@ void Scattering::initialize(MonteCarlo * mc) {
           std::vector<double> ff;
           for (int site_type = 0; site_type < config.num_site_types(); ++site_type) {
             const double radius = 0.5*config.model_params().select("sigma").value(site_type);
-            const double volume = 4*PI*std::pow(radius, 3)/3.;
-            ff.push_back(volume*3*(std::sin(k*radius)-k*radius*std::cos(k*radius))/std::pow(k*radius, 3));
+            double val = 0.;
+            if (radius > NEAR_ZERO) {
+              const double volume = 4*PI*std::pow(radius, 3)/3.;
+              val = volume*3*(std::sin(k*radius)-k*radius*std::cos(k*radius))/std::pow(k*radius, 3);
+            }
+            ff.push_back(val);
           }
           site_ff_.push_back(ff);
         }

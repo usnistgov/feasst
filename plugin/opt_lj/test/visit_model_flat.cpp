@@ -71,7 +71,7 @@ Configuration framework_config(const bool tilted, const int num_mof = 3,
     args.insert({"yz", "0.8"});
   }
   Configuration config(args);
-  RandomMT19937 random({{"seed", "123"}});
+  RandomMT19937 random(argtype({{"seed", "123"}}));
   for (int part = 0; part < config.num_particles(); ++part) {
     Select select;
     select.add_particle(config.particle(part), part);
@@ -268,7 +268,7 @@ TEST(VisitModelFlat, cells) {
         EXPECT_GT(num_mobile_interacting, 15);
 
         // one mobile particle at many random positions
-        RandomMT19937 random({{"seed", "456"}});
+        RandomMT19937 random(argtype({{"seed", "456"}}));
         int mobile = 0;
         while (config.particle(mobile).type() == mof_type) {
           ++mobile;
@@ -422,7 +422,7 @@ void compare_mobile_pairs(const bool tilted, const bool energy_cache,
   expect_each_particle();
 
   // accepted and rejected moves
-  RandomMT19937 random({{"seed", "321"}});
+  RandomMT19937 random(argtype({{"seed", "321"}}));
   int num_moves = 0;
   for (int trial = 0; trial < 200; ++trial) {
     const int part = mobile[random.uniform(0, 19)];
@@ -545,7 +545,7 @@ void compare_charges(const bool tilted, std::shared_ptr<ModelTwoBody> model,
   }
   Configuration config(args);
   config.add_model_param("alpha", 5.6/30.);
-  RandomMT19937 random({{"seed", "123"}});
+  RandomMT19937 random(argtype({{"seed", "123"}}));
   for (int part = 0; part < config.num_particles(); ++part) {
     Select select;
     select.add_particle(config.particle(part), part);
@@ -715,7 +715,7 @@ void compare_changes_without_finalize(const bool tilted,
   ASSERT(parts.size() == 20, "size: " << parts.size());
 
   // move particles without finalize
-  RandomMT19937 random({{"seed", "789"}});
+  RandomMT19937 random(argtype({{"seed", "789"}}));
   for (int move = 0; move < 5; ++move) {
     const Select select = one(parts[move]);
     config.displace_particle(select, config.domain().random_position(&random));
@@ -840,7 +840,7 @@ TEST(VisitModelFlat, cutoff_boundary) {
       {"rigid_particle_type", "mof"}, {"rigid_energy_cache", "false"}}));
     opt->precompute(&config, config.get_model_params());
     const double cutoff = 3.;
-    RandomMT19937 random({{"seed", "135"}});
+    RandomMT19937 random(argtype({{"seed", "135"}}));
     int num_in = 0, num_out = 0;
     Select mof, fluid;
     mof.add_particle(config.particle(0), 0);
@@ -1049,7 +1049,7 @@ Configuration tip4p_config(const int num, const bool tilted) {
   }
   Configuration config(args);
   config.add_model_param("alpha", 5.6/20.);
-  RandomMT19937 random({{"seed", "975"}});
+  RandomMT19937 random(argtype({{"seed", "975"}}));
   for (int part = 0; part < config.num_particles(); ++part) {
     Select select;
     select.add_particle(config.particle(part), part);
@@ -1098,7 +1098,7 @@ TEST(VisitModelFlat, pair_energies) {
     EXPECT_EQ(60, opt.num_pair_sums());
 
     // translations that are rejected (restored) or accepted (finalized)
-    RandomMT19937 random({{"seed", "531"}});
+    RandomMT19937 random(argtype({{"seed", "531"}}));
     int num_restores = 0;
     for (int trial = 0; trial < 300; ++trial) {
       const int part = random.uniform(0, 59);

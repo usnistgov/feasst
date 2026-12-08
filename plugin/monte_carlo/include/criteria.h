@@ -202,8 +202,8 @@ class Criteria {
   virtual void serialize(std::ostream& ostr) const;
   virtual std::shared_ptr<Criteria> create(std::istream& istr) const;
   virtual std::shared_ptr<Criteria> create(argtype * args) const;
-  std::map<std::string, std::shared_ptr<Criteria> >& deserialize_map();
-  std::shared_ptr<Criteria> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<Criteria> >& deserialize_map();
+  static std::shared_ptr<Criteria> deserialize(std::istream& istr);
   std::shared_ptr<Criteria> factory(const std::string name, argtype * args);
   explicit Criteria(std::istream& istr);
   virtual ~Criteria() {}

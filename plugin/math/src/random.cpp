@@ -1,5 +1,12 @@
+#include <unistd.h>  // getpid
+#include <atomic>
+#include <chrono>
 #include <cmath>  // acos
+#include <cstdint>
 #include <iostream>
+#include <limits>
+#include <random>  // seed_seq
+#include <vector>
 #include "utils/include/arguments.h"
 #include "utils/include/io.h"
 #include "utils/include/serialize_extra.h"
@@ -32,14 +39,24 @@ void Random::parse_seed_(argtype * args) {
   }
 }
 
-void Random::seed_by_time() {
-  const int t = time(NULL);
-  srand(t);
-  std::cout << "# Initializing random number generator with seed: "
-            << t << std::endl;
-  reseed_(t);
-  is_seeded_ = true;
+// Return a seed that is different for simulations, or multiple generators in
+// the same simulation, that begin at nearly the same time.
+static int unique_seed_() {
+  static std::atomic<uint32_t> count(0);
+  const uint64_t nanoseconds =
+    std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::system_clock::now().time_since_epoch()).count();
+  std::seed_seq sequence({static_cast<uint32_t>(nanoseconds),
+                          static_cast<uint32_t>(nanoseconds >> 32),
+                          static_cast<uint32_t>(getpid()),
+                          static_cast<uint32_t>(count++)});
+  std::vector<uint32_t> result(1);
+  sequence.generate(result.begin(), result.end());
+  // RandomModulo requires 0 < seed < the maximum integer.
+  return 1 + result[0] % (std::numeric_limits<int>::max() - 1);
 }
+
+void Random::seed_by_time() { seed(unique_seed_()); }
 
 void Random::seed(const int seed) {
   srand(seed);
@@ -95,15 +112,7 @@ Random::Random(std::istream& istr) {
   istr >> class_name_;
   const int version = feasst_deserialize_version(istr);
   ASSERT(version == 979, "mismatch version: " << version);
-  // HWH for unknown reasons, the below does not work
-  // feasst_deserialize(cache_, istr);
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      cache_ = std::make_shared<Cache>(istr);
-    }
-  }
+  feasst_deserialize(&cache_, istr);
   feasst_deserialize(&is_seeded_, istr);
 }
 
@@ -240,7 +249,7 @@ void Random::rotation(const int dimension,
     "tunable: " << tunable << " must be -1 or > 0");
   if (rot_mat->num_rows() != dimension) rot_mat->set_size(dimension, dimension);
   if (dimension == 3) {
-    if (quaternion_or_axis->dimension() != 3) {
+    if (quaternion_or_axis->dimension() != 4) {
       quaternion_or_axis->set_vector({0., 0., 0., 0.});
     }
     quaternion(quaternion_or_axis);

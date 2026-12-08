@@ -56,8 +56,8 @@ class Minimize {
   virtual std::string class_name() const { return class_name_; }
   virtual void serialize(std::ostream& ostr) const;
   virtual std::shared_ptr<Minimize> create(std::istream& istr) const;
-  std::map<std::string, std::shared_ptr<Minimize> >& deserialize_map();
-  std::shared_ptr<Minimize> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<Minimize> >& deserialize_map();
+  static std::shared_ptr<Minimize> deserialize(std::istream& istr);
   explicit Minimize(std::istream& istr);
   virtual ~Minimize() {}
 

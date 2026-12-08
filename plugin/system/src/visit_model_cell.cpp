@@ -625,15 +625,7 @@ VisitModelCell::VisitModelCell(std::istream& istr) : VisitModel(istr) {
 //  feasst_deserialize_fstobj(&opt_origin_, istr);
 //  feasst_deserialize_fstobj(&opt_rel_, istr);
 //  feasst_deserialize_fstobj(&opt_pbc_, istr);
-// HWH for unknown reasons, this function template does not work.
-  //feasst_deserialize(cells_, istr);
-  {
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      cells_ = std::make_shared<Cells>(istr);
-    }
-  }
+  feasst_deserialize(&cells_, istr);
 }
 
 void VisitModelCell::serialize(std::ostream& ostr) const {

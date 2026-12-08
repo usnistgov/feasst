@@ -192,8 +192,10 @@ T sum(const std::deque<T>& vec) {
   return sm;
 }
 
-/** Return the minimum element of a 2D vector with smoothing.
-    The returned indices must be global minimum between +/- num_smooth. */
+/** Return the indices of the local minima of a vector with smoothing.
+    The returned indices must be global minimum between +/- num_smooth.
+    The first and last elements are never returned as minima.
+    If the vector is empty, return a single index of 0. */
 template<class T>
 std::vector<int> local_minimum_indices(const std::vector<T> &vec,
                                        const int num_smooth) {
@@ -218,7 +220,7 @@ std::vector<int> local_minimum_indices(const std::vector<T> &vec,
   return mins;
 }
 
-/// Compute the union of two vectors.
+/// Compute the union of two vectors, which must both be sorted.
 template<typename T>
 std::vector<T> feasst_union(const std::vector<T>& vec1,
     const std::vector<T>& vec2) {
@@ -231,7 +233,8 @@ std::vector<T> feasst_union(const std::vector<T>& vec1,
   return both;
 }
 
-/// Compute the difference of two vectors.
+/// Return the elements of vec1 that are not in vec2.
+/// Both vectors must be sorted.
 template<typename T>
 std::vector<T> feasst_difference(const std::vector<T>& vec1,
     const std::vector<T>& vec2) {
@@ -346,11 +349,16 @@ int has_bad_value(const std::vector<T>& vec) {
   return false;
 }
 
-/// Return true if u1 and u2 are the same within decimal_places
+/// Return true if the difference between u1 and u2, relative to the largest
+/// magnitude of the two, is within 10^-decimal_places.
+/// Also return true if both magnitudes are within 10^-decimal_places.
 bool is_equal_within_decimal_places(const double u1, const double u2,
                                     const int decimal_places);
 
-/// Find the median from https://stackoverflow.com/a/35325265/31990915
+/// Return an iterator to the median.
+/// If there is an even number of elements, use the larger of the middle two.
+/// If there are no elements, return the end iterator.
+/// See https://stackoverflow.com/a/35325265/31990915
 template<class C>
 auto median(C const& c) {
   using std::begin; using std::end;
@@ -373,6 +381,11 @@ auto median(C const& c) {
 
 /// Return a vector of num equally-spaced values from lower to upper.
 std::vector<double> range(const double lower, const double upper, const int num);
+
+// Return the minimum of a0 + a1*x + a2*x^2 + a3*x^3 for x in [-1, 1].
+// Use this for minimum_energy if the energy is a polynomial of x=cos(angle).
+double minimum_cubic(const double a0, const double a1, const double a2,
+  const double a3);
 
 }  // namespace feasst
 

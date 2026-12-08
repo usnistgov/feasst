@@ -1,0 +1,40 @@
+# FEASST particle file
+# Tetramer with a dihedral that is not symmetric for mirror images.
+
+Site Types
+
+0 sigma=1 epsilon=1 cutoff=1
+
+Bond Types
+
+0 RigidBond length=1 delta=0.0001
+
+Angle Types
+
+0 RigidAngle degrees=90 delta=0.0001
+
+Dihedral Types
+
+0 RigidDihedral degrees=270 delta=0.0001
+
+Sites
+
+0 0 0.0 0.0 0.0
+1 0 1.0 0.0 0.0
+2 0 1.0 1.0 0.0
+3 0 1.0 1.0 -1.0
+
+Bonds
+
+0 0 0 1
+1 0 1 2
+2 0 2 3
+
+Angles
+
+0 0 0 1 2
+1 0 1 2 3
+
+Dihedrals
+
+0 0 0 1 2 3

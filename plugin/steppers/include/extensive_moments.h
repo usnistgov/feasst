@@ -13,24 +13,22 @@ namespace feasst {
 
   \f$N_i^j N_k^m U^p\f$
 
-  where i and j are given particle types, U is the energy, and the moments are
-  collected up to the sum of the powers,
-
-  \f$j + m + p \le max_order.\f$
+  where i and k are given particle types, U is the energy, and the moments are
+  collected for all combinations where each individual power, j, m and p, is
+  from 0 to max_order (e.g., the sum of the powers may exceed max_order).
 
   If triplet N are needed,
 
   \f$N_i^j N_k^l N_m^o U^p\f$
 
-  is collected up to
-
-  \f$j + l + o + p \le max_order.\f$
+  is collected where each individual power, j, l, o and p, is from 0 to
+  max_order.
  */
 class ExtensiveMoments : public Analyze {
  public:
   //@{
   /** @name Arguments
-    - max_order: maximum order cutoff for the powers (default: 3).
+    - max_order: maximum of each individual power (default: 3).
     - particle_types: comma-separated list of particle type names.
       If empty, use all particle types (default: empty).
     - triplet: if true, collect number triplets (default: false).

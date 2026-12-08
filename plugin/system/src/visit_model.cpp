@@ -367,14 +367,7 @@ VisitModel::VisitModel(std::istream& istr) {
   feasst_deserialize(&cutoff_index_, istr);
   feasst_deserialize(&charge_index_, istr);
   feasst_deserialize(&energy_cutoff_, istr);
-  // feasst_deserialize_fstdr(inner_, istr);
-  { // for unknown reason, template function above does not work
-    int existing;
-    istr >> existing;
-    if (existing != 0) {
-      inner_ = inner_->deserialize(istr);
-    }
-  }
+  feasst_deserialize_fstdr(&inner_, istr);
   feasst_deserialize_fstobj(&data_, istr);
   feasst_deserialize_fstobj(&manual_data_, istr);
 }

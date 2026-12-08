@@ -76,7 +76,9 @@ void ProgressReport::check() {
   if (current_ == num_ || percent() >= next_percent) {
     write();
     last_percent_ = percent();
-    if (double_percent_per_write_ == 1) {
+    // stop doubling once the maximum is reached.
+    if (double_percent_per_write_ == 1 && next_percent_increase > 0. &&
+        next_percent_increase < max_percent_per_write_) {
       factor_ *= 2;
     }
   }

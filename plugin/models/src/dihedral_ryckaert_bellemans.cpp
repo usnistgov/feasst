@@ -41,4 +41,12 @@ double DihedralRyckaertBellemans::energy(const double radians, const Bond& dihed
   return en;
 }
 
+double DihedralRyckaertBellemans::minimum_energy(const Dihedral& dihedral) const {
+  const double c0 = dihedral.property("c0");
+  const double c1 = dihedral.property("c1");
+  const double c2 = dihedral.property("c2");
+  const double c3 = dihedral.property("c3");
+  return minimum_cubic(c0, c1, c2, c3);
+}
+
 }  // namespace feasst

@@ -65,15 +65,15 @@ class Shape {
 
     args:
     - invert: consider the inverse shape (default: true)
-    - wall_alpha[i]: add the i-th exponential parameter (default: 6).
+    - wall_alpha[i]: add the i-th exponential parameter.
       The "[i]" is to be substituted for an integer 0, 1, 2, ...
       If only only alpha, the "[i]" is optional.
-    - wall_epsilon[i]: add the i-th constant factor (default: -1).
+    - wall_epsilon[i]: add the i-th constant factor.
       The "[i]" is as described above, and each alpha must have
       a corresponding epsilon.
     - max_radius: maximum radial extent of spherical shells.
     - num_shells: number of spherical shells.
-    - points_per_slice: number of points in each spherical shell.
+    - points_per_shell: number of points in each spherical shell.
    */
   double integrate(
     const Position& point,
@@ -91,8 +91,8 @@ class Shape {
   virtual void serialize(std::ostream& ostr) const;
   virtual std::shared_ptr<Shape> create(std::istream& istr) const;
   virtual std::shared_ptr<Shape> create(argtype * args) const;
-  std::map<std::string, std::shared_ptr<Shape> >& deserialize_map();
-  std::shared_ptr<Shape> deserialize(std::istream& istr);
+  static std::map<std::string, std::shared_ptr<Shape> >& deserialize_map();
+  static std::shared_ptr<Shape> deserialize(std::istream& istr);
   std::shared_ptr<Shape> factory(const std::string name, argtype * args);
   virtual ~Shape() {}
 

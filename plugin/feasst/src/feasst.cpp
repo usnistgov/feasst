@@ -105,33 +105,31 @@ void parse_server(std::string line) {
   while (!finished) {
     const int size = server->receive();
     ASSERT(size >= 0, "error");
-    if (strcmp(server->buffer(), "EndListen") == 0) {
+    // size == 0 means that the client disconnected.
+    if (size == 0 || strcmp(server->buffer(), "EndListen") == 0) {
       DEBUG(server->buffer());
       finished = true;
     } else {
-      if (size > 0) {
-        std::string line(server->buffer());
-        std::pair<std::string, argtype> marg = parse_line(line, NULL, NULL);
-        DEBUG(marg.first);
-        DEBUG(str(marg.second));
-        if (marg.first == "MonteCarlo") {
-          // std::cout << "MonteCarlo" << std::endl;
-          sim_type = marg.first;
-          mc = std::make_shared<MonteCarlo>();
-        } else {
-          arglist list(1);
-          list[0] = marg;
-          if (sim_type.empty()) {
-            FATAL(marg.first << " not yet implemented in server-client mode.");
-          } else if (sim_type == "MonteCarlo") {
-            mc->parse_args(&list, true); // silence std::cout
-          }
-          ASSERT(list.size() == 0, "Unrecognized argument: " << list.begin()->first);
+      std::string line(server->buffer());
+      std::pair<std::string, argtype> marg = parse_line(line, NULL, NULL);
+      DEBUG(marg.first);
+      DEBUG(str(marg.second));
+      if (marg.first == "MonteCarlo") {
+        // std::cout << "MonteCarlo" << std::endl;
+        sim_type = marg.first;
+        mc = std::make_shared<MonteCarlo>();
+      } else {
+        arglist list(1);
+        list[0] = marg;
+        if (sim_type.empty()) {
+          FATAL(marg.first << " not yet implemented in server-client mode.");
+        } else if (sim_type == "MonteCarlo") {
+          mc->parse_args(&list, true); // silence std::cout
         }
+        ASSERT(list.size() == 0, "Unrecognized argument: " << list.begin()->first);
       }
       server->send("received");
     }
-    ASSERT(size >= 0, "error");
   }
 }
 
@@ -178,7 +176,7 @@ void parse_restart(std::string line) {
         checkpoint_file = pair[1];
       }
       if (pair[0] == "clear_previous_arguments") {
-        resume = str_to_bool(pair[1]);
+        resume = !str_to_bool(pair[1]);
       }
     } else if (static_cast<int>(pair.size()) == 1) {
       WARN("Old syntax for Restart is deprecated. Use \"Restart checkpoint_file=[filename] clear_previous_arguments=[true/default false]\"");

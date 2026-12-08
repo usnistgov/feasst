@@ -36,7 +36,7 @@ class ArgumentParse {
   /// Return the input arguments as a string.
   const std::string str();
 
-  /// Return true if option was given.
+  /// Return true if option was given, or if option has a default value.
   bool option_given(const std::string& option) const;
 
   /// Return option.

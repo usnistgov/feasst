@@ -28,9 +28,8 @@ renamed as follows:
       \end{array}
     \right.
 
-The continuous linear ramp may be converted into a number of discrete steps to
-enable simulations with discontinuous molecular dynamics.
-For example, see Fig. 1(d) of :footcite:t:`de_haro_structural_2018`
+Conversion of the continuous linear ramp into a number of discrete steps, as
+shown in Fig. 1(d) of :footcite:t:`de_haro_structural_2018`, is not implemented.
 
 References:
 
@@ -41,9 +40,8 @@ class Jagla : public ModelTwoBody {
  public:
   //@{
   /** @name Arguments
-    - num_discretized_steps: convert the continuous ramp potential into a number
-      of dicontinuous, discretized steps.
-      If 0, then use the linear ramp potential (default: 0).
+    - num_discretized_steps: use the linear ramp potential if 0 (default: 0).
+      Discretized steps are not implemented, and other values result in an error.
    */
   explicit Jagla(argtype args = argtype());
   explicit Jagla(argtype * args);

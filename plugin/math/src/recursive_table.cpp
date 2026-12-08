@@ -20,18 +20,7 @@ void RecursiveTable1D::serialize(std::ostream& ostr) const {
 RecursiveTable1D::RecursiveTable1D(std::istream& istr) : Table1D(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version == 1864, "version: " << version);
-//  feasst_deserialize(&nested_, istr);
-   int dim1;
-   istr >> dim1;
-   nested_.resize(dim1);
-   for (int index = 0; index < dim1; ++index) {
-     //feasst_deserialize((*vector)[index], istr);
-     int existing;
-     istr >> existing;
-     if (existing != 0) {
-       nested_[index] = std::make_shared<RecursiveTable1D>(istr);
-     }
-   }
+  feasst_deserialize(&nested_, istr);
 }
 
 void RecursiveTable1D::insert(const int bin, const RTable& nested) {
@@ -99,6 +88,13 @@ RecursiveTable1D RecursiveTable1D::combine(
     rcombined.set_data(combined.data());
   }
 
+  for (const auto& rtable : rtables) {
+    ASSERT(rtable->nested_.size() == first->nested_.size(),
+      "cannot combine tables with and without nested tables.");
+  }
+  if (first->nested_.empty()) return rcombined;
+  rcombined.nested_.resize(rcombined.num());
+
   DEBUG("added all nested tables to combined table");
   std::stringstream ss;
   const int num = static_cast<int>(rtables.size());
@@ -125,7 +121,7 @@ void RecursiveTable1D::add_rparallel(const RecursiveTable1D& table,
     for (int i0 = 0; i0 < num(); ++i0) {
       if (nested_[i0]) {
         ASSERT(table.nested_[i0], "err");
-        nested_[i0]->add_parallel(*(table.nested_[i0]), proc, num_procs);
+        nested_[i0]->add_rparallel(*(table.nested_[i0]), proc, num_procs);
       }
     }
   }
@@ -164,23 +160,7 @@ void RecursiveTable2D::serialize(std::ostream& ostr) const {
 RecursiveTable2D::RecursiveTable2D(std::istream& istr) : Table2D(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version == 6034, "version: " << version);
-//  feasst_deserialize(&nested_, istr);
-  int dim0;
-  istr >> dim0;
-  nested_.resize(dim0);
-  for (int index0 = 0; index0 < dim0; ++index0) {
-    int dim1;
-    istr >> dim1;
-    auto * n1 = &nested_[index0];
-    n1->resize(dim1);
-    for (int index1 = 0; index1 < dim1; ++index1) {
-      int existing;
-      istr >> existing;
-      if (existing != 0) {
-        (*n1)[index1] = std::make_shared<RecursiveTable2D>(istr);
-      }
-    }
-  }
+  feasst_deserialize(&nested_, istr);
 }
 
 void RecursiveTable2D::insert(const int bin0, const int bin1, const RTable& nested) {
@@ -268,6 +248,13 @@ RecursiveTable2D RecursiveTable2D::combine(
     rcombined.set_data(combined.data());
   }
 
+  for (const auto& rtable : rtables) {
+    ASSERT(rtable->nested_.size() == first->nested_.size(),
+      "cannot combine tables with and without nested tables.");
+  }
+  if (first->nested_.empty()) return rcombined;
+  resize(rcombined.num0(), rcombined.num1(), &rcombined.nested_);
+
   DEBUG("added all nested tables to combined table");
   std::stringstream ss;
   const int num = static_cast<int>(rtables.size());
@@ -297,7 +284,7 @@ void RecursiveTable2D::add_rparallel(const RecursiveTable2D& table,
       for (int i1 = 0; i1 < num1(); ++i1) {
         if (nested_[i0][i1]) {
           ASSERT(table.nested_[i0][i1], "err");
-          nested_[i0][i1]->add_parallel(*(table.nested_[i0][i1]), proc, num_procs);
+          nested_[i0][i1]->add_rparallel(*(table.nested_[i0][i1]), proc, num_procs);
         }
       }
     }
@@ -326,29 +313,7 @@ void RecursiveTable3D::serialize(std::ostream& ostr) const {
 RecursiveTable3D::RecursiveTable3D(std::istream& istr) : Table3D(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version == 6279, "version: " << version);
-  //feasst_deserialize(&nested_, istr);
-  int dim0;
-  istr >> dim0;
-  nested_.resize(dim0);
-  for (int index0 = 0; index0 < dim0; ++index0) {
-    int dim1;
-    istr >> dim1;
-    auto * n1 = &nested_[index0];
-    n1->resize(dim1);
-    for (int index1 = 0; index1 < dim1; ++index1) {
-      int dim2;
-      istr >> dim2;
-      auto * n2 = &(*n1)[index1];
-      n2->resize(dim2);
-      for (int index2 = 0; index2 < dim2; ++index2) {
-        int existing;
-        istr >> existing;
-        if (existing != 0) {
-          (*n2)[index2] = std::make_shared<RecursiveTable3D>(istr);
-        }
-      }
-    }
-  }
+  feasst_deserialize(&nested_, istr);
 }
 
 void RecursiveTable3D::insert(const int bin0, const int bin1, const int bin2,
@@ -431,6 +396,13 @@ RecursiveTable3D RecursiveTable3D::combine(
     rcombined.set_data(combined.data());
   }
 
+  for (const auto& rtable : rtables) {
+    ASSERT(rtable->nested_.size() == first->nested_.size(),
+      "cannot combine tables with and without nested tables.");
+  }
+  if (first->nested_.empty()) return rcombined;
+  resize(rcombined.num0(), rcombined.num1(), rcombined.num2(), &rcombined.nested_);
+
   DEBUG("added all nested tables to combined table");
   std::stringstream ss;
   const int num = static_cast<int>(rtables.size());
@@ -463,7 +435,7 @@ void RecursiveTable3D::add_rparallel(const RecursiveTable3D& table,
         for (int i2 = 0; i2 < num2(); ++i2) {
           if (nested_[i0][i1][i2]) {
             ASSERT(table.nested_[i0][i1][i2], "err");
-            nested_[i0][i1][i2]->add_parallel(*(table.nested_[i0][i1][i2]), proc, num_procs);
+            nested_[i0][i1][i2]->add_rparallel(*(table.nested_[i0][i1][i2]), proc, num_procs);
           }
         }
       }
@@ -493,41 +465,7 @@ void RecursiveTable5D::serialize(std::ostream& ostr) const {
 RecursiveTable5D::RecursiveTable5D(std::istream& istr) : Table5D(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version == 2346, "version: " << version);
-//  feasst_deserialize(&nested_, istr);
-  int dim0;
-  istr >> dim0;
-  nested_.resize(dim0);
-  for (int index0 = 0; index0 < dim0; ++index0) {
-    int dim1;
-    istr >> dim1;
-    auto * n1 = &nested_[index0];
-    n1->resize(dim1);
-    for (int index1 = 0; index1 < dim1; ++index1) {
-      int dim2;
-      istr >> dim2;
-      auto * n2 = &(*n1)[index1];
-      n2->resize(dim2);
-      for (int index2 = 0; index2 < dim2; ++index2) {
-        int dim3;
-        istr >> dim3;
-        auto *n3 = &(*n2)[index2];
-        n3->resize(dim3);
-        for (int index3 = 0; index3 < dim3; ++index3) {
-          int dim4;
-          istr >> dim4;
-          auto * n4 = &(*n3)[index3];
-          n4->resize(dim4);
-          for (int index4 = 0; index4 < dim4; ++index4) {
-            int existing;
-            istr >> existing;
-            if (existing != 0) {
-              (*n4)[index4] = std::make_shared<RecursiveTable5D>(istr);
-            }
-          }
-        }
-      }
-    }
-  }
+  feasst_deserialize(&nested_, istr);
 }
 
 void RecursiveTable5D::insert(const int bin0, const int bin1, const int bin2,
@@ -609,6 +547,14 @@ RecursiveTable5D RecursiveTable5D::combine(
     rcombined.set_data(combined.data());
   }
 
+  for (const auto& rtable : rtables) {
+    ASSERT(rtable->nested_.size() == first->nested_.size(),
+      "cannot combine tables with and without nested tables.");
+  }
+  if (first->nested_.empty()) return rcombined;
+  resize(rcombined.num0(), rcombined.num1(), rcombined.num2(),
+    rcombined.num3(), rcombined.num4(), &rcombined.nested_);
+
   DEBUG("added all nested tables to combined table");
   std::stringstream ss;
   const int num = static_cast<int>(rtables.size());
@@ -647,7 +593,7 @@ void RecursiveTable5D::add_rparallel(const RecursiveTable5D& table,
             for (int i4 = 0; i4 < num4(); ++i4) {
               if (nested_[i0][i1][i2][i3][i4]) {
                 ASSERT(table.nested_[i0][i1][i2][i3][i4], "err");
-                nested_[i0][i1][i2][i3][i4]->add_parallel(*(table.nested_[i0][i1][i2][i3][i4]), proc, num_procs);
+                nested_[i0][i1][i2][i3][i4]->add_rparallel(*(table.nested_[i0][i1][i2][i3][i4]), proc, num_procs);
               }
             }
           }
@@ -690,47 +636,7 @@ void RecursiveTable6D::serialize(std::ostream& ostr) const {
 RecursiveTable6D::RecursiveTable6D(std::istream& istr) : Table6D(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version == 5478, "version: " << version);
-//  feasst_deserialize(&nested_, istr);
-  int dim0;
-  istr >> dim0;
-  nested_.resize(dim0);
-  for (int index0 = 0; index0 < dim0; ++index0) {
-    int dim1;
-    istr >> dim1;
-    auto * n1 = &nested_[index0];
-    n1->resize(dim1);
-    for (int index1 = 0; index1 < dim1; ++index1) {
-      int dim2;
-      istr >> dim2;
-      auto * n2 = &(*n1)[index1];
-      n2->resize(dim2);
-      for (int index2 = 0; index2 < dim2; ++index2) {
-        int dim3;
-        istr >> dim3;
-        auto *n3 = &(*n2)[index2];
-        n3->resize(dim3);
-        for (int index3 = 0; index3 < dim3; ++index3) {
-          int dim4;
-          istr >> dim4;
-          auto * n4 = &(*n3)[index3];
-          n4->resize(dim4);
-          for (int index4 = 0; index4 < dim4; ++index4) {
-            int dim5;
-            istr >> dim5;
-            auto * n5 = &(*n4)[index4];
-            n5->resize(dim5);
-            for (int index5 = 0; index5 < dim5; ++index5) {
-              int existing;
-              istr >> existing;
-              if (existing != 0) {
-                (*n5)[index5] = std::make_shared<RecursiveTable6D>(istr);
-              }
-            }
-          }
-        }
-      }
-    }
-  }
+  feasst_deserialize(&nested_, istr);
 }
 
 void RecursiveTable6D::insert(const int bin0, const int bin1, const int bin2,
@@ -838,6 +744,14 @@ RecursiveTable6D RecursiveTable6D::combine(
     rcombined.set_data(combined.data());
   }
 
+  for (const auto& rtable : rtables) {
+    ASSERT(rtable->nested_.size() == first->nested_.size(),
+      "cannot combine tables with and without nested tables.");
+  }
+  if (first->nested_.empty()) return rcombined;
+  resize(rcombined.num0(), rcombined.num1(), rcombined.num2(),
+    rcombined.num3(), rcombined.num4(), rcombined.num5(), &rcombined.nested_);
+
   DEBUG("added all nested tables to combined table");
   const int num = static_cast<int>(rtables.size());
   std::vector<const RecursiveTable6D *> ntabs(num);
@@ -878,7 +792,7 @@ void RecursiveTable6D::add_rparallel(const RecursiveTable6D& table,
               for (int i5 = 0; i5 < num5(); ++i5) {
                 if (nested_[i0][i1][i2][i3][i4][i5]) {
                   ASSERT(table.nested_[i0][i1][i2][i3][i4][i5], "err");
-                  nested_[i0][i1][i2][i3][i4][i5]->add_parallel(*(table.nested_[i0][i1][i2][i3][i4][i5]), proc, num_procs);
+                  nested_[i0][i1][i2][i3][i4][i5]->add_rparallel(*(table.nested_[i0][i1][i2][i3][i4][i5]), proc, num_procs);
                 }
               }
             }

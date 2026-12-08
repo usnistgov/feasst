@@ -1,3 +1,4 @@
+#include <cerrno>
 #include <fstream>
 #include <csignal>  // SIGPIPE, SIG_IGN
 #include <sys/types.h>
@@ -52,8 +53,15 @@ void Server::bind_listen_accept() {
   if (bound_) {
     disconnect_();
   }
-  buffer_ = new char[buffer_size() + 1];
   server_socket_= socket(AF_INET, SOCK_STREAM, 0);
+  ASSERT(server_socket_ >= 0, "could not create socket: " << strerror(errno));
+  // Allow reuse of a port with old connections in the TIME_WAIT state.
+  // This does not allow reuse of a port that another process is listening to.
+  const int reuse = 1;
+  if (setsockopt(server_socket_, SOL_SOCKET, SO_REUSEADDR, &reuse,
+                 sizeof(reuse)) != 0) {
+    WARN("could not set SO_REUSEADDR: " << strerror(errno));
+  }
   sockaddr_in server_addr;
   server_addr.sin_family = AF_INET;
   server_addr.sin_port = htons(port());
@@ -64,11 +72,25 @@ void Server::bind_listen_accept() {
     std::cout << " " << ip_str;
   }
   std::cout << ":" << port() << std::endl;
-  bind(server_socket_, (struct sockaddr*)&server_addr, sizeof(struct sockaddr));
-  listen(server_socket_, 1);
+  // Without this check, listen would silently use a random port if bind fails.
+  if (bind(server_socket_, (struct sockaddr*)&server_addr,
+           sizeof(server_addr)) != 0 ||
+      listen(server_socket_, 1) != 0) {
+    const int error = errno;
+    close(server_socket_);
+    FATAL("could not listen on localhost:" << port() << ": " << strerror(error)
+      << ". Is another process using this port?");
+  }
   sockaddr_in clientAddr;
   socklen_t sin_size = sizeof(struct sockaddr_in);
   client_socket_ = accept(server_socket_, (struct sockaddr*)&clientAddr, &sin_size);
+  if (client_socket_ < 0) {
+    const int error = errno;
+    close(server_socket_);
+    FATAL("could not accept a client on localhost:" << port() << ": "
+      << strerror(error));
+  }
+  buffer_ = new char[buffer_size() + 1];
   bound_ = true;
 //  // obtain ip address
 //  {
@@ -115,6 +137,7 @@ void Server::disconnect_() {
   std::cout << "# closing server on localhost:" << port() << std::endl;
   close(server_socket_);
   delete[] buffer_;
+  bound_ = false;
 }
 
 }  // namespace feasst

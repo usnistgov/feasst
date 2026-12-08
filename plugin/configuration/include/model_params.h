@@ -180,6 +180,9 @@ class ModelParams : public PropertiedEntity {
   /// Return a deep copy of self.
   ModelParams deep_copy() const;
 
+  // HWH refactor: the following revision and functions up until set_properties
+  // are used by VisitModelFlat and VisitModelCellOptSW but may no longer be
+  // necessary when Configuration is refactored.
   /**
     Return a revision number (see new_revision) that changes whenever the
     values of any parameter (see ModelParam::revision), the parameters, the

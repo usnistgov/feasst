@@ -147,7 +147,7 @@ std::string PairDistribution::write(MonteCarlo * mc) {
       for (int jtype = itype; jtype < static_cast<int>(gr.second.size()); ++jtype) {
         ss << gr.second[itype][jtype] << ",";
         if (print_intra_) {
-          int h = 0;
+          double h = 0.;
           const Histogram& hrij = hr[itype][jtype];
           if (bin < hrij.size()) {
             h = hrij.histogram()[bin]
