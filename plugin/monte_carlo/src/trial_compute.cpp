@@ -36,8 +36,11 @@ void TrialCompute::compute_rosenbluth(
   double ln_rosenbluth = 0.;
   bool reference_used = false;
   // sum the stage energies separately for each configuration.
-  std::vector<double> energy_change(system->num_configurations(), 0.);
-  std::vector<int> configs_used;
+  // These are members only to avoid allocating them every trial.
+  std::vector<double>& energy_change = energy_change_;
+  energy_change.assign(system->num_configurations(), 0.);
+  std::vector<int>& configs_used = configs_used_;
+  configs_used.clear();
   for (TrialStage* stage : *stages) {
     DEBUG("*** Attempting stage. old: " << old << " ***");
     stage->attempt(system, acceptance, criteria, old, random);

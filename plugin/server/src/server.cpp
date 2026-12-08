@@ -119,9 +119,9 @@ void Server::send(const char* message) {
 }
 
 void Server::send(const std::string message) {
+  ASSERT(static_cast<int>(message.length()) <= buffer_size_, "message length:"
+    << message.length() << " is larger than buffer_size:" << buffer_size_);
   strcpy(buffer_, message.c_str());
-  const size_t len = strlen(buffer_);
-  ASSERT(len <= message.length(), "message is larger than buffer");
   const int size = write(client_socket_, buffer_, strlen(buffer_));
   DEBUG("sent: " << buffer_);
   DEBUG("send size: " << size);

@@ -67,7 +67,7 @@ double ModelServer::energy(
     server_->bind_listen_accept();
   }
   std::stringstream ss;
-  ss << squared_distance << "," << type1 << "," << type2;
+  ss << MAX_PRECISION << squared_distance << "," << type1 << "," << type2;
   server_->send(ss.str());
   //sprintf(server_->get_buffer(), "%f", squared_distance);
   //server_->buffer_() = sprintf;

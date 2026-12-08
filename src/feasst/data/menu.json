@@ -3535,6 +3535,42 @@
       ""
     ],
     [
+      "site",
+      "TrialSelectParticle__optional__",
+      "site name to select. If all sites, set to -1 (default). ",
+      ""
+    ],
+    [
+      "min_particles",
+      "TrialSelectParticle__optional__",
+      "do not select if less than min number of particles. If -1, no constraint (default: -1). Note that this is the number of particles before the Trial. ",
+      ""
+    ],
+    [
+      "max_particles",
+      "TrialSelectParticle__optional__",
+      "do not select if more than max number of particles. If -1, no constraint (default: -1). Note that this is the number of particles before the Trial. ",
+      ""
+    ],
+    [
+      "group_index",
+      "TrialSelect__optional__",
+      "index of group defined within system (default: 0). ",
+      ""
+    ],
+    [
+      "group",
+      "TrialSelect__optional__",
+      "name of group defined within system (default: \"\"). ",
+      "group_chooser"
+    ],
+    [
+      "config",
+      "TrialSelect__optional__",
+      "name of Configuration (default: 0) ",
+      "configuration_chooser"
+    ],
+    [
       "trials_per_write",
       "Stepper__optional__",
       "Set the number of trials per write (default: 1). Disabled if negative value is provided. ",
@@ -3635,42 +3671,6 @@
       "Accumulator__optional__",
       "If not empty (default empty), output the block standard deviation as a function of block sizes. ",
       ""
-    ],
-    [
-      "site",
-      "TrialSelectParticle__optional__",
-      "site name to select. If all sites, set to -1 (default). ",
-      ""
-    ],
-    [
-      "min_particles",
-      "TrialSelectParticle__optional__",
-      "do not select if less than min number of particles. If -1, no constraint (default: -1). Note that this is the number of particles before the Trial. ",
-      ""
-    ],
-    [
-      "max_particles",
-      "TrialSelectParticle__optional__",
-      "do not select if more than max number of particles. If -1, no constraint (default: -1). Note that this is the number of particles before the Trial. ",
-      ""
-    ],
-    [
-      "group_index",
-      "TrialSelect__optional__",
-      "index of group defined within system (default: 0). ",
-      ""
-    ],
-    [
-      "group",
-      "TrialSelect__optional__",
-      "name of group defined within system (default: \"\"). ",
-      "group_chooser"
-    ],
-    [
-      "config",
-      "TrialSelect__optional__",
-      "name of Configuration (default: 0) ",
-      "configuration_chooser"
     ]
   ],
   "GhostTrialVolume": [],
@@ -5480,7 +5480,7 @@
     [
       "GhostTrialMorph",
       "GhostTrialMorph",
-      "Compute the Metropolis acceptance for a TrialMorph that is never accepted. This class effectively functions as an Analyze, because it does not change the System. The Trial is always rejected; however, because the Trial interface is used then the System is temporarily modified. "
+      "Compute the Metropolis acceptance for a TrialMorph that is never accepted. Unlike TrialMorph, only the forward direction is attempted (e.g., particle_type -> particle_type_morph, and not the reverse). If there are no particles of the given type, the acceptance is zero.\n\nThis class effectively functions as an Analyze, because it does not change the System. The Trial is always rejected; however, because the Trial interface is used then the System is temporarily modified. "
     ],
     [
       "GhostTrialVolume",
@@ -11215,24 +11215,6 @@
       ""
     ],
     [
-      "tunable_param",
-      "Tunable__optional__",
-      "initial value of the tunable parameter (default: 0.1). ",
-      ""
-    ],
-    [
-      "tunable_target_acceptance",
-      "Tunable__optional__",
-      "optionally set target acceptance (default: 0.25). ",
-      ""
-    ],
-    [
-      "tunable_percent_change",
-      "Tunable__optional__",
-      "optionally set the percent change (default: 1). ",
-      ""
-    ],
-    [
       "group_index",
       "TrialSelect__optional__",
       "index of group defined within system (default: 0). ",
@@ -11255,6 +11237,24 @@
       "TrialSelect__optional__",
       "name of Configuration (default: 0) ",
       "configuration_chooser"
+    ],
+    [
+      "tunable_param",
+      "Tunable__optional__",
+      "initial value of the tunable parameter (default: 0.1). ",
+      ""
+    ],
+    [
+      "tunable_target_acceptance",
+      "Tunable__optional__",
+      "optionally set target acceptance (default: 0.25). ",
+      ""
+    ],
+    [
+      "tunable_percent_change",
+      "Tunable__optional__",
+      "optionally set the percent change (default: 1). ",
+      ""
     ],
     [
       "num_steps",
@@ -12667,7 +12667,7 @@
     [
       "VisitModelFlat",
       "VisitModelFlat",
-      "Compute isotropic two-body interactions in three dimensions from flat copies of the positions of the sites, in contiguous arrays, with simple loops over these arrays instead of by visiting each pair of sites through the Configuration. This is intended for fluids (e.g., water) and for mobile particles in rigid particles (e.g., an adsorbate in a MOF or zeolite framework).\n\nRigid particles (optional) are all particles of the rigid_particle_type, which are assumed to not move. The coordinates of their sites are cached once, and the energy of a mobile site with the rigid sites is computed as follows.\n\n1. The rigid sites are sorted into cells, and only the sites in rows of cells that may be within the cutoff are considered. Thus, the cost does not increase with the number of rigid sites. The cells are not used (i.e., all sites are considered) if a dimension is not periodic or if the cutoff is too large for the domain. 2. The squared distances to these sites are computed in a loop without branches or dependence between iterations, which compilers may vectorize without fast-math flags. For this, the compiler must be allowed to use an instruction set with vectorized rounding (e.g., \"-march=native\", or at least \"-msse4.1\", on x86). 3. If the Model gives PairTerms (ModelTwoBody::pair_terms) of the same form for the mobile site type with each rigid site type (e.g., LennardJones, LennardJonesForceShift, ChargeScreened, or a ModelTwoBodyFactory of these), then the parameters of the terms are stored for each rigid site, the squared distances within the cutoff are selected, and their energies are computed in loops without branches. Otherwise, the squared distances within the cutoff are given to ModelTwoBody::energies for each rigid site type. Thus, any isotropic ModelTwoBody is supported.\n\nThe cached rigid sites are used only while the rigid particles have the same revisions (see Configuration::particle_revision), the number of rigid particles and the Domain are the same, and the group is the same. Otherwise, they are cached again. Thus, the rigid particles may change in any way (e.g., an accepted trial, or a change of the Domain without change_volume) without giving wrong energies.\n\nIf rigid_energy_cache is true, the energy with the rigid particles is also remembered for the last two positions of each mobile particle. Because the rigid particles do not move, this energy depends only on the positions and types of the sites of the particle. Thus, for example, the energy of the old position in a translation, or of a particle that is removed, is not computed again. The remembered energy is only used if the positions and types are exactly the same, and only if the energies of all of its site types with the rigid sites are given by PairTerms (otherwise, the energy may also depend on something else, such as the model index of ModelExpanded). It is forgotten if the rigid sites are cached again, if the Model or ModelParams are not the same objects, if the ModelParams change (see ModelParams::revision), or after precompute (e.g., a Model computed its parameters again).\n\nInteractions between mobile particles (mobile_pairs, the default) are computed from copies of the positions of the mobile sites, with one array for each site type, in blocks by particle index. For a selected site, only the arrays of the site types that it interacts with are visited, in the same loops as for the rigid sites (without cells). For each pair of site types, the Model is asked for PairTerms. A term with parameters that make it zero (e.g., a Lennard-Jones epsilon of zero, or a product of charges of zero) is not computed, and the pair of site types is skipped if all of its terms are zero. For example, for TIP4P water, an oxygen only visits the oxygens (with Lennard-Jones only), and a hydrogen or the M site only visits the hydrogens and M sites (with Coulomb only). If the Model does not give PairTerms, the squared distances within the cutoff are given to ModelTwoBody::energies, as for the rigid sites. Before the copies are used, those of each particle that changed since they were made (see Configuration::particle_revision) are made again. Thus, the copies are always the same as the Configuration, including, for example, particles that were added, removed, moved or made unphysical in an earlier stage of a trial with more than one stage. Usually, only the particles in the last few changes are compared (see Configuration::particles_changed_since). For more than one selected particle, the interactions between the selected particles and with the other mobile particles are computed as in VisitModel. These interactions are skipped entirely if all of their cutoffs are zero.\n\nIf pair_energies is true (the default), the energy of each pair of mobile particles is also stored in a matrix, so that the energy of a particle that did not change (e.g., the old position in a translation, or a particle that is removed) is the sum of its row, instead of computed again. The row of a particle is stored when its energy is computed, for all of its sites even if only some are selected (e.g., without the anchor of TrialParticlePivot). The energy of some of the sites of a particle that did not change is the sum of its row less the energy of its other sites, which is computed. When a particle moves and its energy is computed, its previous row (if it is valid) and positions are kept, so that if it returns to exactly the same positions (e.g., the trial was rejected), its previous row is used again. A particle that is removed has a row of zeros. A particle that is added is computed while it is still a ghost (e.g., PerturbAdd with delay_add), so its row is kept, and used if it is added at the same positions. The kept rows are no longer used after another particle changes. Any other change (e.g., of more than one particle at once, or of a particle that is not then computed) makes all rows invalid, and each is computed again when it is needed. The rows are also invalid after the Model or ModelParams change (as for rigid_energy_cache), or after the Domain changes. The pair energies are only used for the group of the entire Configuration, if every pair of site types is given by PairTerms (so that the energy depends only on the positions and types of the sites), and if there are no more than 4096 particle indices (including ghosts). Thus, the energy of a particle is the same as computed again to within floating point round-off, because the pair energies are summed in a different order.\n\nThis visitor may replace VisitModel (e.g., VisitModelCutoffOuter) for a fluid, without rigid particles, for example:\n\n\\code Potential Model=ModelTwoBodyFactory models=LennardJones,ChargeScreened \\ erfc_table_size=2e4 VisitModel=VisitModelFlat \\endcode\n\nIt may also be used as an OptPotential that is checked against a Potential with the default VisitModel, for example:\n\n\\code Configuration [...] particle_type=fluid:[...],mof:[...] \\ add_num_mof_particles=1 Let [LJ]=Potential Model=LennardJones [LJ] Opt[LJ] VisitModel=VisitModelFlat rigid_particle_type=mof \\endcode\n\nWith Ewald, use the same potentials as OptPotential, with this visitor for the real space part, and add them before ZeroBackground, for example:\n\n\\code Potential VisitModel=Ewald alpha=[...] kmax_squared=[...] Potential Model=ModelTwoBodyFactory models=LennardJones,ChargeScreened \\ erfc_table_size=2e4 VisitModel=VisitModelCutoffOuter Potential Model=ChargeScreenedIntra VisitModel=VisitModelBond Potential Model=ChargeSelf Potential VisitModel=LongRangeCorrections OptPotential VisitModel=Ewald alpha=[...] kmax_squared=[...] OptPotential Model=ModelTwoBodyFactory models=LennardJones,ChargeScreened \\ erfc_table_size=2e4 VisitModel=VisitModelFlat \\ rigid_particle_type=mof OptPotential Model=ChargeScreenedIntra VisitModel=VisitModelBond OptPotential Model=ChargeSelf OptPotential VisitModel=LongRangeCorrections ZeroBackground [...] CheckEnergy trials_per_update=1e5 decimal_places=8 \\endcode\n\nThe energy is the same as given by VisitModel, with the following caveats.\n\n1. The order of summation is different, so the energies agree to within floating point round-off (e.g., a relative difference of about 1e-13) and are not bitwise identical. The summation order is fixed in the source code, and therefore does not depend on the vector width.\n\n2. The periodic image is found by multiplication with the inverse of the side length instead of division. This may only select a different image when a separation is within round-off of half the periodic length, which is beyond the cutoff when the minimum image convention applies.\n\n3. Pairs of site types with a cutoff of exactly zero are skipped, while VisitModel computes them if the two sites are at exactly the same position.\n\n4. Terms that are zero between mobile sites (see above) are skipped, while VisitModel gives NEAR_INFINITY for them within the hard sphere of the model (e.g., ChargeScreened gives NEAR_INFINITY within its hard_sphere_threshold even if a charge is zero, and LennardJones if the two sites are at exactly the same position). Thus, the energy only differs for overlaps of sites without these terms. For TIP4P water, an oxygen and a hydrogen of different molecules within 0.2 Angstrom (the default hard_sphere_threshold) would also have oxygens within about 1.2 Angstrom, with a Lennard-Jones energy of about 4e5 kJ/mol.\n\nIf a rigid particle is in the selection (e.g., it was perturbed, added or removed), then the entire computation is given to VisitModel and the cached coordinates are updated before they are used again.\n\nThe cached coordinates that are still valid are compared against the Configuration in check(). EnergyMap and derived classes of VisitModelInner are not supported. "
+      "Compute isotropic two-body interactions in three dimensions from flat copies of the positions of the sites, in contiguous arrays, with simple loops over these arrays instead of by visiting each pair of sites through the Configuration. This is intended for fluids (e.g., water) and for mobile particles in rigid particles (e.g., an adsorbate in a MOF or zeolite framework).\n\nRigid particles (optional) are all particles of the rigid_particle_type, which are assumed to not move. The coordinates of their sites are cached once, and the energy of a mobile site with the rigid sites is computed as follows.\n\n1. The rigid sites are sorted into cells, and only the sites in rows of cells that may be within the cutoff are considered. Thus, the cost does not increase with the number of rigid sites. The cells are not used (i.e., all sites are considered) if a dimension is not periodic or if the cutoff is too large for the domain. 2. The squared distances to these sites are computed in a loop without branches or dependence between iterations, which compilers may vectorize without fast-math flags. With GCC and glibc on x86-64, AVX2 is chosen at run time if available. Otherwise, the compiler must be allowed to use an instruction set with vectorized rounding (e.g., \"-march=native\", or at least \"-msse4.1\", on x86). 3. If the Model gives PairTerms (ModelTwoBody::pair_terms) of the same form for the mobile site type with each rigid site type (e.g., LennardJones, LennardJonesForceShift, ChargeScreened, or a ModelTwoBodyFactory of these), then the parameters of the terms are stored for each rigid site, the squared distances within the cutoff are selected, and their energies are computed in loops without branches. Otherwise, the squared distances within the cutoff are given to ModelTwoBody::energies for each rigid site type. Thus, any isotropic ModelTwoBody is supported.\n\nThe cached rigid sites are used only while the rigid particles have the same revisions (see Configuration::particle_revision), the number of rigid particles and the Domain are the same, and the group is the same. Otherwise, they are cached again. Thus, the rigid particles may change in any way (e.g., an accepted trial, or a change of the Domain without change_volume) without giving wrong energies.\n\nIf rigid_energy_cache is true, the energy with the rigid particles is also remembered for the last two positions of each mobile particle. Because the rigid particles do not move, this energy depends only on the positions and types of the sites of the particle. Thus, for example, the energy of the old position in a translation, or of a particle that is removed, is not computed again. The remembered energy is only used if the positions and types are exactly the same, and only if the energies of all of its site types with the rigid sites are given by PairTerms (otherwise, the energy may also depend on something else, such as the model index of ModelExpanded). It is forgotten if the rigid sites are cached again, if the Model or ModelParams are not the same objects, if the ModelParams change (see ModelParams::revision), or after precompute (e.g., a Model computed its parameters again).\n\nInteractions between mobile particles (mobile_pairs, the default) are computed from copies of the positions of the mobile sites, with one array for each site type, in blocks by particle index. For a selected site, only the arrays of the site types that it interacts with are visited, in the same loops as for the rigid sites (without cells). For each pair of site types, the Model is asked for PairTerms. A term with parameters that make it zero (e.g., a Lennard-Jones epsilon of zero, or a product of charges of zero) is not computed, and the pair of site types is skipped if all of its terms are zero. For example, for TIP4P water, an oxygen only visits the oxygens (with Lennard-Jones only), and a hydrogen or the M site only visits the hydrogens and M sites (with Coulomb only). If the Model does not give PairTerms, the squared distances within the cutoff are given to ModelTwoBody::energies, as for the rigid sites. Before the copies are used, those of each particle that changed since they were made (see Configuration::particle_revision) are made again. Thus, the copies are always the same as the Configuration, including, for example, particles that were added, removed, moved or made unphysical in an earlier stage of a trial with more than one stage. Usually, only the particles in the last few changes are compared (see Configuration::particles_changed_since). For more than one selected particle, the interactions between the selected particles and with the other mobile particles are computed as in VisitModel. These interactions are skipped entirely if all of their cutoffs are zero.\n\nIf pair_energies is true (the default), the energy of each pair of mobile particles is also stored in a matrix, so that the energy of a particle that did not change (e.g., the old position in a translation, or a particle that is removed) is the sum of its row, instead of computed again. The row of a particle is stored when its energy is computed, for all of its sites even if only some are selected (e.g., without the anchor of TrialParticlePivot). The energy of some of the sites of a particle that did not change is the sum of its row less the energy of its other sites, which is computed. When a particle moves and its energy is computed, its previous row (if it is valid) and positions are kept, so that if it returns to exactly the same positions (e.g., the trial was rejected), its previous row is used again. A particle that is removed has a row of zeros. A particle that is added is computed while it is still a ghost (e.g., PerturbAdd with delay_add), so its row is kept, and used if it is added at the same positions. The kept rows are no longer used after another particle changes. Any other change (e.g., of more than one particle at once, or of a particle that is not then computed) makes all rows invalid, and each is computed again when it is needed. The rows are also invalid after the Model or ModelParams change (as for rigid_energy_cache), or after the Domain changes. The pair energies are only used for the group of the entire Configuration, if every pair of site types is given by PairTerms (so that the energy depends only on the positions and types of the sites), and if there are no more than 4096 particle indices (including ghosts). Thus, the energy of a particle is the same as computed again to within floating point round-off, because the pair energies are summed in a different order.\n\nThis visitor may replace VisitModel (e.g., VisitModelCutoffOuter) for a fluid, without rigid particles, for example:\n\n\\code Potential Model=ModelTwoBodyFactory models=LennardJones,ChargeScreened \\ erfc_table_size=2e4 VisitModel=VisitModelFlat \\endcode\n\nIt may also be used as an OptPotential that is checked against a Potential with the default VisitModel, for example:\n\n\\code Configuration [...] particle_type=fluid:[...],mof:[...] \\ add_num_mof_particles=1 Let [LJ]=Potential Model=LennardJones [LJ] Opt[LJ] VisitModel=VisitModelFlat rigid_particle_type=mof \\endcode\n\nWith Ewald, use the same potentials as OptPotential, with this visitor for the real space part, and add them before ZeroBackground, for example:\n\n\\code Potential VisitModel=Ewald alpha=[...] kmax_squared=[...] Potential Model=ModelTwoBodyFactory models=LennardJones,ChargeScreened \\ erfc_table_size=2e4 VisitModel=VisitModelCutoffOuter Potential Model=ChargeScreenedIntra VisitModel=VisitModelBond Potential Model=ChargeSelf Potential VisitModel=LongRangeCorrections OptPotential VisitModel=Ewald alpha=[...] kmax_squared=[...] OptPotential Model=ModelTwoBodyFactory models=LennardJones,ChargeScreened \\ erfc_table_size=2e4 VisitModel=VisitModelFlat \\ rigid_particle_type=mof OptPotential Model=ChargeScreenedIntra VisitModel=VisitModelBond OptPotential Model=ChargeSelf OptPotential VisitModel=LongRangeCorrections ZeroBackground [...] CheckEnergy trials_per_update=1e5 decimal_places=8 \\endcode\n\nThe energy is the same as given by VisitModel, with the following caveats.\n\n1. The order of summation is different, so the energies agree to within floating point round-off (e.g., a relative difference of about 1e-13) and are not bitwise identical. The summation order is fixed in the source code, and therefore does not depend on the vector width.\n\n2. The periodic image is found by multiplication with the inverse of the side length instead of division. This may only select a different image when a separation is within round-off of half the periodic length, which is beyond the cutoff when the minimum image convention applies.\n\n3. Pairs of site types with a cutoff of exactly zero are skipped, while VisitModel computes them if the two sites are at exactly the same position.\n\n4. Terms that are zero between mobile sites (see above) are skipped, while VisitModel gives NEAR_INFINITY for them within the hard sphere of the model (e.g., ChargeScreened gives NEAR_INFINITY within its hard_sphere_threshold even if a charge is zero, and LennardJones if the two sites are at exactly the same position). Thus, the energy only differs for overlaps of sites without these terms. For TIP4P water, an oxygen and a hydrogen of different molecules within 0.2 Angstrom (the default hard_sphere_threshold) would also have oxygens within about 1.2 Angstrom, with a Lennard-Jones energy of about 4e5 kJ/mol.\n\nIf a rigid particle is in the selection (e.g., it was perturbed, added or removed), then the entire computation is given to VisitModel and the cached coordinates are updated before they are used again.\n\nThe cached coordinates that are still valid are compared against the Configuration in check(). EnergyMap and derived classes of VisitModelInner are not supported. "
     ],
     [
       "VisitModelIntra",
@@ -12683,11 +12683,6 @@
       "VisitModelOptLJ",
       "VisitModelOptLJ",
       "Optimize the visitor for single-site LJ interactions in 3D. "
-    ],
-    [
-      "VisitModelOptRPM",
-      "VisitModelOptRPM",
-      "Note: Do not use this, it is still being implemented. Optimize the visitor for single-site RPM interactions in 3D. "
     ]
   ],
   "VisitModelBond": [],
@@ -12841,7 +12836,7 @@
     [
       "SolidOfRevolutionTable",
       "SolidOfRevolutionTable",
-      "Model solids of revolution using a tabular potential that is precomputed and read from a file. An additional assumption is that the solids of revolution are not only rotationally symmetric about the axis of revolution, but also symmetric about the plane perpendicular to the axis of revolution that passes through the center of the particle. This class is implemented in a similar fashion as VisitModelInnerAniso, except that directors are used for orientations and not euler angles.\n\nThe relative position and orientation of two solids of revolution is given by given by three orientational degrees of freedom and one radial distance, r, between the centers of the two bodies.\n\nThe three orientational degrees of freedom (i.e., three angles) are defined by two unit vectors which represent the orientation of the axis of symmetry of each shape (e.g., i2 and j2), and the vector connecting the centers of the two shapes, (rij = ri - rj).\n\ni2 obtain dihedral i2 / thetai project | i <--- rij ---- j >>>>> ij -psi thetaj / on rij \\  j2  j2\n\nThis implementation computes -cos(psi), where normally you would expect it to be psi. The tabular potential uses the -cos(psi) convention(cos(pi-a)=-cos(a)), and the nj=j2cross(-uij) leads to -cos(psi). Use the right hand rule to see that psi was computed with the negative. See: http://math.stackexchange.com/questions/47059/how-do-i-calculate-a-dihedral-angle-given-cartesian-coordinates\n\nr = |rij| uij = rij/r cos thetai = i2 .dot. (-uij) cos thetaj = j2 .dot. ( uij) ni = i2 .cross. uij nj = j2 .cross. (-uij) cos psi = ni .dot. nj\n\nBounds: theta(i,j) [0, pi/2] -> symmetry, if theta > pi/2, theta=pi-theta psi [0, pi] -> symmetry, if psi > pi, psi = 2pi-psi costheta(i,j) ~ [0, 1] cospsi ~ [-1, 1]\n\nThe radial distance, r, is transformed into z which varies from z=0 at the hard contact distance, r_h, to z=1 at the cutoff, r_c. A stretching parameter, \\f$\\gamma\\f$, increases the resolution at shorter distances when negative.\n\n\\f$z=[(r^\\gamma - r_h^\\gamma)/(r_c^\\gamma - r_h^\\gamma)]\\f$.\n\nThe format of the tabular potential stored in a file is as follows.\n\nThe first line should be 'site_types' followed by the number of site types and then the identity of each of those site types in order of the tables given below. (e.g., \"site_types n i\" where n is the number of site types and each following number is the type of each anisotropic site.)\n\nThere is a table for each unique pair of site types. For example, if the first line is as follows: \"site_types 2 1 7\" then the first table will be for interactions of site type 1 with site type 1 (i.e., 1-1), the second table will be for 1-7 interactions, and the third table will be for 7-7 interactions.\n\nFor each pair of site types, i <= j, a table is given by the following lines.\n\n1. \"num_orientations_per_half_pi [value]\" is used to determine the resolution of all 5 orientational degrees of freedom.\n\n2. \"gamma [value]\" is the expononent for the definition of z. But, if gamma==0, then use a square well potential.\n\n3. \"delta [value]\" is the distance between the hard particle inner cutoff and the outer cutoff when the potential goes to zero (e.g., delta = r_c - r_h).\n\n4. \"num_z [value]\" is the number of energy values along the z parameter.\n\n5. \"smoothing_distance [value]\" is the distance to linearly interpolate the energy to zero. Specifically, r_c - smoothing_distance is the z=1 value. If smoothing_distance is <= 0, then it is not used at all.\n\n6. The remaining lines are for each unique set of the three angles separated by spaces. The outer loop is cos(theta1), with range [0, pi/2]. The next loop is cos(theta2) in [0, 1], then cos(psi) in [-1, 0]. The number of lines should be (2k+1)(k+1)^2, where k=num_orientations_per_half_pi. Each line then reports the contact distance, r_h, followed by num_z values of the potential energy uniformly in the z range of [0, 1].\n\nCoordinate axes and references:\n\nz | |__ x the reference is for the axis of rotation to point along the z-axis / which is how one defines the rotation matrices for the theta_i/j and psi y\n\nIn order to obtain the orientation given thetai, thetaj, psi and d: -place two particles on the origin with axes of rotation along the z-axis -rotate the first particle by an angle phi = pi/2 - thetai about the y axis (toward the x-axis) -rotate the second particle by an angle phi = pi/2- thetaj about the y axis (toward the negative x-axis) -rotate the second particle by an angle psi about the x-axis -translate the second particle by a distance, d along the x-axis\n\nIf using superballs, only the z-exponent, a3 can be different from a1=a2. In this case, the reference position has the axis of revolution along the z-axis. Therefore, when thetai = PI/2, the particle is in the 'reference' orientation. "
+      "Model solids of revolution using a tabular potential that is precomputed and read from a file. An additional assumption is that the solids of revolution are not only rotationally symmetric about the axis of revolution, but also symmetric about the plane perpendicular to the axis of revolution that passes through the center of the particle. This class is implemented in a similar fashion as VisitModelInnerAniso, except that directors are used for orientations and not euler angles.\n\nThe relative position and orientation of two solids of revolution is given by given by three orientational degrees of freedom and one radial distance, r, between the centers of the two bodies.\n\nThe three orientational degrees of freedom (i.e., three angles) are defined by two unit vectors which represent the orientation of the axis of symmetry of each shape (e.g., i2 and j2), and the vector connecting the centers of the two shapes, (rij = ri - rj).\n\ni2 obtain dihedral i2 / thetai project | i <--- rij ---- j >>>>> ij -psi thetaj / on rij \\  j2  j2\n\nThis implementation computes -cos(psi), where normally you would expect it to be psi. The tabular potential uses the -cos(psi) convention(cos(pi-a)=-cos(a)), and the nj=j2cross(-uij) leads to -cos(psi). Use the right hand rule to see that psi was computed with the negative. See: http://math.stackexchange.com/questions/47059/how-do-i-calculate-a-dihedral-angle-given-cartesian-coordinates\n\nr = |rij| uij = rij/r cos thetai = i2 .dot. (-uij) cos thetaj = j2 .dot. ( uij) ni = i2 .cross. uij nj = j2 .cross. (-uij) cos psi = ni .dot. nj\n\nBounds: theta(i,j) [0, pi/2] -> symmetry, if theta > pi/2, theta=pi-theta psi [0, pi] -> symmetry, if psi > pi, psi = 2pi-psi costheta(i,j) ~ [0, 1] cospsi ~ [-1, 1]\n\nThe radial distance, r, is transformed into z which varies from z=0 at the hard contact distance, r_h, to z=1 at the cutoff, r_c. A stretching parameter, \\f$\\gamma\\f$, increases the resolution at shorter distances when negative.\n\n\\f$z=[(r^\\gamma - r_h^\\gamma)/(r_c^\\gamma - r_h^\\gamma)]\\f$.\n\nThe format of the tabular potential stored in a file is as follows.\n\nThe first line should be 'site_types' followed by the number of site types and then the identity of each of those site types in order of the tables given below. (e.g., \"site_types n i\" where n is the number of site types and each following number is the type of each director site.) Director site types that are not listed do not interact.\n\nThere is a table for each unique pair of site types. For example, if the first line is as follows: \"site_types 2 1 7\" then the first table will be for interactions of site type 1 with site type 1 (i.e., 1-1), the second table will be for 1-7 interactions, and the third table will be for 7-7 interactions.\n\nFor each pair of site types, i <= j, a table is given by the following lines.\n\n1. \"num_orientations_per_half_pi [value]\" is used to determine the resolution of all 5 orientational degrees of freedom.\n\n2. \"gamma [value]\" is the expononent for the definition of z. But, if gamma==0, then use a square well potential.\n\n3. \"delta [value]\" is the distance between the hard particle inner cutoff and the outer cutoff when the potential goes to zero (e.g., delta = r_c - r_h).\n\n4. \"num_z [value]\" is the number of energy values along the z parameter.\n\n5. \"smoothing_distance [value]\" is the distance to linearly interpolate the energy to zero. Specifically, r_c - smoothing_distance is the z=1 value. If smoothing_distance is <= 0, then it is not used at all.\n\n6. The remaining lines are for each unique set of the three angles separated by spaces. The outer loop is cos(theta1), with range [0, pi/2]. The next loop is cos(theta2) in [0, 1], then cos(psi) in [-1, 0]. The number of lines should be (2k+1)(k+1)^2, where k=num_orientations_per_half_pi. Each line then reports the contact distance, r_h, followed by num_z values of the potential energy uniformly in the z range of [0, 1].\n\nCoordinate axes and references:\n\nz | |__ x the reference is for the axis of rotation to point along the z-axis / which is how one defines the rotation matrices for the theta_i/j and psi y\n\nIn order to obtain the orientation given thetai, thetaj, psi and d: -place two particles on the origin with axes of rotation along the z-axis -rotate the first particle by an angle phi = pi/2 - thetai about the y axis (toward the x-axis) -rotate the second particle by an angle phi = pi/2- thetaj about the y axis (toward the negative x-axis) -rotate the second particle by an angle psi about the x-axis -translate the second particle by a distance, d along the x-axis\n\nIf using superballs, only the z-exponent, a3 can be different from a1=a2. In this case, the reference position has the axis of revolution along the z-axis. Therefore, when thetai = PI/2, the particle is in the 'reference' orientation. "
     ],
     [
       "Spherocylinder",
@@ -12994,14 +12989,6 @@
       "Selecting this option will finish adding parameters for the class listed above."
     ]
   ],
-  "VisitModelOptRPM": [],
-  "VisitModelOptRPM__optional__": [
-    [
-      "[Finish \"VisitModelOptRPM\"]",
-      "VisitModelOptRPM__optional__",
-      "Selecting this option will finish adding parameters for the class listed above."
-    ]
-  ],
   "VisitModel__optional__": [
     [
       "[Finish \"VisitModel\"]",
@@ -13019,6 +13006,14 @@
       "VisitModelInner",
       "derived class VisitModelInner (default: VisitModelInner). ",
       "factory"
+    ]
+  ],
+  "VisitPairs": [],
+  "VisitPairs__optional__": [
+    [
+      "[Finish \"VisitPairs\"]",
+      "VisitPairs__optional__",
+      "Selecting this option will finish adding parameters for the class listed above."
     ]
   ],
   "Volume": [],
@@ -13856,11 +13851,148 @@
   "excluded_args": [],
   "exit": [],
   "factory": {
-    "EnergyMap": [
-      "EnergyMapAll",
-      "EnergyMapAllCriteria",
-      "EnergyMapNeighbor",
-      "EnergyMapNeighborCriteria"
+    "Modify": [
+      "CheckConstantVolume",
+      "CheckEnergy",
+      "CheckProperties",
+      "CriteriaUpdater",
+      "GhostTrialGrow",
+      "GhostTrialMorph",
+      "GhostTrialVolume",
+      "GibbsInitialize",
+      "IncrementPhase",
+      "PairDistribution",
+      "ReadConfigFromFile",
+      "Tune",
+      "WrapParticles"
+    ],
+    "Constraint": [
+      "AEqualB",
+      "AHalfB",
+      "ConstrainModelIndex",
+      "ConstrainNumParticles",
+      "ConstrainVolumeByCutoff"
+    ],
+    "Trial": [
+      "TrialAVB2Half",
+      "TrialAVB4",
+      "TrialAdd",
+      "TrialAddAVB",
+      "TrialAddAVBDivalent",
+      "TrialAddMultiple",
+      "TrialAddRemove",
+      "TrialBeta",
+      "TrialCrankshaft",
+      "TrialCrankshaftSmall",
+      "TrialFactory",
+      "TrialGibbsMorphOneWay",
+      "TrialGibbsParticleTransferOneWay",
+      "TrialGibbsVolumeTransfer",
+      "TrialGrowLinear",
+      "TrialModel",
+      "TrialMorphExpanded",
+      "TrialMorphOneWay",
+      "TrialMove",
+      "TrialParticlePivot",
+      "TrialPivot",
+      "TrialPositionSwap",
+      "TrialRemove",
+      "TrialRemoveAVB",
+      "TrialRemoveAVBDivalent",
+      "TrialRemoveMultiple",
+      "TrialReptate",
+      "TrialReptateUnoptHalf",
+      "TrialRotate",
+      "TrialRotateCluster",
+      "TrialRxVBHalf",
+      "TrialSwapPosition",
+      "TrialSwapSites",
+      "TrialTranslate",
+      "TrialTranslateCluster",
+      "TrialVolume"
+    ],
+    "Analyze": [
+      "AnalyzeBonds",
+      "AnalyzeCluster",
+      "AnalyzeExample",
+      "Backmap",
+      "CPUTime",
+      "Check",
+      "CheckNetCharge",
+      "CheckPhysicality",
+      "Chirality2D",
+      "CriteriaWriter",
+      "Density",
+      "DensityProfile",
+      "EndToEndDistance",
+      "Energy",
+      "ExtensiveMoments",
+      "HeatCapacity",
+      "HenryCoefficient",
+      "Log",
+      "MeanSquaredDisplacement",
+      "Movie",
+      "MovieNETCDF",
+      "MoviePatch",
+      "MovieSpherocylinder",
+      "NumParticles",
+      "ProfileCPU",
+      "RadiusOfGyration",
+      "Scattering",
+      "ScatteringFFTW",
+      "SpecificEnergy",
+      "SpecificVolume",
+      "Volume",
+      "WallClockLimit"
+    ],
+    "Action": [
+      "ActionExample",
+      "CombineParallelFiles",
+      "EnergyGrid",
+      "Listen",
+      "OptPotential",
+      "Record",
+      "RefPotential",
+      "Remove",
+      "Run",
+      "TabulateTwoRigidBody3D",
+      "TwoParticleContact",
+      "Wait",
+      "WriteCheckpoint",
+      "WriteFileAndCheck",
+      "WriteModelParams",
+      "WriteStepper",
+      "ZeroBackground"
+    ],
+    "Criteria": [
+      "Metropolis",
+      "FlatHistogram",
+      "MayerSampling",
+      "AlwaysReject"
+    ],
+    "VisitModelInner": [
+      "RecursiveTable",
+      "SolidOfRevolutionTable",
+      "Spherocylinder",
+      "VisitModelInnerNN",
+      "VisitModelInnerPatch",
+      "VisitModelInnerServer",
+      "VisitModelInnerTable"
+    ],
+    "VisitModel": [
+      "Background",
+      "DontVisitModel",
+      "Ewald",
+      "LongRangeCorrections",
+      "SlabCorrection",
+      "VisitModelBond",
+      "VisitModelCell",
+      "VisitModelCellOptSW",
+      "VisitModelCutoffOuter",
+      "VisitModelFlat",
+      "VisitModelIntra",
+      "VisitModelIntraMap",
+      "VisitModelOptLJ"
     ],
     "Model": [
       "ChargeScreened",
@@ -13907,164 +14039,35 @@
       "TwoBodyTable",
       "Yukawa"
     ],
-    "VisitModel": [
-      "Background",
-      "DontVisitModel",
-      "Ewald",
-      "LongRangeCorrections",
-      "SlabCorrection",
-      "VisitModelBond",
-      "VisitModelCell",
-      "VisitModelCellOptSW",
-      "VisitModelCutoffOuter",
-      "VisitModelFlat",
-      "VisitModelIntra",
-      "VisitModelIntraMap",
-      "VisitModelOptLJ",
-      "VisitModelOptRPM"
+    "EnergyMap": [
+      "EnergyMapAll",
+      "EnergyMapAllCriteria",
+      "EnergyMapNeighbor",
+      "EnergyMapNeighborCriteria"
     ],
-    "VisitModelInner": [
-      "RecursiveTable",
-      "SolidOfRevolutionTable",
-      "Spherocylinder",
-      "VisitModelInnerNN",
-      "VisitModelInnerPatch",
-      "VisitModelInnerServer",
-      "VisitModelInnerTable"
+    "Macrostate": [
+      "MacrostateBeta",
+      "MacrostateEnergy",
+      "MacrostateModel",
+      "MacrostateMorph",
+      "MacrostateNumParticles",
+      "MacrostatePosition"
     ],
-    "Shape": [
-      "Cuboid",
-      "Cylinder",
-      "FiniteCylinder",
-      "HalfSpace",
-      "HalfSpaceSine",
-      "HalfSpaceTilted",
-      "ShapeFile",
-      "ShapeIntersect",
-      "ShapeUnion",
-      "Slab",
-      "SlabSine",
-      "Sphere",
-      "Supertoroid"
+    "Bias": [
+      "TransitionMatrix",
+      "TransitionMatrixGuess",
+      "WLTM",
+      "WangLandau"
     ],
-    "Analyze": [
-      "AnalyzeBonds",
-      "AnalyzeCluster",
-      "AnalyzeExample",
-      "Backmap",
-      "CPUTime",
-      "Check",
-      "CheckNetCharge",
-      "CheckPhysicality",
-      "Chirality2D",
-      "CriteriaWriter",
-      "Density",
-      "DensityProfile",
-      "EndToEndDistance",
-      "Energy",
-      "ExtensiveMoments",
-      "HeatCapacity",
-      "HenryCoefficient",
-      "Log",
-      "MeanSquaredDisplacement",
-      "Movie",
-      "MovieNETCDF",
-      "MoviePatch",
-      "MovieSpherocylinder",
-      "NumParticles",
-      "ProfileCPU",
-      "RadiusOfGyration",
-      "Scattering",
-      "ScatteringFFTW",
-      "SpecificEnergy",
-      "SpecificVolume",
-      "Volume",
-      "WallClockLimit"
+    "Random": [
+      "RandomMT19937",
+      "RandomModulo"
     ],
-    "Trial": [
-      "TrialAVB2Half",
-      "TrialAVB4",
-      "TrialAdd",
-      "TrialAddAVB",
-      "TrialAddAVBDivalent",
-      "TrialAddMultiple",
-      "TrialAddRemove",
-      "TrialBeta",
-      "TrialCrankshaft",
-      "TrialCrankshaftSmall",
-      "TrialFactory",
-      "TrialGibbsMorphOneWay",
-      "TrialGibbsParticleTransferOneWay",
-      "TrialGibbsVolumeTransfer",
-      "TrialGrowLinear",
-      "TrialModel",
-      "TrialMorphExpanded",
-      "TrialMorphOneWay",
-      "TrialMove",
-      "TrialParticlePivot",
-      "TrialPivot",
-      "TrialPositionSwap",
-      "TrialRemove",
-      "TrialRemoveAVB",
-      "TrialRemoveAVBDivalent",
-      "TrialRemoveMultiple",
-      "TrialReptate",
-      "TrialReptateUnoptHalf",
-      "TrialRotate",
-      "TrialRotateCluster",
-      "TrialRxVBHalf",
-      "TrialSwapPosition",
-      "TrialSwapSites",
-      "TrialTranslate",
-      "TrialTranslateCluster",
-      "TrialVolume"
-    ],
-    "Modify": [
-      "CheckConstantVolume",
-      "CheckEnergy",
-      "CheckProperties",
-      "CriteriaUpdater",
-      "GhostTrialGrow",
-      "GhostTrialMorph",
-      "GhostTrialVolume",
-      "GibbsInitialize",
-      "IncrementPhase",
-      "PairDistribution",
-      "ReadConfigFromFile",
-      "Tune",
-      "WrapParticles"
-    ],
-    "Action": [
-      "ActionExample",
-      "CombineParallelFiles",
-      "EnergyGrid",
-      "Listen",
-      "OptPotential",
-      "Record",
-      "RefPotential",
-      "Remove",
-      "Run",
-      "TabulateTwoRigidBody3D",
-      "TwoParticleContact",
-      "Wait",
-      "WriteCheckpoint",
-      "WriteFileAndCheck",
-      "WriteModelParams",
-      "WriteStepper",
-      "ZeroBackground"
-    ],
-    "Criteria": [
-      "Metropolis",
-      "FlatHistogram",
-      "MayerSampling",
-      "AlwaysReject"
-    ],
-    "Constraint": [
-      "AEqualB",
-      "AHalfB",
-      "ConstrainModelIndex",
-      "ConstrainNumParticles",
-      "ConstrainVolumeByCutoff"
+    "Formula": [
+      "FormulaExponential",
+      "FormulaPolynomial",
+      "FormulaSineWave",
+      "TwoParticleContactObjective"
     ],
     "ModelParam": [
       "AStillingerWeber",
@@ -14091,29 +14094,20 @@
       "Sigma",
       "SpherocylinderLength"
     ],
-    "Bias": [
-      "TransitionMatrix",
-      "TransitionMatrixGuess",
-      "WLTM",
-      "WangLandau"
-    ],
-    "Macrostate": [
-      "MacrostateBeta",
-      "MacrostateEnergy",
-      "MacrostateModel",
-      "MacrostateMorph",
-      "MacrostateNumParticles",
-      "MacrostatePosition"
-    ],
-    "Random": [
-      "RandomMT19937",
-      "RandomModulo"
-    ],
-    "Formula": [
-      "FormulaExponential",
-      "FormulaPolynomial",
-      "FormulaSineWave",
-      "TwoParticleContactObjective"
+    "Shape": [
+      "Cuboid",
+      "Cylinder",
+      "FiniteCylinder",
+      "HalfSpace",
+      "HalfSpaceSine",
+      "HalfSpaceTilted",
+      "ShapeFile",
+      "ShapeIntersect",
+      "ShapeUnion",
+      "Slab",
+      "SlabSine",
+      "Sphere",
+      "Supertoroid"
     ]
   },
   "future_state": null,
@@ -14439,17 +14433,9 @@
       "# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L3\n#   |\n#   L1--L2\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 1 0\nL3 R 0 1\n",
       "plugin/aniso/particle/aniso_l3_2d.txt"
     ],
-    "aniso_l5_2d.txt": [
-      "# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L5\n#   |\n#   L4\n#   |\n#   L1--L2--L3\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 1 0\nL3 R 2 0\nL4 R 0 1\nL5 R 0 2\n",
-      "plugin/aniso/particle/aniso_l5_2d.txt"
-    ],
     "aniso_l7_2d.txt": [
       "# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L7\n#   |\n#   L6\n#   |\n#   L5\n#   |\n#   L1--L2--L3--L4\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 2 0\nL3 R 4 0\nL4 R 6 0\nL5 R 0 2\nL6 R 0 4\nL7 R 0 6\n",
       "plugin/aniso/particle/aniso_l7_2d.txt"
-    ],
-    "aniso_onepatch2d.txt": [
-      "# FEASST particle file (https://doi.org/10.18434/M3S095)\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=1.5 anisotropic=1\nB sigma=0.0 epsilon=1.0 cutoff=1.5 director=1 patch_angle=90\n\nSites\n\nA1 A 0.0 0.0\nB1 B 0.0 1.0\n\nBond Types\n\nBD RigidBond length=1.0 delta=0.0001\n\nBonds\n\nBD1 BD A1 B1\n",
-      "plugin/aniso/particle/aniso_onepatch2d.txt"
     ],
     "aniso_tabular.txt": [
       "# FEASST particle file (https://doi.org/10.18434/M3S095)\n\nSite Types\n\n0 sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\n\nSites\n\n0 0 0.0 0.0 0.0\n",
@@ -14820,22 +14806,10 @@
       "plugin/aniso/particle/aniso_l3_2d.txt"
     ],
     [
-      "aniso_l5_2d.txt",
-      "particles_select1",
-      "# This file is located in /feasst/plugin/aniso/particle/aniso_l5_2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L5\n#   |\n#   L4\n#   |\n#   L1--L2--L3\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 1 0\nL3 R 2 0\nL4 R 0 1\nL5 R 0 2\n",
-      "plugin/aniso/particle/aniso_l5_2d.txt"
-    ],
-    [
       "aniso_l7_2d.txt",
       "particles_select1",
       "# This file is located in /feasst/plugin/aniso/particle/aniso_l7_2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L7\n#   |\n#   L6\n#   |\n#   L5\n#   |\n#   L1--L2--L3--L4\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 2 0\nL3 R 4 0\nL4 R 6 0\nL5 R 0 2\nL6 R 0 4\nL7 R 0 6\n",
       "plugin/aniso/particle/aniso_l7_2d.txt"
-    ],
-    [
-      "aniso_onepatch2d.txt",
-      "particles_select1",
-      "# This file is located in /feasst/plugin/aniso/particle/aniso_onepatch2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=1.5 anisotropic=1\nB sigma=0.0 epsilon=1.0 cutoff=1.5 director=1 patch_angle=90\n\nSites\n\nA1 A 0.0 0.0\nB1 B 0.0 1.0\n\nBond Types\n\nBD RigidBond length=1.0 delta=0.0001\n\nBonds\n\nBD1 BD A1 B1\n",
-      "plugin/aniso/particle/aniso_onepatch2d.txt"
     ],
     [
       "aniso_tabular.txt",
@@ -15337,22 +15311,10 @@
       "plugin/aniso/particle/aniso_l3_2d.txt"
     ],
     [
-      "aniso_l5_2d.txt",
-      "particles_select1",
-      "# This file is located in /feasst/plugin/aniso/particle/aniso_l5_2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L5\n#   |\n#   L4\n#   |\n#   L1--L2--L3\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 1 0\nL3 R 2 0\nL4 R 0 1\nL5 R 0 2\n",
-      "plugin/aniso/particle/aniso_l5_2d.txt"
-    ],
-    [
       "aniso_l7_2d.txt",
       "particles_select1",
       "# This file is located in /feasst/plugin/aniso/particle/aniso_l7_2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L7\n#   |\n#   L6\n#   |\n#   L5\n#   |\n#   L1--L2--L3--L4\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 2 0\nL3 R 4 0\nL4 R 6 0\nL5 R 0 2\nL6 R 0 4\nL7 R 0 6\n",
       "plugin/aniso/particle/aniso_l7_2d.txt"
-    ],
-    [
-      "aniso_onepatch2d.txt",
-      "particles_select1",
-      "# This file is located in /feasst/plugin/aniso/particle/aniso_onepatch2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=1.5 anisotropic=1\nB sigma=0.0 epsilon=1.0 cutoff=1.5 director=1 patch_angle=90\n\nSites\n\nA1 A 0.0 0.0\nB1 B 0.0 1.0\n\nBond Types\n\nBD RigidBond length=1.0 delta=0.0001\n\nBonds\n\nBD1 BD A1 B1\n",
-      "plugin/aniso/particle/aniso_onepatch2d.txt"
     ],
     [
       "aniso_tabular.txt",

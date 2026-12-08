@@ -6,6 +6,7 @@
 #include <vector>
 #include <memory>
 #include <map>
+#include "utils/include/utils.h"
 
 namespace feasst {
 
@@ -81,10 +82,14 @@ class Position {
   void spherical(Position * result) const;
 
   /// Get coordinate value of one dimension.
-  double coord(const int dimension) const;
+  double coord(const int dimension) const {
+    return coord_[dimension];
+  }
 
   /// Set coordinate value of one dimension.
-  void set_coord(const int dimension, const double coord);
+  void set_coord(const int dimension, const double coord) {
+    coord_[dimension] = coord;
+  }
 
   /// Add to coordinate value of one dimension.
   void add_to_coord(const int dimension, const double coord);

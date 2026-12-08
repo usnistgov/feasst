@@ -10,6 +10,27 @@
 
 namespace feasst {
 
+// Return the bin just below the value, limited so that there is a bin above it.
+static int lowest_bin(const double value, const int num) {
+  int bin = static_cast<int>(value*(num - 1));
+  if (bin == num - 1) {
+    bin -= 1;
+  } else if (bin == -1) {
+    bin = 0;
+  }
+  TRACE("value " << value << " bin " << bin << " num " << num);
+  return bin;
+}
+
+// Table files contain the serialized table on one line.
+static std::string read_first_line(const std::string& file_name) {
+  std::ifstream file(file_name);
+  ASSERT(file.good(), "cannot find file " << file_name);
+  std::string line;
+  std::getline(file, line);
+  return line;
+}
+
 void Table::write(const std::string file_name) const {
   FATAL("not implemented");
 }
@@ -190,14 +211,7 @@ int Table1D::value_to_nearest_bin(const double value) const {
 
 int Table1D::value_to_lowest_bin(const int dim, const double value) const {
   ASSERT(dim == 0, "dim:" << dim);
-  int bin = static_cast<int>(value*(num() - 1));
-  if (bin == num() - 1) {
-    bin -= 1;
-  } else if (bin == -1) {
-    bin = 0;
-  }
-  TRACE("dim " << dim << " value " << value << " bin " << bin << " num " << num());
-  return bin;
+  return lowest_bin(value, num());
 }
 
 int Table1D::value_lowest_bin(const double value) const {
@@ -319,14 +333,7 @@ int Table2D::value_to_nearest_bin(const int dim, const double value) const {
 }
 
 int Table2D::value_to_lowest_bin(const int dim, const double value) const {
-  int bin = static_cast<int>(value*(num(dim) - 1));
-  if (bin == num(dim) - 1) {
-    bin -= 1;
-  } else if (bin == -1) {
-    bin = 0;
-  }
-  TRACE("dim " << dim << " value " << value << " bin " << bin << " num " << num(dim));
-  return bin;
+  return lowest_bin(value, num(dim));
 }
 
 
@@ -458,13 +465,7 @@ int Table3D::value_to_nearest_bin(const int dim, const double value) const {
 }
 
 int Table3D::value_to_lowest_bin(const int dim, const double value) const {
-  int bin = static_cast<int>(value*(num(dim) - 1));
-  if (bin == num(dim) - 1) {
-    bin -= 1;
-  } else if (bin == -1) {
-    bin = 0;
-  }
-  return bin;
+  return lowest_bin(value, num(dim));
 }
 
 void Table3D::add(const Table3D& table) { feasst::add(table.data_, &data_); }
@@ -475,11 +476,7 @@ void Table3D::write(const std::string file_name) const {
 }
 
 Table3D::Table3D(const std::string file_name) {
-  std::ifstream file(file_name);
-  ASSERT(file.good(), "cannot find file " << file_name);
-  std::string line;
-  std::getline(file, line);
-  *this = deserialize(line);
+  *this = deserialize(read_first_line(file_name));
 }
 
 double Table3D::linear_interpolation(const std::vector<double>& values) const {
@@ -635,11 +632,7 @@ void Table4D::write(const std::string file_name) const {
 }
 
 Table4D::Table4D(const std::string file_name) {
-  std::ifstream file(file_name);
-  ASSERT(file.good(), "cannot find file " << file_name);
-  std::string line;
-  std::getline(file, line);
-  *this = deserialize(line);
+  *this = deserialize(read_first_line(file_name));
 }
 
 double Table4D::linear_interpolation(const std::vector<double>& values) const {
@@ -837,13 +830,7 @@ int Table5D::value_to_nearest_bin(const int dim, const double value) const {
 }
 
 int Table5D::value_to_lowest_bin(const int dim, const double value) const {
-  int bin = static_cast<int>(value*(num(dim) - 1));
-  if (bin == num(dim) - 1) {
-    bin -= 1;
-  } else if (bin == -1) {
-    bin = 0;
-  }
-  return bin;
+  return lowest_bin(value, num(dim));
 }
 
 void Table5D::add(const Table5D& table) { feasst::add(table.data_, &data_); }
@@ -854,11 +841,7 @@ void Table5D::write(const std::string file_name) const {
 }
 
 Table5D::Table5D(const std::string file_name) {
-  std::ifstream file(file_name);
-  ASSERT(file.good(), "cannot find file " << file_name);
-  std::string line;
-  std::getline(file, line);
-  *this = deserialize(line);
+  *this = deserialize(read_first_line(file_name));
 }
 
 Table5D Table5D::combine(const std::vector<const Table5D *>& tables) const {
@@ -1131,13 +1114,7 @@ int Table6D::value_to_nearest_bin(const int dim, const double value) const {
 }
 
 int Table6D::value_to_lowest_bin(const int dim, const double value) const {
-  int bin = static_cast<int>(value*(num(dim) - 1));
-  if (bin == num(dim) - 1) {
-    bin -= 1;
-  } else if (bin == -1) {
-    bin = 0;
-  }
-  return bin;
+  return lowest_bin(value, num(dim));
 }
 
 void Table6D::add(const Table6D& table) { feasst::add(table.data_, &data_); }
@@ -1221,11 +1198,7 @@ void Table6D::write(const std::string file_name) const {
 }
 
 Table6D::Table6D(const std::string file_name) {
-  std::ifstream file(file_name);
-  ASSERT(file.good(), "cannot find file " << file_name);
-  std::string line;
-  std::getline(file, line);
-  *this = deserialize(line);
+  *this = deserialize(read_first_line(file_name));
 }
 
 std::string Table1D::serialize() const {

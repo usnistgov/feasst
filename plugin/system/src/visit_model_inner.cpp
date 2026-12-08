@@ -52,11 +52,11 @@ void VisitModelInner::compute(
 //    query_ixn(part1_index, site1_index, part2_index, site2_index);
 //    return;
 //  }
-  const Particle& part1 = config->select_particle(part1_index);
+  const Particle& part1 = config->particles().particle(part1_index);
   const Site& site1 = part1.site(site1_index);
   if (!is_old_config) clear_ixn(part1_index, site1_index, part2_index, site2_index);
   if (site1.is_physical()) {
-    const Particle& part2 = config->select_particle(part2_index);
+    const Particle& part2 = config->particles().particle(part2_index);
     const Site& site2 = part2.site(site2_index);
     if (site2.is_physical()) {
       config->domain().wrap_opt(site1.position(), site2.position(), relative,
@@ -80,17 +80,9 @@ void VisitModelInner::compute(
         // if distance is greater than cutoff+outer, then skip the entire
         // particle.
 //        TRACE("cutoff_outer_inter " << cutoff_outer_index_);
-        if (cutoff_outer_index_ != -1) {
-          if (site1_index == 0 && site2_index == 0) {
-            const double outer = model_params.select(cutoff_outer_index_).mixed_values()[type1][type2];
-            //TRACE("outer " << outer);
-            if (outer > 0) {
-              if (squared_distance_ > std::pow(cutoff+2.*outer, 2)) {
-                TRACE("skipping! dist: " << squared_distance_ << " > " << std::pow(cutoff+outer, 2));
-                skip_particle_ = true;
-              }
-            }
-          }
+        if (site1_index == 0 && site2_index == 0) {
+          update_skip_particle_(squared_distance_, cutoff, type1, type2,
+                                model_params);
         }
       }
     }
@@ -260,13 +252,13 @@ void VisitModelInner::compute3body(
     const bool is_old_config,
     const double weight) {
   TRACE("VisitModelInner::compute3body p1 " << part1_index << " s1 " << site1_index << " p2 " << part2_index << " s2 " << site2_index << " p3 " << part3_index << " s3 " << site3_index);
-  const Particle& part1 = config->select_particle(part1_index);
+  const Particle& part1 = config->particles().particle(part1_index);
   const Site& site1 = part1.site(site1_index);
   if (site1.is_physical()) {
-    const Particle& part2 = config->select_particle(part2_index);
+    const Particle& part2 = config->particles().particle(part2_index);
     const Site& site2 = part2.site(site2_index);
     if (site2.is_physical()) {
-      const Particle& part3 = config->select_particle(part3_index);
+      const Particle& part3 = config->particles().particle(part3_index);
       const Site& site3 = part3.site(site3_index);
       if (site3.is_physical()) {
         const int type1 = site1.type();

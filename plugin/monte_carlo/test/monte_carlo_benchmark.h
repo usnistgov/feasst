@@ -129,7 +129,7 @@ void serial(RandomBenchmark * random) {
     }
     energy_sum += energy;
     if (verbose) std::cout << "energy: " << energy << std::endl;
-    if (trial % 10000 == 0) std::cout << "energy: " << energy << std::endl;
+    //if (trial % 10000 == 0) std::cout << "energy: " << energy << std::endl;
   }
   std::cout << "av en " << energy_sum / static_cast<double>(num_trials) << std::endl;
   std::cout << "acceptance " << num_accepted / static_cast<double>(num_trials) << std::endl;

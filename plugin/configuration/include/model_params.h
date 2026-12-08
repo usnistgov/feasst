@@ -144,7 +144,12 @@ class ModelParams : public PropertiedEntity {
   }
 
   /// Return the model parameter with the corresponding index.
-  const ModelParam& select(const int index) const;
+  const ModelParam& select(const int index) const {
+    if (index < 0 || index >= static_cast<int>(params_.size())) {
+      select_error_(index);
+    }
+    return *params_[index];
+  }
 
   /// Return the index of the model parameter with the corresponding name.
   /// Return -1 if name is not found.
@@ -211,6 +216,10 @@ class ModelParams : public PropertiedEntity {
 
   void factory_(const std::string& name);
   std::shared_ptr<ModelParam> select_(const std::string name);
+
+  // Throw an exception for an index that is not in params_.
+  // This is not inline to keep select small enough to be inlined.
+  void select_error_(const int index) const;
 };
 
 }  // namespace feasst

@@ -53,6 +53,11 @@ class TrialCompute {
   std::string class_name_ = "TrialCompute";
   void serialize_trial_compute_(std::ostream& ostr) const;
   explicit TrialCompute(std::istream& istr);
+
+ private:
+  // temporary and not serialized
+  std::vector<double> energy_change_;
+  std::vector<int> configs_used_;
 };
 
 }  // namespace feasst

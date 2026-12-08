@@ -188,7 +188,7 @@ void VisitModelInnerServer::compute(
     server_->bind_listen_accept();
   }
   std::stringstream ss;
-  ss << squared_distance << "," << s1 << "," << s2 << "," << e1 << "," << e2
+  ss << MAX_PRECISION << squared_distance << "," << s1 << "," << s2 << "," << e1 << "," << e2
      << "," << e3 << "," << type1 << "," << type2;
   // Access neighbor list throught energy_map_
   server_->send(ss.str());

@@ -13,6 +13,7 @@
 #include "system/include/cells.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/visit_model_cell.h"
+#include "system/src/visit_pairs.h"
 
 namespace feasst {
 
@@ -141,6 +142,8 @@ void VisitModelCell::compute(
   ASSERT(group_index == group_index_, "not equivalent");
   VisitModelInner * inner = get_inner_();
   init_relative_(domain);
+  VisitPairs pairs(inner, config, model_params, model, false, relative_.get(),
+                   pbc_.get());
 
   /*
     Loop index nomenclature
@@ -169,10 +172,9 @@ void VisitModelCell::compute(
             const int part2_index = select2.particle_index(select2_index);
             if (part1_index != part2_index) {
               for (int site1_index : select1.site_indices(select1_index)) {
+                pairs.set_site1(part1_index, site1_index);
                 for (int site2_index : select2.site_indices(select2_index)) {
-                  inner->compute(part1_index, site1_index, part2_index,
-                                        site2_index, config, model_params,
-                                        model, false, relative_.get(), pbc_.get());
+                  pairs.compute(part2_index, site2_index);
                   if ((energy_cutoff() != -1) && (inner->energy() > energy_cutoff())) {
                     set_energy(inner->energy());
                     return;
@@ -199,10 +201,9 @@ void VisitModelCell::compute(
         const int part2_index = select.particle_index(select2_index);
         if (part1_index != part2_index) {
           for (int site1_index : select.site_indices(select1_index)) {
+            pairs.set_site1(part1_index, site1_index);
             for (int site2_index : select.site_indices(select2_index)) {
-              inner->compute(part1_index, site1_index, part2_index,
-                                    site2_index, config, model_params, model,
-                                    false, relative_.get(), pbc_.get());
+              pairs.compute(part2_index, site2_index);
               if ((energy_cutoff() != -1) && (inner->energy() > energy_cutoff())) {
                 set_energy(inner->energy());
                 return;
@@ -233,6 +234,9 @@ void VisitModelCell::compute(
     return;
   }
 
+  VisitPairs pairs(inner, config, model_params, model, is_old_config, relative_.get(),
+                   pbc_.get());
+
   // If only one particle in selection, simply exclude part1==part2
   DEBUG("num particles in selection " << selection.num_particles());
   if (selection.num_particles() == 1) {
@@ -242,6 +246,7 @@ void VisitModelCell::compute(
       const int part1_index = selection.particle_index(select1_index);
       const Particle& part1 = config->select_particle(part1_index);
       for (int site1_index : selection.site_indices(select1_index)) {
+        pairs.set_site1(part1_index, site1_index);
         const Site& site1 = part1.site(site1_index);
         const int cell1_index = cell_id_opt_(domain, site1.position());
         for (int cell2_index : cells_->neighbor()[cell1_index]) {
@@ -256,9 +261,7 @@ void VisitModelCell::compute(
               for (int site2_index : cell2_parts.site_indices(select2_index)) {
                 TRACE("index: " << part1_index << " " << part2_index << " " <<
                      site1_index << " " << site2_index);
-                inner->compute(part1_index, site1_index, part2_index,
-                                      site2_index, config, model_params, model,
-                                      is_old_config, relative_.get(), pbc_.get());
+                pairs.compute(part2_index, site2_index);
                 if ((energy_cutoff() != -1) && (inner->energy() > energy_cutoff())) {
                   set_energy(inner->energy());
                   return;
@@ -279,6 +282,7 @@ void VisitModelCell::compute(
       const int part1_index = selection.particle_index(select1_index);
       const Particle& part1 = config->select_particle(part1_index);
       for (int site1_index : selection.site_indices(select1_index)) {
+        pairs.set_site1(part1_index, site1_index);
         const Site& site1 = part1.site(site1_index);
         const int cell1_index = cell_id_opt_(domain, site1.position());
         for (int cell2_index : cells_->neighbor()[cell1_index]) {
@@ -293,9 +297,7 @@ void VisitModelCell::compute(
               for (int site2_index : cell2_parts.site_indices(select2_index)) {
                 TRACE("index: " << part1_index << " " << part2_index << " " <<
                      site1_index << " " << site2_index);
-                inner->compute(part1_index, site1_index, part2_index,
-                                      site2_index, config, model_params, model,
-                                      is_old_config, relative_.get(), pbc_.get());
+                pairs.compute(part2_index, site2_index);
                 if ((energy_cutoff() != -1) && (inner->energy() > energy_cutoff())) {
                   set_energy(inner->energy());
                   return;

@@ -1,19 +1,12 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include "utils/include/compiler.h"
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
 #include "math/include/constants.h"
 #include "configuration/include/model_params.h"
 #include "system/include/lennard_jones.h"
-
-#if defined(__GNUC__) || defined(__clang__)
-  #define FEASST_RESTRICT __restrict__
-#elif defined(_MSC_VER)
-  #define FEASST_RESTRICT __restrict
-#else
-  #define FEASST_RESTRICT
-#endif
 
 namespace feasst {
 

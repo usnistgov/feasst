@@ -48,11 +48,18 @@ void Acceptance::reset() {
   macrostate_shift_[0] = 0;
   macrostate_shift_type_.resize(1);
   macrostate_shift_type_[0] = 0.;
-  perturbed_.clear();
   perturbed_.resize(3);  // maximum number of configs
-  perturbed_[0] = std::make_shared<Select>();
-  perturbed_[1] = std::make_shared<Select>();
-  perturbed_[2] = std::make_shared<Select>();
+  for (std::shared_ptr<Select>& select : perturbed_) {
+    // This is called every trial, so avoid allocating a Select, unless it is
+    // shared with a copy of this object.
+    if (select && select.use_count() == 1) {
+      // Only indices and the state are changed by this class.
+      select->clear();
+      select->set_trial_state();
+    } else {
+      select = std::make_shared<Select>();
+    }
+  }
 }
 
 void Acceptance::add_to_perturbed(const Select& select, const int config) {

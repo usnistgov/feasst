@@ -1,7 +1,9 @@
 
-#ifndef FEASST_CHAIN_GHOST_TRIAL_MORPH_H_
-#define FEASST_CHAIN_GHOST_TRIAL_MORPH_H_
+#ifndef FEASST_MORPH_GHOST_TRIAL_MORPH_H_
+#define FEASST_MORPH_GHOST_TRIAL_MORPH_H_
 
+#include <string>
+#include <memory>
 #include "monte_carlo/include/modify.h"
 
 namespace feasst {
@@ -12,6 +14,10 @@ class Trial;
 
 /**
   Compute the Metropolis acceptance for a TrialMorph that is never accepted.
+  Unlike TrialMorph, only the forward direction is attempted
+  (e.g., particle_type -> particle_type_morph, and not the reverse).
+  If there are no particles of the given type, the acceptance is zero.
+
   This class effectively functions as an Analyze, because it does not change the
   System.
   The Trial is always rejected; however, because the Trial interface is used
@@ -34,6 +40,10 @@ class GhostTrialMorph : public Modify {
    */
   //@{
 
+  /// Return the accumulated Metropolis acceptance probability, which is not
+  /// truncated to a maximum of one.
+  const Accumulator& metropolis_prob() const;
+
   std::string header(const MonteCarlo& mc) const override;
   void initialize(MonteCarlo * mc) override;
   void update(MonteCarlo * mc) override;
@@ -51,11 +61,11 @@ class GhostTrialMorph : public Modify {
 
   //@}
  private:
-  std::unique_ptr<Trial> morph_;
+  std::shared_ptr<Trial> morph_;
   std::unique_ptr<AlwaysReject> criteria_;
   std::unique_ptr<Accumulator> metropolis_prob_;
 };
 
 }  // namespace feasst
 
-#endif  // FEASST_CHAIN_GHOST_TRIAL_MORPH_H_
+#endif  // FEASST_MORPH_GHOST_TRIAL_MORPH_H_

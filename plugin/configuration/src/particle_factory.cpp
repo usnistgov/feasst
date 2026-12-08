@@ -523,9 +523,4 @@ const std::string& ParticleFactory::index_to_name(const int index) const {
   return names_[index];
 }
 
-const Particle& ParticleFactory::particle(const int particle_index) const {
-  assert_in_bounds(particle_index, particles_);
-  return particles_[particle_index];
-}
-
 }  // namespace feasst

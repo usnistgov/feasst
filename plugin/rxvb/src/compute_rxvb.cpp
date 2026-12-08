@@ -90,22 +90,22 @@ void ComputeRxVB::perturb_and_acceptance(
     DEBUG("num_targ_part " << num_targ_part);
     DEBUG("num_targ_part_morph "<< num_targ_part_morph);
     DEBUG("num_part_morph " << num_part_morph);
+    const double num_neighbors = select0.probability();
+    DEBUG("num_neighbors " << num_neighbors);
+    const int neighbor_index = 0; // assumed
+    const NeighborCriteria& neighbor = system->neighbor_criteria(neighbor_index, 0);
+    select0.map_(*system, neighbor_index).neighbors(
+      neighbor,
+      config,
+      select1.mobile().particle_index(0),
+      select1.mobile().site_index(0, 0),
+      select0.mobile().site_index(0, 0),
+      &neighbors_,
+      1);
+    const int num_neigh_new = static_cast<int>(neighbors_.num_sites());
+    DEBUG("num_neigh_new " << num_neigh_new);
+    ASSERT(num_neigh_new > 0, "There should be atleast one neighbor because we put one there!");
     if (forward_) {
-      const double num_neighbors = select0.probability();
-      DEBUG("num_neighbors " << num_neighbors);
-      const int neighbor_index = 0; // assumed
-      const NeighborCriteria& neighbor = system->neighbor_criteria(neighbor_index, 0);
-      select0.map_(*system, neighbor_index).neighbors(
-        neighbor,
-        config,
-        select1.mobile().particle_index(0),
-        select1.mobile().site_index(0, 0),
-        select0.mobile().site_index(0, 0),
-        &neighbors_,
-        1);
-      const int num_neigh_new = static_cast<int>(neighbors_.num_sites());
-      DEBUG("num_neigh_new " << num_neigh_new);
-      ASSERT(num_neigh_new > 0, "There should be atleast one neighbor because we put one there!");
       //ASSERT(num_part_morph == 1, "assumes one reactive HWH tmp");
       //ASSERT(num_targ_part_morph == 1, "assumes one reactive HWH tmp");
       acceptance->add_to_ln_metropolis_prob(
@@ -116,21 +116,6 @@ void ComputeRxVB::perturb_and_acceptance(
         + system->thermo_params().beta_mu(particle_type_morph_)
       );
     } else {
-      const double num_neighbors = select0.probability();
-      DEBUG("num_neighbors " << num_neighbors);
-      const int neighbor_index = 0; // assumed
-      const NeighborCriteria& neighbor = system->neighbor_criteria(neighbor_index, 0);
-      select0.map_(*system, neighbor_index).neighbors(
-        neighbor,
-        config,
-        select1.mobile().particle_index(0),
-        select1.mobile().site_index(0, 0),
-        select0.mobile().site_index(0, 0),
-        &neighbors_,
-        1);
-      const int num_neigh_new = static_cast<int>(neighbors_.num_sites());
-      DEBUG("num_neigh_new " << num_neigh_new);
-      ASSERT(num_neigh_new > 0, "There should be atleast one neighbor because we put one there!");
       //ASSERT(num_part_morph == 0, "assumes one reactive HWH tmp");
       //ASSERT(num_targ_part_morph == 0, "assumes one reactive HWH tmp");
       acceptance->add_to_ln_metropolis_prob(

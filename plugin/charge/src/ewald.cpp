@@ -4,6 +4,7 @@
 #include <iostream>
 #include <limits>
 #include <vector>
+#include "utils/include/compiler.h"
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
 #include "utils/include/utils.h"  // find_in_list
@@ -16,14 +17,6 @@
 #include "configuration/include/visit_configuration.h"
 #include "system/include/synchronize_data.h"
 #include "charge/include/ewald.h"
-
-#if defined(__GNUC__) || defined(__clang__)
-  #define FEASST_RESTRICT __restrict__
-#elif defined(_MSC_VER)
-  #define FEASST_RESTRICT __restrict
-#else
-  #define FEASST_RESTRICT
-#endif
 
 namespace feasst {
 
@@ -57,6 +50,35 @@ int num_in_wave_rows(const std::vector<int>& rows) {
     num += rows[row + 3];
   }
   return num;
+}
+
+// Add the contribution of a site to the structure factor.
+// For each row of wave vectors with the same kx and ky, the kz are consecutive
+// in eik, and the product of the charge and the eik of kx and ky is computed
+// only once.
+// This is a separate function because some compilers (e.g., GCC) use restrict
+// only for the arguments of functions, and otherwise check if the arrays
+// overlap for every (short) row.
+FEASST_CLONES
+void add_wave_rows(const int * FEASST_RESTRICT rows, const int rows_size,
+    const double charge,
+    const double * FEASST_RESTRICT eikrx, const double * FEASST_RESTRICT eikry,
+    const double * FEASST_RESTRICT eikrz, const double * FEASST_RESTRICT eikix,
+    const double * FEASST_RESTRICT eikiy, const double * FEASST_RESTRICT eikiz,
+    double * FEASST_RESTRICT sf_real, double * FEASST_RESTRICT sf_imag) {
+  for (int row = 0; row < rows_size; row += WAVE_ROW) {
+    const int kx = rows[row], ky = rows[row + 1];
+    const int kz_first = rows[row + 2], num = rows[row + 3];
+    const int k_first = rows[row + 4];
+    const double qxy_real = charge*(eikrx[kx]*eikry[ky] - eikix[kx]*eikiy[ky]);
+    const double qxy_imag = charge*(eikrx[kx]*eikiy[ky] + eikix[kx]*eikry[ky]);
+    for (int i = 0; i < num; ++i) {
+      const double rz = eikrz[kz_first + i];
+      const double iz = eikiz[kz_first + i];
+      sf_real[k_first + i] += qxy_real*rz - qxy_imag*iz;
+      sf_imag[k_first + i] += qxy_real*iz + qxy_imag*rz;
+    }
+  }
 }
 
 }  // namespace
@@ -540,41 +562,12 @@ void Ewald::update_struct_fact_eik(const Select& selection,
         if (charge == 0.) {
           continue;
         }
-        // For each row of wave vectors with the same kx and ky, the kz are
-        // consecutive in eik. The operations for each wave vector are the
-        // same as for each wave vector in wave_num.
         const double sign_charge = struct_sign*charge;
         const double * eikn = const_eikn->data();
-        double * sfr = sf_real->data();
-        double * sfi = sf_imag->data();
-        for (int row = 0; row < static_cast<int>(rows->size());
-             row += WAVE_ROW) {
-          const int kx = (*rows)[row], ky = (*rows)[row + 1];
-          const int kz_first = (*rows)[row + 2], num = (*rows)[row + 3];
-          const int k_first = (*rows)[row + 4];
-          const double eikrx = eikn[eikrx0_index + kx];
-          const double eikix = eikn[eikix0_index + kx];
-          const double eikry = eikn[eikry0_index + ky];
-          const double eikiy = eikn[eikiy0_index + ky];
-          const double * FEASST_RESTRICT rz = eikn + eikrz0_index + kz_first;
-          const double * FEASST_RESTRICT iz = eikn + eikiz0_index + kz_first;
-          double * FEASST_RESTRICT sfr_row = sfr + k_first;
-          double * FEASST_RESTRICT sfi_row = sfi + k_first;
-          for (int i = 0; i < num; ++i) {
-            const double eikrz = rz[i];
-            const double eikiz = iz[i];
-            const double eikr = eikrx*eikry*eikrz
-                       - eikix*eikiy*eikrz
-                       - eikix*eikry*eikiz
-                       - eikrx*eikiy*eikiz;
-            const double eiki = -eikix*eikiy*eikiz
-                       + eikrx*eikry*eikiz
-                       + eikrx*eikiy*eikrz
-                       + eikix*eikry*eikrz;
-            sfr_row[i] += sign_charge*eikr;
-            sfi_row[i] += sign_charge*eiki;
-          }
-        }
+        add_wave_rows(rows->data(), static_cast<int>(rows->size()), sign_charge,
+          eikn + eikrx0_index, eikn + eikry0_index, eikn + eikrz0_index,
+          eikn + eikix0_index, eikn + eikiy0_index, eikn + eikiz0_index,
+          sf_real->data(), sf_imag->data());
       }
     }
   }
@@ -739,8 +732,10 @@ void Ewald::compute(
          state == 3,
     "unrecognized trial_state: " << state);
 
-  // initialize new structure factor, unless its a new move position
-  if (state != 1) {
+  // initialize new structure factor, unless its a new move position.
+  // If nothing is selected (e.g., TrialBeta), there was no old position to
+  // initialize it.
+  if (state != 1 || selection.num_particles() == 0) {
     *struct_fact_real_new_() = struct_fact_real();
     DEBUG("size " << struct_fact_real_new().size() << " " <<
           struct_fact_real().size());
@@ -868,12 +863,24 @@ int Ewald::estimate_kmax_(
 double Ewald::fourier_energy_(const std::vector<double>& struct_fact_real,
                               const std::vector<double>& struct_fact_imag,
                               const std::vector<double>& wave_prefactor) {
-  double en = 0;
-  for (int k = 0; k < static_cast<int>(wave_prefactor.size()); ++k) {
-    en += wave_prefactor[k]*(struct_fact_real[k]*struct_fact_real[k]
-                            + struct_fact_imag[k]*struct_fact_imag[k]);
+  // Use four partial sums, which compilers may vectorize without fast-math
+  // flags.
+  const int num = static_cast<int>(wave_prefactor.size());
+  const double * prefactor = wave_prefactor.data();
+  const double * real = struct_fact_real.data();
+  const double * imag = struct_fact_imag.data();
+  double sum[4] = {0., 0., 0., 0.};
+  int k = 0;
+  for (; k + 4 <= num; k += 4) {
+    for (int i = 0; i < 4; ++i) {
+      sum[i] += prefactor[k + i]*(real[k + i]*real[k + i]
+                                + imag[k + i]*imag[k + i]);
+    }
   }
-  return en;
+  for (; k < num; ++k) {
+    sum[0] += prefactor[k]*(real[k]*real[k] + imag[k]*imag[k]);
+  }
+  return (sum[0] + sum[1]) + (sum[2] + sum[3]);
 }
 
 double Ewald::sign_(const Select& select, const int pindex) const {

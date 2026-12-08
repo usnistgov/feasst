@@ -98,13 +98,12 @@ int ModelParams::index(const std::string& param_name) const {
   FATAL("unrecognized name(" << param_name << ")");
 }
 
-const ModelParam& ModelParams::select(const int index) const {
+void ModelParams::select_error_(const int index) const {
   ASSERT(index >= 0, "The expected ModelParam was not found. "
     << "Check that the particle_type includes the parameters expected by "
     << "the given models. index: " << index);
   ASSERT(index < static_cast<int>(params_.size()),
     "index: " << index << " >= size: " << params_.size());
-  return const_cast<const ModelParam&>(*params_[index]);
 }
 
 const ModelParam& ModelParams::select(const std::string& name) const {

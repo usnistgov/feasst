@@ -2,6 +2,7 @@
 #ifndef FEASST_ANISO_BUILD_RECURSIVE_TABLE_H_
 #define FEASST_ANISO_BUILD_RECURSIVE_TABLE_H_
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -176,6 +177,29 @@ class BuildRecursiveTable : public Action {
   std::string verbose_name_(const int iteration) const;
   void build_table_(const std::vector<std::vector<double> >& bounds, RecursiveTable1D * tab, MonteCarlo * mc) const;
   int analyze_table_(const double lower, const double upper, const std::vector<std::vector<double> >& data, const Table1D& table, const double beta, const std::string& filename, double * criteria);
+
+  // Loop over orientations, in parallel, to compute contact or cutoff distances.
+  // Call set(rotator, orientation, distance) for each and, if verbose, write
+  // with the same arguments. Only write is called by one thread at a time.
+  void for_each_distance_(const std::vector<std::vector<double> >& bounds,
+    const bool cutoff, const bool verbose, Rotator * rotator, System * system,
+    std::vector<System> * systems,
+    const std::function<void(const Rotator&, const int, const double)>& set,
+    const std::function<void(const Rotator&, const int, const double)>& write);
+
+  // Same as above, but for energies at num_z distances for each orientation.
+  // range(rotator, orientation, *contact, *cutoff) obtains the distance range.
+  // set(rotator, orientation, z index, energy) stores the energy.
+  // write(rotator, orientation, distance, energy) is called if verbose, and
+  // includes the known energy at the cutoff only if write_cutoff.
+  void for_each_energy_(const std::vector<std::vector<double> >& bounds,
+    const std::vector<double>& zbnds, const bool verbose, Rotator * rotator,
+    System * system, std::vector<System> * systems,
+    const std::function<void(const Rotator&, const int, double *, double *)>& range,
+    const std::function<void(const Rotator&, const int, const int, const double)>& set,
+    const std::function<void(const Rotator&, const int, const double, const double)>& write,
+    const bool write_cutoff = false);
+
   RecursiveTable5D build_contact_(const std::vector<std::vector<double> >& bounds, const std::string& verbf, System * system, std::vector<System> * systems, const bool cutoff = false);
   RecursiveTable2D build_2dcontact_(const std::vector<std::vector<double> >& bounds, const std::string& verbf, System * system, std::vector<System> * systems, const bool cutoff = false);
   RecursiveTable1D build_1dcontact_(const std::vector<std::vector<double> >& bounds, const std::string& verbf, System * system, std::vector<System> * systems, const bool cutoff = false);

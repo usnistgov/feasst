@@ -345,12 +345,6 @@ double Particle::max_distance() const {
   return std::sqrt(max_dist);
 }
 
-const Site& Particle::site(const int index) const {
-  ASSERT(index < num_sites(),
-    "index: " << index << " >= num_sites: " << num_sites());
-  return sites_[index];
-}
-
 void Particle::set_site(const int index, const Site& site) {
   ASSERT(index < num_sites(),
     "index: " << index << " >= num_sites: " << num_sites());

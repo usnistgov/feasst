@@ -145,6 +145,11 @@ void SlabCorrection::compute(ModelOneBody * model,
   if (state == 0) {
     dipole_new_ = dipole() - sel_dipole;
   } else if (state == 1) {
+    // If nothing is selected (e.g., TrialBeta), there was no old position to
+    // initialize the new dipole.
+    if (selection.num_particles() == 0) {
+      dipole_new_ = dipole();
+    }
     dipole_new_ += sel_dipole;
   } else if (state == 2) {
     dipole_new_ = dipole() - sel_dipole;

@@ -289,6 +289,21 @@ bool is_in_bounds(const int index, const std::vector<T>& vec) {
   return true;
 }
 
+// Throw an exception for an index that is not in bounds.
+// This is not inline to keep assert_in_bounds small enough to be inlined.
+void bounds_error_(const int index, const int size);
+
+/// Throw an exception if index is not in [0, size).
+inline void assert_in_bounds(const int index, const int size) {
+  if (index < 0 || index >= size) bounds_error_(index, size);
+}
+
+/// Same as above, but for the size of a vector.
+template<typename T>
+inline void assert_in_bounds(const int index, const std::vector<T>& vec) {
+  assert_in_bounds(index, static_cast<int>(vec.size()));
+}
+
 }  // namespace feasst
 
 #endif  // FEASST_UTILS_UTILS_H_

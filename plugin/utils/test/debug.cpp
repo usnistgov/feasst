@@ -26,11 +26,12 @@ TEST(Debug, WARN_INFO_DEBUG_TRACE) {
 }
 
 TEST(Debug, feasst_dir_trim_) {
-  std::stringstream ss;
-  ss << FEASST_INSTALL_DIR << "/";
-  std::string dir = feasst_dir_trim_(ss.str().c_str());
-  std::cout << "# dir:" << dir << std::endl;
-  EXPECT_EQ(8, dir.size());
+  EXPECT_EQ("/feasst/", feasst_dir_trim_("/home/user/feasst/"));
+  EXPECT_EQ("/feasst/plugin/utils/src/debug.cpp",
+    feasst_dir_trim_("/home/user/feasst/plugin/utils/src/debug.cpp"));
+  // a directory with another name is not trimmed
+  EXPECT_EQ("/home/user/other/plugin/utils/src/debug.cpp",
+    feasst_dir_trim_("/home/user/other/plugin/utils/src/debug.cpp"));
 }
 
 // The macro must not hide a variable named ss in the message.

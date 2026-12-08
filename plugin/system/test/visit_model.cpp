@@ -1,6 +1,7 @@
 #include "utils/test/utils.h"
 #include "math/include/random_mt19937.h"
 #include "math/include/constants.h"
+#include "configuration/include/domain.h"
 #include "configuration/include/select.h"
 #include "configuration/test/config_utils.h"
 #include "system/include/lennard_jones.h"
@@ -87,6 +88,54 @@ TEST(VisitModel, reference_config) {
   one.add_particle(config.particle(0), 0);
   visit.compute(&model, one, &config);
   EXPECT_NEAR(-3.2639025245521616, visit.energy(), NEAR_ZERO);
+}
+
+// VisitPairs only optimizes the VisitModelInner base class.
+class VisitModelInnerNotOptimized : public VisitModelInner {};
+
+// The optimized pair loop is the same as VisitModelInner::compute for each type
+// of Domain.
+TEST(VisitModel, visit_pairs) {
+  for (const std::string tilt : {"0", "2"}) {
+    for (const std::string periodic : {"true", "false"}) {
+      for (int dim = 0; dim < 3; ++dim) {
+        std::vector<std::string> periodics(3, "true");
+        periodics[dim] = periodic;
+        auto config = MakeConfiguration({{"side_length", "8,9,10"},
+          {"xy", tilt}, {"xz", tilt}, {"yz", tilt},
+          {"periodic", periodics[0] + "," + periodics[1] + "," + periodics[2]},
+          {"particle_type", "lj:../particle/lj_new.txt"},
+          {"add_num_lj_particles", "40"}});
+        EXPECT_EQ(config->domain().is_tilted(), tilt != "0");
+        EXPECT_EQ(config->domain().periodic(dim), periodic == "true");
+        RandomMT19937 random(argtype({{"seed", "123"}}));
+        for (int part = 0; part < config->num_particles(); ++part) {
+          Select select;
+          select.add_particle(config->particle(part), part);
+          config->displace_particle(select,
+            config->domain().random_position(&random));
+        }
+        ModelParams * params = config->get_model_params();
+        LennardJones model;
+        model.precompute(config.get(), params);
+        VisitModel optimized;
+        VisitModel reference(std::make_shared<VisitModelInnerNotOptimized>());
+        optimized.precompute(config.get(), params);
+        reference.precompute(config.get(), params);
+        optimized.compute(&model, config.get());
+        reference.compute(&model, config.get());
+        EXPECT_NE(reference.energy(), 0.);
+        EXPECT_DOUBLE_EQ(reference.energy(), optimized.energy());
+        for (int part = 0; part < config->num_particles(); ++part) {
+          Select select;
+          select.add_particle(config->particle(part), part);
+          optimized.compute(&model, select, config.get());
+          reference.compute(&model, select, config.get());
+          EXPECT_DOUBLE_EQ(reference.energy(), optimized.energy());
+        }
+      }
+    }
+  }
 }
 
 }  // namespace feasst

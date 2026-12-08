@@ -34,9 +34,6 @@ std::string CalculateCluster::header(const MonteCarlo& mc) const {
 void CalculateCluster::update(MonteCarlo * mc) {
   System * system = mc->get_system();
   const Configuration& config = system->configuration();
-  if (config.num_particles() > 0) {
-    INFO(config.selection_of_all().particle_index(0));
-  }
   const int neigh = 0;
   const int conf = 0;
   Select sel_all;
@@ -47,7 +44,6 @@ void CalculateCluster::update(MonteCarlo * mc) {
     const Particle& part = config.select_particle(first_particle);
     if (!find_in_list(first_particle, sel_all.particle_indices())) {
     //if (!sel_all.is_overlap(select)) {
-      INFO("no overlap?");
       Position frame_of_reference(config.dimension());
       select.add_particle(part, first_particle);
       select.load_positions_of_last(part, frame_of_reference);
@@ -58,13 +54,11 @@ void CalculateCluster::update(MonteCarlo * mc) {
         &select,
         frame_of_reference
       );
-      INFO(select.str());
       get_accumulator()->accumulate(select.num_particles());
       sel_all.add(select);
       cluster.push_back(select);
     }
   }
-  INFO(sel_all.num_particles());
   ASSERT(sel_all.num_particles() == config.num_particles(),
     sel_all.num_particles() << " != " << config.num_particles());
 }

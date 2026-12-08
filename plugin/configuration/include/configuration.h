@@ -447,7 +447,7 @@ class Configuration {
 
   /// Return the particles.
   /// Warning: typically not for users because it may include ghost particles.
-  const ParticleFactory& particles() const;
+  const ParticleFactory& particles() const { return *particles_; }
 
   // Return the particles.
   ParticleFactory * get_particles_();

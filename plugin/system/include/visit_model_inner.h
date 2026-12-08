@@ -5,12 +5,12 @@
 #include <map>
 #include <string>
 #include <memory>
+#include "configuration/include/model_params.h"
 
 namespace feasst {
 
 class Configuration;
 class EnergyMap;
-class ModelParams;
 class ModelTwoBody;
 class ModelThreeBody;
 class Position;
@@ -109,6 +109,24 @@ class VisitModelInner {
 
   void set_skip_particle(const bool skip) { skip_particle_ = skip; }
   bool skip_particle() const { return skip_particle_; }
+
+  // Skip the rest of the particle if the first sites are beyond the outer
+  // cutoff.
+  void update_skip_particle_(const double squared_distance,
+      const double cutoff, const int type1, const int type2,
+      const ModelParams& model_params) {
+    if (cutoff_outer_index_ != -1) {
+      const double outer = model_params.select(
+        cutoff_outer_index_).mixed_values()[type1][type2];
+      const double skip_distance = cutoff + 2.*outer;
+      if (outer > 0 && squared_distance > skip_distance*skip_distance) {
+        skip_particle_ = true;
+      }
+    }
+  }
+
+  // Add to the energy without an EnergyMap.
+  void add_energy_(const double energy) { energy_ += energy; }
 
   /// Return true if update_interaction was called after compute
   int interacted() const { return interacted_; }

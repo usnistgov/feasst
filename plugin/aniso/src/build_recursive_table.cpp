@@ -164,56 +164,134 @@ int energy_index(const std::vector<std::vector<double> >& data) {
   return static_cast<int>(data[0].size()) - 1;
 }
 
-RecursiveTable1D BuildRecursiveTable::build_1dcontact_(const std::vector<std::vector<double> >& bounds, const std::string& verbf, System * system, std::vector<System> * systems, const bool cutoff) {
-  Rotator rotator = gen_rotator_(bounds, system);
-  INFO("num orientations:" << rotator.num_orientations());
+void BuildRecursiveTable::for_each_distance_(
+    const std::vector<std::vector<double> >& bounds, const bool cutoff,
+    const bool verbose, Rotator * rotator, System * system,
+    std::vector<System> * systems,
+    const std::function<void(const Rotator&, const int, const double)>& set,
+    const std::function<void(const Rotator&, const int, const double)>& write) {
   int num_threads;
   std::vector<Rotator> rotators;
   gen_rotators_(bounds, systems, &num_threads, &rotators);
-  RecursiveTable1D contact(argtype({{"num", str(rotator.sizes_[0])}}));
-  std::ofstream file;
-  if (!verbf.empty()) {
-    file.open(verbf);
-    file << "r,theta,x,y" << std::endl;
-  }
-  #pragma omp parallel shared(contact)
+  #pragma omp parallel
   {
-    Position pos(argtype({{"dimension", "2"}}));
     const int ithread = ThreadOMP().thread();
     if (ithread < num_threads) {
-      Rotator * irotator = get_rotator_(ithread, &rotator, &rotators);
+      Rotator * irotator = get_rotator_(ithread, rotator, &rotators);
       System * isystem = get_system_(ithread, system, systems);
       for (int ior = ithread; ior < irotator->num_orientations(); ior += num_threads) {
+        // Either num_processors_ or num_threads is one (see get_num_threads_).
         if (ior % num_processors_*num_threads == processor_) {
           double dist;
           if (cutoff) {
             dist = irotator->cutoff_distance(ior, isystem);
-          } else{
+          } else {
             dist = irotator->contact_distance(ior, isystem);
           }
-          const std::vector<int>& idx = irotator->indices_[ior];
-          contact.set_data(idx[0], dist);
-          if (!verbf.empty()) {
+          set(*irotator, ior, dist);
+          if (verbose) {
             #pragma omp critical
             {
-              pos.set_from_spherical({dist, irotator->stheta_[ior]});
-              file << dist << "," << irotator->stheta_[ior] << "," << pos.str()
-                   << std::endl;
+              write(*irotator, ior, dist);
             }
           }
         }
       }
     }
   }
+}
+
+void BuildRecursiveTable::for_each_energy_(
+    const std::vector<std::vector<double> >& bounds,
+    const std::vector<double>& zbnds, const bool verbose, Rotator * rotator,
+    System * system, std::vector<System> * systems,
+    const std::function<void(const Rotator&, const int, double *, double *)>& range,
+    const std::function<void(const Rotator&, const int, const int, const double)>& set,
+    const std::function<void(const Rotator&, const int, const double, const double)>& write,
+    const bool write_cutoff) {
+  int num_threads;
+  std::vector<Rotator> rotators;
+  gen_rotators_(bounds, systems, &num_threads, &rotators);
+  const double dzpn = (zbnds[1] - zbnds[0])/static_cast<double>(num_z_ - 1);
+  const bool full_range = std::abs(zbnds[1] - zbnds[0] - 1) < 1e-8;
+  // The energies at both ends of the full range are known.
+  const int idis_start = full_range ? 1 : 0;
+  const int idis_end = full_range ? num_z_ - 1 : num_z_;
+  DEBUG("full range " << full_range << " idis_end " << idis_end << " dzpn " << dzpn);
+  #pragma omp parallel
+  {
+    const int ithread = ThreadOMP().thread();
+    if (ithread < num_threads) {
+      Rotator * irotator = get_rotator_(ithread, rotator, &rotators);
+      System * isystem = get_system_(ithread, system, systems);
+      for (int ior = ithread; ior < irotator->num_orientations(); ior += num_threads) {
+        double rh, rc;
+        range(*irotator, ior, &rh, &rc);
+        for (int idis = idis_start; idis < idis_end; ++idis) {
+          if ( (num_threads != 1) || (idis + ior*num_z_) % (num_processors_*num_threads) == processor_) {
+            const double z = zbnds[0] + dzpn*static_cast<double>(idis);
+            const double dist = rh + z*(rc - rh);
+            double ener = irotator->energy(ior, dist, isystem);
+            if (ener > NEAR_INFINITY_FLOAT) {
+              ener = NEAR_INFINITY_FLOAT;
+            }
+            set(*irotator, ior, idis, ener);
+            if (verbose) {
+              #pragma omp critical
+              {
+                write(*irotator, ior, dist, ener);
+              }
+            }
+          }
+        }
+        if (full_range) {
+          /* Set energy to hard_limit_u at contact and zero at cutoff (z=0 and 1)
+             Although it may seem more efficient to not even store these known
+             values, these points are non trivial and required in the nested
+             tables. If the majority of data points are nested then the
+             potential efficiency gain is minor, and more book keeping would be
+             required to interpolate differently from base vs non-nested data
+             points. The energy is not computed so tabling is not slower this
+             way, only the data table size will be a bit larger.
+           */
+          set(*irotator, ior, 0, hard_limit_u_);
+          set(*irotator, ior, num_z_ - 1, 0.);
+          if (verbose && write_cutoff) {
+            #pragma omp critical
+            {
+              write(*irotator, ior, rc, 0.);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+RecursiveTable1D BuildRecursiveTable::build_1dcontact_(const std::vector<std::vector<double> >& bounds, const std::string& verbf, System * system, std::vector<System> * systems, const bool cutoff) {
+  Rotator rotator = gen_rotator_(bounds, system);
+  INFO("num orientations:" << rotator.num_orientations());
+  RecursiveTable1D contact(argtype({{"num", str(rotator.sizes_[0])}}));
+  std::ofstream file;
+  if (!verbf.empty()) {
+    file.open(verbf);
+    file << "r,theta,x,y" << std::endl;
+  }
+  for_each_distance_(bounds, cutoff, !verbf.empty(), &rotator, system, systems,
+    [&](const Rotator& rot, const int ior, const double dist) {
+      contact.set_data(rot.indices_[ior][0], dist);
+    },
+    [&](const Rotator& rot, const int ior, const double dist) {
+      Position pos(argtype({{"dimension", "2"}}));
+      pos.set_from_spherical({dist, rot.stheta_[ior]});
+      file << dist << "," << rot.stheta_[ior] << "," << pos.str() << std::endl;
+    });
   return contact;
 }
 
 RecursiveTable2D BuildRecursiveTable::build_2dcontact_(const std::vector<std::vector<double> >& bounds, const std::string& verbf, System * system, std::vector<System> * systems, const bool cutoff) {
   Rotator rotator = gen_rotator_(bounds, system);
   INFO("num orientations:" << rotator.num_orientations());
-  int num_threads;
-  std::vector<Rotator> rotators;
-  gen_rotators_(bounds, systems, &num_threads, &rotators);
   RecursiveTable2D contact(argtype({{"num0", str(rotator.sizes_[0])},
                                     {"num1", str(rotator.sizes_[1])}}));
   std::ofstream file;
@@ -226,53 +304,29 @@ RecursiveTable2D BuildRecursiveTable::build_2dcontact_(const std::vector<std::ve
       file << "r,theta,phi,x,y" << std::endl;
     }
   }
-  #pragma omp parallel shared(contact)
-  {
-    Position pos(argtype({{"dimension", str(dimen)}}));
-    const int ithread = ThreadOMP().thread();
-    if (ithread < num_threads) {
-      Rotator * irotator = get_rotator_(ithread, &rotator, &rotators);
-      System * isystem = get_system_(ithread, system, systems);
-      for (int ior = ithread; ior < irotator->num_orientations(); ior += num_threads) {
-        if (ior % num_processors_*num_threads == processor_) {
-          double dist;
-          if (cutoff) {
-            dist = irotator->cutoff_distance(ior, isystem);
-          } else{
-            dist = irotator->contact_distance(ior, isystem);
-          }
-          DEBUG("dist " << dist);
-          const std::vector<int>& idx = irotator->indices_[ior];
-          DEBUG("idx " << feasst_str(idx));
-          contact.set_data(idx[0], idx[1], dist);
-          if (!verbf.empty()) {
-            #pragma omp critical
-            {
-              if (dimen == 3) {
-                pos.set_from_spherical({dist, irotator->stheta_[ior], irotator->sphi_[ior]});
-                file << dist << "," << irotator->stheta_[ior] << "," << irotator->sphi_[ior]
-                  << "," << pos.str() << std::endl;
-              } else {
-                pos.set_from_spherical({dist, irotator->stheta_[ior]});
-                file << dist << "," << irotator->stheta_[ior] << "," << irotator->eulers_[ior].phi()
-                  << "," << pos.str() << std::endl;
-              }
-            }
-          }
-        }
+  for_each_distance_(bounds, cutoff, !verbf.empty(), &rotator, system, systems,
+    [&](const Rotator& rot, const int ior, const double dist) {
+      const std::vector<int>& idx = rot.indices_[ior];
+      contact.set_data(idx[0], idx[1], dist);
+    },
+    [&](const Rotator& rot, const int ior, const double dist) {
+      Position pos(argtype({{"dimension", str(dimen)}}));
+      file << dist << "," << rot.stheta_[ior] << ",";
+      if (dimen == 3) {
+        pos.set_from_spherical({dist, rot.stheta_[ior], rot.sphi_[ior]});
+        file << rot.sphi_[ior];
+      } else {
+        pos.set_from_spherical({dist, rot.stheta_[ior]});
+        file << rot.eulers_[ior].phi();
       }
-    }
-  }
+      file << "," << pos.str() << std::endl;
+    });
   return contact;
 }
 
-// HWH copied from below
 RecursiveTable6D BuildRecursiveTable::build_energy_(const std::vector<std::vector<double> >& bounds, const std::vector<double>& zbnds, const std::string& verbf, const RecursiveTable5D& contact, const RecursiveTable5D& cutoff, System * system, std::vector<System> * systems) {
   Rotator rotator = gen_rotator_(bounds, system);
   DEBUG("num orientations:" << rotator.num_orientations());
-  int num_threads;
-  std::vector<Rotator> rotators;
-  gen_rotators_(bounds, systems, &num_threads, &rotators);
   RecursiveTable6D en(argtype({{"num0", str(rotator.sizes_[0])},
                                {"num1", str(rotator.sizes_[1])},
                                {"num2", str(rotator.sizes_[2])},
@@ -285,85 +339,38 @@ RecursiveTable6D BuildRecursiveTable::build_energy_(const std::vector<std::vecto
     file.open(verbf);
     file << "r,theta,phi,ephi,etheta,epsi,x,y,z,en" << std::endl;
   }
-  #pragma omp parallel shared(en)
-  {
-    Position pos(argtype({{"dimension", str(dimen)}}));
-    double s1, s2, s3, s4, s5;
-    const double dzpn = (zbnds[1] - zbnds[0])/static_cast<double>(num_z_ - 1);
-    bool full_range = false;
-    int subsize = num_z_;
-    int idis_start = 0;
-    if (std::abs(zbnds[1] - zbnds[0] - 1) < 1e-8) {
-      full_range = true;
-      --subsize;
-      idis_start = 1;
-    }
-    DEBUG("full range " << full_range << " subsize " << subsize << " dzpn " << dzpn);
-    const int ithread = ThreadOMP().thread();
-    if (ithread < num_threads) {
-      Rotator * irotator = get_rotator_(ithread, &rotator, &rotators);
-      System * isystem = get_system_(ithread, system, systems);
-      for (int ior = ithread; ior < irotator->num_orientations(); ior += num_threads) {
-        const std::vector<int>& idx = irotator->indices_[ior];
-        const Euler& eul = irotator->eulers_[ior];
-        scaled_relative_orientation(irotator->stheta_[ior], irotator->sphi_[ior], eul.phi(), eul.theta(), eul.psi(), &s1, &s2, &s3, &s4, &s5);
-        //INFO("s1 " << s1 << " s2 " << s2);
-        const double rh = contact.linear_interpolation(s1, s2, s3, s4, s5);
-        const double rc = cutoff.linear_interpolation(s1, s2, s3, s4, s5);
-        //INFO("rh " << rh);
-        //INFO("rc " << rc);
-        for (int idis = idis_start; idis < subsize; ++idis) {
-          DEBUG("idis " << idis << " ior " << ior << " num_z " << num_z_ << " idis + ior*numz " << (idis + ior*num_z_) << " np*nt " << (num_processors_*num_threads) << " con " << (idis + ior*num_z_) % (num_processors_*num_threads) << " proc " << processor_);
-          if ( (num_threads != 1) || (idis + ior*num_z_) % (num_processors_*num_threads) == processor_) {
-            const double z = zbnds[0] + dzpn*static_cast<double>(idis);
-            const double dist = rh + z*(rc - rh);
-            double ener = irotator->energy(ior, dist, isystem);
-            if (ener > NEAR_INFINITY_FLOAT) {
-              ener = NEAR_INFINITY_FLOAT;
-            }
-            en.set_data(idx[0], idx[1], idx[2], idx[3], idx[4], idis, ener);
-            if (!verbf.empty()) {
-              #pragma omp critical
-              {
-                pos.set_from_spherical({dist, irotator->stheta_[ior], irotator->sphi_[ior]});
-                file << dist << "," << irotator->stheta_[ior] << "," << irotator->sphi_[ior]
-                  << "," << eul.phi() << "," << eul.theta() << "," << eul.psi() << ","
-                  << pos.str() << "," << ener << std::endl;
-              }
-            }
-          }
-        }
-        if (full_range) {
-          /* Set energy to zero at contact and cutoff (z=0 and 1)
-             Although it may seem more efficient to not even store these known
-             values, these points are non trivial and required in the nested
-             tables. If the majority of data points are nested then the
-             potential efficiency gain is minor, and more book keeping would be
-             required to interpolate differently from base vs non-nested data
-             points. The energy is not computed so tabling is not slower this
-             way, only the data table size will be a bit larger.
-           */
-          en.set_data(idx[0], idx[1], idx[2], idx[3], idx[4], 0, hard_limit_u_);
-          en.set_data(idx[0], idx[1], idx[2], idx[3], idx[4], num_z_ - 1, 0.);
-        }
-      }
-    }
-  }
+  for_each_energy_(bounds, zbnds, !verbf.empty(), &rotator, system, systems,
+    [&](const Rotator& rot, const int ior, double * rh, double * rc) {
+      double s1, s2, s3, s4, s5;
+      const Euler& eul = rot.eulers_[ior];
+      scaled_relative_orientation(rot.stheta_[ior], rot.sphi_[ior], eul.phi(), eul.theta(), eul.psi(), &s1, &s2, &s3, &s4, &s5);
+      *rh = contact.linear_interpolation(s1, s2, s3, s4, s5);
+      *rc = cutoff.linear_interpolation(s1, s2, s3, s4, s5);
+    },
+    [&](const Rotator& rot, const int ior, const int idis, const double ener) {
+      const std::vector<int>& idx = rot.indices_[ior];
+      en.set_data(idx[0], idx[1], idx[2], idx[3], idx[4], idis, ener);
+    },
+    [&](const Rotator& rot, const int ior, const double dist, const double ener) {
+      Position pos(argtype({{"dimension", str(dimen)}}));
+      const Euler& eul = rot.eulers_[ior];
+      pos.set_from_spherical({dist, rot.stheta_[ior], rot.sphi_[ior]});
+      file << dist << "," << rot.stheta_[ior] << "," << rot.sphi_[ior]
+        << "," << eul.phi() << "," << eul.theta() << "," << eul.psi() << ","
+        << pos.str() << "," << ener << std::endl;
+    });
   return en;
 }
 
 RecursiveTable3D BuildRecursiveTable::build_3denergy_(const std::vector<std::vector<double> >& bounds, const std::vector<double>& zbnds, const std::string& verbf, const RecursiveTable2D& contact, const RecursiveTable2D& cutoff, System * system, std::vector<System> * systems) {
   Rotator rotator = gen_rotator_(bounds, system);
   INFO("num orientations:" << rotator.num_orientations());
-  int num_threads;
-  std::vector<Rotator> rotators;
-  gen_rotators_(bounds, systems, &num_threads, &rotators);
   RecursiveTable3D en(argtype({{"num0", str(rotator.sizes_[0])},
                                {"num1", str(rotator.sizes_[1])},
                                {"num2", str(num_z_)}}));
-  //ASSERT(contact.percent_nested() > 0, "testing?");
   std::ofstream file;
   const int dimen = system->configuration().dimension();
+  ASSERT(dimen == 2 || dimen == 3, "unrecognized dimen: " << dimen);
   if (!verbf.empty()) {
     file.open(verbf);
     if (dimen == 3) {
@@ -372,82 +379,36 @@ RecursiveTable3D BuildRecursiveTable::build_3denergy_(const std::vector<std::vec
       file << "r,theta,phi,x,y,en" << std::endl;
     }
   }
-  #pragma omp parallel shared(en)
-  {
-    Position pos(argtype({{"dimension", str(dimen)}}));
-    double s1, s2;
-    const double dzpn = (zbnds[1] - zbnds[0])/static_cast<double>(num_z_ - 1);
-    bool full_range = false;
-    int subsize = num_z_;
-    int idis_start = 0;
-    if (std::abs(zbnds[1] - zbnds[0] - 1) < 1e-8) {
-      full_range = true;
-      --subsize;
-      idis_start = 1;
-    }
-    DEBUG("full range " << full_range << " subsize " << subsize << " dzpn " << dzpn);
-    const int ithread = ThreadOMP().thread();
-    if (ithread < num_threads) {
-      Rotator * irotator = get_rotator_(ithread, &rotator, &rotators);
-      System * isystem = get_system_(ithread, system, systems);
-      for (int ior = ithread; ior < irotator->num_orientations(); ior += num_threads) {
-        const std::vector<int>& idx = irotator->indices_[ior];
-        if (dimen == 3) {
-          scaled_relative_orientation(irotator->stheta_[ior], irotator->sphi_[ior], dimen, &s1, &s2);
-        } else if (dimen == 2) {
-          scaled_relative_orientation(irotator->stheta_[ior], irotator->eulers_[ior].phi(), dimen, &s1, &s2);
-        } else {
-          FATAL("unrecognized dimen");
-        }
-        const double rh = contact.linear_interpolation(s1, s2);
-        const double rc = cutoff.linear_interpolation(s1, s2);
-        //for (int idis = 0; idis < subsize; ++idis) {
-        for (int idis = idis_start; idis < subsize; ++idis) {
-          //if (ior % num_processors_*num_threads == processor_) {
-          if ( (num_threads != 1) || (idis + ior*num_z_) % (num_processors_*num_threads) == processor_) {
-            const double z = zbnds[0] + dzpn*static_cast<double>(idis);
-            const double dist = rh + z*(rc - rh);
-            double ener = irotator->energy(ior, dist, isystem);
-            if (ener > NEAR_INFINITY_FLOAT) {
-              ener = NEAR_INFINITY_FLOAT;
-            }
-            en.set_data(idx[0], idx[1], idis, ener);
-            if (!verbf.empty()) {
-              #pragma omp critical
-              {
-                file << dist << "," << irotator->stheta_[ior];
-                if (dimen == 3) {
-                  pos.set_from_spherical({dist, irotator->stheta_[ior], irotator->sphi_[ior]});
-                  file << "," << irotator->sphi_[ior];
-                } else if (dimen == 2) {
-                  pos.set_from_spherical({dist, irotator->stheta_[ior]});
-                  file << "," << irotator->eulers_[ior].phi();
-                } else {
-                  FATAL("unrecognized dimen");
-                }
-                file << "," << pos.str() << "," << ener << std::endl;
-              }
-            }
-          }
-          if (full_range) {
-            // Set energy to zero at cutoff (z=1)
-            en.set_data(idx[0], idx[1], 0, hard_limit_u_);
-            en.set_data(idx[0], idx[1], num_z_ - 1, 0.);
-          }
-        }
+  for_each_energy_(bounds, zbnds, !verbf.empty(), &rotator, system, systems,
+    [&](const Rotator& rot, const int ior, double * rh, double * rc) {
+      double s1, s2;
+      const double phi = dimen == 3 ? rot.sphi_[ior] : rot.eulers_[ior].phi();
+      scaled_relative_orientation(rot.stheta_[ior], phi, dimen, &s1, &s2);
+      *rh = contact.linear_interpolation(s1, s2);
+      *rc = cutoff.linear_interpolation(s1, s2);
+    },
+    [&](const Rotator& rot, const int ior, const int idis, const double ener) {
+      const std::vector<int>& idx = rot.indices_[ior];
+      en.set_data(idx[0], idx[1], idis, ener);
+    },
+    [&](const Rotator& rot, const int ior, const double dist, const double ener) {
+      Position pos(argtype({{"dimension", str(dimen)}}));
+      file << dist << "," << rot.stheta_[ior] << ",";
+      if (dimen == 3) {
+        pos.set_from_spherical({dist, rot.stheta_[ior], rot.sphi_[ior]});
+        file << rot.sphi_[ior];
+      } else {
+        pos.set_from_spherical({dist, rot.stheta_[ior]});
+        file << rot.eulers_[ior].phi();
       }
-    }
-  }
+      file << "," << pos.str() << "," << ener << std::endl;
+    });
   return en;
 }
 
-// HWH copied from above
 RecursiveTable2D BuildRecursiveTable::build_2denergy_(const std::vector<std::vector<double> >& bounds, const std::vector<double>& zbnds, const std::string& verbf, const RecursiveTable1D& contact, const RecursiveTable1D& cutoff, System * system, std::vector<System> * systems) {
   Rotator rotator = gen_rotator_(bounds, system);
   INFO("num orientations:" << rotator.num_orientations());
-  int num_threads;
-  std::vector<Rotator> rotators;
-  gen_rotators_(bounds, systems, &num_threads, &rotators);
   RecursiveTable2D en(argtype({{"num0", str(rotator.sizes_[0])},
                                {"num1", str(num_z_)}}));
   std::ofstream file;
@@ -455,72 +416,23 @@ RecursiveTable2D BuildRecursiveTable::build_2denergy_(const std::vector<std::vec
     file.open(verbf);
     file << "r,theta,x,y,en" << std::endl;
   }
-  #pragma omp parallel shared(en)
-  {
-    Position pos(argtype({{"dimension", "2"}}));
-    INFO("num " << rotator.num_orientations()*num_z_);
-    double s1;
-    const double dzpn = (zbnds[1] - zbnds[0])/static_cast<double>(num_z_ - 1);
-    bool full_range = false;
-    int subsize = num_z_;
-    int idis_start = 0;
-    if (std::abs(zbnds[1] - zbnds[0] - 1) < 1e-8) {
-      full_range = true;
-      --subsize;
-      idis_start = 1;
-    }
-    INFO("full range " << full_range << " subsize " << subsize << " dzpn " << dzpn);
-    const int ithread = ThreadOMP().thread();
-    if (ithread < num_threads) {
-      Rotator * irotator = get_rotator_(ithread, &rotator, &rotators);
-      System * isystem = get_system_(ithread, system, systems);
-      for (int ior = ithread; ior < irotator->num_orientations(); ior += num_threads) {
-        const std::vector<int>& idx = irotator->indices_[ior];
-        DEBUG("stheta " << irotator->stheta_[ior]);
-        scaled_relative_orientation(irotator->stheta_[ior], &s1);
-        DEBUG("s1 " << s1);
-        const double rh = contact.linear_interpolation(s1);
-        //INFO("rh " << rh);
-        const double rc = cutoff.linear_interpolation(s1);
-        //INFO("rc " << rc);
-        for (int idis = idis_start; idis < subsize; ++idis) {
-          if ( (num_threads != 1) || (idis + ior*num_z_) % (num_processors_*num_threads) == processor_) {
-            const double z = zbnds[0] + dzpn*static_cast<double>(idis);
-            const double dist = rh + z*(rc - rh);
-            double ener = irotator->energy(ior, dist, isystem);
-            if (ener > NEAR_INFINITY_FLOAT) {
-              ener = NEAR_INFINITY_FLOAT;
-            }
-            en.set_data(idx[0], idis, ener);
-            if (!verbf.empty()) {
-              #pragma omp critical
-              {
-                pos.set_from_spherical({dist, irotator->stheta_[ior]});
-                file << dist << "," << irotator->stheta_[ior]
-                  << "," << pos.str() << "," << ener << std::endl;
-              }
-            }
-          }
-          if (full_range) {
-            // Set energy to zero at cutoff (z=1)
-            en.set_data(idx[0], 0, hard_limit_u_);
-            en.set_data(idx[0], num_z_ - 1, 0.);
-            if (!verbf.empty()) {
-              #pragma omp critical
-              {
-                const int ior = subsize;
-                scaled_relative_orientation(irotator->stheta_[ior], &s1);
-                const double dist = cutoff.linear_interpolation(s1);
-                pos.set_from_spherical({dist, irotator->stheta_[ior]});
-                file << dist << "," << irotator->stheta_[subsize]
-                  << "," << pos.str() << "," << 0. << std::endl;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
+  for_each_energy_(bounds, zbnds, !verbf.empty(), &rotator, system, systems,
+    [&](const Rotator& rot, const int ior, double * rh, double * rc) {
+      double s1;
+      scaled_relative_orientation(rot.stheta_[ior], &s1);
+      *rh = contact.linear_interpolation(s1);
+      *rc = cutoff.linear_interpolation(s1);
+    },
+    [&](const Rotator& rot, const int ior, const int idis, const double ener) {
+      en.set_data(rot.indices_[ior][0], idis, ener);
+    },
+    [&](const Rotator& rot, const int ior, const double dist, const double ener) {
+      Position pos(argtype({{"dimension", "2"}}));
+      pos.set_from_spherical({dist, rot.stheta_[ior]});
+      file << dist << "," << rot.stheta_[ior]
+        << "," << pos.str() << "," << ener << std::endl;
+    },
+    true);
   return en;
 }
 
@@ -585,9 +497,6 @@ System * BuildRecursiveTable::get_system_(const int ithread, System * system,
 RecursiveTable5D BuildRecursiveTable::build_contact_(const std::vector<std::vector<double> >& bounds, const std::string& verbf, System * system, std::vector<System> * systems, const bool cutoff) {
   Rotator rotator = gen_rotator_(bounds, system);
   DEBUG("num orientations:" << rotator.num_orientations());
-  int num_threads;
-  std::vector<Rotator> rotators;
-  gen_rotators_(bounds, systems, &num_threads, &rotators);
   RecursiveTable5D contact(argtype({{"num0", str(rotator.sizes_[0])},
                                     {"num1", str(rotator.sizes_[1])},
                                     {"num2", str(rotator.sizes_[2])},
@@ -598,38 +507,19 @@ RecursiveTable5D BuildRecursiveTable::build_contact_(const std::vector<std::vect
     file.open(verbf);
     file << "r,theta,phi,ephi,etheta,epsi,x,y,z" << std::endl;
   }
-  #pragma omp parallel shared(contact)
-  {
-    Position pos(argtype({{"dimension", "3"}}));
-    const int ithread = ThreadOMP().thread();
-    if (ithread < num_threads) {
-      Rotator * irotator = get_rotator_(ithread, &rotator, &rotators);
-      System * isystem = get_system_(ithread, system, systems);
-      for (int ior = ithread; ior < irotator->num_orientations(); ior += num_threads) {
-        if (ior % num_processors_*num_threads == processor_) {
-          double dist;
-          if (cutoff) {
-            dist = irotator->cutoff_distance(ior, isystem);
-          } else{
-            dist = irotator->contact_distance(ior, isystem);
-          }
-          const std::vector<int>& idx = irotator->indices_[ior];
-          contact.set_data(idx[0], idx[1], idx[2], idx[3], idx[4], dist);
-          //INFO(ior << " " << rot->contact_distance(ior, sys));
-          if (!verbf.empty()) {
-            #pragma omp critical
-            {
-              //const Position& pos = system->configuration().particle(1).site(0).position();
-              pos.set_from_spherical({dist, irotator->stheta_[ior], irotator->sphi_[ior]});
-              file << dist << "," << irotator->stheta_[ior] << "," << irotator->sphi_[ior]
-                << "," << irotator->eulers_[ior].phi() << "," << irotator->eulers_[ior].theta()
-                << "," << irotator->eulers_[ior].psi() << "," << pos.str() << std::endl;
-            }
-          }
-        }
-      }
-    }
-  }
+  for_each_distance_(bounds, cutoff, !verbf.empty(), &rotator, system, systems,
+    [&](const Rotator& rot, const int ior, const double dist) {
+      const std::vector<int>& idx = rot.indices_[ior];
+      contact.set_data(idx[0], idx[1], idx[2], idx[3], idx[4], dist);
+    },
+    [&](const Rotator& rot, const int ior, const double dist) {
+      Position pos(argtype({{"dimension", "3"}}));
+      const Euler& eul = rot.eulers_[ior];
+      pos.set_from_spherical({dist, rot.stheta_[ior], rot.sphi_[ior]});
+      file << dist << "," << rot.stheta_[ior] << "," << rot.sphi_[ior]
+        << "," << eul.phi() << "," << eul.theta() << "," << eul.psi()
+        << "," << pos.str() << std::endl;
+    });
   return contact;
 }
 

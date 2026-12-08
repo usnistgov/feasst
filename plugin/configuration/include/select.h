@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include "utils/include/utils.h"
 #include "math/include/euler.h"
 #include "math/include/position.h"
 #include "configuration/include/properties.h"
@@ -62,15 +63,15 @@ class Select {
   /// Add sites by index.
   void add_sites(
     const int particle_index,
-    const std::vector<int> site_indices);
+    const std::vector<int>& site_indices);
 
   /// Remove sites by configuration-based particle and site index.
   void remove_sites(const int particle_index,
-                    const std::vector<int> site_indices);
+                    const std::vector<int>& site_indices);
 
   /// Add particle index and site indices of that particle.
   void add_particle(const int particle_index,
-    std::vector<int> site_indices,
+    const std::vector<int>& site_indices,
     /// optionally prevent duplicates (slower)
     const bool prevent_duplicate = false);
 
@@ -133,7 +134,9 @@ class Select {
     return site_indices_[particle_index][site_index]; }
 
   // Return the particle index given selection index.
-  int particle_index(const int index) const;
+  int particle_index(const int index) const {
+    return particle_indices_[index];
+  }
 
   /// Replace current indices with those given. Return true if replace is done
   /// quickly due to match in existing size.

@@ -1,6 +1,6 @@
 
-#ifndef FEASST_STEPPERS_VOLUME_H_
-#define FEASST_STEPPERS_VOLUME_H_
+#ifndef FEASST_STEPPERS_DENSITY_H_
+#define FEASST_STEPPERS_DENSITY_H_
 
 #include "monte_carlo/include/analyze.h"
 #include "math/include/accumulator.h"
@@ -48,4 +48,4 @@ inline std::shared_ptr<Density> MakeDensity(argtype args = argtype()) {
 
 }  // namespace feasst
 
-#endif  // FEASST_STEPPERS_VOLUME_H_
+#endif  // FEASST_STEPPERS_DENSITY_H_

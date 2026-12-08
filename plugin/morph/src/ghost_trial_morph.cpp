@@ -21,7 +21,7 @@ GhostTrialMorph::~GhostTrialMorph() {}
 void GhostTrialMorph::serialize(std::ostream& ostr) const {
   Stepper::serialize(ostr);
   feasst_serialize_version(2676, ostr);
-  feasst_serialize(morph_, ostr);
+  feasst_serialize_fstdr(morph_, ostr);
   feasst_serialize(criteria_, ostr);
   feasst_serialize(metropolis_prob_, ostr);
 }
@@ -29,18 +29,22 @@ void GhostTrialMorph::serialize(std::ostream& ostr) const {
 GhostTrialMorph::GhostTrialMorph(std::istream& istr) : Modify(istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(2676 == version, version);
-  feasst_deserialize(morph_, istr);
+  feasst_deserialize_fstdr(&morph_, istr);
   feasst_deserialize(criteria_, istr);
   feasst_deserialize(metropolis_prob_, istr);
 }
 
 GhostTrialMorph::GhostTrialMorph(argtype * args) : Modify(args) {
-  morph_ = std::make_unique<TrialMorph>(args);
+  morph_ = std::make_shared<TrialMorphOneWay>(args);
   criteria_ = std::make_unique<AlwaysReject>();
   metropolis_prob_ = std::make_unique<Accumulator>();
 }
 GhostTrialMorph::GhostTrialMorph(argtype args) : GhostTrialMorph(&args) {
   feasst_check_all_used(args);
+}
+
+const Accumulator& GhostTrialMorph::metropolis_prob() const {
+  return *metropolis_prob_;
 }
 
 void GhostTrialMorph::initialize(MonteCarlo * mc) {

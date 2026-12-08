@@ -18,6 +18,7 @@
 #include "system/include/ideal_gas.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/visit_model.h"
+#include "system/src/visit_pairs.h"
 
 namespace feasst {
 
@@ -27,7 +28,15 @@ VisitModel::VisitModel(std::shared_ptr<VisitModelInner> inner) {
   energy_cutoff_ = -1;
 }
 VisitModel::VisitModel(argtype * args) {
-  set_inner(VisitModelInner().factory(str("VisitModelInner", args, "VisitModelInner"), args));
+  const std::string inner = str("VisitModelInner", args, "VisitModelInner");
+  if (inner == "VisitModelInner") {
+    // Do not use the factory, because static objects (see FEASST_MAPPER) may be
+    // constructed before VisitModelInner is in the factory. Their order depends
+    // on the linker (e.g., link-time optimization).
+    set_inner(std::make_shared<VisitModelInner>(args));
+  } else {
+    set_inner(VisitModelInner().factory(inner, args));
+  }
   energy_cutoff_ = dble("energy_cutoff", args, -1);
   if (energy_cutoff_ != -1) {
     ASSERT(energy_cutoff_ > 1e10, "energy_cutoff:" << energy_cutoff_ <<
@@ -119,6 +128,8 @@ void VisitModel::compute(
   zero_energy();
   const Domain& domain = config->domain();
   init_relative_(domain);
+  VisitPairs pairs(inner, config, model_params, model, false, relative_.get(),
+                   pbc_.get());
   TRACE("group index " << group_index);
   const Select& selection = config->group_select(group_index);
   TRACE("num p " << selection.num_particles());
@@ -132,9 +143,9 @@ void VisitModel::compute(
          ++select2_index) {
       const int part2_index = selection.particle_index(select2_index);
       for (int site1_index : selection.site_indices(select1_index)) {
+        pairs.set_site1(part1_index, site1_index);
         for (int site2_index : selection.site_indices(select2_index)) {
-          inner->compute(part1_index, site1_index, part2_index,
-            site2_index, config, model_params, model, false, relative_.get(), pbc_.get());
+          pairs.compute(part2_index, site2_index);
           if ((energy_cutoff_ != -1) && (inner->energy() > energy_cutoff_)) {
             set_energy(inner->energy());
             return;
@@ -153,6 +164,18 @@ void VisitModel::compute(
     const Select& selection,
     Configuration * config,
     const int group_index) {
+  compute_selection_<false>(model, model_params, selection, config, group_index,
+                            energy_cutoff_);
+}
+
+template <bool skip>
+void VisitModel::compute_selection_(
+    ModelTwoBody * model,
+    const ModelParams& model_params,
+    const Select& selection,
+    Configuration * config,
+    const int group_index,
+    const double energy_cutoff) {
   TRACE("VistModel selection " << selection.str());
   VisitModelInner * inner = get_inner_();
   zero_energy();
@@ -164,6 +187,9 @@ void VisitModel::compute(
     TRACE("queried");
     return;
   }
+
+  VisitPairs pairs(inner, config, model_params, model, is_old_config, relative_.get(),
+                   pbc_.get());
 
   // If only one particle in selection, simply exclude part1==part2
   if (selection.num_particles() == 1) {
@@ -179,19 +205,19 @@ void VisitModel::compute(
            ++select2_index) {
         const int part2_index = select_all.particle_index(select2_index);
         if (part1_index != part2_index) {
+          if (skip) inner->set_skip_particle(false);
           for (const int site1_index : selection.site_indices(select1_index)) {
+            pairs.set_site1(part1_index, site1_index);
             TRACE("site1_index " << site1_index);
             for (const int site2_index : select_all.site_indices(select2_index)) {
               TRACE("index: " << part1_index << " " << part2_index << " " <<
                     site1_index << " " << site2_index);
-              inner->compute(part1_index, site1_index,
-                                    part2_index, site2_index,
-                                    config, model_params, model,
-                                    is_old_config,
-                                    relative_.get(), pbc_.get());
-              if ((energy_cutoff_ != -1) && (inner->energy() > energy_cutoff_)) {
-                set_energy(inner->energy());
-                return;
+              if (!skip || !inner->skip_particle()) {
+                pairs.compute(part2_index, site2_index);
+                if ((energy_cutoff != -1) && (inner->energy() > energy_cutoff)) {
+                  set_energy(inner->energy());
+                  return;
+                }
               }
             }
           }
@@ -201,8 +227,8 @@ void VisitModel::compute(
   } else if (selection.is_equal(config->selection_of_all())) {
   //} else if (selection.num_particles() == config->num_particles()) {
     DEBUG("computing entire select");
-    compute_between_selection(model, model_params, selection,
-      config, is_old_config, relative_.get(), pbc_.get());
+    compute_between_selection_<skip>(model, model_params, selection,
+      config, is_old_config, energy_cutoff);
 
   // If selection is more than one particle but not all particles, skip those in selection
   // Calculate energy in two separate loops.
@@ -220,19 +246,19 @@ void VisitModel::compute(
           TRACE("part1_index " << part1_index << " s " <<
                 selection.particle_indices().size() << " " <<
                 selection.site_indices().size());
+          if (skip) inner->set_skip_particle(false);
           for (const int site1_index : selection.site_indices(select1_index)) {
+            pairs.set_site1(part1_index, site1_index);
             TRACE("site1_index " << site1_index);
             for (const int site2_index : select_all.site_indices(select2_index)) {
               TRACE("index: " << part1_index << " " << part2_index << " " <<
                     site1_index << " " << site2_index);
-              inner->compute(part1_index, site1_index,
-                                    part2_index, site2_index,
-                                    config, model_params, model,
-                                    is_old_config,
-                                    relative_.get(), pbc_.get());
-              if ((energy_cutoff_ != -1) && (inner->energy() > energy_cutoff_)) {
-                set_energy(inner->energy());
-                return;
+              if (!skip || !inner->skip_particle()) {
+                pairs.compute(part2_index, site2_index);
+                if ((energy_cutoff != -1) && (inner->energy() > energy_cutoff)) {
+                  set_energy(inner->energy());
+                  return;
+                }
               }
             }
           }
@@ -241,8 +267,8 @@ void VisitModel::compute(
     }
 
     // In the second loop, compute interactions between different particles in select.
-    compute_between_selection(model, model_params, selection,
-      config, is_old_config, relative_.get(), pbc_.get());
+    compute_between_selection_<skip>(model, model_params, selection,
+      config, is_old_config, energy_cutoff);
   }
   set_energy(inner->energy());
 }
@@ -255,8 +281,22 @@ void VisitModel::compute_between_selection(
     const bool is_old_config,
     Position * relative,
     Position * pbc) {
+  compute_between_selection_<false>(model, model_params, selection, config,
+                                    is_old_config, energy_cutoff_);
+}
+
+template <bool skip>
+void VisitModel::compute_between_selection_(
+    ModelTwoBody * model,
+    const ModelParams& model_params,
+    const Select& selection,
+    Configuration * config,
+    const bool is_old_config,
+    const double energy_cutoff) {
   DEBUG("VisitModel computing between selection " << selection.str());
   VisitModelInner * inner = get_inner_();
+  VisitPairs pairs(inner, config, model_params, model, is_old_config, relative_.get(),
+                   pbc_.get());
   for (int select1_index = 0;
        select1_index < selection.num_particles() - 1;
        ++select1_index) {
@@ -270,19 +310,19 @@ void VisitModel::compute_between_selection(
       const int part2_index = selection.particle_index(select2_index);
       if (part1_index != part2_index) {
         TRACE("sel2 " << select2_index << " part2_index " << part2_index);
+        if (skip) inner->set_skip_particle(false);
         for (const int site1_index : selection.site_indices(select1_index)) {
+          pairs.set_site1(part1_index, site1_index);
           TRACE("site1_index " << site1_index);
           for (const int site2_index : selection.site_indices(select2_index)) {
             TRACE("index: " << part1_index << " " << part2_index << " " <<
                   site1_index << " " << site2_index);
-            inner->compute(part1_index, site1_index,
-                                  part2_index, site2_index,
-                                  config, model_params, model,
-                                  is_old_config,
-                                  relative_.get(), pbc_.get());
-            if ((energy_cutoff_ != -1) && (inner->energy() > energy_cutoff_)) {
-              set_energy(inner->energy());
-              return;
+            if (!skip || !inner->skip_particle()) {
+              pairs.compute(part2_index, site2_index);
+              if ((energy_cutoff != -1) && (inner->energy() > energy_cutoff)) {
+                set_energy(inner->energy());
+                return;
+              }
             }
           }
         }
@@ -290,6 +330,10 @@ void VisitModel::compute_between_selection(
     }
   }
 }
+
+// Used by VisitModelCutoffOuter.
+template void VisitModel::compute_selection_<true>(ModelTwoBody *,
+  const ModelParams&, const Select&, Configuration *, const int, const double);
 
 void VisitModel::check_energy(
     Model * model,

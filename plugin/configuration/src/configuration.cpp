@@ -341,7 +341,7 @@ void Configuration::add_(const Particle particle) {
   Particle part = particle;
   particles_->add(part);
   touch_(particles_->num() - 1);
-  for (std::shared_ptr<Select> select : group_selects_) {
+  for (const std::shared_ptr<Select>& select : group_selects_) {
     add_to_selection_(particles_->num() - 1, select.get());
   }
   position_tracker_(particles_->num() - 1);
@@ -368,7 +368,7 @@ void Configuration::add_particle_of_type(const int type) {
     touch_(index);
     is_ghost_[index] = 0;
     ghosts_[type]->remove_particle(index);
-    for (std::shared_ptr<Select> select : group_selects_) {
+    for (const std::shared_ptr<Select>& select : group_selects_) {
       add_to_selection_(index, select.get());
     }
     newest_particle_index_ = index;
@@ -387,7 +387,7 @@ void Configuration::remove_particle_(const int particle_index) {
   DEBUG("type " << type);
   DEBUG("particle index " << particle_index);
   DEBUG("num particles " << num_particles());
-  for (std::shared_ptr<Select> select : group_selects_) {
+  for (const std::shared_ptr<Select>& select : group_selects_) {
     select->remove_particle(particle_index);
   }
 }
@@ -480,7 +480,7 @@ void Configuration::position_tracker_(const int particle_index,
                                       const int site_index) {
   ASSERT(site_index >= 0, "index error");
   DEBUG("update selection");
-  for (std::shared_ptr<Select> select : group_selects_) {
+  for (const std::shared_ptr<Select>& select : group_selects_) {
     ASSERT(!select->group().is_spatial(), "implement updating of groups");
   }
 }
@@ -798,7 +798,7 @@ void Configuration::revive(const Select& selection) {
     touch_(particle_index);
     is_ghost_[particle_index] = 0;
     ghosts_[type]->remove_particle(particle_index);
-    for (std::shared_ptr<Select> select : group_selects_) {
+    for (const std::shared_ptr<Select>& select : group_selects_) {
       add_to_selection_(particle_index, select.get());
     }
     position_tracker_(particle_index);
@@ -910,7 +910,7 @@ void Configuration::set_site_type(const int particle_type,
                                   const int site,
                                   const int site_type) {
   // Check if cell needs to be updated with changing type
-  for (std::shared_ptr<Select> select : group_selects_) {
+  for (const std::shared_ptr<Select>& select : group_selects_) {
     if (find_in_list(site_type, select->group().site_types())) {
       ERROR("check if groups need to be updated with changing type");
     }
@@ -1097,7 +1097,7 @@ void Configuration::set_particle_type(const int ptype,
     for (int isite = 0; isite < part->num_sites(); ++isite) {
       part->get_site(isite)->set_type(particle_type(ptype).site(isite).type());
     }
-    for (std::shared_ptr<Select> sel : group_selects_) {
+    for (const std::shared_ptr<Select>& sel : group_selects_) {
       update_selection_(particle_index, sel.get());
     }
     // HWH doesn't update type-based cell lists, groups, etc.
@@ -1280,8 +1280,6 @@ void Configuration::add_or_set_particle_type_site_property(
   particle_types_->add_or_set_site_property(name, value, particle_type,
                                             site_index);
 }
-
-const ParticleFactory& Configuration::particles() const { return *particles_; }
 
 ParticleFactory * Configuration::get_particles_() { return particles_.get(); }
 

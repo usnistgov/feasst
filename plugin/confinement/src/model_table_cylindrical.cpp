@@ -6,7 +6,7 @@
 #include "shape/include/cylinder.h"
 #include "configuration/include/site.h"
 #include "configuration/include/configuration.h"
-#include "confinement/include/model_table_cartesian_1d.h" // precompute_table1D
+#include "confinement/include/model_table_cartesian_1d.h" // precompute_table1D, radial_table1D_energy
 #include "confinement/include/model_table_cylindrical.h"
 
 namespace feasst {
@@ -33,32 +33,9 @@ double ModelTableCylinder1D::energy(
     const Site& site,
     const Configuration& config,
     const ModelParams& model_params) {
-  TRACE(tables_.size());
-  TRACE(site.type());
-  const Table1D* table = tables_[site.type()].get();
-  if (!table) {
-    return 0.;
-  }
-  const double radius = cylinder_->radius();
-  TRACE("radius:" << radius);
-  // negative distance means inside shape (cavity)
-  const double distance = -cylinder_->nearest_distance(wrapped_site);
-  TRACE("distance:" << distance);
-  if (distance <= NEAR_ZERO) {
-    TRACE(MAX_PRECISION << distance);
-    TRACE("en: "  << NEAR_INFINITY);
-    return NEAR_INFINITY;
-  } else if (distance <= radius) {
-    const double en = table->forward_difference_interpolation(distance/radius);
-    TRACE("en: " << en);
-    return en;
-  } else if (distance < radius + NEAR_ZERO) {
-    const double en = table->forward_difference_interpolation(1.);
-    TRACE("en: " << en);
-    return en;
-  }
-  TRACE("en: 0");
-  return 0.;
+  // negative nearest_distance means inside shape (cavity)
+  return radial_table1D_energy(-cylinder_->nearest_distance(wrapped_site),
+    cylinder_->radius(), site.type(), tables_);
 }
 
 void ModelTableCylinder1D::serialize(std::ostream& ostr) const {

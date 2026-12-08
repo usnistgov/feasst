@@ -248,7 +248,13 @@ bool TrialSelect::is_isotropic(const System * system) const {
 }
 
 void TrialSelect::set_mobile_original(const System * system) {
-  mobile_original_ = std::make_shared<Select>(*mobile_);
+  // This is called every trial, so reuse the memory unless it is shared.
+  if (mobile_original_ && mobile_original_ != mobile_ &&
+      mobile_original_.use_count() == 1) {
+    *mobile_original_ = *mobile_;
+  } else {
+    mobile_original_ = std::make_shared<Select>(*mobile_);
+  }
   DEBUG("is system isotropic? " << is_isotropic(system));
   if (!is_isotropic(system)) {
     const Configuration& config = configuration(*system);

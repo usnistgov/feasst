@@ -97,7 +97,7 @@ void Select::add_site(const int particle_index, const int site_index) {
 }
 
 void Select::add_sites(const int particle_index,
-                       const std::vector<int> site_indices) {
+                       const std::vector<int>& site_indices) {
   int index;
   if (find_in_list(particle_index, particle_indices(), &index)) {
     TRACE(particle_index << " | " << feasst_str(site_indices_[index]) <<
@@ -110,7 +110,7 @@ void Select::add_sites(const int particle_index,
 }
 
 void Select::remove_sites(const int particle_index,
-                          const std::vector<int> site_indices) {
+                          const std::vector<int>& site_indices) {
   TRACE("removing particle_index " << particle_index);
   TRACE("removing site_indices " << feasst_str(site_indices));
   int index;
@@ -146,7 +146,7 @@ void Select::check() const {
 }
 
 void Select::add_particle(const int particle_index,
-    std::vector<int> site_indices,
+    const std::vector<int>& site_indices,
     const bool prevent_duplicate) {
   if (site_indices.size() > 0) {
     if (!prevent_duplicate ||
@@ -422,11 +422,6 @@ bool Select::has_positions() const {
     return true;
   }
   return false;
-}
-
-int Select::particle_index(const int index) const {
-  assert_in_bounds(index, particle_indices_);
-  return particle_indices_[index];
 }
 
 void Select::serialize(std::ostream& sstr) const {

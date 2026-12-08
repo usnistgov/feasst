@@ -24,7 +24,7 @@ ModelMPI::~ModelMPI() {
   if (thread_) {
     // Send termination signal as a squared distance less than 1
     double squared_distance = -1;
-    MPI_Send(&squared_distance, 1 - thread_->thread(), MPI_DOUBLE, 1, 0, MPI_COMM_WORLD);
+    MPI_Send(&squared_distance, 1, MPI_DOUBLE, 1 - thread_->thread(), 0, MPI_COMM_WORLD);
   }
 }
 
@@ -84,7 +84,7 @@ double ModelMPI::energy(
     thread_ = std::make_shared<ThreadMPI>();
     ASSERT(thread_->num() == 2, "num:" << thread_->num() << " should be 2");
   }
-  MPI_Send(&squared_distance, 1 - thread_->thread(), MPI_DOUBLE, 1, 0, MPI_COMM_WORLD);
+  MPI_Send(&squared_distance, 1, MPI_DOUBLE, 1 - thread_->thread(), 0, MPI_COMM_WORLD);
   MPI_Send(&type1, 1, MPI_INT, 1 - thread_->thread(), 0, MPI_COMM_WORLD);
   MPI_Send(&type2, 1, MPI_INT, 1 - thread_->thread(), 0, MPI_COMM_WORLD);
   MPI_Recv(&en_, 1, MPI_DOUBLE, 1 - thread_->thread(), 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);

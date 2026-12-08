@@ -2,6 +2,7 @@
 #ifndef FEASST_CONFIGURATION_DOMAIN_H_
 #define FEASST_CONFIGURATION_DOMAIN_H_
 
+#include <cmath>  // rint
 #include <map>
 #include <memory>
 #include <string>
@@ -266,6 +267,39 @@ class Domain {
   void set_yz_(const double yz);
   void update_h_();
 };
+
+inline void Domain::wrap_opt(const Position& pos1,
+    const Position& pos2,
+    Position * rel,
+    Position * pbc,
+    double * r2) const {
+  if (is_tilted_) {
+    wrap_triclinic_opt(pos1, pos2, rel, pbc, r2);
+    return;
+  }
+  const int dimen = pos1.dimension();
+  // Use pointers and a local sum, because the compiler cannot otherwise assume
+  // that writing to rel, pbc or r2 does not change the other variables.
+  const double * x1 = pos1.coord().data();
+  const double * x2 = pos2.coord().data();
+  const double * side = side_lengths_.coord().data();
+  double * dxv = rel->get_coord()->data();
+  double * dbc = pbc->get_coord()->data();
+  double sum = 0.;
+  for (int dim = 0; dim < dimen; ++dim) {
+    double dx = x1[dim] - x2[dim];
+    double shift = 0.;
+    if (periodic_[dim]) {
+      const double side_length = side[dim];
+      shift = side_length*std::rint(dx/side_length);
+      dx -= shift;
+    }
+    dbc[dim] = 0. - shift;
+    dxv[dim] = dx;
+    sum += dx*dx;
+  }
+  *r2 = sum;
+}
 
 inline std::shared_ptr<Domain> MakeDomain(argtype args = argtype()) {
   return std::make_shared<Domain>(args); }

@@ -97,6 +97,18 @@ The main branch requires GTEST coverage for all cpp plugins in "plugin/[name]/te
 * use :code:`--gtest_shuffle` to randomize the order of the tests
 * use :code:`--gtest_random_seed=SEED` to reproduce an specific order.
 
+Benchmarks: Compare timings of commits
+--------------------------------------------------------------------------------
+
+Compare the timings of the unittests named BENCHMARK between HEAD and the last tag, or for each commit since the last tag.
+
+.. code-block:: bash
+
+    python3 dev/tools/benchmark.py            # compare HEAD with the last tag
+    python3 dev/tools/benchmark.py show       # show the stored timings of all commits
+    python3 dev/tools/benchmark.py run        # time HEAD again, then show all
+    python3 dev/tools/benchmark.py run --all  # time all commits without timings, then show all
+
 GDB or LLDB: Debugging
 --------------------------------------------------------------------------------
 

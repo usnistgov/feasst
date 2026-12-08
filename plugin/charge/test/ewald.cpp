@@ -242,7 +242,7 @@ TEST(Ewald, srsw_ref_config) {
 }
 
 // The structure factor computed by rows of wave vectors is the same as for
-// each wave vector, as computed before the rows.
+// each wave vector, as computed before the rows, to within round-off.
 TEST(Ewald, struct_fact_rows) {
   for (const bool zero_charge : {false, true}) {
     auto config = MakeConfiguration({{"side_length", "20,21,22"},
@@ -321,8 +321,8 @@ TEST(Ewald, struct_fact_rows) {
       }
       int num_nonzero = 0;
       for (int k = 0; k < num; ++k) {
-        EXPECT_EQ(ref_r[k], sfr[k]) << k;
-        EXPECT_EQ(ref_i[k], sfi[k]) << k;
+        EXPECT_NEAR(ref_r[k], sfr[k], 1e-13) << k;
+        EXPECT_NEAR(ref_i[k], sfi[k], 1e-13) << k;
         if (sfr[k] != 0.) {
           ++num_nonzero;
         }

@@ -76,6 +76,26 @@ void precompute_table1D(const Configuration& config, std::string table_file,
   ASSERT(file.eof(), errmsg.str());
 }
 
+double radial_table1D_energy(const double distance, const double radius,
+    const int site_type, const std::vector<std::unique_ptr<Table1D> >& tables) {
+  TRACE("site_type:" << site_type << " num tables:" << tables.size());
+  const Table1D* table = tables[site_type].get();
+  if (!table) {
+    return 0.;
+  }
+  TRACE("radius:" << radius << " distance:" << MAX_PRECISION << distance);
+  double en = 0.;
+  if (distance <= NEAR_ZERO) {
+    en = NEAR_INFINITY;
+  } else if (distance <= radius) {
+    en = table->forward_difference_interpolation(distance/radius);
+  } else if (distance < radius + NEAR_ZERO) {
+    en = table->forward_difference_interpolation(1.);
+  }
+  TRACE("en: " << en);
+  return en;
+}
+
 double ModelTableCart1D::energy(
     const Position& wrapped_site,
     const Site& site,

@@ -71,7 +71,8 @@ typedef std::map<std::string, std::string> argtype;
   The first line should be 'site_types' followed by the number of site types
   and then the identity of each of those site types in order of the tables
   given below. (e.g., "site_types n i" where n is the number of site types and
-  each following number is the type of each anisotropic site.)
+  each following number is the type of each director site.)
+  Director site types that are not listed do not interact.
 
   There is a table for each unique pair of site types.
   For example, if the first line is as follows:

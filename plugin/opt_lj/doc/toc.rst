@@ -3,4 +3,3 @@
 
    VisitModelFlat
    VisitModelOptLJ
-   VisitModelOptRPM

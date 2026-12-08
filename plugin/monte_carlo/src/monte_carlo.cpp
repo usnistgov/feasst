@@ -19,6 +19,7 @@
 #include "monte_carlo/include/acceptance.h"
 #include "monte_carlo/include/rosenbluth.h"
 #include "monte_carlo/include/perturb.h"
+#include "monte_carlo/include/trial_compute.h"
 #include "monte_carlo/include/trial_select.h"
 #include "monte_carlo/include/trial_stage.h"
 #include "monte_carlo/include/action.h"
@@ -76,9 +77,9 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
   DEBUG("parse_for_num_configs " << parse_for_num_configs_);
   ASSERT(parse_for_num_configs_ == 1 || parse_for_num_configs_ == 2,
     "hard corded for 1 or two configs");
-  int num_copy = parse_for_num_configs_;
+  const int num_copy = parse_for_num_configs_;
   DEBUG("num_copy " << num_copy);
-  for (int copy = 0; copy <= num_copy; ++copy) {
+  for (int copy = 0; copy < num_copy; ++copy) {
     DEBUG("copy " << copy);
     if (parse_for_num_configs_ > 1) {
       WARN("CopyFollowingLines is deprecated.");
@@ -123,11 +124,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing Random");
       set(ran);
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse Checkpoint
@@ -135,11 +132,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing Checkpoint");
       set(MakeCheckpoint(args->begin()->second));
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse Configuration
@@ -147,11 +140,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing Configuration");
       add(MakeConfiguration(args->begin()->second));
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse NeighborCriteria
@@ -159,11 +148,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing NeighborCriteria");
       add(MakeNeighborCriteria(args->begin()->second));
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse Potential
@@ -172,11 +157,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       //const int pconfig = integer("configuration_index", &(args->begin()->second), 0);
       add(MakePotential(args->begin()->second));
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse reference Potential
@@ -185,11 +166,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing ReferencePotential");
       add_to_reference(MakePotential(args->begin()->second));
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse optimized Potential
@@ -197,11 +174,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing OptimizedPotential");
       add_to_optimized(MakePotential(args->begin()->second));
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse ThermoParams
@@ -209,11 +182,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing ThermoParams");
       set(MakeThermoParams(args->begin()->second));
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse all derived classes of Criteria
@@ -223,11 +192,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing Criteria");
       set(crit);
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse all derived classes of Trial
@@ -237,11 +202,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing Trial");
       add(trial);
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse all derived classes of TrialFactoryNamed
@@ -251,11 +212,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing TrialFactoryNamed");
       add(trials);
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse all derived classes of Analyze
@@ -265,11 +222,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing Analyze");
       add(an);
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse all derived classes of Modify
@@ -279,11 +232,7 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       DEBUG("parsing Modify");
       add(mod);
       args->erase(args->begin());
-      if (copy + 1 == num_copy) {
-        return;
-      } else {
-        continue;
-      }
+      continue;
     }
 
     // parse all derived classes of Action
@@ -296,12 +245,10 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
       args->erase(args->begin());
       record_next_arg_(args);
       run(act);
-      if (aname == "CopyFollowingLines" ||
-          aname == "EndCopy" || copy + 1 == num_copy) {
+      if (aname == "CopyFollowingLines" || aname == "EndCopy") {
         return;
-      } else {
-        continue;
       }
+      continue;
     }
   }
 }
@@ -437,6 +384,15 @@ void MonteCarlo::add(std::shared_ptr<Trial> trial) {
           << "if multiple steps.");
       }
     }
+    // Ewald requires the old positions to be computed before the new.
+    if (pot->visit_model().class_name() == "Ewald") {
+      ASSERT(trial->class_name() != "TrialModel",
+        "TrialModel cannot be used with Ewald.");
+      ASSERT(trial->compute().class_name() != "TrialComputeTranslate" ||
+             trial->stage(0).num_steps() == 1,
+        "TrialGrow translate cannot be used with Ewald and multiple steps. "
+        << "Use num_steps=1.");
+    }
   }
 
   // Error check DCCB
@@ -546,6 +502,24 @@ bool MonteCarlo::duplicate_stepper_output_file_(const std::string output_file) {
   return false;
 }
 
+// Return the arguments of the AnalyzeFactory or ModifyFactory that contains a
+// copy of the given multistate stepper for each state.
+static argtype multistate_factory_args(const Stepper& stepper,
+    const int trials_per_write, const std::string& output_file) {
+  return {
+    {"multistate", "true"},
+    {"trials_per_write", str(trials_per_write)},
+    {"output_file", output_file},
+    {"append", str(stepper.append())},
+    {"trials_per_update", "1"},
+    {"stop_after_phase", str(stepper.stop_after_phase())},
+    {"start_after_phase", str(stepper.start_after_phase())},
+    {"stop_after_cycle", str(stepper.stop_after_cycle())},
+    {"start_after_cycle", str(stepper.start_after_cycle())},
+    {"output_file_append_phase", str(stepper.output_file_append_phase())},
+    {"multistate_aggregate", str(stepper.is_multistate_aggregate())}};
+}
+
 void MonteCarlo::add(std::shared_ptr<Analyze> analyze) {
   ASSERT(criteria_set_, "set Criteria before Analyze");
   ASSERT(!duplicate_stepper_output_file_(analyze->output_file()),
@@ -563,18 +537,8 @@ void MonteCarlo::add(std::shared_ptr<Analyze> analyze) {
       output_file = analyze->output_file();
       analyze->initialize(this);
     }
-    auto multi = MakeAnalyzeFactory({
-      {"multistate", "true"},
-      {"trials_per_write", str(trials_per_write)},
-      {"output_file", output_file},
-      {"append", str(analyze->append())},
-      {"trials_per_update", "1"},
-      {"stop_after_phase", str(analyze->stop_after_phase())},
-      {"start_after_phase", str(analyze->start_after_phase())},
-      {"stop_after_cycle", str(analyze->stop_after_cycle())},
-      {"start_after_cycle", str(analyze->start_after_cycle())},
-      {"output_file_append_phase", str(analyze->output_file_append_phase())},
-      {"multistate_aggregate", str(analyze->is_multistate_aggregate())}});
+    auto multi = MakeAnalyzeFactory(multistate_factory_args(*analyze,
+      trials_per_write, output_file));
     DEBUG("making multi " << multi->is_multistate());
     for (int state = 0; state < criteria_->num_states(); ++state) {
       DEBUG("state: " << state);
@@ -614,17 +578,8 @@ void MonteCarlo::add(std::shared_ptr<Modify> modify) {
       output_file = modify->output_file();
       modify->initialize(this);
     }
-    auto multi = MakeModifyFactory({
-      {"multistate", "true"},
-      {"trials_per_write", str(trials_per_write)},
-      {"output_file", output_file},
-      {"trials_per_update", "1"},
-      {"stop_after_phase", str(modify->stop_after_phase())},
-      {"start_after_phase", str(modify->start_after_phase())},
-      {"stop_after_cycle", str(modify->stop_after_cycle())},
-      {"start_after_cycle", str(modify->start_after_cycle())},
-      {"output_file_append_phase", str(modify->output_file_append_phase())},
-      {"multistate_aggregate", str(modify->is_multistate_aggregate())}});
+    auto multi = MakeModifyFactory(multistate_factory_args(*modify,
+      trials_per_write, output_file));
     DEBUG("making multi " << multi->is_multistate());
     for (int state = 0; state < criteria_->num_states(); ++state) {
       DEBUG("state: " << state);

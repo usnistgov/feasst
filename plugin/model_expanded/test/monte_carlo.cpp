@@ -31,4 +31,19 @@ TEST(MonteCarlo, TrialModel) {
   mc2->run_num_trials(1e2);
 }
 
+TEST(MonteCarlo, TrialModel_ewald) {
+  TRY(
+    MakeMonteCarlo({{
+      {"Configuration", {{"particle_type", "../plugin/charge/particle/rpm_plus.txt"},
+        {"cubic_side_length", "12"}, {"cutoff", "5"}}},
+      {"Potential", {{"Model", "ModelExpanded"}, {"model_file", "../plugin/model_expanded/test/data/models.txt"}}},
+      {"Potential", {{"VisitModel", "Ewald"}, {"alpha", "0.5"}, {"kmax_squared", "38"}}},
+      {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1"}}},
+      {"Metropolis", {{}}},
+      {"TrialModel", {{}}},
+    }}, true);
+    CATCH_PHRASE("TrialModel cannot be used with Ewald");
+  );
+}
+
 }  // namespace feasst

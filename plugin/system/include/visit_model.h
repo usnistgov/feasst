@@ -232,6 +232,19 @@ class VisitModel {
   // If possible, query energy map of old configuration instead of pair loop
   bool is_queryable_(const Select& selection, const bool is_old_config, VisitModelInner * inner);
 
+  // Compute the two-body interactions of a selection.
+  // If skip, do not compute the remaining sites in a pair of particles once
+  // VisitModelInner::skip_particle (see VisitModelCutoffOuter).
+  // This is a template argument so that the pair loop is optimized for each.
+  template <bool skip>
+  void compute_selection_(
+    ModelTwoBody * model,
+    const ModelParams& model_params,
+    const Select& selection,
+    Configuration * config,
+    const int group_index,
+    const double energy_cutoff);
+
  private:
   double energy_ = 0.;
   std::shared_ptr<VisitModelInner> inner_;
@@ -240,6 +253,15 @@ class VisitModel {
   int cutoff_index_ = -1;
   int charge_index_ = -1;
   double energy_cutoff_;
+
+  template <bool skip>
+  void compute_between_selection_(
+    ModelTwoBody * model,
+    const ModelParams& model_params,
+    const Select& selection,
+    Configuration * config,
+    const bool is_old_config,
+    const double energy_cutoff);
 };
 
 inline std::shared_ptr<VisitModel> MakeVisitModel(argtype args = argtype()) {

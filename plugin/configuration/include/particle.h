@@ -4,6 +4,7 @@
 
 #include <vector>
 #include <string>
+#include "utils/include/utils.h"
 #include "configuration/include/properties.h"
 #include "configuration/include/site.h"
 #include "configuration/include/bond.h"
@@ -42,7 +43,9 @@ class Particle : public PropertiedEntity {
   void add(Site site) { sites_.push_back(site); }
 
   /// Return a site for a given index.
-  const Site& site(const int index) const;
+  const Site& site(const int index) const {
+    return sites_[index];
+  }
 
   /// Set the site of a given index.
   void set_site(const int index, const Site& site);

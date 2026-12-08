@@ -43,7 +43,6 @@
 #include "morph/include/trial_morph_expanded.h"
 #include "egce/include/a_equal_b.h"
 #include "egce/include/a_half_b.h"
-#include "opt_lj/include/visit_model_opt_rpm.h"
 
 namespace feasst {
 

@@ -13,7 +13,7 @@
 
 namespace feasst {
 
-/// Use a 5 angstrom cut off
+/// Use a cut off of 2
 TEST(VisitModelCell, lj_reference_config) {
   Configuration config = lj_sample4();
   const int rcut = 2;

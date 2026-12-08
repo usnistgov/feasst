@@ -119,6 +119,28 @@ TEST(MonteCarlo, NVT_BENCHMARK_LONG) {
   // DEBUG("\n" << mc.timer_str());
 }
 
+TEST(MonteCarlo, NVT_triclinic_BENCHMARK_LONG) {
+  auto mc = MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "1346867550"}}},
+    {"Configuration", {{"side_length", "12,12,12"},
+                       {"xy", "2"}, {"xz", "2"}, {"yz", "2"},
+                       {"particle_type", "../particle/lj.txt"}}},
+    {"Potential", {{"Model", "LennardJones"}}},
+    {"ThermoParams", {{"beta", "0.1"}, {"chemical_potential", "10"}}},
+    {"Metropolis", {{}}},
+    {"TrialTranslate", {
+      {"weight", "1"},
+      {"tunable_param", "1"}}},
+    {"TrialAdd", {{"particle_type", "0"}}},
+    {"Run", {{"until_num_particles", "200"}}},
+    {"Remove", {{"name", "TrialAdd"}}},
+    {"ThermoParams", {{"beta", "1.2"}}},
+    {"CheckEnergy", {{"trials_per_update", str(1e4)}, {"tolerance", str(1e-9)}}},
+    {"Tune", {{}}},
+  }}, true);
+  mc->attempt(1e5);
+}
+
 TEST(MonteCarlo, NVT_cells_BENCHMARK_LONG) {
   auto mc = MakeMonteCarlo({{
     {"RandomMT19937", {{"seed", "1346867550"}}},
@@ -163,6 +185,53 @@ TEST(MonteCarlo, NVT_cells2_BENCHMARK_LONG) {
   }}, true);
   mc->initialize_system(0);
   mc->attempt(1e5);
+}
+
+TEST(MonteCarlo, muVT_BENCHMARK_LONG) {
+  auto mc = MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "1346867550"}}},
+    {"Configuration", {{"cubic_side_length", "12"},
+                       {"particle_type", "../particle/lj.txt"}}},
+    {"Potential", {{"Model", "LennardJones"}}},
+    {"ThermoParams", {{"beta", "0.1"}, {"chemical_potential", "10"}}},
+    {"Metropolis", {{}}},
+    {"TrialTranslate", {
+      {"weight", "1"},
+      {"tunable_param", "1"}}},
+    {"TrialAddRemove", {{"particle_type", "0"}}},
+    {"ThermoParams", {{"beta", "1.2"}, {"chemical_potential", "-3"}}},
+    {"Log", {{"trials_per_write", str(1e4)}, {"output_file", "tmp/cell.txt"}}},
+    {"Movie", {{"trials_per_write", str(1e4)}, {"output_file", "tmp/cell.xyz"}}},
+    {"CheckEnergy", {{"trials_per_update", str(1e4)}, {"tolerance", str(1e-9)}}},
+    {"Tune", {{}}},
+  }}, true);
+  mc->initialize_system(0);
+  mc->attempt(1e5);
+  INFO("num particles " << mc->configuration().num_particles());
+}
+
+TEST(MonteCarlo, muVT_cell_BENCHMARK_LONG) {
+  auto mc = MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "1346867550"}}},
+    {"Configuration", {{"cubic_side_length", "12"},
+                       {"particle_type", "../particle/lj.txt"}}},
+    {"Potential", {{"Model", "LennardJones"}}},
+    {"ThermoParams", {{"beta", "0.1"}, {"chemical_potential", "10"}}},
+    {"Metropolis", {{}}},
+    {"TrialTranslate", {
+      {"weight", "1"},
+      {"tunable_param", "1"}}},
+    {"TrialAddRemove", {{"particle_type", "0"}}},
+    {"ThermoParams", {{"beta", "1.2"}, {"chemical_potential", "-3"}}},
+    {"Log", {{"trials_per_write", str(1e4)}, {"output_file", "tmp/cell.txt"}}},
+    {"Movie", {{"trials_per_write", str(1e4)}, {"output_file", "tmp/cell.xyz"}}},
+    {"CheckEnergy", {{"trials_per_update", str(1e4)}, {"tolerance", str(1e-9)}}},
+    {"Tune", {{}}},
+    {"OptPotential", {{"Model", "LennardJones"}, {"VisitModel", "VisitModelCell"}, {"min_length", "3"}}}
+  }}, true);
+  mc->initialize_system(0);
+  mc->attempt(1e5);
+  INFO("num particles " << mc->configuration().num_particles());
 }
 
 TEST(MonteCarlo, NVT_SRSW) {

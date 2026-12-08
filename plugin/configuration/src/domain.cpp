@@ -315,34 +315,6 @@ Domain::Domain(std::istream& sstr) {
   update_h_();
 }
 
-void Domain::wrap_opt(const Position& pos1,
-    const Position& pos2,
-    Position * rel,
-    Position * pbc,
-    double * r2) const {
-  if (is_tilted_) {
-    wrap_triclinic_opt(pos1, pos2, rel, pbc, r2);
-    return;
-  }
-  const int dimen = pos1.dimension();
-  *r2 = 0;
-  const std::vector<double>& side = side_lengths_.coord();
-  std::vector<double>* dxv = (*rel).get_coord();
-  std::vector<double>* dbc = (*pbc).get_coord();
-  for (int dim = 0; dim < dimen; ++dim) {
-    (*dxv)[dim] = pos1.coord()[dim] - pos2.coord()[dim];
-    (*dbc)[dim] = 0.;
-    const double side_length = side[dim];
-    if (periodic_[dim]) {
-      const double dx = side_length*std::rint((*dxv)[dim]/side_length);
-      (*dbc)[dim] -= dx;
-      (*dxv)[dim] -= dx;
-    }
-    const double dxvdim = (*dxv)[dim];
-    *r2 += dxvdim*dxvdim;
-  }
-}
-
 void Domain::wrap_triclinic_opt(const Position& pos1,
     const Position& pos2,
     Position * rel,

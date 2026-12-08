@@ -17,10 +17,12 @@ option(USE_FFTW "Use FFTW" OFF)
 option(USE_PYBIND11 "Use PYBIND11" ON)
 option(USE_PIP "Use PIP" ON)
 option(USE_MPI "Use MPI" OFF)
+option(USE_LTO "Link all plugins into each executable with link-time optimization, without plugin libraries" OFF)
 option(USE_HEADER_CHECK "Use stand-alone header check (requires cleanup)" OFF)
 set(FFTW_DIR "$ENV{HOME}/software/fftw-3.3.10/build/")
 option(USE_NETCDF "Use NetCDF" OFF)
 set(NETCDF_DIR "$ENV{HOME}/local")
+set(FEASST_ARCH "" CACHE STRING "Processor given to the compiler as -march (e.g., x86-64-v3 for AVX2, or native). The executable may not run on older processors.")
 if (NOT DEFINED FEASST_VERBOSE_LEVEL)
   set (FEASST_VERBOSE_LEVEL "3")
 endif()
@@ -56,6 +58,12 @@ if (EV)
 else (EV)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -pthread")
 endif (EV)
+
+if (FEASST_ARCH)
+  # Without fused multiply-adds, the results do not depend on the processor, and
+  # different visitors agree on which pairs are within the cutoff.
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=${FEASST_ARCH} -ffp-contract=off")
+endif()
 
 # MPI
 if (USE_MPI)
@@ -205,6 +213,33 @@ if (EV)
   endif()
 endif (EV)
 
+# Each plugin is a shared library, and link-time optimization cannot inline the
+# functions of one shared library in another. Thus, USE_LTO compiles the plugins
+# as objects that are linked directly into the executables.
+include(CheckCXXCompilerFlag)
+set(FEASST_LIB_TYPE SHARED)
+if (USE_LTO)
+  if (USE_PIP AND SKBUILD)
+    message(FATAL_ERROR "USE_LTO does not build the plugin libraries required by pip")
+  endif()
+  set(FEASST_LIB_TYPE OBJECT)
+  set(FEASST_LTO_FLAG "-flto")
+  set(CMAKE_REQUIRED_FLAGS "-flto=auto")
+  check_cxx_compiler_flag("-flto=auto" HAS_FLTO_AUTO)
+  unset(CMAKE_REQUIRED_FLAGS)
+  if (HAS_FLTO_AUTO)
+    set(FEASST_LTO_FLAG "-flto=auto")
+  endif()
+elseif (UNIX AND NOT APPLE)
+  # Within a plugin, call functions directly instead of allowing other
+  # libraries to replace them.
+  check_cxx_compiler_flag("-fno-semantic-interposition" HAS_NO_SEMANTIC_INTERPOSITION)
+  if (HAS_NO_SEMANTIC_INTERPOSITION)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-semantic-interposition")
+  endif()
+  set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-Bsymbolic-functions")
+endif()
+
 # FEASST plugins
 set (FEASST_PLUGIN_DIR "${CMAKE_SOURCE_DIR}/plugin")
 include_directories (${FEASST_PLUGIN_DIR})
@@ -213,7 +248,10 @@ foreach (PLUGIN ${FEASST_PLUGINS})
   # create CMAKE_FEASST_PLUGIN_DIRS for Doxygen
   set(CMAKE_FEASST_PLUGIN_DIRS "${CMAKE_FEASST_PLUGIN_DIRS} ${PLUGIN_DIR}/include")
   file (GLOB src_cpp "${PLUGIN_DIR}/src/*.cpp")
-  add_library (feasst${PLUGIN} SHARED ${src_cpp})
+  add_library (feasst${PLUGIN} ${FEASST_LIB_TYPE} ${src_cpp})
+  if (USE_LTO)
+    target_compile_options(feasst${PLUGIN} PRIVATE ${FEASST_LTO_FLAG})
+  endif()
   target_link_libraries(feasst${PLUGIN} ${EXTRA_LIBS})
   if (OPENMP_FOUND)
     target_link_libraries(feasst${PLUGIN} OpenMP::OpenMP_CXX)
@@ -591,6 +629,9 @@ if (USE_GTEST)
   foreach (PLUGIN ${FEASST_PLUGINS})
     target_link_libraries(unittest feasst${PLUGIN})
   endforeach (PLUGIN)
+  if (USE_LTO)
+    target_link_options(unittest PRIVATE -O3 ${FEASST_LTO_FLAG})
+  endif()
   add_test(NAME test COMMAND ./bin/unittest --gtest_shuffle --gtest_filter=-*LONG)
 
 endif(USE_GTEST)
@@ -666,6 +707,13 @@ list (FIND FEASST_PLUGINS "monte_carlo" _index)
 if (${_index} GREATER -1)
   add_executable (feasst ${CMAKE_SOURCE_DIR}/plugin/feasst/src/feasst.cpp)
   target_link_libraries (feasst LINK_PUBLIC feasstlib)
+  if (USE_LTO)
+    # objects are only linked by direct dependencies
+    foreach (PLUGIN ${FEASST_PLUGINS})
+      target_link_libraries (feasst LINK_PUBLIC feasst${PLUGIN})
+    endforeach (PLUGIN)
+    target_link_options(feasst PRIVATE -O3 ${FEASST_LTO_FLAG})
+  endif()
   # Classes are found by name when their plugin library is loaded. Linkers
   # that use --as-needed by default (e.g., Ubuntu) drop the plugins that the
   # executable does not otherwise reference (e.g., opt_lj).

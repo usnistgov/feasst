@@ -37,7 +37,7 @@ void VisitModelOptLJ::compute(
        select1_index < selection.num_particles();
        ++select1_index) {
     const int part1_index = selection.particle_index(select1_index);
-    const Particle& part1 = config->select_particle(part1_index);
+    const Particle& part1 = config->particles().particle(part1_index);
     TRACE("part1_index " << part1_index << " s " <<
           selection.particle_indices().size() << " " <<
           selection.site_indices().size());
@@ -45,7 +45,7 @@ void VisitModelOptLJ::compute(
          select2_index < select_all.num_particles();
          ++select2_index) {
       const int part2_index = select_all.particle_index(select2_index);
-      const Particle& part2 = config->select_particle(part2_index);
+      const Particle& part2 = config->particles().particle(part2_index);
       if (part1_index != part2_index) {
         for (int site1_index : selection.site_indices(select1_index)) {
           TRACE("site1_index " << site1_index);

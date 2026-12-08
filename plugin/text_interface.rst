@@ -287,6 +287,7 @@ Modify
    steppers/doc/Tune_arguments
    steppers/doc/WrapParticles_arguments
    chain/doc/GhostTrialGrow_arguments
+   morph/doc/GhostTrialMorph_arguments
 
 Actions
 ==========================

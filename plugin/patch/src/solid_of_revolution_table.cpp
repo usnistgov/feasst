@@ -175,7 +175,7 @@ void SolidOfRevolutionTable::precompute(Configuration * config, ModelParams * pa
   read_table_(table_file_, ignore_energy_, config);
   director_index_ = params->index("director");
   TRACE("director_index_ " << director_index_);
-  t2index_.resize(config->num_site_types(), 0);
+  t2index_.resize(config->num_site_types(), -1);
   const std::vector<std::vector<std::shared_ptr<Table3D> > >& inner = config->table3d();
   for (int t1 = 0; t1 < static_cast<int>(site_types_.size()); ++t1) {
     const int type1 = site_types_[t1];
@@ -222,6 +222,12 @@ void SolidOfRevolutionTable::compute(
   const Site& site2 = part2.site(site2_index);
   TRACE("site1.pos " << site1.position().str());
   TRACE("site2.pos " << site2.position().str());
+
+  // check if either site is physical
+  if (!site1.is_physical() || !site2.is_physical()) {
+    return;
+  }
+
   clear_ixn(part1_index, site1_index, part2_index, site2_index);
   TRACE("director_index_ " << director_index_);
   const ModelParam& director = model_params.select(director_index_);
@@ -252,6 +258,14 @@ void SolidOfRevolutionTable::compute(
             TRACE("dir2_type " << dir2_type);
             if (director.value(dir2_type) > 0.5) {
               TRACE("dir2 pos " << dir2.position().str());
+
+              // convert director site type to table type
+              int tabtype1 = t2index_[dir1_type];
+              int tabtype2 = t2index_[dir2_type];
+              if (tabtype1 == -1 || tabtype2 == -1) {
+                continue;
+              }
+
               const double cutoff = model_params.select(cutoff_index()).mixed_values()[dir1_type][dir2_type];
               TRACE("cutoff " << cutoff);
               if (squared_distance < cutoff*cutoff) {
@@ -362,17 +376,19 @@ void SolidOfRevolutionTable::compute(
                 //  whether or its i-j or j-i
                 //  because otherwise, the monte carlo volume integration could
                 //  lead to noise in the potential
-                if ( (type1 == type2) && (cosi > cosj) ) {
+                // tables are only stored for tabtype1 <= tabtype2, so different
+                //  types are also swapped to match the order of the table.
+                if ( (tabtype1 > tabtype2) ||
+                     (tabtype1 == tabtype2 && cosi > cosj) ) {
                   const double cositmp = cosi;
                   cosi = cosj;
                   cosj = cositmp;
                 }
+                if (tabtype1 > tabtype2) {
+                  feasst_swap(&tabtype1, &tabtype2);
+                }
 
                 TRACE("cosi " << cosi << " cosj " << cosj << " half_cospsi_p_one " << half_cospsi_p_one);
-
-                // convert site type to table type
-                const int tabtype1 = t2index_[type1tmp];
-                const int tabtype2 = t2index_[type2tmp];
 
                 // check the inner cutoff.
                 const std::vector<std::vector<std::shared_ptr<Table3D> > >& innert = config->table3d();

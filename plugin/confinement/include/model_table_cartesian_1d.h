@@ -13,6 +13,13 @@ typedef std::map<std::string, std::string> argtype;
 void precompute_table1D(const Configuration& config, std::string table_file,
   std::vector<std::unique_ptr<Table1D> > * tables);
 
+/// Return the energy of a site inside a cavity with a given radius, where
+/// the table spans the distance from the inner surface, scaled by the radius.
+/// The distance is negative outside of the cavity.
+/// Return 0 if there is no table for the site type.
+double radial_table1D_energy(const double distance, const double radius,
+  const int site_type, const std::vector<std::unique_ptr<Table1D> >& tables);
+
 // HWH: Add HalfSpace or some other Shape instead of dimension argument,
 // or maybe make it work with all Shapes? but how to scale the coordinate?
 

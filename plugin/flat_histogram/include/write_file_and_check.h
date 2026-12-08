@@ -1,6 +1,6 @@
 
-#ifndef FEASST_MONTE_CARLO_RUN_H_
-#define FEASST_MONTE_CARLO_RUN_H_
+#ifndef FEASST_FLAT_HISTOGRAM_WRITE_FILE_AND_CHECK_H_
+#define FEASST_FLAT_HISTOGRAM_WRITE_FILE_AND_CHECK_H_
 
 #include <memory>
 #include <string>
@@ -56,4 +56,4 @@ inline std::shared_ptr<WriteFileAndCheck> MakeWriteFileAndCheck(argtype args = a
 
 }  // namespace feasst
 
-#endif  // FEASST_MONTE_CARLO_RUN_H_
+#endif  // FEASST_FLAT_HISTOGRAM_WRITE_FILE_AND_CHECK_H_

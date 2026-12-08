@@ -38,7 +38,8 @@ class Particle;
   2. The squared distances to these sites are computed in a loop without
      branches or dependence between iterations, which compilers may vectorize
      without fast-math flags.
-     For this, the compiler must be allowed to use an instruction set with
+     With GCC and glibc on x86-64, AVX2 is chosen at run time if available.
+     Otherwise, the compiler must be allowed to use an instruction set with
      vectorized rounding (e.g., "-march=native", or at least "-msse4.1", on
      x86).
   3. If the Model gives PairTerms (ModelTwoBody::pair_terms) of the same form

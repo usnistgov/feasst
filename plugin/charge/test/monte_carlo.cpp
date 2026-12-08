@@ -142,10 +142,28 @@ TEST(MonteCarlo, spce) {
   //EXPECT_GT(mc.configuration().num_particles(), 0);
 }
 
-TEST(MonteCarlo, spce_NVT_BENCHMARK_LONG) {
+TEST(MonteCarlo, spce_muVT_BENCHMARK_LONG) {
   MonteCarlo mc;
   mc.set(MakeRandomMT19937({{"seed", "123"}}));
   mc.set(spce({{"alpha", str(5.6/20)}, {"kmax_squared", "38"}}));
+  const double beta = 1/kelvin2kJpermol(525);
+  mc.set(MakeThermoParams({
+    {"beta", str(beta)},
+    {"chemical_potential", str(-8.14/beta)}}));
+  mc.set(MakeMetropolis());
+  mc.add(MakeTrialTranslate({{"weight", "1."}, {"tunable_param", "0.275"}}));
+  mc.add(MakeTrialRotate({{"weight", "1."}, {"tunable_param", "0.2"}}));
+  mc.add(MakeTrialTransfer({{"weight", "4."}, {"particle_type", "0"}}));
+//  mc.add(MakeLogAndMovie({{"trials_per_write", str(1e4)}, {"output_file", "tmp/spce"}}));
+  mc.add(MakeCheckEnergy({{"trials_per_update", str(1e4)}, {"tolerance", str(1e-6)}}));
+  mc.add(MakeTune());
+  mc.attempt(2e5);
+}
+
+TEST(MonteCarlo, spce_cell_muVT_BENCHMARK_LONG) {
+  MonteCarlo mc;
+  mc.set(MakeRandomMT19937({{"seed", "123"}}));
+  mc.set(spce({{"alpha", str(5.6/20)}, {"kmax_squared", "38"}, {"dual_cut", "1"}}));
   const double beta = 1/kelvin2kJpermol(525);
   mc.set(MakeThermoParams({
     {"beta", str(beta)},

@@ -41,7 +41,7 @@ void PotentialFactory::set(const int index,
 }
 
 void PotentialFactory::precompute(Configuration * config) {
-  for (std::shared_ptr<Potential> potential : potentials_) {
+  for (const std::shared_ptr<Potential>& potential : potentials_) {
     DEBUG("precomputing " << potential->model().class_name());
     potential->precompute(config);
   }
@@ -64,7 +64,7 @@ double PotentialFactory::energy(Configuration * config) {
   DEBUG("en " << en);
   DEBUG(str());
   double bond_en = 0;
-  for (std::shared_ptr<BondVisitor> bn : bonds_) {
+  for (const std::shared_ptr<BondVisitor>& bn : bonds_) {
     bn->compute_all(*config);
     bond_en += bn->energy();
   }
@@ -88,7 +88,7 @@ double PotentialFactory::select_energy(const Select& select, Configuration * con
   ASSERT(!std::isinf(en), "en: " << en << " is inf.");
   ASSERT(!std::isnan(en), "en: " << en << " is nan.");
   double bond_en = 0;
-  for (std::shared_ptr<BondVisitor> bn : bonds_) {
+  for (const std::shared_ptr<BondVisitor>& bn : bonds_) {
     bn->compute_all(select, *config);
     bond_en += bn->energy();
   }
@@ -100,6 +100,7 @@ double PotentialFactory::select_energy(const Select& select, Configuration * con
 
 std::vector<double> PotentialFactory::stored_energy_profile() const {
   std::vector<double> en;
+  en.reserve(potentials_.size());
   for (const std::shared_ptr<Potential>& potential : potentials_) {
     en.push_back(potential->stored_energy());
   }
@@ -107,8 +108,11 @@ std::vector<double> PotentialFactory::stored_energy_profile() const {
 }
 
 double PotentialFactory::stored_energy() const {
-  std::vector<double> en = stored_energy_profile();
-  return std::accumulate(en.begin(), en.end(), 0.);
+  double en = 0.;
+  for (const std::shared_ptr<Potential>& potential : potentials_) {
+    en += potential->stored_energy();
+  }
+  return en;
 }
 
 std::string PotentialFactory::str() const {
@@ -121,13 +125,13 @@ std::string PotentialFactory::str() const {
 }
 
 void PotentialFactory::revert(const Select& select) {
-  for (std::shared_ptr<Potential> potential : potentials_) {
+  for (const std::shared_ptr<Potential>& potential : potentials_) {
     potential->revert(select);
   }
 }
 
 void PotentialFactory::finalize(const Select& select, Configuration * config) {
-  for (std::shared_ptr<Potential> potential : potentials_) {
+  for (const std::shared_ptr<Potential>& potential : potentials_) {
     potential->finalize(select, config);
   }
 }
@@ -152,7 +156,7 @@ PotentialFactory::PotentialFactory(std::istream& sstr) {
 }
 
 void PotentialFactory::load_cache(const bool load) {
-  for (std::shared_ptr<Potential> potential : potentials_) {
+  for (const std::shared_ptr<Potential>& potential : potentials_) {
     potential->load_cache(load);
   }
 }

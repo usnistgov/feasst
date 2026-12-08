@@ -1,7 +1,9 @@
 #include "utils/test/utils.h"
+#include "utils/include/serialize_extra.h"
 #include "math/include/histogram.h"
 #include "math/include/random_mt19937.h"
 #include "configuration/include/configuration.h"
+#include "system/include/system.h"
 #include "system/include/thermo_params.h"
 #include "system/include/potential.h"
 #include "system/include/lennard_jones.h"
@@ -64,6 +66,38 @@ TEST(MonteCarlo, beta_expanded) {
       {"multistate", "true"}}}
   }}, true);
   mc->attempt(5e4);
+}
+
+// TrialBeta selects nothing, which must not change the Ewald structure factor or
+// the SlabCorrection dipole.
+TEST(MonteCarlo, beta_expanded_ewald) {
+  auto mc = MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "123"}}},
+    {"Configuration", {{"cubic_side_length", "20"}, {"particle_type", "../particle/spce.txt"}}},
+    {"Potential", {{"VisitModel", "Ewald"}, {"alpha", "0.28"}, {"kmax_squared", "38"}}},
+    {"Potential", {{"Model", "ModelTwoBodyFactory"}, {"models", "LennardJones,ChargeScreened"}}},
+    {"Potential", {{"Model", "ChargeScreenedIntra"}, {"VisitModel", "VisitModelBond"}}},
+    {"Potential", {{"Model", "ChargeSelf"}}},
+    {"Potential", {{"VisitModel", "SlabCorrection"}, {"dimension", "0"}}},
+    {"ThermoParams", {{"beta", "0.2"}, {"chemical_potential", "10"}}},
+    {"Metropolis", {{}}},
+    {"TrialTranslate", {{"tunable_param", "1"}}},
+    // rotate, because translating neutral molecules does not change the dipole
+    {"TrialRotate", {{"tunable_param", "50"}}},
+    {"TrialAdd", {{"particle_type", "0"}}},
+    {"Run", {{"until_num_particles", "10"}}},
+    {"Remove", {{"name", "TrialAdd"}}},
+    {"FlatHistogram", {{"Macrostate", "MacrostateBeta"}, {"width", "0.001"}, {"max", "0.21"}, {"min", "0.19"},
+      {"Bias", "WLTM"}, {"collect_flatness", "18"}, {"min_flatness", "22"}, {"min_sweeps", "10"}}},
+    {"TrialBeta", {{"fixed_beta_change", "0.001"}}},
+  }}, true);
+  for (int trial = 0; trial < 200; ++trial) {
+    mc->attempt(1);
+    // Compute the energy of a copy, because computing the energy of the original
+    // (e.g., CheckEnergy) resets the new values and hides the issue.
+    System system = deep_copy(mc->system());
+    ASSERT_NEAR(mc->criteria().current_energy(), system.energy(), 1e-6);
+  }
 }
 
 //MonteCarlo sweeptest(const int min_sweeps, const int beta_num) {

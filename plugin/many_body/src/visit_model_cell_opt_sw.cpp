@@ -3,6 +3,7 @@
 #include <cmath>  // rint, sqrt
 #include <limits>
 #include <vector>
+#include "utils/include/compiler.h"
 #include "utils/include/debug.h"
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
@@ -22,14 +23,6 @@
 #include "system/include/visit_model_inner.h"
 #include "many_body/include/stillinger_weber.h"
 #include "many_body/include/visit_model_cell_opt_sw.h"
-
-#if defined(__GNUC__) || defined(__clang__)
-  #define FEASST_RESTRICT __restrict__
-#elif defined(_MSC_VER)
-  #define FEASST_RESTRICT __restrict
-#else
-  #define FEASST_RESTRICT
-#endif
 
 namespace feasst {
 

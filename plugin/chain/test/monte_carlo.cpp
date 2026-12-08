@@ -1155,4 +1155,27 @@ TEST(MonteCarlo, gibbs_trappe_ideal_gas_LONG) {
   EXPECT_NEAR(std::pow(40, 3), vol1.average(), 5*vol1.block_stdev());
 }
 
+TEST(MonteCarlo, trial_grow_translate_ewald) {
+  for (const std::string num_steps : {"1", "4"}) {
+    auto mc = MakeMonteCarlo({{
+      {"Configuration", {{"cubic_side_length", "12"}, {"particle_type", "../plugin/charge/particle/rpm_plus.txt"}, {"cutoff", "5"}}},
+      {"Potential", {{"VisitModel", "Ewald"}, {"alpha", "0.5"}, {"kmax_squared", "38"}}},
+      {"RefPotential", {{"VisitModel", "DontVisitModel"}}},
+      {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1"}}},
+      {"Metropolis", {{}}},
+    }}, true);
+    auto grow = MakeTrialGrow({{{"particle_type", "0"}, {"translate", "true"}, {"site", "0"},
+      {"num_steps", num_steps}, {"reference_index", "0"}}});
+    if (num_steps == "1") {
+      mc->add(grow);
+      EXPECT_EQ(1, mc->trials().num());
+    } else {
+      TRY(
+        mc->add(grow);
+        CATCH_PHRASE("TrialGrow translate cannot be used with Ewald and multiple steps");
+      );
+    }
+  }
+}
+
 }  // namespace feasst

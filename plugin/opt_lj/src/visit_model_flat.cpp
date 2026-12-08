@@ -5,6 +5,7 @@
 #include <limits>
 #include <numeric>
 #include <vector>
+#include "utils/include/compiler.h"
 #include "utils/include/debug.h"
 #include "utils/include/max_precision.h"
 #include "utils/include/arguments.h"
@@ -22,14 +23,6 @@
 #include "system/include/model_two_body.h"
 #include "system/include/visit_model_inner.h"
 #include "opt_lj/include/visit_model_flat.h"
-
-#if defined(__GNUC__) || defined(__clang__)
-  #define FEASST_RESTRICT __restrict__
-#elif defined(_MSC_VER)
-  #define FEASST_RESTRICT __restrict
-#else
-  #define FEASST_RESTRICT
-#endif
 
 namespace feasst {
 
@@ -117,20 +110,47 @@ inline double squared_distance(double dx, double dy, double dz,
 
 // Compute the squared distances between a position and num sites.
 // The loop has no dependence between iterations and no branches.
-template <bool TILTED>
-void squared_distances(const double * FEASST_RESTRICT x,
-                       const double * FEASST_RESTRICT y,
-                       const double * FEASST_RESTRICT z,
-                       const int num,
-                       const double xi, const double yi, const double zi,
-                       const Box& box,
-                       double * FEASST_RESTRICT r2) {
+// The cuboid and tilted loops are separate functions, and not a template, for
+// FEASST_CLONES.
+FEASST_CLONES
+void squared_distances_cuboid(const double * FEASST_RESTRICT x,
+                              const double * FEASST_RESTRICT y,
+                              const double * FEASST_RESTRICT z,
+                              const int num,
+                              const double xi, const double yi, const double zi,
+                              const Box& box,
+                              double * FEASST_RESTRICT r2) {
   for (int i = 0; i < num; ++i) {
-    r2[i] = squared_distance<TILTED>(xi - x[i], yi - y[i], zi - z[i], box);
+    r2[i] = squared_distance<false>(xi - x[i], yi - y[i], zi - z[i], box);
+  }
+}
+
+FEASST_CLONES
+void squared_distances_tilted(const double * FEASST_RESTRICT x,
+                              const double * FEASST_RESTRICT y,
+                              const double * FEASST_RESTRICT z,
+                              const int num,
+                              const double xi, const double yi, const double zi,
+                              const Box& box,
+                              double * FEASST_RESTRICT r2) {
+  for (int i = 0; i < num; ++i) {
+    r2[i] = squared_distance<true>(xi - x[i], yi - y[i], zi - z[i], box);
+  }
+}
+
+template <bool TILTED>
+inline void squared_distances(const double * x, const double * y,
+    const double * z, const int num, const double xi, const double yi,
+    const double zi, const Box& box, double * r2) {
+  if (TILTED) {
+    squared_distances_tilted(x, y, z, num, xi, yi, zi, box, r2);
+  } else {
+    squared_distances_cuboid(x, y, z, num, xi, yi, zi, box, r2);
   }
 }
 
 // Return the sum in a fixed order of LANES partial sums.
+FEASST_CLONES
 double sum_lanes(const double * FEASST_RESTRICT en, const int num) {
   double lane[LANES] = {0., 0., 0., 0., 0., 0., 0., 0.};
   const int num_full = num - num % LANES;
@@ -204,6 +224,7 @@ constexpr double LARGE_ENERGY = 1e10;
 // Compute the energies of num squared distances within the cutoff with the
 // terms, with the same operations as PairTerms::energy, except that the
 // terms that are not used are not added.
+FEASST_CLONES
 void terms_energies(const PairTerms& terms, const bool use_lj,
     const bool use_coulomb, const double * FEASST_RESTRICT r2, const int num,
     double * FEASST_RESTRICT lj, double * FEASST_RESTRICT coulomb,
