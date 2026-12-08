@@ -106,6 +106,7 @@ class VisitModelInner {
   void synchronize_(const VisitModelInner& inner, const Select& perturbed);
 
   int cutoff_index() const { return cutoff_index_; }
+  int cutoff_outer_index() const { return cutoff_outer_index_; }
 
   void set_skip_particle(const bool skip) { skip_particle_ = skip; }
   bool skip_particle() const { return skip_particle_; }

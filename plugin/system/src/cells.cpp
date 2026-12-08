@@ -59,6 +59,7 @@ void Cells::build_neighbors_2D_() {
 
 void Cells::build_particles_() {
   particles_.resize(num_total());
+  is_listed_.clear();
 }
 
 int Cells::num_total() const {
@@ -68,6 +69,28 @@ int Cells::num_total() const {
 void Cells::clear() {
   num_.clear();
   neighbor_.clear();
+  is_listed_.clear();
+}
+
+const std::vector<int>& Cells::site_list(const int cell,
+    const std::vector<int>& first_site) {
+  if (is_listed_.size() != particles_.size()) {
+    is_listed_.assign(particles_.size(), 0);
+    site_lists_.resize(particles_.size());
+  }
+  std::vector<int>& list = site_lists_[cell];
+  if (!is_listed_[cell]) {
+    list.clear();
+    const Select& select = particles_[cell];
+    for (int index = 0; index < select.num_particles(); ++index) {
+      const int first = first_site[select.particle_index(index)];
+      for (const int site_index : select.site_indices(index)) {
+        list.push_back(first + site_index);
+      }
+    }
+    is_listed_[cell] = 1;
+  }
+  return list;
 }
 
 int Cells::id_(std::vector<int> position) {
@@ -152,10 +175,12 @@ void Cells::update(const Select& select, const int cell_new, const int cell_old)
   // skip if there are no longer that many cells
   if (cell_old < static_cast<int>(particles_.size())) {
     particles_[cell_old].remove(select);
+    set_changed_(cell_old);
   }
   ASSERT(cell_new < static_cast<int>(particles_.size()),
     "cell_new:" << cell_new << " >= number of cells:" << particles_.size());
   particles_[cell_new].add(select);
+  set_changed_(cell_new);
 }
 
 }  // namespace feasst

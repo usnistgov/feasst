@@ -64,10 +64,18 @@ class Cells {
   void set_type(const int type) { type_ = type; }
 
   void add(const Select& select, const int cell) {
-    particles_[cell].add(select); }
+    particles_[cell].add(select);
+    set_changed_(cell); }
   void remove(const Select& select, const int cell) {
-    particles_[cell].remove(select); }
+    particles_[cell].remove(select);
+    set_changed_(cell); }
   void update(const Select& select, const int cell_new, const int cell_old);
+
+  // Return the sites in the cell as a list of indices in SiteArrays, in the same
+  // order as particles(), given SiteArrays::first_site.
+  // The list is only made again after the cell changes.
+  const std::vector<int>& site_list(const int cell,
+                                    const std::vector<int>& first_site);
 
   std::string str() const;
 
@@ -85,6 +93,12 @@ class Cells {
   // per cell vectors
   std::vector<std::vector<int> > neighbor_;
   std::vector<Select> particles_;  // particles for each cell
+
+  // temporary and not serialized
+  std::vector<std::vector<int> > site_lists_;
+  std::vector<char> is_listed_;
+  void set_changed_(const int cell) {
+    if (cell < static_cast<int>(is_listed_.size())) is_listed_[cell] = 0; }
 
   /// Return the unique cell id number for a given cell vector.
   int id_(std::vector<int> position);

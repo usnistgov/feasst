@@ -16,6 +16,62 @@ ParticleFactory::ParticleFactory() {
   model_params_ = std::make_shared<ModelParams>();
 }
 
+void ParticleFactory::copy_position_(const int particle_index,
+    const int site_index) {
+  const std::vector<double>& coord =
+    particles_[particle_index].site(site_index).position().coord();
+  const int dimension = static_cast<int>(coord.size());
+  const int index = arrays_.first_site[particle_index] + site_index;
+  arrays_.x[index] = dimension > 0 ? coord[0] : 0.;
+  arrays_.y[index] = dimension > 1 ? coord[1] : 0.;
+  arrays_.z[index] = dimension > 2 ? coord[2] : 0.;
+}
+
+void ParticleFactory::copy_positions_(const int particle_index) {
+  const int num_sites = particles_[particle_index].num_sites();
+  for (int site_index = 0; site_index < num_sites; ++site_index) {
+    copy_position_(particle_index, site_index);
+  }
+}
+
+void ParticleFactory::append_to_arrays_(const int particle_index) {
+  arrays_.first_site.push_back(static_cast<int>(arrays_.type.size()));
+  for (const Site& site : particles_[particle_index].sites()) {
+    arrays_.x.push_back(0.);
+    arrays_.y.push_back(0.);
+    arrays_.z.push_back(0.);
+    arrays_.type.push_back(site.type());
+    arrays_.particle.push_back(particle_index);
+    arrays_.is_physical.push_back(site.is_physical());
+  }
+  copy_positions_(particle_index);
+}
+
+void ParticleFactory::rebuild_arrays_() {
+  arrays_ = SiteArrays();
+  for (int index = 0; index < num(); ++index) {
+    append_to_arrays_(index);
+  }
+}
+
+void ParticleFactory::check_arrays_() const {
+  // Copy, rebuild and compare exactly.
+  ParticleFactory expected;
+  expected.particles_ = particles_;
+  expected.rebuild_arrays_();
+  ASSERT(arrays_.first_site == expected.arrays_.first_site &&
+         arrays_.particle == expected.arrays_.particle,
+    "the particle indices in SiteArrays do not match the particles.");
+  ASSERT(arrays_.x == expected.arrays_.x &&
+         arrays_.y == expected.arrays_.y &&
+         arrays_.z == expected.arrays_.z,
+    "the positions in SiteArrays do not match the particles.");
+  ASSERT(arrays_.type == expected.arrays_.type,
+    "the site types in SiteArrays do not match the particles.");
+  ASSERT(arrays_.is_physical == expected.arrays_.is_physical,
+    "the physical sites in SiteArrays do not match the particles.");
+}
+
 void ParticleFactory::add(const Particle& particle, const std::string name) {
   // compute types and also check none are skipped.
   const int num_site_type = num_site_types();
@@ -33,12 +89,14 @@ void ParticleFactory::add(const Particle& particle, const std::string name) {
     particle_copy.clear_names();
   }
   particles_.push_back(particle_copy);
+  append_to_arrays_(num() - 1);
   if (unique_types_ || unique_particles_) {
     check_site_types();
   }
 }
 
 void ParticleFactory::check(const int dimension) const {
+  check_arrays_();
   if (particles_.size() != 0) {
     int size = dimension;
     if (size == -1) {
@@ -317,22 +375,26 @@ void ParticleFactory::remove(const Group& group) {
       particles_.erase(particles_.begin() + index);
     }
   }
+  rebuild_arrays_();
 }
 
 void ParticleFactory::replace_position(const int particle_index,
                                  const Particle& replacement) {
   particles_[particle_index].replace_position(replacement);
+  copy_positions_(particle_index);
 }
 
 void ParticleFactory::replace_position(const int particle_index,
                                  const int site_index,
                                  const Position& replacement) {
   particles_[particle_index].replace_position(site_index, replacement);
+  copy_position_(particle_index, site_index);
 }
 
 void ParticleFactory::remove(const int particle_index) {
   ASSERT(particle_index < num(), "size error");
   particles_.erase(particles_.begin() + particle_index);
+  rebuild_arrays_();
 }
 
 void ParticleFactory::serialize(std::ostream& ostr) const {
@@ -348,6 +410,7 @@ ParticleFactory::ParticleFactory(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
   ASSERT(version >= 692 && version <= 693, "unrecognized version: " << version);
   feasst_deserialize_fstobj(&particles_, istr);
+  rebuild_arrays_();
   if (version >= 693) {
     feasst_deserialize(&names_, istr);
   }
@@ -359,7 +422,8 @@ ParticleFactory::ParticleFactory(std::istream& istr) {
 void ParticleFactory::scale_particle_positions(const int dimen,
     const double factor) {
   Position displacement;
-  for (Particle& particle : particles_) {
+  for (int index = 0; index < num(); ++index) {
+    const Particle& particle = particles_[index];
     if (dimen == -1) {
       displacement = particle.site(0).position();
       displacement.multiply(factor - 1.);
@@ -368,7 +432,7 @@ void ParticleFactory::scale_particle_positions(const int dimen,
       displacement.set_coord(dimen,
         (factor - 1)*particle.site(0).position().coord(dimen));
     }
-    particle.displace(displacement);
+    displace(index, displacement);
   }
 }
 
@@ -377,6 +441,7 @@ void ParticleFactory::set_site_physical(const int particle, const int site,
   ASSERT(particle < num(), "particle:" << particle << " >= number of particles:"
     << num());
   particles_[particle].set_site_physical(site, phys);
+  arrays_.is_physical[arrays_.first_site[particle] + site] = phys;
 }
 
 void ParticleFactory::replace_properties(const int particle_index,

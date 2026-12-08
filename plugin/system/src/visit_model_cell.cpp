@@ -13,6 +13,7 @@
 #include "system/include/cells.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/visit_model_cell.h"
+#include "system/src/visit_all_sites.h"
 #include "system/src/visit_pairs.h"
 
 namespace feasst {
@@ -142,6 +143,32 @@ void VisitModelCell::compute(
   ASSERT(group_index == group_index_, "not equivalent");
   VisitModelInner * inner = get_inner_();
   init_relative_(domain);
+  if (energy_cutoff() == -1 && use_visit_site_list(*inner, *config)) {
+    const VisitSiteList visit(inner, *config, model_params, model);
+    const std::vector<int>& first_site =
+      config->particles().site_arrays().first_site;
+    std::vector<int> list;
+    for (int cell1 = 0; cell1 < cells_->num_total(); ++cell1) {
+      // The sites in the same cell, followed by the neighbors where
+      // cell1 < cell2 only.
+      list = cells_->site_list(cell1, first_site);
+      const int num1 = static_cast<int>(list.size());
+      if (num1 == 0) continue;
+      for (const int cell2 : cells_->neighbor()[cell1]) {
+        if (cell1 < cell2) {
+          const std::vector<int>& list2 = cells_->site_list(cell2, first_site);
+          list.insert(list.end(), list2.begin(), list2.end());
+        }
+      }
+      // Only the sites that are after the first site in the list.
+      const int num = static_cast<int>(list.size());
+      for (int index = 0; index < num1; ++index) {
+        visit.compute(list[index], list.data() + index + 1, num - index - 1);
+      }
+    }
+    set_energy(inner->energy());
+    return;
+  }
   VisitPairs pairs(inner, config, model_params, model, false, relative_.get(),
                    pbc_.get());
 
@@ -231,6 +258,28 @@ void VisitModelCell::compute(
   VisitModelInner * inner = get_inner_();
   const bool is_old_config = is_old_config_(selection);
   if (is_queryable_(selection, is_old_config, inner)) {
+    return;
+  }
+
+  if (energy_cutoff() == -1 && selection.num_particles() == 1 &&
+      use_visit_site_list(*inner, *config)) {
+    const VisitSiteList visit(inner, *config, model_params, model);
+    const SiteArrays& sites = config->particles().site_arrays();
+    const int first_site1 = sites.first_site[selection.particle_index(0)];
+    const Particle& part1 = config->select_particle(selection.particle_index(0));
+    std::vector<int> list;
+    for (const int site1_index : selection.site_indices(0)) {
+      list.clear();
+      const int cell1 = cell_id_opt_(domain, part1.site(site1_index).position());
+      for (const int cell2 : cells_->neighbor()[cell1]) {
+        const std::vector<int>& list2 = cells_->site_list(cell2,
+                                                          sites.first_site);
+        list.insert(list.end(), list2.begin(), list2.end());
+      }
+      visit.compute(first_site1 + site1_index, list.data(),
+                    static_cast<int>(list.size()));
+    }
+    set_energy(inner->energy());
     return;
   }
 
@@ -530,8 +579,6 @@ void VisitModelCell::position_tracker_(const Select& select,
           }
           one_site_select_->set_particle(0, particle_index);
           one_site_select_->set_site(0, 0, site_index);
-          ParticleFactory * particles = config->get_particles_();
-          Site * sitep = particles->get_particle(particle_index)->get_site(site_index);
           if (cells_->type() < site.num_cells()) {
             DEBUG(cells_->type());
             const int cell_old = site.cell(cells_->type());
@@ -540,7 +587,7 @@ void VisitModelCell::position_tracker_(const Select& select,
 //            DEBUG("before new cell set: " <<
 //              particles->particle(particle_index).site(
 //              site_index).property("cell0"));
-            sitep->set_cell(cells_->type(), cell_new);
+            config->set_cell(particle_index, site_index, cells_->type(), cell_new);
             DEBUG(one_site_select_->str());
             DEBUG(cells_->num_total());
             cells_->update(*one_site_select_, cell_new, cell_old);
@@ -548,12 +595,12 @@ void VisitModelCell::position_tracker_(const Select& select,
             // add cells in lists the site is not in
             int attempt = 0;
             while (cells_->type() > site.num_cells()) {
-              sitep->add_cell(-1);
+              config->add_cell(particle_index, site_index, -1);
               attempt += 1;
               ASSERT(attempt < 1e3, "infinite loop");
             }
             // finally, add cell the site is actually in when cell type == num_cells
-            sitep->add_cell(cell_new);
+            config->add_cell(particle_index, site_index, cell_new);
             DEBUG("adding to cell list cllnw "
               << cell_new << " si " << site_index);
             cells_->add(*one_site_select_, cell_new);

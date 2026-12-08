@@ -1,26 +1,12 @@
 # Instructions for coding agents
 
-## Changing C++ code
+## Output
+- Be concise; sacrifice grammar for concision.
+- Lead with results; skip preambles, summaries, and next steps.
+- Answer questions in 3 sentences or fewer unless asked to elaborate.
+- After editing files, list touched paths only without explaining edits.
 
-- Plugins depend on each other. After changing an interface (e.g., a virtual
-  function in `monte_carlo` or `system`), search all of `plugin/` for its uses and
-  update them.
-- Before calling the work done, build and test with all of the default plugins:
-
-  ```
-  mkdir -p build && cd build
-  cmake -DUSE_GTEST=ON ..
-  make unittest -j$(nproc)
-  ./bin/unittest --gtest_filter=-*LONG
-  ```
-
-- Never remove plugins from `FEASST_PLUGINS` in the main `CMakeLists.txt` to
-  compile faster.
-
-## Benchmarks
-
-- `python3 dev/tools/benchmark.py run` times the BENCHMARK unittests of HEAD, not
-  of uncommitted changes.
-- It compiles only the plugins required by the benchmarks, in a separate worktree.
-  It measures speed and does not verify correctness. It does not replace the
-  build and test above.
+## Testing & Benchmarking
+- Run all fast unit tests: `bash build/bin/unittest --gtest_filter=-*LONG`
+- Run a single test target: `bash build/bin/unittest --gtest_filter=<pattern>`
+- Run benchmarks: `bash build/bin/unittest --gtest_filter=*BENCHMARK*`

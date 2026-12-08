@@ -37,7 +37,6 @@
 #include "steppers/include/movie.h"
 #include "steppers/include/profile_trials.h"
 #include "steppers/include/volume.h"
-#include "opt_lj/include/visit_model_opt_lj.h"
 //#include "cluster/include/energy_map_neighbor.h"
 //#include "cluster/include/energy_map_all.h"
 
@@ -104,15 +103,14 @@ TEST(MonteCarlo, NVT_BENCHMARK_LONG) {
         {"particle_type", "lj:../particle/lj_new.txt"},
         {"xyz_file", "../plugin/monte_carlo/test/data/bench.xyz"}}},
       {"Potential", {{"Model", "LennardJones"}}},
-      //{"Potential", {{"Model", "LennardJones"}, {"VisitModel", "VisitModelOptLJ"}}},
       {"ThermoParams", {{"beta", "1.2"}, {"chemical_potential", "1."}}},
       {"Metropolis", {{}}},
       {"TrialTranslate", {{"weight", "1."}, {"tunable_param", "1."}}},
   }}, true);
   mc->attempt(1e6);
   //mc.attempt(1e6);  // 2.5s with 50 i9 13900K 7/:1/2024
-  //mc.attempt(1e6);  // 4.5s with 50 (see opt_lj for 3s)
-  //mc.attempt(1e6);  // 5.4s with 50 (see opt_lj for 4.3s)
+  //mc.attempt(1e6);  // 4.5s with 50
+  //mc.attempt(1e6);  // 5.4s with 50
   // mc.seek_num_particles(450);
   // mc.attempt(1e5);  // 15 sec with 450 on slow computer
   //mc.attempt(1e3);
@@ -184,6 +182,78 @@ TEST(MonteCarlo, NVT_cells2_BENCHMARK_LONG) {
     {"OptimizedPotential", {{"Model", "LennardJones"}, {"VisitModel", "VisitModelCell"}, {"min_length", "3"}}}
   }}, true);
   mc->initialize_system(0);
+  mc->attempt(1e5);
+}
+
+// Large enough that the sites do not fit in the L2 cache of most processors.
+// The particles are placed on a lattice in a shuffled order, because
+// neighbors are not close in memory after a long simulation.
+TEST(MonteCarlo, NVT_large_cells_BENCHMARK_LONG) {
+  const int num_side = 27, num = num_side*num_side*num_side;
+  const double spacing = 1.12;
+  auto config = MakeConfiguration({
+    {"cubic_side_length", str(num_side*spacing)},
+    {"particle_type", "../particle/lj.txt"},
+    {"add_num_0_particles", str(num)}});
+  std::vector<std::vector<double> > coords(num);
+  for (int i = 0; i < num; ++i) {
+    const int j = static_cast<int>((static_cast<int64_t>(i)*7919) % num);
+    coords[j] = {spacing*(i % num_side - num_side/2),
+                 spacing*((i/num_side) % num_side - num_side/2),
+                 spacing*(i/num_side/num_side - num_side/2)};
+  }
+  config->update_positions(coords);
+  MonteCarlo mc;
+  mc.set(MakeRandomMT19937({{"seed", "123"}}));
+  mc.add(config);
+  mc.add(MakePotential({{"Model", "LennardJones"},
+    {"VisitModel", "VisitModelCell"}, {"min_length", "3"}}));
+  mc.set(MakeThermoParams({{"beta", "1.2"}}));
+  mc.set(MakeMetropolis());
+  mc.add(MakeTrialTranslate({{"tunable_param", "0.2"}}));
+  mc.attempt(4e4);
+}
+
+// All pairs, without cells.
+TEST(MonteCarlo, NVT_large_BENCHMARK_LONG) {
+  const int num_side = 15, num = num_side*num_side*num_side;
+  const double spacing = 1.12;
+  auto config = MakeConfiguration({
+    {"cubic_side_length", str(num_side*spacing)},
+    {"particle_type", "../particle/lj.txt"},
+    {"add_num_0_particles", str(num)}});
+  std::vector<std::vector<double> > coords(num);
+  for (int i = 0; i < num; ++i) {
+    coords[i] = {spacing*(i % num_side - num_side/2),
+                 spacing*((i/num_side) % num_side - num_side/2),
+                 spacing*(i/num_side/num_side - num_side/2)};
+  }
+  config->update_positions(coords);
+  MonteCarlo mc;
+  mc.set(MakeRandomMT19937({{"seed", "123"}}));
+  mc.add(config);
+  mc.add(MakePotential({{"Model", "LennardJones"}}));
+  mc.set(MakeThermoParams({{"beta", "1.2"}}));
+  mc.set(MakeMetropolis());
+  mc.add(MakeTrialTranslate({{"tunable_param", "0.2"}}));
+  mc.attempt(1e4);
+}
+
+// VisitModelInner::compute is only used for the less common cases (e.g., 2D).
+TEST(MonteCarlo, NVT_2d_BENCHMARK_LONG) {
+  auto mc = MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "123"}}},
+    {"Configuration", {{"side_length", "20,20"},
+                       {"particle_type", "../particle/atom2d.txt"}}},
+    {"Potential", {{"Model", "LennardJones"}}},
+    {"ThermoParams", {{"beta", "0.1"}, {"chemical_potential", "10"}}},
+    {"Metropolis", {{}}},
+    {"TrialTranslate", {{"tunable_param", "1"}}},
+    {"TrialAdd", {{"particle_type", "0"}}},
+    {"Run", {{"until_num_particles", "200"}}},
+    {"Remove", {{"name", "TrialAdd"}}},
+    {"ThermoParams", {{"beta", "1.2"}}},
+  }}, true);
   mc->attempt(1e5);
 }
 

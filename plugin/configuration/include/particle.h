@@ -154,7 +154,7 @@ class Particle : public PropertiedEntity {
   const Bond& bond(const int index) const;
 
   /// Return the bonds.
-  const std::vector<Bond> bonds() const { return bonds_; }
+  const std::vector<Bond>& bonds() const { return bonds_; }
 
   /// Add a bond.
   void add_bond(const Bond& bond);
@@ -189,7 +189,7 @@ class Particle : public PropertiedEntity {
   const Angle& angle(const int index) const;
 
   /// Return the angles.
-  const std::vector<Angle> angles() const { return angles_; }
+  const std::vector<Angle>& angles() const { return angles_; }
 
   /// Add an angle.
   void add_angle(const Angle& angle);
@@ -222,7 +222,7 @@ class Particle : public PropertiedEntity {
   const Dihedral& dihedral(const int index) const;
 
   /// Return the dihedrals.
-  const std::vector<Dihedral> dihedrals() const { return dihedrals_; }
+  const std::vector<Dihedral>& dihedrals() const { return dihedrals_; }
 
   /// Add a dihedral.
   void add_dihedral(const Dihedral& dihedral);

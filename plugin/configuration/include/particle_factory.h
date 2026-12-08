@@ -15,6 +15,23 @@ class ModelParam;
 class ModelParams;
 class PhysicalConstants;
 
+/*
+  Copies of the positions, types and physical flags of all sites in contiguous
+  arrays (structure of arrays), for optimized loops.
+  The sites of a particle are contiguous, in order, and begin at
+  first_site[particle_index], and particle is the index of the particle of each
+  site.
+  Ghost particles are included.
+  Coordinates beyond the dimensions of the site are zero.
+  These are only changed by ParticleFactory, and are not serialized.
+ */
+struct SiteArrays {
+  std::vector<double> x, y, z;
+  std::vector<int> type, particle;
+  std::vector<char> is_physical;
+  std::vector<int> first_site;
+};
+
 /**
   A container for a list of particles.
   There are effectively three different uses:
@@ -158,14 +175,16 @@ class ParticleFactory {
   void set_site_type(const int particle,
                      const int site,
                      const int site_type) {
-    particles_[particle].set_site_type(site, site_type); }
+    particles_[particle].set_site_type(site, site_type);
+    arrays_.type[arrays_.first_site[particle] + site] = site_type; }
 
   /// Remove particles and sites based on the group.
   void remove(const Group& group);
 
   /// Displace the particle with given index.
   void displace(const int particle_index, const Position& displacement) {
-    particles_[particle_index].displace(displacement); }
+    particles_[particle_index].displace(displacement);
+    copy_positions_(particle_index); }
 
   /// Return the model parameters.
   const ModelParams& model_params() const;
@@ -289,14 +308,41 @@ class ParticleFactory {
   /// For unique_type, return the index given the name.
   const std::string& index_to_name(const int index) const;
   
-  // This interface is for optimization and not for typical use
-  Particle * get_particle(const int index) { return &particles_[index]; }
+  // Return contiguous copies of the sites for optimized loops.
+  const SiteArrays& site_arrays() const { return arrays_; }
+
+  // Set the type of a particle, but not of its sites.
+  void set_particle_type(const int particle, const int type) {
+    particles_[particle].set_type(type); }
+
+  // Set the orientation of a site.
+  void set_euler(const int particle, const int site, const Euler& euler) {
+    particles_[particle].get_site(site)->set_euler(euler); }
+
+  // Set the cell of a site in an existing cell list.
+  void set_cell(const int particle, const int site, const int cell_list,
+                const int cell) {
+    particles_[particle].get_site(site)->set_cell(cell_list, cell); }
+
+  // Add the cell of a site in the next cell list.
+  void add_cell(const int particle, const int site, const int cell) {
+    particles_[particle].get_site(site)->add_cell(cell); }
 
   void serialize(std::ostream& ostr) const;
   explicit ParticleFactory(std::istream& istr);
 
  private:
   std::vector<Particle> particles_;
+
+  // Every function that changes the positions, types or physical flags of the
+  // sites in particles_ must also update arrays_ (see check_arrays_).
+  SiteArrays arrays_;
+  void copy_position_(const int particle_index, const int site_index);
+  void copy_positions_(const int particle_index);
+  void append_to_arrays_(const int particle_index);
+  void rebuild_arrays_();
+  void check_arrays_() const;
+
   std::vector<std::string> names_;
   bool unique_particles_ = false;
   bool unique_types_ = false;

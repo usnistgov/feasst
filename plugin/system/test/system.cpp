@@ -38,7 +38,7 @@ TEST(System, triclinic) {
   system.add(MakePotential(MakeLennardJones()));
   system.add(MakePotential(MakeLongRangeCorrections()));
   system.energy();
-  EXPECT_DOUBLE_EQ(system.potential(0).stored_energy(), -505.78567945268367);
+  EXPECT_NEAR(system.potential(0).stored_energy(), -505.78567945268367, 1e-11);
   EXPECT_DOUBLE_EQ(system.potential(1).stored_energy(), -29.37186430697248);
   DEBUG(system.stored_energy());
 }

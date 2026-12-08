@@ -274,7 +274,6 @@
 #include "system/include/visit_model_intra.h"
 #include "system/include/long_range_corrections.h"
 #include "confinement/include/background.h"
-#include "opt_lj/include/visit_model_opt_lj.h"
 #include "system/include/visit_model_bond.h"
 #include "steppers/include/scattering.h"
 #include "cluster/include/perturb_point_reflect.h"

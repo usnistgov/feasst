@@ -48,8 +48,7 @@ class VisitPairs {
       const ModelParams& model_params, ModelTwoBody * model,
       const bool is_old_config, Position * relative, Position * pbc)
     : inner_(inner), config_(config), params_(model_params), model_(model),
-      is_old_config_(is_old_config), relative_(relative), pbc_(pbc),
-      particles_(config->particles()) {
+      is_old_config_(is_old_config), relative_(relative), pbc_(pbc) {
     const Domain& domain = config->domain();
     // Derived classes of VisitModelInner override compute.
     is_simple_ = typeid(*inner) == typeid(VisitModelInner) &&
@@ -66,6 +65,13 @@ class VisitPairs {
       xy_ = domain.xy();
       xz_ = domain.xz();
       yz_ = domain.yz();
+      const SiteArrays& sites = config->particles().site_arrays();
+      x_ = sites.x.data();
+      y_ = sites.y.data();
+      z_ = sites.z.data();
+      types_ = sites.type.data();
+      physicals_ = sites.is_physical.data();
+      first_site_ = sites.first_site.data();
       cutoffs_ = model_params.select(inner->cutoff_index()).mixed_values().data();
     }
   }
@@ -77,12 +83,12 @@ class VisitPairs {
     part1_index_ = part1_index;
     site1_index_ = site1_index;
     if (is_simple_) {
-      const Site& site1 = particles_.particle(part1_index).site(site1_index);
-      is_physical1_ = site1.is_physical();
-      x1_ = site1.position().coord(0);
-      y1_ = site1.position().coord(1);
-      z1_ = site1.position().coord(2);
-      type1_ = site1.type();
+      const int index1 = first_site_[part1_index] + site1_index;
+      is_physical1_ = physicals_[index1];
+      x1_ = x_[index1];
+      y1_ = y_[index1];
+      z1_ = z_[index1];
+      type1_ = types_[index1];
       cutoffs1_ = cutoffs_[type1_].data();
     }
   }
@@ -95,12 +101,11 @@ class VisitPairs {
       return;
     }
     inner_->set_interacted(0);
-    const Site& site2 = particles_.particle(part2_index).site(site2_index);
-    if (!is_physical1_ || !site2.is_physical()) return;
-    const double * x2 = site2.position().coord().data();
-    const double squared_distance = squared_distance_(x1_ - x2[0], y1_ - x2[1],
-                                                      z1_ - x2[2]);
-    const int type2 = site2.type();
+    const int index2 = first_site_[part2_index] + site2_index;
+    if (!is_physical1_ || !physicals_[index2]) return;
+    const double squared_distance = squared_distance_(
+      x1_ - x_[index2], y1_ - y_[index2], z1_ - z_[index2]);
+    const int type2 = types_[index2];
     const double cutoff = cutoffs1_[type2];
     if (squared_distance <= cutoff*cutoff) {
       inner_->add_energy_(model_->energy(squared_distance, type1_, type2,
@@ -120,12 +125,16 @@ class VisitPairs {
   const bool is_old_config_;
   Position * relative_;
   Position * pbc_;
-  const ParticleFactory& particles_;
   bool is_simple_;
   double lx_ = 0., ly_ = 0., lz_ = 0., xy_ = 0., xz_ = 0., yz_ = 0.;
   bool is_periodic_x_ = false, is_periodic_y_ = false, is_periodic_z_ = false;
   bool is_tilted_ = false;
   const std::vector<double> * cutoffs_ = nullptr;
+
+  // contiguous arrays of all sites (see SiteArrays)
+  const double * x_ = nullptr, * y_ = nullptr, * z_ = nullptr;
+  const int * types_ = nullptr, * first_site_ = nullptr;
+  const char * physicals_ = nullptr;
 
   // the first site
   int part1_index_ = -1, site1_index_ = -1, type1_ = -1;

@@ -1,0 +1,32 @@
+#include "monte_carlo/test/trajectory.h"
+
+namespace feasst {
+
+TEST(Trajectory, gibbs) {
+  auto mc = MakeMonteCarlo({{
+    {"RandomModulo", {{"seed", "123"}}},
+    {"Configuration", {{"xyz_file",
+        "../plugin/configuration/test/data/lj_sample_config_periodic4.xyz"},
+      {"name", "0"}, {"particle_type", "lj:../particle/lj_new.txt"},
+      {"cutoff", "2"}}},
+    {"Configuration", {{"cubic_side_length", "10"}, {"name", "1"},
+      {"particle_type", "lj:../particle/lj_new.txt"}, {"cutoff", "2"},
+      {"add_num_lj_particles", "1"}}},
+    {"CopyFollowingLines", {{"for_num_configurations", "2"}}},
+    {"Potential", {{"Model", "LennardJones"}}},
+    {"Potential", {{"VisitModel", "LongRangeCorrections"}}},
+    {"RefPotential", {{"VisitModel", "DontVisitModel"}}},
+    {"EndCopy", {{}}},
+    {"ThermoParams", {{"beta", "0.9"}, {"chemical_potential", "1"}}},
+    {"Metropolis", {{}}},
+    {"CopyNextLine", {{"replace", "configuration_index"}, {"with", "0"}}},
+    {"TrialTranslate", {{"configuration_index", "1"}}},
+    {"TrialGibbsParticleTransfer", {{"particle_type", "lj"},
+                                    {"reference_index", "0"}}},
+    {"TrialGibbsVolumeTransfer", {{"tunable_param", "20"},
+                                  {"reference_index", "0"}}},
+  }}, true);
+  test_trajectory("gibbs", mc.get(), 2000, {-3.70196144440866, -2.05107112128872});
+}
+
+}  // namespace feasst

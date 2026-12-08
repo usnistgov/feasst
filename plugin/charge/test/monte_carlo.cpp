@@ -160,6 +160,22 @@ TEST(MonteCarlo, spce_muVT_BENCHMARK_LONG) {
   mc.attempt(2e5);
 }
 
+// 512 molecules at the density of liquid water.
+TEST(MonteCarlo, spce_liquid_BENCHMARK_LONG) {
+  MonteCarlo mc;
+  mc.set(MakeRandomMT19937({{"seed", "123"}}));
+  mc.set(spce({{"physical_constants", "CODATA2010"},
+    {"cubic_side_length", "24.8586887"},
+    {"alpha", str(5.6/24.8586887)}, {"kmax_squared", "38"},
+    {"xyz_file", "../plugin/charge/test/data/spce_sample_config_hummer_eq.xyz"}}));
+  mc.set(MakeThermoParams({
+    {"beta", str(1/kelvin2kJpermol(298, mc.configuration()))}}));
+  mc.set(MakeMetropolis());
+  mc.add(MakeTrialTranslate({{"tunable_param", "0.275"}}));
+  mc.add(MakeTrialRotate({{"tunable_param", "20"}}));
+  mc.attempt(4e4);
+}
+
 TEST(MonteCarlo, spce_cell_muVT_BENCHMARK_LONG) {
   MonteCarlo mc;
   mc.set(MakeRandomMT19937({{"seed", "123"}}));

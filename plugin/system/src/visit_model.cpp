@@ -18,6 +18,7 @@
 #include "system/include/ideal_gas.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/visit_model.h"
+#include "system/src/visit_all_sites.h"
 #include "system/src/visit_pairs.h"
 
 namespace feasst {
@@ -128,6 +129,17 @@ void VisitModel::compute(
   zero_energy();
   const Domain& domain = config->domain();
   init_relative_(domain);
+  if (energy_cutoff_ == -1 &&
+      use_visit_all_sites(*inner, *config, group_index)) {
+    VisitAllSites visit(inner, *config, model_params, model);
+    const Select& all = config->group_select(group_index);
+    for (int index = 0; index < all.num_particles(); ++index) {
+      const int part_index = all.particle_index(index);
+      visit.compute(part_index, all.site_indices(index), part_index + 1);
+    }
+    set_energy(inner->energy());
+    return;
+  }
   VisitPairs pairs(inner, config, model_params, model, false, relative_.get(),
                    pbc_.get());
   TRACE("group index " << group_index);
@@ -185,6 +197,14 @@ void VisitModel::compute_selection_(
   const bool is_old_config = is_old_config_(selection);
   if (is_queryable_(selection, is_old_config, inner)) {
     TRACE("queried");
+    return;
+  }
+
+  if (energy_cutoff == -1 && selection.num_particles() == 1 &&
+      use_visit_all_sites(*inner, *config, group_index)) {
+    VisitAllSites(inner, *config, model_params, model, skip).compute(
+      selection.particle_index(0), selection.site_indices(0));
+    set_energy(inner->energy());
     return;
   }
 

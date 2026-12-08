@@ -449,8 +449,14 @@ class Configuration {
   /// Warning: typically not for users because it may include ghost particles.
   const ParticleFactory& particles() const { return *particles_; }
 
-  // Return the particles.
-  ParticleFactory * get_particles_();
+  // Set the cell of a site in an existing cell list (for VisitModelCell).
+  // The cells are not part of the revision of a particle.
+  void set_cell(const int particle_index, const int site_index,
+                const int cell_list, const int cell);
+
+  // Add the cell of a site in the next cell list (for VisitModelCell).
+  void add_cell(const int particle_index, const int site_index,
+                const int cell);
 
   /// Return particle by index provided in selection.
   /// Warning: typically not for users because it may include ghost particles.

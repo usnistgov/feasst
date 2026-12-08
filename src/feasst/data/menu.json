@@ -12678,11 +12678,6 @@
       "VisitModelIntraMap",
       "VisitModelIntraMap",
       "Intra-particle interactions are computed here. As described in VisitModelIntra, this does not include bonded interaction energies, and only includes \"inter\"-like interactions.\n\nIn this implementation, a map for each particle type is precomputed based on whether the \"inter\"-like interaction should be excluded due to the presence of a bond, angle or dihedral. In addition, dihedral interactions may be weighted. By default, all interactions are included except with self and there is no dihedral weight, so the user must specific if bonds, angles or dihedrals are to be excluded. "
-    ],
-    [
-      "VisitModelOptLJ",
-      "VisitModelOptLJ",
-      "Optimize the visitor for single-site LJ interactions in 3D. "
     ]
   ],
   "VisitModelBond": [],
@@ -12981,14 +12976,6 @@
       ""
     ]
   ],
-  "VisitModelOptLJ": [],
-  "VisitModelOptLJ__optional__": [
-    [
-      "[Finish \"VisitModelOptLJ\"]",
-      "VisitModelOptLJ__optional__",
-      "Selecting this option will finish adding parameters for the class listed above."
-    ]
-  ],
   "VisitModel__optional__": [
     [
       "[Finish \"VisitModel\"]",
@@ -13013,6 +13000,14 @@
     [
       "[Finish \"VisitPairs\"]",
       "VisitPairs__optional__",
+      "Selecting this option will finish adding parameters for the class listed above."
+    ]
+  ],
+  "VisitSiteList": [],
+  "VisitSiteList__optional__": [
+    [
+      "[Finish \"VisitSiteList\"]",
+      "VisitSiteList__optional__",
       "Selecting this option will finish adding parameters for the class listed above."
     ]
   ],
@@ -13991,8 +13986,7 @@
       "VisitModelCutoffOuter",
       "VisitModelFlat",
       "VisitModelIntra",
-      "VisitModelIntraMap",
-      "VisitModelOptLJ"
+      "VisitModelIntraMap"
     ],
     "Model": [
       "ChargeScreened",

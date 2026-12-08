@@ -87,10 +87,11 @@ void BondVisitor::compute_two(const Select& selection,
             const Position& rj = site1.position();
             const Bond& bond_type = part_type.bond(site0_index, site1_index);
             const Bond& bond = unique_part.bond(bond_type.type());
-            ASSERT(bond_->deserialize_map().count(bond.model()) == 1,
+            const auto& models = bond_->deserialize_map();
+            const auto model = models.find(bond.model());
+            ASSERT(model != models.end(),
               "bond model " << bond.model() << " not recognized.");
-            en += bond_->deserialize_map()[bond.model()]->energy(
-              ri, rj, bond);
+            en += model->second->energy(ri, rj, bond);
             if (verbose_) {
               if (std::abs(en) > NEAR_ZERO) {
                 TRACE("bond ij " << part_index << " " << bond.site(0) << " "
@@ -142,7 +143,9 @@ void BondVisitor::compute_three(
             const Angle& angle_type = part_type.angle(site0_index,
               site1_index, site2_index);
             const Angle& angle = unique_part.angle(angle_type.type());
-            ASSERT(angle_->deserialize_map().count(angle.model()) == 1,
+            const auto& models = angle_->deserialize_map();
+            const auto model = models.find(angle.model());
+            ASSERT(model != models.end(),
               "angle model " << angle.model() << " not recognized.");
 
             // In 2D, angle i-j-k is not the same as k-j-i.
@@ -154,8 +157,7 @@ void BondVisitor::compute_three(
                 rk = &site0.position();
               }
             }
-            en += angle_->deserialize_map()[angle.model()]->energy(
-              *ri, *rj, *rk, angle);
+            en += model->second->energy(*ri, *rj, *rk, angle);
             if (verbose_) {
               if (std::abs(en) > NEAR_ZERO) {
                 const double ang = rj->vertex_angle_radians(*ri, *rk);
@@ -221,10 +223,11 @@ void BondVisitor::compute_four(
             TRACE("type of dihedral " << dihedral_type.type());
             const Dihedral& dihedral = unique_part.dihedral(dihedral_type.type());
             TRACE("model of dihedral " << dihedral.model());
-            ASSERT(dihedral_->deserialize_map().count(dihedral.model()) == 1,
+            const auto& models = dihedral_->deserialize_map();
+            const auto model = models.find(dihedral.model());
+            ASSERT(model != models.end(),
               "dihedral model " << dihedral.model() << " not recognized.");
-            en += dihedral_->deserialize_map()[dihedral.model()]->energy(
-              ri, rj, rk, rl, dihedral);
+            en += model->second->energy(ri, rj, rk, rl, dihedral);
             TRACE("en: " << en << " sites " << site0_index << " " << site1_index << " " << site2_index << " " << site3_index);
             if (verbose_) {
               if (std::abs(en) > NEAR_ZERO) {

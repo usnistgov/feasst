@@ -610,15 +610,12 @@ void Configuration::update_positions(
   Euler euler;
   int iter_site = 0;
   for (int part_index : group_selects_[0]->particle_indices()) {
-    Particle * part = get_particles_()->get_particle(part_index);
-    for (int site_index = 0;
-         site_index < part->num_sites();
-         ++site_index) {
-      Site * site = part->get_site(site_index);
+    const int num_sites = select_particle(part_index).num_sites();
+    for (int site_index = 0; site_index < num_sites; ++site_index) {
       euler.set(eulers[iter_site][0],
                 eulers[iter_site][1],
                 eulers[iter_site][2]);
-      site->set_euler(euler);
+      particles_->set_euler(part_index, site_index, euler);
       ++iter_site;
     }
     touch_(part_index);
@@ -698,10 +695,9 @@ void Configuration::update_positions(const Select& select,
       for (int site_index : select.site_indices(pindex)) {
         DEBUG("particle_index " << particle_index);
         DEBUG("site_index " << site_index);
-        Particle * part = particles_->get_particle(particle_index);
-        Site * site = part->get_site(site_index);
-        const int site_type = site->type();
-        const int particle_type = part->type();
+        const Particle& part = select_particle(particle_index);
+        const int site_type = part.site(site_index).type();
+        const int particle_type = part.type();
         if (unique_type(particle_type, site_type).is_anisotropic()) {
           DEBUG(select.site_eulers().size());
           DEBUG(select.site_eulers()[pindex].size());
@@ -709,7 +705,8 @@ void Configuration::update_positions(const Select& select,
           DEBUG("sindex " << sindex);
           ASSERT(sindex < static_cast<int>(select.site_eulers()[pindex].size()),
             "error");
-          site->set_euler(select.site_eulers()[pindex][sindex]);
+          particles_->set_euler(particle_index, site_index,
+                                select.site_eulers()[pindex][sindex]);
           touch_(particle_index);
         }
         ++sindex;
@@ -1087,15 +1084,16 @@ void Configuration::synchronize_(const Configuration& config,
 void Configuration::set_particle_type(const int ptype,
                                       const Select& select) {
   for (int particle_index : select.particle_indices()) {
-    Particle * part = particles_->get_particle(particle_index);
+    const Particle& part = select_particle(particle_index);
     touch_(particle_index);
-    --num_particles_of_type_[part->type()];
-    part->set_type(ptype);
-    ++num_particles_of_type_[part->type()];
-    ASSERT(part->num_sites() == particle_type(ptype).num_sites(),
+    --num_particles_of_type_[part.type()];
+    particles_->set_particle_type(particle_index, ptype);
+    ++num_particles_of_type_[part.type()];
+    ASSERT(part.num_sites() == particle_type(ptype).num_sites(),
       "cannot morph into particle with different number of sites");
-    for (int isite = 0; isite < part->num_sites(); ++isite) {
-      part->get_site(isite)->set_type(particle_type(ptype).site(isite).type());
+    for (int isite = 0; isite < part.num_sites(); ++isite) {
+      particles_->set_site_type(particle_index, isite,
+                                particle_type(ptype).site(isite).type());
     }
     for (const std::shared_ptr<Select>& sel : group_selects_) {
       update_selection_(particle_index, sel.get());
@@ -1281,7 +1279,15 @@ void Configuration::add_or_set_particle_type_site_property(
                                             site_index);
 }
 
-ParticleFactory * Configuration::get_particles_() { return particles_.get(); }
+void Configuration::set_cell(const int particle_index, const int site_index,
+    const int cell_list, const int cell) {
+  particles_->set_cell(particle_index, site_index, cell_list, cell);
+}
+
+void Configuration::add_cell(const int particle_index, const int site_index,
+    const int cell) {
+  particles_->add_cell(particle_index, site_index, cell);
+}
 
 const Particle& Configuration::select_particle(const int index) const {
   return particles_->particle(index); }
