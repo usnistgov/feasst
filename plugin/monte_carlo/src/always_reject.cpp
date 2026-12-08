@@ -9,11 +9,11 @@ FEASST_MAPPER(AlwaysReject,);
 AlwaysReject::AlwaysReject() : Criteria() {
   class_name_ = "AlwaysReject";
 }
-
 AlwaysReject::AlwaysReject(std::shared_ptr<Constraint> constraint)
   : AlwaysReject() {
   add(constraint);
 }
+AlwaysReject::~AlwaysReject() {}
 
 AlwaysReject::AlwaysReject(std::istream& istr) : Criteria(istr) {
   const int version = feasst_deserialize_version(istr);

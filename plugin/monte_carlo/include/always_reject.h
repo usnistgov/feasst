@@ -30,7 +30,7 @@ class AlwaysReject : public Criteria {
     return std::make_shared<AlwaysReject>(); }
   void serialize(std::ostream& ostr) const override;
   explicit AlwaysReject(std::istream& istr);
-  ~AlwaysReject() {}
+  ~AlwaysReject();
 };
 
 inline std::shared_ptr<AlwaysReject> MakeAlwaysReject() {

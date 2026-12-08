@@ -3484,6 +3484,195 @@
       ""
     ]
   ],
+  "GhostTrialMorph": [
+    [
+      "particle_type",
+      "TrialMorph",
+      "name of particle type that will be morphed. Multiple types can be given with comma-separated. ",
+      "particle_type_chooser"
+    ],
+    [
+      "particle_type_morph",
+      "TrialMorph",
+      "name of particle type to morph into. Multiple arguments must correspond with the above. For example, \"particle_type 1,2 particle_type_morph 3,4\" changes 1->2 and 3->4. ",
+      ""
+    ]
+  ],
+  "GhostTrialMorph__optional__": [
+    [
+      "[Finish \"GhostTrialMorph\"]",
+      "GhostTrialMorph__optional__",
+      "Selecting this option will finish adding parameters for the class listed above."
+    ],
+    [
+      "weight",
+      "Trial__optional__",
+      "unnormalized relative probability of selection of this trial with respect to all trials (default: 1). ",
+      ""
+    ],
+    [
+      "weight_per_number_fraction",
+      "Trial__optional__",
+      "if > 0, the weight is continuously updated to (weight_per_number_fraction * number of TrialSelect::particle_type in first TrialStage / total number of particles). If <= 0, the given weight above is fixed to that value (default: -1). For a multicomponent simulation, weight_per_number_fraction with a separate trial for each mobile particle_type ensures equal probability of selecting any particles of those types regardless of the number of particles of each type, while still allowing for different tunable parameters for each particle_type. ",
+      ""
+    ],
+    [
+      "number_fraction_exclude_type[i]",
+      "Trial__optional__",
+      "if >= 0 (default: -1), exclude this particle type from the total number in fractions of weight_per_number_fraction. If there is a fixed particle type in a multicomponent grand canonical ensemble, avoid changing the relative weight of translation vs insert/delete and breaking detailed balance. The \"[i]\" is to be substituted for an integer 0, 1, 2,... If only one excluded type, then the \"[i]\" is optional. ",
+      ""
+    ],
+    [
+      "print_num_accepted",
+      "Trial__optional__",
+      "if true (default: false), print the number of accepted trials. ",
+      ""
+    ],
+    [
+      "write_weights",
+      "Trial__optional__",
+      "if true (default: false), write all the trial weights to the script output. ",
+      ""
+    ],
+    [
+      "trials_per_write",
+      "Stepper__optional__",
+      "Set the number of trials per write (default: 1). Disabled if negative value is provided. ",
+      ""
+    ],
+    [
+      "trials_per_update",
+      "Stepper__optional__",
+      "Set the number of trials per update (default: 1). Disabled if negative value is provided. ",
+      ""
+    ],
+    [
+      "output_file",
+      "Stepper__optional__",
+      "Set the file name to write output (default: empty). ",
+      ""
+    ],
+    [
+      "append",
+      "Stepper__optional__",
+      "append file output if set to true. Do not append if false (default: \"false\"). ",
+      ""
+    ],
+    [
+      "clear_file",
+      "Stepper__optional__",
+      "set true to clear contents of output_file, if exists. (default: false). ",
+      ""
+    ],
+    [
+      "stop_after_phase",
+      "Stepper__optional__",
+      "stop when simulation reaches this phase index. If -1, never stop (default: -1). ",
+      ""
+    ],
+    [
+      "start_after_phase",
+      "Stepper__optional__",
+      "start when simulation reaches this phase index. If -1, start at beginning (default: -1). ",
+      ""
+    ],
+    [
+      "output_file_append_phase",
+      "Stepper__optional__",
+      "append phase to file name (default: false) ",
+      ""
+    ],
+    [
+      "multistate",
+      "Stepper__optional__",
+      "set \"true\" to copy for each state (default: false) ",
+      ""
+    ],
+    [
+      "multistate_aggregate",
+      "Stepper__optional__",
+      "aggregate the writing of all states, only when multistate is enabled (default: true). Thus, trials_per_write refers now to the writing of all states. Individual states no longer write. ",
+      ""
+    ],
+    [
+      "stop_after_cycle",
+      "Stepper__optional__",
+      "stop when Criteria reaches this cycle. If -1, never stop (default: -1). ",
+      ""
+    ],
+    [
+      "start_after_cycle",
+      "Stepper__optional__",
+      "start when Criteria reaches this cycle. If -1, start at beginning (default: -1). ",
+      ""
+    ],
+    [
+      "rewrite_header",
+      "Stepper__optional__",
+      "set true to rewrite header every write (default: true). If multistate_aggregate, automatically set to false. ",
+      ""
+    ],
+    [
+      "config",
+      "Stepper__optional__",
+      "name of Configuration (default: 0). ",
+      "configuration_chooser"
+    ],
+    [
+      "num_moments",
+      "Accumulator__optional__",
+      "maximum number of moments (default: 5). ",
+      ""
+    ],
+    [
+      "max_block_operations",
+      "Accumulator__optional__",
+      "maximum number of blocking operations (default: 6). ",
+      ""
+    ],
+    [
+      "block_file",
+      "Accumulator__optional__",
+      "If not empty (default empty), output the block standard deviation as a function of block sizes. ",
+      ""
+    ],
+    [
+      "site",
+      "TrialSelectParticle__optional__",
+      "site name to select. If all sites, set to -1 (default). ",
+      ""
+    ],
+    [
+      "min_particles",
+      "TrialSelectParticle__optional__",
+      "do not select if less than min number of particles. If -1, no constraint (default: -1). Note that this is the number of particles before the Trial. ",
+      ""
+    ],
+    [
+      "max_particles",
+      "TrialSelectParticle__optional__",
+      "do not select if more than max number of particles. If -1, no constraint (default: -1). Note that this is the number of particles before the Trial. ",
+      ""
+    ],
+    [
+      "group_index",
+      "TrialSelect__optional__",
+      "index of group defined within system (default: 0). ",
+      ""
+    ],
+    [
+      "group",
+      "TrialSelect__optional__",
+      "name of group defined within system (default: \"\"). ",
+      "group_chooser"
+    ],
+    [
+      "config",
+      "TrialSelect__optional__",
+      "name of Configuration (default: 0) ",
+      "configuration_chooser"
+    ]
+  ],
   "GhostTrialVolume": [],
   "GhostTrialVolume__optional__": [
     [
@@ -5287,6 +5476,11 @@
       "GhostTrialGrow",
       "GhostTrialGrow",
       "Compute the Metropolis acceptance for a TrialGrow that is never accepted.\n\nThis trial may not be currently usable to obtain Widom insertions of flexible molecules due to the exclusion of bonded energy terms.\n\nThis class effectively functions as an Analyze, because it does not change the System. The Trial is always rejected; however, because the Trial interface is used then the System is temporarily modified. "
+    ],
+    [
+      "GhostTrialMorph",
+      "GhostTrialMorph",
+      "Compute the Metropolis acceptance for a TrialMorph that is never accepted. This class effectively functions as an Analyze, because it does not change the System. The Trial is always rejected; however, because the Trial interface is used then the System is temporarily modified. "
     ],
     [
       "GhostTrialVolume",
@@ -11021,6 +11215,24 @@
       ""
     ],
     [
+      "tunable_param",
+      "Tunable__optional__",
+      "initial value of the tunable parameter (default: 0.1). ",
+      ""
+    ],
+    [
+      "tunable_target_acceptance",
+      "Tunable__optional__",
+      "optionally set target acceptance (default: 0.25). ",
+      ""
+    ],
+    [
+      "tunable_percent_change",
+      "Tunable__optional__",
+      "optionally set the percent change (default: 1). ",
+      ""
+    ],
+    [
       "group_index",
       "TrialSelect__optional__",
       "index of group defined within system (default: 0). ",
@@ -11043,24 +11255,6 @@
       "TrialSelect__optional__",
       "name of Configuration (default: 0) ",
       "configuration_chooser"
-    ],
-    [
-      "tunable_param",
-      "Tunable__optional__",
-      "initial value of the tunable parameter (default: 0.1). ",
-      ""
-    ],
-    [
-      "tunable_target_acceptance",
-      "Tunable__optional__",
-      "optionally set target acceptance (default: 0.25). ",
-      ""
-    ],
-    [
-      "tunable_percent_change",
-      "Tunable__optional__",
-      "optionally set the percent change (default: 1). ",
-      ""
     ],
     [
       "num_steps",
@@ -13662,148 +13856,11 @@
   "excluded_args": [],
   "exit": [],
   "factory": {
-    "Modify": [
-      "CheckConstantVolume",
-      "CheckEnergy",
-      "CheckProperties",
-      "CriteriaUpdater",
-      "GhostTrialGrow",
-      "GhostTrialVolume",
-      "GibbsInitialize",
-      "IncrementPhase",
-      "PairDistribution",
-      "ReadConfigFromFile",
-      "Tune",
-      "WrapParticles"
-    ],
-    "Constraint": [
-      "AEqualB",
-      "AHalfB",
-      "ConstrainModelIndex",
-      "ConstrainNumParticles",
-      "ConstrainVolumeByCutoff"
-    ],
-    "Trial": [
-      "TrialAVB2Half",
-      "TrialAVB4",
-      "TrialAdd",
-      "TrialAddAVB",
-      "TrialAddAVBDivalent",
-      "TrialAddMultiple",
-      "TrialAddRemove",
-      "TrialBeta",
-      "TrialCrankshaft",
-      "TrialCrankshaftSmall",
-      "TrialFactory",
-      "TrialGibbsMorphOneWay",
-      "TrialGibbsParticleTransferOneWay",
-      "TrialGibbsVolumeTransfer",
-      "TrialGrowLinear",
-      "TrialModel",
-      "TrialMorphExpanded",
-      "TrialMorphOneWay",
-      "TrialMove",
-      "TrialParticlePivot",
-      "TrialPivot",
-      "TrialPositionSwap",
-      "TrialRemove",
-      "TrialRemoveAVB",
-      "TrialRemoveAVBDivalent",
-      "TrialRemoveMultiple",
-      "TrialReptate",
-      "TrialReptateUnoptHalf",
-      "TrialRotate",
-      "TrialRotateCluster",
-      "TrialRxVBHalf",
-      "TrialSwapPosition",
-      "TrialSwapSites",
-      "TrialTranslate",
-      "TrialTranslateCluster",
-      "TrialVolume"
-    ],
-    "Analyze": [
-      "AnalyzeBonds",
-      "AnalyzeCluster",
-      "AnalyzeExample",
-      "Backmap",
-      "CPUTime",
-      "Check",
-      "CheckNetCharge",
-      "CheckPhysicality",
-      "Chirality2D",
-      "CriteriaWriter",
-      "Density",
-      "DensityProfile",
-      "EndToEndDistance",
-      "Energy",
-      "ExtensiveMoments",
-      "HeatCapacity",
-      "HenryCoefficient",
-      "Log",
-      "MeanSquaredDisplacement",
-      "Movie",
-      "MovieNETCDF",
-      "MoviePatch",
-      "MovieSpherocylinder",
-      "NumParticles",
-      "ProfileCPU",
-      "RadiusOfGyration",
-      "Scattering",
-      "ScatteringFFTW",
-      "SpecificEnergy",
-      "SpecificVolume",
-      "Volume",
-      "WallClockLimit"
-    ],
-    "Action": [
-      "ActionExample",
-      "CombineParallelFiles",
-      "EnergyGrid",
-      "Listen",
-      "OptPotential",
-      "Record",
-      "RefPotential",
-      "Remove",
-      "Run",
-      "TabulateTwoRigidBody3D",
-      "TwoParticleContact",
-      "Wait",
-      "WriteCheckpoint",
-      "WriteFileAndCheck",
-      "WriteModelParams",
-      "WriteStepper",
-      "ZeroBackground"
-    ],
-    "Criteria": [
-      "Metropolis",
-      "FlatHistogram",
-      "MayerSampling",
-      "AlwaysReject"
-    ],
-    "VisitModelInner": [
-      "RecursiveTable",
-      "SolidOfRevolutionTable",
-      "Spherocylinder",
-      "VisitModelInnerNN",
-      "VisitModelInnerPatch",
-      "VisitModelInnerServer",
-      "VisitModelInnerTable"
-    ],
-    "VisitModel": [
-      "Background",
-      "DontVisitModel",
-      "Ewald",
-      "LongRangeCorrections",
-      "SlabCorrection",
-      "VisitModelBond",
-      "VisitModelCell",
-      "VisitModelCellOptSW",
-      "VisitModelCutoffOuter",
-      "VisitModelFlat",
-      "VisitModelIntra",
-      "VisitModelIntraMap",
-      "VisitModelOptLJ",
-      "VisitModelOptRPM"
+    "EnergyMap": [
+      "EnergyMapAll",
+      "EnergyMapAllCriteria",
+      "EnergyMapNeighbor",
+      "EnergyMapNeighborCriteria"
     ],
     "Model": [
       "ChargeScreened",
@@ -13850,35 +13907,164 @@
       "TwoBodyTable",
       "Yukawa"
     ],
-    "EnergyMap": [
-      "EnergyMapAll",
-      "EnergyMapAllCriteria",
-      "EnergyMapNeighbor",
-      "EnergyMapNeighborCriteria"
+    "VisitModel": [
+      "Background",
+      "DontVisitModel",
+      "Ewald",
+      "LongRangeCorrections",
+      "SlabCorrection",
+      "VisitModelBond",
+      "VisitModelCell",
+      "VisitModelCellOptSW",
+      "VisitModelCutoffOuter",
+      "VisitModelFlat",
+      "VisitModelIntra",
+      "VisitModelIntraMap",
+      "VisitModelOptLJ",
+      "VisitModelOptRPM"
     ],
-    "Macrostate": [
-      "MacrostateBeta",
-      "MacrostateEnergy",
-      "MacrostateModel",
-      "MacrostateMorph",
-      "MacrostateNumParticles",
-      "MacrostatePosition"
+    "VisitModelInner": [
+      "RecursiveTable",
+      "SolidOfRevolutionTable",
+      "Spherocylinder",
+      "VisitModelInnerNN",
+      "VisitModelInnerPatch",
+      "VisitModelInnerServer",
+      "VisitModelInnerTable"
     ],
-    "Bias": [
-      "TransitionMatrix",
-      "TransitionMatrixGuess",
-      "WLTM",
-      "WangLandau"
+    "Shape": [
+      "Cuboid",
+      "Cylinder",
+      "FiniteCylinder",
+      "HalfSpace",
+      "HalfSpaceSine",
+      "HalfSpaceTilted",
+      "ShapeFile",
+      "ShapeIntersect",
+      "ShapeUnion",
+      "Slab",
+      "SlabSine",
+      "Sphere",
+      "Supertoroid"
     ],
-    "Random": [
-      "RandomMT19937",
-      "RandomModulo"
+    "Analyze": [
+      "AnalyzeBonds",
+      "AnalyzeCluster",
+      "AnalyzeExample",
+      "Backmap",
+      "CPUTime",
+      "Check",
+      "CheckNetCharge",
+      "CheckPhysicality",
+      "Chirality2D",
+      "CriteriaWriter",
+      "Density",
+      "DensityProfile",
+      "EndToEndDistance",
+      "Energy",
+      "ExtensiveMoments",
+      "HeatCapacity",
+      "HenryCoefficient",
+      "Log",
+      "MeanSquaredDisplacement",
+      "Movie",
+      "MovieNETCDF",
+      "MoviePatch",
+      "MovieSpherocylinder",
+      "NumParticles",
+      "ProfileCPU",
+      "RadiusOfGyration",
+      "Scattering",
+      "ScatteringFFTW",
+      "SpecificEnergy",
+      "SpecificVolume",
+      "Volume",
+      "WallClockLimit"
     ],
-    "Formula": [
-      "FormulaExponential",
-      "FormulaPolynomial",
-      "FormulaSineWave",
-      "TwoParticleContactObjective"
+    "Trial": [
+      "TrialAVB2Half",
+      "TrialAVB4",
+      "TrialAdd",
+      "TrialAddAVB",
+      "TrialAddAVBDivalent",
+      "TrialAddMultiple",
+      "TrialAddRemove",
+      "TrialBeta",
+      "TrialCrankshaft",
+      "TrialCrankshaftSmall",
+      "TrialFactory",
+      "TrialGibbsMorphOneWay",
+      "TrialGibbsParticleTransferOneWay",
+      "TrialGibbsVolumeTransfer",
+      "TrialGrowLinear",
+      "TrialModel",
+      "TrialMorphExpanded",
+      "TrialMorphOneWay",
+      "TrialMove",
+      "TrialParticlePivot",
+      "TrialPivot",
+      "TrialPositionSwap",
+      "TrialRemove",
+      "TrialRemoveAVB",
+      "TrialRemoveAVBDivalent",
+      "TrialRemoveMultiple",
+      "TrialReptate",
+      "TrialReptateUnoptHalf",
+      "TrialRotate",
+      "TrialRotateCluster",
+      "TrialRxVBHalf",
+      "TrialSwapPosition",
+      "TrialSwapSites",
+      "TrialTranslate",
+      "TrialTranslateCluster",
+      "TrialVolume"
+    ],
+    "Modify": [
+      "CheckConstantVolume",
+      "CheckEnergy",
+      "CheckProperties",
+      "CriteriaUpdater",
+      "GhostTrialGrow",
+      "GhostTrialMorph",
+      "GhostTrialVolume",
+      "GibbsInitialize",
+      "IncrementPhase",
+      "PairDistribution",
+      "ReadConfigFromFile",
+      "Tune",
+      "WrapParticles"
+    ],
+    "Action": [
+      "ActionExample",
+      "CombineParallelFiles",
+      "EnergyGrid",
+      "Listen",
+      "OptPotential",
+      "Record",
+      "RefPotential",
+      "Remove",
+      "Run",
+      "TabulateTwoRigidBody3D",
+      "TwoParticleContact",
+      "Wait",
+      "WriteCheckpoint",
+      "WriteFileAndCheck",
+      "WriteModelParams",
+      "WriteStepper",
+      "ZeroBackground"
+    ],
+    "Criteria": [
+      "Metropolis",
+      "FlatHistogram",
+      "MayerSampling",
+      "AlwaysReject"
+    ],
+    "Constraint": [
+      "AEqualB",
+      "AHalfB",
+      "ConstrainModelIndex",
+      "ConstrainNumParticles",
+      "ConstrainVolumeByCutoff"
     ],
     "ModelParam": [
       "AStillingerWeber",
@@ -13905,20 +14091,29 @@
       "Sigma",
       "SpherocylinderLength"
     ],
-    "Shape": [
-      "Cuboid",
-      "Cylinder",
-      "FiniteCylinder",
-      "HalfSpace",
-      "HalfSpaceSine",
-      "HalfSpaceTilted",
-      "ShapeFile",
-      "ShapeIntersect",
-      "ShapeUnion",
-      "Slab",
-      "SlabSine",
-      "Sphere",
-      "Supertoroid"
+    "Bias": [
+      "TransitionMatrix",
+      "TransitionMatrixGuess",
+      "WLTM",
+      "WangLandau"
+    ],
+    "Macrostate": [
+      "MacrostateBeta",
+      "MacrostateEnergy",
+      "MacrostateModel",
+      "MacrostateMorph",
+      "MacrostateNumParticles",
+      "MacrostatePosition"
+    ],
+    "Random": [
+      "RandomMT19937",
+      "RandomModulo"
+    ],
+    "Formula": [
+      "FormulaExponential",
+      "FormulaPolynomial",
+      "FormulaSineWave",
+      "TwoParticleContactObjective"
     ]
   },
   "future_state": null,
@@ -14244,9 +14439,17 @@
       "# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L3\n#   |\n#   L1--L2\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 1 0\nL3 R 0 1\n",
       "plugin/aniso/particle/aniso_l3_2d.txt"
     ],
+    "aniso_l5_2d.txt": [
+      "# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L5\n#   |\n#   L4\n#   |\n#   L1--L2--L3\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 1 0\nL3 R 2 0\nL4 R 0 1\nL5 R 0 2\n",
+      "plugin/aniso/particle/aniso_l5_2d.txt"
+    ],
     "aniso_l7_2d.txt": [
       "# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L7\n#   |\n#   L6\n#   |\n#   L5\n#   |\n#   L1--L2--L3--L4\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 2 0\nL3 R 4 0\nL4 R 6 0\nL5 R 0 2\nL6 R 0 4\nL7 R 0 6\n",
       "plugin/aniso/particle/aniso_l7_2d.txt"
+    ],
+    "aniso_onepatch2d.txt": [
+      "# FEASST particle file (https://doi.org/10.18434/M3S095)\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=1.5 anisotropic=1\nB sigma=0.0 epsilon=1.0 cutoff=1.5 director=1 patch_angle=90\n\nSites\n\nA1 A 0.0 0.0\nB1 B 0.0 1.0\n\nBond Types\n\nBD RigidBond length=1.0 delta=0.0001\n\nBonds\n\nBD1 BD A1 B1\n",
+      "plugin/aniso/particle/aniso_onepatch2d.txt"
     ],
     "aniso_tabular.txt": [
       "# FEASST particle file (https://doi.org/10.18434/M3S095)\n\nSite Types\n\n0 sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\n\nSites\n\n0 0 0.0 0.0 0.0\n",
@@ -14617,10 +14820,22 @@
       "plugin/aniso/particle/aniso_l3_2d.txt"
     ],
     [
+      "aniso_l5_2d.txt",
+      "particles_select1",
+      "# This file is located in /feasst/plugin/aniso/particle/aniso_l5_2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L5\n#   |\n#   L4\n#   |\n#   L1--L2--L3\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 1 0\nL3 R 2 0\nL4 R 0 1\nL5 R 0 2\n",
+      "plugin/aniso/particle/aniso_l5_2d.txt"
+    ],
+    [
       "aniso_l7_2d.txt",
       "particles_select1",
       "# This file is located in /feasst/plugin/aniso/particle/aniso_l7_2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L7\n#   |\n#   L6\n#   |\n#   L5\n#   |\n#   L1--L2--L3--L4\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 2 0\nL3 R 4 0\nL4 R 6 0\nL5 R 0 2\nL6 R 0 4\nL7 R 0 6\n",
       "plugin/aniso/particle/aniso_l7_2d.txt"
+    ],
+    [
+      "aniso_onepatch2d.txt",
+      "particles_select1",
+      "# This file is located in /feasst/plugin/aniso/particle/aniso_onepatch2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=1.5 anisotropic=1\nB sigma=0.0 epsilon=1.0 cutoff=1.5 director=1 patch_angle=90\n\nSites\n\nA1 A 0.0 0.0\nB1 B 0.0 1.0\n\nBond Types\n\nBD RigidBond length=1.0 delta=0.0001\n\nBonds\n\nBD1 BD A1 B1\n",
+      "plugin/aniso/particle/aniso_onepatch2d.txt"
     ],
     [
       "aniso_tabular.txt",
@@ -15122,10 +15337,22 @@
       "plugin/aniso/particle/aniso_l3_2d.txt"
     ],
     [
+      "aniso_l5_2d.txt",
+      "particles_select1",
+      "# This file is located in /feasst/plugin/aniso/particle/aniso_l5_2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L5\n#   |\n#   L4\n#   |\n#   L1--L2--L3\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 1 0\nL3 R 2 0\nL4 R 0 1\nL5 R 0 2\n",
+      "plugin/aniso/particle/aniso_l5_2d.txt"
+    ],
+    [
       "aniso_l7_2d.txt",
       "particles_select1",
       "# This file is located in /feasst/plugin/aniso/particle/aniso_l7_2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n#\n#   L7\n#   |\n#   L6\n#   |\n#   L5\n#   |\n#   L1--L2--L3--L4\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1\nR sigma=1.0 epsilon=1.0 cutoff=3.0\n\nSites\n\nL1 A 0 0\nL2 R 2 0\nL3 R 4 0\nL4 R 6 0\nL5 R 0 2\nL6 R 0 4\nL7 R 0 6\n",
       "plugin/aniso/particle/aniso_l7_2d.txt"
+    ],
+    [
+      "aniso_onepatch2d.txt",
+      "particles_select1",
+      "# This file is located in /feasst/plugin/aniso/particle/aniso_onepatch2d.txt\n# FEASST particle file (https://doi.org/10.18434/M3S095)\n\n2 dimensions\n\nSite Types\n\nA sigma=1.0 epsilon=1.0 cutoff=1.5 anisotropic=1\nB sigma=0.0 epsilon=1.0 cutoff=1.5 director=1 patch_angle=90\n\nSites\n\nA1 A 0.0 0.0\nB1 B 0.0 1.0\n\nBond Types\n\nBD RigidBond length=1.0 delta=0.0001\n\nBonds\n\nBD1 BD A1 B1\n",
+      "plugin/aniso/particle/aniso_onepatch2d.txt"
     ],
     [
       "aniso_tabular.txt",
