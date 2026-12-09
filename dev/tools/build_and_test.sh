@@ -17,11 +17,13 @@ make install -j12
 echo "" > summary_long.log
 echo "" > summary.log
 
-valgrind ./bin/unittest --gtest_color=no --gtest_filter=-*LONG*:*NOVALGRIND* >> summary_long.log 2>&1
+python3 ../dev/tools/unittest_parallel.py --build . --prefix "valgrind --error-exitcode=1" --gtest_filter=-*LONG*:*NOVALGRIND* > summary_valgrind.log 2>&1
+cat summary_valgrind.log >> summary_long.log
 echo "********** valgrind **********" >> summary.log
-grep FAIL summary_long.log >> summary.log
-grep Throw summary_long.log >> summary.log
-tail -1 summary_long.log >> summary.log
+grep "ERROR SUMMARY: [1-9]" summary_valgrind.log >> summary.log
+grep FAIL summary_valgrind.log >> summary.log
+grep Throw summary_valgrind.log >> summary.log
+tail -1 summary_valgrind.log >> summary.log
 
 ~/software/gtest-parallel/gtest-parallel bin/unittest --gtest_color=no -d tmp >> summary_long_allt.log 2>&1
 cat summary_long_allt.log >> summary_long.log

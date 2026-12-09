@@ -6,6 +6,7 @@
 #include "utils/include/utils.h"
 #include "utils/include/arguments_extra.h"
 #include "utils/include/progress_report.h"
+#include "utils/include/debug.h"
 #include "threads/include/thread_omp.h"
 #include "math/include/formula.h"
 #include "math/include/golden_search.h"
@@ -17,6 +18,7 @@
 #include "actions/include/run.h"
 #include "aniso/include/rotator.h"
 #include "aniso/include/tabulate_two_rigid_body_3D.h"
+#include "system/include/system.h"
 
 namespace feasst {
 
@@ -92,8 +94,9 @@ double TabulateTwoRigidBody3D::max_cubic_side_length(const int particle_type,
     const Configuration& config) const {
   double length = 0.;
   const Particle& part = config.particle_type(particle_type);
-  for (const Site& site : part.sites()) {
-    const double dist_sq = site.position().squared_distance();
+  for (int site = 0; site < part.num_sites(); ++site) {
+    const double dist_sq = config.particle_types().site_position(
+      particle_type, site).squared_distance();
     if (dist_sq > length*length) {
       length = std::sqrt(dist_sq);
     }

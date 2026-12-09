@@ -3,6 +3,7 @@
 #include "utils/include/arguments.h"
 #include "utils/include/io.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "configuration/include/model_params.h"
 #include "mpi/include/thread_mpi.h"

@@ -41,8 +41,7 @@ class LoopConfigOneBody {
              const Select& select) {
     visitor->loop(configuration, this, select);
   }
-  virtual void work(const Site& site,
-      const Configuration& config,
+  virtual void work(const Configuration& config,
       const LoopDescriptor& data) = 0;
   virtual ~LoopConfigOneBody() {}
 };

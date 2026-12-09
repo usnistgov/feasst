@@ -1,5 +1,4 @@
 #include "utils/include/io.h"
-#include "utils/include/debug.h"
 #include "configuration/test/config_utils.h"
 #include "configuration/include/file_xyz.h"
 #include "configuration/include/domain.h"

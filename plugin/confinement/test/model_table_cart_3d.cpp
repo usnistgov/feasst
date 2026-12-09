@@ -2,7 +2,6 @@
 #include "utils/include/checkpoint.h"
 #include "math/include/random_mt19937.h"
 #include "configuration/include/configuration.h"
-#include "configuration/include/select.h"
 #include "configuration/include/domain.h"
 #include "shape/include/slab_sine.h"
 #include "shape/include/formula_sine_wave.h"

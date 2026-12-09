@@ -2,6 +2,7 @@
 #include "utils/test/utils.h"
 #include "math/include/utils_math.h"
 #include "math/include/spline.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

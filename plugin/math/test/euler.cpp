@@ -2,6 +2,7 @@
 #include "math/include/euler.h"
 #include "math/include/matrix.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

@@ -1,6 +1,9 @@
 #include "utils/test/utils.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/constants.h"
+#include "math/include/histogram.h"
+#include "math/include/accumulator.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"
 #include "system/include/visit_model_inner.h"
@@ -14,7 +17,7 @@
 #include "monte_carlo/include/trial_transfer.h"
 #include "monte_carlo/include/trial_translate.h"
 #include "monte_carlo/include/trial_add.h"
-#include "monte_carlo/include/convert_to_ref_potential.h"
+#include "monte_carlo/include/trial_select.h"
 #include "actions/include/run.h"
 #include "actions/include/remove.h"
 #include "steppers/include/check_properties.h"
@@ -30,7 +33,6 @@
 #include "flat_histogram/include/transition_matrix.h"
 #include "flat_histogram/include/wang_landau.h"
 #include "charge/include/check_net_charge.h"
-#include "charge/include/utils.h"
 #include "charge/test/charge_utils.h"
 #include "charge/include/charge_screened.h"
 #include "cluster/include/energy_map_all.h"
@@ -43,6 +45,7 @@
 #include "morph/include/trial_morph_expanded.h"
 #include "egce/include/a_equal_b.h"
 #include "egce/include/a_half_b.h"
+#include "configuration/include/configuration.h"
 
 namespace feasst {
 

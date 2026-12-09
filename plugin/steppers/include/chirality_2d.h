@@ -2,7 +2,6 @@
 #ifndef FEASST_STEPPERS_CHIRALITY_2D_H_
 #define FEASST_STEPPERS_CHIRALITY_2D_H_
 
-#include <vector>
 #include "monte_carlo/include/analyze.h"
 
 namespace feasst {

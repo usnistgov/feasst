@@ -3,11 +3,11 @@
 #define FEASST_EWALD_EWALD_H_
 
 #include <vector>
-#include <algorithm>
-#include "configuration/include/configuration.h"
 #include "system/include/visit_model.h"
 
 namespace feasst {
+
+class Configuration;
 
 /**
   The Ewald summation accounts for the long-range nature of the electrostatic

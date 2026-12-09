@@ -2,10 +2,6 @@
 #ifndef FEASST_MONTE_CARLO_MODIFY_UPDATE_ONLY_H_
 #define FEASST_MONTE_CARLO_MODIFY_UPDATE_ONLY_H_
 
-#include <memory>
-#include <vector>
-#include <string>
-#include <map>
 #include "monte_carlo/include/modify.h"
 
 namespace feasst {

@@ -1,10 +1,8 @@
 #include "utils/test/utils.h"
 #include "math/include/random_mt19937.h"
-#include "math/include/constants.h"
 #include "math/include/utils_math.h"
 #include "configuration/test/config_utils.h"
 #include "configuration/include/domain.h"
-#include "configuration/include/file_xyz.h"
 #include "configuration/include/select.h"
 #include "system/include/system.h"
 #include "system/include/visit_model_cell.h"
@@ -21,7 +19,7 @@ TEST(VisitModelCell, lj_reference_config) {
     config.set_model_param("cutoff", site_index, rcut);
   }
   config.add_particle_of_type(0);
-  Select select(config.newest_particle_index(), config.newest_particle());
+  Select select(config.newest_particle_index(), config.particles());
   config.remove_particle(select);
   auto domain = std::make_shared<Domain>(config.domain());
   config.set(domain);
@@ -66,7 +64,7 @@ TEST(VisitModelCell, spce_reference_config) {
     config.set_model_param("cutoff", site_index, rcut);
   }
   config.add_particle_of_type(0);
-  Select select(config.newest_particle_index(), config.newest_particle());
+  Select select(config.newest_particle_index(), config.particles());
   config.remove_particle(select);
   auto domain = std::make_shared<Domain>(config.domain());
   config.set(domain);

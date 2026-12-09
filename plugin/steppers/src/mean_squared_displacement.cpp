@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/accumulator.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle.h"
@@ -110,7 +111,6 @@ void MeanSquaredDisplacement::update_msd_(const int updates,
        ++select_index) {
     DEBUG("sel: " << select_index);
     const int particle_index = select.particle_index(select_index);
-    const Particle& part = config.select_particle(particle_index);
     for (int sel_site = 0;
          sel_site < select.num_sites(select_index);
          ++sel_site) {
@@ -118,9 +118,9 @@ void MeanSquaredDisplacement::update_msd_(const int updates,
       double rsq = 0;
       for (int dim = 0; dim < config.dimension(); ++dim) {
         const double ro = old_parts.site_positions()[select_index][sel_site].coord(dim);
-        DEBUG(part.site(site_index).position().dimension());
         DEBUG("dim: " << dim);
-        const double rn = part.site(site_index).position(dim);
+        const double rn = config.select_site_coord(particle_index, site_index,
+                                                  dim);
         rsq += std::pow(rn - ro, 2);
       }
       msd_[updates].accumulate(rsq);

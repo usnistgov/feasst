@@ -40,15 +40,17 @@ PrinterNETCDF::PrinterNETCDF(const bool euler,
   xyzs_f_ = xyzs_f;
 }
 
-void PrinterNETCDF::work(const Site& site,
-    const Configuration& config,
+void PrinterNETCDF::work(const Configuration& config,
     const LoopDescriptor& data) {
-  (*site_types_)[site_index_] = site.type();
+  (*site_types_)[site_index_] = config.select_site_type(data.particle_index,
+                                                        data.site_index);
   for (int dim = 0; dim < config.dimension(); ++dim) {
     if (xyzs_ == NULL) {
-      *((xyzs_f_ + site_index_*config.dimension())+dim) = site.position().coord(dim);
+      *((xyzs_f_ + site_index_*config.dimension())+dim) = config.select_site_coord(
+        data.particle_index, data.site_index, dim);
     } else {
-      *((xyzs_ + site_index_*config.dimension())+dim) = site.position().coord(dim);
+      *((xyzs_ + site_index_*config.dimension())+dim) = config.select_site_coord(
+        data.particle_index, data.site_index, dim);
     }
   }
   for (int dim = config.dimension(); dim < 3; ++dim) {

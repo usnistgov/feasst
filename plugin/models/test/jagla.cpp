@@ -2,6 +2,7 @@
 #include "configuration/include/configuration.h"
 #include "configuration/include/model_params.h"
 #include "models/include/jagla.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

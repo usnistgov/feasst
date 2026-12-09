@@ -3,6 +3,7 @@
 #include <fstream>
 #include "math/include/utils_math.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/accumulator.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/domain.h"
 #include "system/include/lennard_jones.h"

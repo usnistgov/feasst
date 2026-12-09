@@ -1,4 +1,5 @@
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "system/include/synchronize_data.h"
 
 namespace feasst {
@@ -51,5 +52,11 @@ SynchronizeData::SynchronizeData(std::istream& istr) {
   feasst_deserialize(&vpvpvpvpv_, istr);
   feasst_deserialize(&vvvpvpv_, istr);
 }
+
+SynchronizeData::SynchronizeData(const SynchronizeData&) = default;
+SynchronizeData::SynchronizeData(SynchronizeData&&) noexcept = default;
+SynchronizeData& SynchronizeData::operator=(const SynchronizeData&) = default;
+SynchronizeData& SynchronizeData::operator=(SynchronizeData&&) noexcept = default;
+SynchronizeData::~SynchronizeData() {}
 
 }  // namespace feasst

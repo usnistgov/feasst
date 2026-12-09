@@ -383,10 +383,9 @@ To Do List
 * Every time trial is added, determine which molecules are excluded from weight_per_num_fraction
 * make a gui/software/script that walks through the building of a FEASST input file.
 * For 0.26, Remove Random::[time, default] arguments
-* For 0.26, Remove ConvertToRefPotential, ProfileTrials, RemoveModify, RemoveAnalyze, RemoveTrial, Run::until_criteria_complete, Criteria/Stepper::iteration
+* For 0.26, Remove ProfileTrials, RemoveModify, RemoveAnalyze, RemoveTrial, Run::until_criteria_complete, Criteria/Stepper::iteration
 * For 0.26, Deprecate and update AngleSquareWell::min/max to min_degrees/max_degrees
 * For 0.26, https://github.com/usnistgov/feasst/issues/23
-* For 0.26, Remove serialization version checks grep "if (version >"
 * For 0.26, deprecate move pyfeasst.cd in favor of pyfeasst.fstio.cd
 * For 0.26, remove Copy[following/next] in favor of For
 * Benchmark FEASST for use with podman or apptainer

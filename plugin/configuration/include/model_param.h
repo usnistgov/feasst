@@ -12,9 +12,7 @@
 namespace feasst {
 
 class ModelParams;
-class Particle;
 class PhysicalConstants;
-class Site;
 
 typedef std::map<std::string, std::string> argtype;
 
@@ -36,12 +34,12 @@ class ModelParam {
     touch_();
   }
 
-  /// Add a new site type. If the site does not contain the model parameter,
-  /// then add the default value.
-  void add(const Site& site, const double default_value = 0);
+  /// Add a new site type, given its properties. If the properties do not
+  /// contain the model parameter, then add the default value.
+  void add(const Properties& site_properties, const double default_value = 0);
 
-  /// Add all site types in particle.
-  void add(const Particle& particle);
+  /// Add all site types, given the properties of each.
+  void add(const std::vector<Properties>& site_properties);
 
   /// Compute the mixed values.
   void mix();

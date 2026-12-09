@@ -11,7 +11,6 @@
 #include "utils/include/max_precision.h"
 #include "math/include/position.h"
 #include "configuration/include/group.h"
-#include "configuration/include/site.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/select.h"
 #include "configuration/include/domain.h"
@@ -171,14 +170,15 @@ bool VisitModelCellOptSW::copy_cells_(const std::vector<int>& cells,
            ++select_index) {
         const int part_index = select.particle_index(select_index);
         if (part_index != exclude_part) {
-          const Particle& part = config.select_particle(part_index);
           for (const int site_index : select.site_indices(select_index)) {
-            const Site& site = part.site(site_index);
-            if (site.is_physical()) {
-              if (site.type() != type) {
+            if (config.select_site_is_physical(part_index, site_index)) {
+              if (config.select_site_type(part_index, site_index) != type) {
                 is_one_type = false;
               }
-              const std::vector<double>& coord = site.position().coord();
+              const double coord[3] = {
+                config.select_site_coord(part_index, site_index, 0),
+                config.select_site_coord(part_index, site_index, 1),
+                config.select_site_coord(part_index, site_index, 2)};
               x_.push_back(coord[0]);
               y_.push_back(coord[1]);
               z_.push_back(coord[2]);
@@ -244,19 +244,19 @@ void VisitModelCellOptSW::compute(
     return;
   }
   const int part1_index = selection.particle_index(0);
-  const Site& site1 = config->select_particle(part1_index).site(
-    selection.site_index(0, 0));
+  const int site1_index = selection.site_index(0, 0);
   zero_energy();
-  if (!site1.is_physical()) {
+  if (!config->select_site_is_physical(part1_index, site1_index)) {
     return;
   }
-  const int type = site1.type();
+  const int type = config->select_site_type(part1_index, site1_index);
   const Domain& domain = config->domain();
   const Cells& cells = this->cells();
 
   // use the sums over the neighbors of each site, if available.
   if (central_sums_ && sums_ready_ && type == sums_type_ &&
-      compute_with_sums_(part1_index, site1, model, model_params, *config)) {
+      compute_with_sums_(part1_index, site1_index, model, model_params,
+                         *config)) {
     return;
   }
 
@@ -274,8 +274,11 @@ void VisitModelCellOptSW::compute(
   cell_.clear();
 
   // find the neighbors of the selected site
-  const std::vector<double>& coord1 = site1.position().coord();
-  const int cell1 = cell_id_opt_(domain, site1.position());
+  const double coord1[3] = {
+    config->select_site_coord(part1_index, site1_index, 0),
+    config->select_site_coord(part1_index, site1_index, 1),
+    config->select_site_coord(part1_index, site1_index, 2)};
+  const int cell1 = cell_id_opt_(*config, part1_index, site1_index);
   bool is_one_type = copy_cells_(cells.neighbor()[cell1], part1_index, type,
                                  *config);
   if (!is_one_type) {
@@ -495,22 +498,19 @@ void VisitModelCellOptSW::rebuild_sums_(const Configuration& config,
       sums_unsupported_ = true;
       return;
     }
-    const Site& site = config.select_particle(part_index).site(
-      site_indices[0]);
-    if (!site.is_physical()) {
+    if (!config.select_site_is_physical(part_index, site_indices[0])) {
       // Usually temporary (e.g., in a trial), so the sums are made again
       // later (e.g., in finalize).
       return;
     }
-    if (type != -1 && type != site.type()) {
+    if (type != -1 && type != config.select_site_type(part_index, site_indices[0])) {
       sums_unsupported_ = true;
       return;
     }
-    type = site.type();
-    const std::vector<double>& coord = site.position().coord();
-    px_[part_index] = coord[0];
-    py_[part_index] = coord[1];
-    pz_[part_index] = coord[2];
+    type = config.select_site_type(part_index, site_indices[0]);
+    px_[part_index] = config.select_site_coord(part_index, site_indices[0], 0);
+    py_[part_index] = config.select_site_coord(part_index, site_indices[0], 1);
+    pz_[part_index] = config.select_site_coord(part_index, site_indices[0], 2);
     has_[part_index] = 1;
   }
   sums_type_ = -1;
@@ -547,35 +547,40 @@ void VisitModelCellOptSW::update_sums_(const Select& select,
   }
   const bool has_old = part_index < static_cast<int>(has_.size()) &&
                        has_[part_index];
-  const Site * site = NULL;
+  int site_index = -1;
   if (!is_removed) {
-    for (const Site& candidate : part.sites()) {
-      if (group.is_in(candidate)) {
-        if (site) {
+    for (int candidate_index = 0; candidate_index < part.num_sites();
+         ++candidate_index) {
+      if (group.is_site_type_in(
+          config.select_site_type(part_index, candidate_index))) {
+        if (site_index != -1) {
           // more than one site in the group.
           sums_unsupported_ = true;
           sums_ready_ = false;
           return;
         }
-        if (!candidate.is_physical()) {
+        if (!config.select_site_is_physical(part_index, candidate_index)) {
           // made again later, as in rebuild_sums_.
           sums_ready_ = false;
           return;
         }
-        site = &candidate;
+        site_index = candidate_index;
       }
     }
-    if (!site) {
+    if (site_index == -1) {
       return;
     }
     if (sums_type_ == -1) {
-      set_params_(site->type());
-    } else if (site->type() != sums_type_) {
+      set_params_(config.select_site_type(part_index, site_index));
+    } else if (config.select_site_type(part_index, site_index) != sums_type_) {
       sums_unsupported_ = true;
       sums_ready_ = false;
       return;
     }
-    const std::vector<double>& coord = site->position().coord();
+    const double coord[3] = {
+      config.select_site_coord(part_index, site_index, 0),
+      config.select_site_coord(part_index, site_index, 1),
+      config.select_site_coord(part_index, site_index, 2)};
     if (has_old && coord[0] == px_[part_index] &&
         coord[1] == py_[part_index] && coord[2] == pz_[part_index]) {
       return;
@@ -591,7 +596,7 @@ void VisitModelCellOptSW::update_sums_(const Select& select,
     }
     has_[part_index] = 0;
   }
-  if (site) {
+  if (site_index != -1) {
     if (part_index >= static_cast<int>(has_.size())) {
       has_.resize(part_index + 1, 0);
       px_.resize(part_index + 1);
@@ -599,7 +604,10 @@ void VisitModelCellOptSW::update_sums_(const Select& select,
       pz_.resize(part_index + 1);
       sums_.resize(NUM_SUMS*(part_index + 1), 0.);
     }
-    const std::vector<double>& coord = site->position().coord();
+    const double coord[3] = {
+      config.select_site_coord(part_index, site_index, 0),
+      config.select_site_coord(part_index, site_index, 1),
+      config.select_site_coord(part_index, site_index, 2)};
     if (!update_neighbors_(coord[0], coord[1], coord[2], part_index, 1.,
                            config)) {
       sums_ready_ = false;
@@ -617,12 +625,13 @@ void VisitModelCellOptSW::update_sums_(const Select& select,
 }
 
 bool VisitModelCellOptSW::compute_with_sums_(const int part1_index,
-    const Site& site1,
+    const int site1_index,
     ModelThreeBody * model,
     const ModelParams& model_params,
     const Configuration& config) {
-  const std::vector<double>& coord1 = site1.position().coord();
-  const double xi = coord1[0], yi = coord1[1], zi = coord1[2];
+  const double xi = config.select_site_coord(part1_index, site1_index, 0);
+  const double yi = config.select_site_coord(part1_index, site1_index, 1);
+  const double zi = config.select_site_coord(part1_index, site1_index, 2);
   if (!neighbors_(xi, yi, zi, part1_index, config)) {
     sums_ready_ = false;
     return false;
@@ -720,12 +729,14 @@ void VisitModelCellOptSW::snapshot_(const Configuration& config,
     return;
   }
   data->push_back(1.);
-  for (const Site& site : part.sites()) {
-    if (group.is_in(site)) {
-      const std::vector<double>& coord = site.position().coord();
+  for (int site_index = 0; site_index < part.num_sites(); ++site_index) {
+    if (group.is_site_type_in(config.select_site_type(part_index, site_index))) {
+      const std::vector<double> coord =
+        config.select_site_position(part_index, site_index).coord();
       data->insert(data->end(), coord.begin(), coord.end());
-      data->push_back(static_cast<double>(site.type()));
-      data->push_back(site.is_physical() ? 1. : 0.);
+      data->push_back(static_cast<double>(config.select_site_type(part_index, site_index)));
+      data->push_back(
+        config.select_site_is_physical(part_index, site_index) ? 1. : 0.);
     }
   }
 }
@@ -748,10 +759,13 @@ bool VisitModelCellOptSW::is_as_recorded_(const Configuration& config,
     return false;
   }
   int index = 1;
-  for (const Site& site : part.sites()) {
-    if (group.is_in(site)) {
-      const std::vector<double>& coord = site.position().coord();
-      const int num_coord = static_cast<int>(coord.size());
+  for (int site_index = 0; site_index < part.num_sites(); ++site_index) {
+    if (group.is_site_type_in(config.select_site_type(part_index, site_index))) {
+      const int num_coord = config.dimension();
+      double coord[3] = {0., 0., 0.};
+      for (int dim = 0; dim < num_coord; ++dim) {
+        coord[dim] = config.select_site_coord(part_index, site_index, dim);
+      }
       if (index + num_coord + 2 > size) {
         return false;
       }
@@ -761,8 +775,9 @@ bool VisitModelCellOptSW::is_as_recorded_(const Configuration& config,
         }
       }
       index += num_coord;
-      if (static_cast<double>(site.type()) != recorded[index] ||
-          (site.is_physical() ? 1. : 0.) != recorded[index + 1]) {
+      if (static_cast<double>(config.select_site_type(part_index, site_index)) != recorded[index] ||
+          (config.select_site_is_physical(part_index, site_index) ? 1. : 0.)
+            != recorded[index + 1]) {
         return false;
       }
       index += 2;
@@ -977,8 +992,8 @@ void VisitModelCellOptSW::check(const Configuration& config) const {
     ASSERT(part_index < static_cast<int>(has_.size()) && has_[part_index] &&
            static_cast<int>(group.site_indices(select_index).size()) == 1,
       "particle: " << part_index << " does not have stored sums.");
-    const std::vector<double>& coord = config.select_particle(part_index).site(
-      group.site_indices(select_index)[0]).position().coord();
+    const std::vector<double> coord = config.select_site_position(part_index,
+      group.site_indices(select_index)[0]).coord();
     ASSERT(coord[0] == px_[part_index] && coord[1] == py_[part_index] &&
            coord[2] == pz_[part_index],
       "The stored position: " << MAX_PRECISION << px_[part_index] << "," <<

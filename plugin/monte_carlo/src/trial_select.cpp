@@ -89,7 +89,16 @@ const Position& TrialSelect::anchor_position(const int particle_index,
   const int part = anchor_->particle_index(particle_index);
   const int site = anchor_->site_index(particle_index, site_index);
   DEBUG("site " << site);
-  return configuration(system).select_particle(part).site(site).position();
+  if (particle_index >= static_cast<int>(anchor_positions_.size())) {
+    anchor_positions_.resize(particle_index + 1);
+  }
+  std::deque<Position> * positions = &anchor_positions_[particle_index];
+  if (site_index >= static_cast<int>(positions->size())) {
+    positions->resize(site_index + 1);
+  }
+  Position * position = &(*positions)[site_index];
+  configuration(system).select_site_position(part, site, position);
+  return *position;
 }
 
 void TrialSelect::set_ghost(const bool ghost) {
@@ -174,7 +183,7 @@ void TrialSelect::remove_unphysical_sites(const Configuration& config) {
     std::vector<int> sites;
     for (const int s_index : mobile_->site_indices(sp_index)) {
       DEBUG("s_index " << s_index);
-      if (!config.select_particle(p_index).site(s_index).is_physical()) {
+      if (!config.select_site_is_physical(p_index, s_index)) {
         DEBUG("unphysical");
         sites.push_back(s_index);
       }
@@ -266,10 +275,9 @@ void TrialSelect::set_mobile_original(const System * system) {
            select_site < static_cast<int>(mobile_original_->site_indices(select_index).size());
            ++select_site) {
         const int site_index = mobile_original_->site_index(select_index, select_site);
-        const Particle& part = config.select_particle(part_index);
-        const Site& site = part.site(site_index);
-        mobile_original_->set_euler(select_index, select_site, site.euler());
-        DEBUG("original Euler(" << part_index << "," << site_index << ") " << site.euler().str());
+        const Euler euler = config.select_site_euler(part_index, site_index);
+        mobile_original_->set_euler(select_index, select_site, euler);
+        DEBUG("original Euler(" << part_index << "," << site_index << ") " << euler.str());
       }
     }
   }
@@ -338,5 +346,7 @@ const Select& TrialSelect::mobile_original() const { return *mobile_original_; }
 void TrialSelect::set_trial_state(const int state) { mobile_->set_trial_state(state); }
 
 void TrialSelect::reset_mobile() { mobile_ = std::make_shared<Select>(*mobile_original_); }
+
+TrialSelect::~TrialSelect() {}
 
 }  // namespace feasst

@@ -1,5 +1,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "monte_carlo/include/trial_compute_move.h"
 #include "monte_carlo/include/perturb_move.h"
 #include "monte_carlo/include/trial_move.h"

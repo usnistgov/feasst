@@ -3,9 +3,7 @@
 #define FEASST_SERVER_SERVER_H_
 
 #include <map>
-#include <memory>
 #include <string>
-#include <vector>
 
 namespace feasst {
 

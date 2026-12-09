@@ -3,7 +3,7 @@
 #include "utils/include/arguments.h"
 #include "utils/include/utils.h"
 #include "utils/include/serialize.h"
-#include "configuration/include/site.h"
+#include "utils/include/debug.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/visit_configuration.h"
 #include "configuration/include/configuration.h"
@@ -55,18 +55,17 @@ class ComputeProfile : public LoopConfigOneBody {
  public:
   ComputeProfile(const int dim, std::vector<Histogram> * hist, const Domain * domain)
     : dim_(dim), hist_(hist), domain_(domain) {}
-  void work(const Site& site,
-      const Configuration& config,
+  void work(const Configuration& config,
       const LoopDescriptor& data) override {
-    domain_->wrap_opt(site.position(), &wrapped_, &scaled_);
-    (*hist_)[site.type()].add(wrapped_.coord(dim_));
-    //(*hist_)[site.type()].add(site.position().coord(dim_));
+    config.select_site_position(data.particle_index, data.site_index, &pos_);
+    domain_->wrap_opt(pos_, &wrapped_, &scaled_);
+    (*hist_)[config.select_site_type(data.particle_index, data.site_index)].add(wrapped_.coord(dim_));
   }
  private:
   int dim_;
   std::vector<Histogram> * hist_;
   const Domain * domain_;
-  Position wrapped_, scaled_;
+  Position pos_, wrapped_, scaled_;
 };
 
 void DensityProfile::update(const MonteCarlo& mc) {

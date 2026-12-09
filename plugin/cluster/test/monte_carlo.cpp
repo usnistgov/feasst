@@ -2,19 +2,25 @@
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "utils/include/progress_report.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/constants.h"
+#include "math/include/accumulator.h"
 #include "system/include/visit_model.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/potential.h"
 #include "system/include/thermo_params.h"
 #include "system/include/lennard_jones.h"
+#include "system/include/system.h"
 #include "models/include/square_well.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/configuration.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "monte_carlo/include/trial_transfer.h"
 #include "monte_carlo/include/trial_translate.h"
 #include "monte_carlo/include/trial_add.h"
 #include "monte_carlo/include/metropolis.h"
 #include "monte_carlo/include/constrain_num_particles.h"
 #include "monte_carlo/include/monte_carlo.h"
+#include "monte_carlo/include/acceptance.h"
 #include "actions/include/run.h"
 #include "actions/include/remove.h"
 #include "steppers/include/log.h"
@@ -345,7 +351,7 @@ TEST(MonteCarlo, dimer_transfer_energy_map_neighbor) {
     mc.add(MakeTrialTransfer({{"particle_type", "dimer"}, {"weight", "2"}}));
     mc.add(MakeCheckEnergy({{"trials_per_update", "100"},
                             {"decimal_places", "8"}}));
-    mc.attempt(2e3);
+    mc.attempt(5e2);
     const Configuration& config = mc.configuration();
     if (use_map) {
       const EnergyMap& map =

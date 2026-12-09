@@ -3,7 +3,6 @@
 #define FEASST_MONTE_CARLO_REF_POTENTIAL_H_
 
 #include <memory>
-#include <vector>
 #include "monte_carlo/include/action.h"
 
 namespace feasst {

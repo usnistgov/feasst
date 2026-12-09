@@ -1,7 +1,8 @@
 #include <cmath>
 #include "utils/include/serialize.h"
-#include "math/include/constants.h"
+#include "utils/include/debug.h"
 #include "models/include/mie_parameters.h"
+#include "configuration/include/model_params.h"
 
 namespace feasst {
 

@@ -1,5 +1,6 @@
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/visit_model_cutoff_outer.h"
 

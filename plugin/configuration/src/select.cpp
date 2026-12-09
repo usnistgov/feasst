@@ -326,14 +326,17 @@ void Select::set_site_properties(
 }
 
 void Select::load_position(const int pindex,
-    const Particle& particle) {
+    const ParticleFactory& particles) {
   if (site_positions_.size() == 0) {
     resize_positions();
   }
+  const int particle_index = particle_indices_[pindex];
   int sindex = 0;
   for (int site_index : site_indices(pindex)) {
-    set_site_position(pindex, sindex, particle.site(site_index).position());
-    set_site_properties(pindex, sindex, particle.site(site_index).properties());
+    particles.site_position(particle_index, site_index,
+                            &site_positions_[pindex][sindex]);
+    set_site_properties(pindex, sindex,
+                        particles.site_properties(particle_index, site_index));
     ++sindex;
   }
 }
@@ -341,20 +344,21 @@ void Select::load_position(const int pindex,
 void Select::load_positions(const ParticleFactory& particles) {
   int pindex = 0;
   for (int particle_index : particle_indices()) {
-    load_position(pindex, particles.particle(particle_index));
+    load_position(pindex, particles);
     ++pindex;
   }
 }
 
-void Select::load_positions_of_last(const Particle& particle,
+void Select::load_positions_of_last(const ParticleFactory& particles,
     const Position& frame_of_reference) {
   const int pindex = num_particles() - 1;
+  const int particle_index = particle_indices_[pindex];
   std::vector<Position> site_posit;
   std::vector<Properties> site_props;
   for (int sindex : site_indices(pindex)) {
-    site_posit.push_back(particle.site(sindex).position());
+    site_posit.push_back(particles.site_position(particle_index, sindex));
     site_posit.back().add(frame_of_reference);
-    site_props.push_back(particle.site(sindex).properties());
+    site_props.push_back(particles.site_properties(particle_index, sindex));
   }
   site_positions_.push_back(site_posit);
   site_properties_.push_back(site_props);
@@ -404,10 +408,10 @@ Select::Select(const Select& select,
 }
 
 Select::Select(const int particle_index,
-    const Particle& particle) : Select() {
-  add_particle(particle, particle_index);
+    const ParticleFactory& particles) : Select() {
+  add_particle(particles.particle(particle_index), particle_index);
   resize_positions();
-  load_position(0, particle);
+  load_position(0, particles);
 }
 
 void Select::set_trial_state(const int state) {
@@ -512,5 +516,9 @@ void Select::sort() {
     ASSERT(attempt < 1e99, "Sort needs to be optimized / corrected");
   }
 }
+
+Select::~Select() {}
+Select::Select(const Select&) = default;
+Select& Select::operator=(const Select&) = default;
 
 }  // namespace feasst

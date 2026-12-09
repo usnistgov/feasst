@@ -1,14 +1,16 @@
-#include "configuration/include/site.h"
+#include "configuration/include/configuration.h"
 #include "system/include/visit_model.h"
 #include "system/include/model_one_body.h"
 
 namespace feasst {
 
 double ModelOneBody::energy_no_wrap(
-    const Site& site,
+    const int particle_index,
+    const int site_index,
     const Configuration& config,
     const ModelParams& model_params) {
-  return energy(site.position(), site, config, model_params);
+  return energy(config.site_position(particle_index, site_index),
+    config.site_type(particle_index, site_index), config, model_params);
 }
 
 double ModelOneBody::compute(

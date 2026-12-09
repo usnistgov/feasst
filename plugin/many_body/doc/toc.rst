@@ -1,5 +1,5 @@
 
 .. toctree::
 
-   StillingerWeber
    VisitModelCellOptSW
+   StillingerWeber

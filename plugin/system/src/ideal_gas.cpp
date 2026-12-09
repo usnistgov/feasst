@@ -1,5 +1,6 @@
 #include "system/include/ideal_gas.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 
 namespace feasst {
 

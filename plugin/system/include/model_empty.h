@@ -3,7 +3,6 @@
 #define FEASST_SYSTEM_MODEL_EMPTY_H_
 
 #include <memory>
-#include <string>
 #include "system/include/model_one_body.h"
 
 namespace feasst {
@@ -18,7 +17,7 @@ class ModelEmpty : public ModelOneBody {
 
   double energy(
       const Position& wrapped_site,
-      const Site& site,
+      const int site_type,
       const Configuration& config,
       const ModelParams& model_params) override;
 

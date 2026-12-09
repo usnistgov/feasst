@@ -2,7 +2,6 @@
 #ifndef FEASST_STEPPERS_GHOST_TRIAL_VOLUME_H_
 #define FEASST_STEPPERS_GHOST_TRIAL_VOLUME_H_
 
-#include <vector>
 #include <memory>
 #include "monte_carlo/include/modify.h"
 

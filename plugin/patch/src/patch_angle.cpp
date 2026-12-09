@@ -1,7 +1,9 @@
 #include <cmath>
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "patch/include/patch_angle.h"
 #include "math/include/utils_math.h"
+#include "configuration/include/model_params.h"
 
 namespace feasst {
 

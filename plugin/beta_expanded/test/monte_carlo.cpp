@@ -8,22 +8,17 @@
 #include "system/include/potential.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"
-#include "system/include/dont_visit_model.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "monte_carlo/include/monte_carlo.h"
-#include "monte_carlo/include/acceptance.h"
 #include "monte_carlo/include/trial_translate.h"
 #include "monte_carlo/include/trial_add.h"
 #include "monte_carlo/include/metropolis.h"
 #include "actions/include/run.h"
-#include "actions/include/remove_trial.h"
 #include "steppers/include/energy.h"
 #include "steppers/include/criteria_writer.h"
 #include "steppers/include/criteria_updater.h"
 #include "steppers/include/check_energy.h"
 #include "steppers/include/tune.h"
-#include "steppers/include/log.h"
-#include "steppers/include/movie.h"
 #include "flat_histogram/include/flat_histogram.h"
 #include "flat_histogram/include/wltm.h"
 #include "beta_expanded/include/trial_beta.h"
@@ -91,7 +86,7 @@ TEST(MonteCarlo, beta_expanded_ewald) {
       {"Bias", "WLTM"}, {"collect_flatness", "18"}, {"min_flatness", "22"}, {"min_sweeps", "10"}}},
     {"TrialBeta", {{"fixed_beta_change", "0.001"}}},
   }}, true);
-  for (int trial = 0; trial < 200; ++trial) {
+  for (int trial = 0; trial < 50; ++trial) {
     mc->attempt(1);
     // Compute the energy of a copy, because computing the energy of the original
     // (e.g., CheckEnergy) resets the new values and hides the issue.

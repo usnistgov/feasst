@@ -4,12 +4,13 @@
 
 #include <string>
 #include <fstream>
-#include "configuration/include/configuration.h"
 #include "configuration/include/visit_configuration.h"
 #include "configuration/include/file_xyz.h"
 #include "configuration/include/file_vmd.h"
 
 namespace feasst {
+
+class Configuration;
 
 typedef std::map<std::string, std::string> argtype;
 
@@ -39,8 +40,7 @@ class FileVMDPatch : public FileVMD {
 class PrinterXYZPatch : public LoopConfigOneBody {
  public:
   PrinterXYZPatch(std::shared_ptr<std::ofstream> file, const int num_places = 8);
-  void work(const Site& site,
-      const Configuration& config,
+  void work(const Configuration& config,
       const LoopDescriptor& data) override;
 
  private:

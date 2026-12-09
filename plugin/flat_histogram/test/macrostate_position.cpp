@@ -2,6 +2,7 @@
 #include "utils/test/utils.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "flat_histogram/include/macrostate_position.h"
+#include "math/include/histogram.h"
 
 namespace feasst {
 

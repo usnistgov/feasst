@@ -1,6 +1,6 @@
 #include "utils/test/utils.h"
-#include "utils/include/debug.h"
 #include "shape/include/half_space_tilted.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

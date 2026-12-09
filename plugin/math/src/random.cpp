@@ -11,6 +11,7 @@
 #include "utils/include/io.h"
 #include "utils/include/serialize_extra.h"
 #include "utils/include/cache.h"
+#include "utils/include/debug.h"
 #include "math/include/position.h"
 #include "math/include/utils_math.h"
 #include "math/include/constants.h"

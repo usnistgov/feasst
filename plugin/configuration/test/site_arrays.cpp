@@ -25,7 +25,7 @@ TEST(SiteArrays, each_change) {
   config.check();
 
   // displace a particle, and then one of its sites
-  const Select spce(3, config.select_particle(3));
+  const Select spce(3, config.particles());
   config.displace_particle(spce, Position({1., 2., 3.}));
   EXPECT_EQ(1., arrays.x[5]);
   EXPECT_EQ(2., arrays.y[5]);
@@ -34,7 +34,7 @@ TEST(SiteArrays, each_change) {
   Select site;
   site.add_site(3, 1);
   config.displace(site, Position({0., 0., 0.5}));
-  EXPECT_EQ(config.select_particle(3).site(1).position().coord(2), arrays.z[6]);
+  EXPECT_EQ(config.select_site_position(3, 1).coord(2), arrays.z[6]);
   config.check();
 
   // update positions with a selection that is wrapped
@@ -62,7 +62,7 @@ TEST(SiteArrays, each_change) {
   config.check();
 
   // ghosts keep their place, and are used again.
-  config.remove_particle(Select(0, config.select_particle(0)));
+  config.remove_particle(Select(0, config.particles()));
   config.check();
   config.add_particle_of_type(0);
   EXPECT_EQ(8, static_cast<int>(arrays.x.size()));
@@ -72,7 +72,7 @@ TEST(SiteArrays, each_change) {
 
   // a copy shares the particles, and thus also the arrays.
   Configuration copy = config;
-  copy.displace_particle(Select(1, copy.select_particle(1)),
+  copy.displace_particle(Select(1, copy.particles()),
                          Position({0.5, 0., 0.}));
   EXPECT_EQ(0.5, arrays.x[1]);
   config.check();
@@ -105,7 +105,7 @@ TEST(SiteArrays, two_dimensions) {
   Configuration config({{"side_length", "8,8"},
     {"particle_type", "../particle/atom2d.txt"},
     {"add_num_0_particles", "1"}});
-  config.displace_particle(Select(0, config.select_particle(0)),
+  config.displace_particle(Select(0, config.particles()),
                            Position(std::vector<double>({1., 2.})));
   const SiteArrays& arrays = config.particles().site_arrays();
   EXPECT_EQ(std::vector<double>({1.}), arrays.x);

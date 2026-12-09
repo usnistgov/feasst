@@ -4,9 +4,12 @@
 #include "utils/include/progress_report.h"
 #include "math/include/table.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/constants.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/file_xyz.h"
+#include "configuration/include/select.h"
+#include "configuration/include/configuration.h"
 #include "system/include/potential.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/hard_sphere.h"
@@ -14,6 +17,7 @@
 #include "system/include/thermo_params.h"
 #include "system/include/visit_model_bond.h"
 #include "system/include/long_range_corrections.h"
+#include "system/include/system.h"
 #include "shape/include/sphere.h"
 #include "shape/include/slab.h"
 #include "shape/include/slab_sine.h"
@@ -197,7 +201,7 @@ TEST(ModelTableCart3DIntegr, table_slab_henry_LONG) {
   auto model = MakeModelTableCart3DIntegr(table);
   const Particle moving_particle = table_system.configuration().particle(1);
   EXPECT_EQ(moving_particle.type(), 2);
-  Select select(1, moving_particle);
+  Select select(1, table_system.configuration().particles());
   #ifdef _OPENMP
     model->compute_table_omp(&table_system, &select);
   #else // _OPENMP

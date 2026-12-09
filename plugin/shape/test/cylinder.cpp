@@ -1,5 +1,4 @@
 #include "utils/test/utils.h"
-#include "utils/include/debug.h"
 #include "shape/include/cylinder.h"
 
 namespace feasst {

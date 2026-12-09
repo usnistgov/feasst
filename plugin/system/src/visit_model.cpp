@@ -4,7 +4,6 @@
 #include "utils/include/arguments.h"
 #include "utils/include/utils.h"
 #include "utils/include/serialize_extra.h"
-#include "math/include/constants.h"
 #include "math/include/position.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/group.h"
@@ -58,17 +57,19 @@ void VisitModel::compute(
   const Domain& domain = config->domain();
   init_relative_(domain);
   double r2;
+  Position site_pos;
   const Select& selection = config->group_select(group_index);
   for (int select_index = 0;
        select_index < selection.num_particles();
        ++select_index) {
     const int part_index = selection.particle_index(select_index);
-    const Particle& part = config->select_particle(part_index);
     for (int site_index : selection.site_indices(select_index)) {
-      const Site& site = part.site(site_index);
-      if (site.is_physical()) {
-        domain.wrap_opt(site.position(), *origin_, relative_.get(), pbc_.get(), &r2);
-        energy_ += model->energy(*relative_, site, *config, model_params);
+      if (config->select_site_is_physical(part_index, site_index)) {
+        config->select_site_position(part_index, site_index, &site_pos);
+        domain.wrap_opt(site_pos, *origin_, relative_.get(), pbc_.get(), &r2);
+        energy_ += model->energy(*relative_,
+          config->select_site_type(part_index, site_index), *config,
+          model_params);
       }
     }
   }
@@ -84,16 +85,18 @@ void VisitModel::compute(
   const Domain& domain = config->domain();
   init_relative_(domain);
   double r2;
+  Position site_pos;
   if (group_index == 0) {
     for (int sel_index = 0; sel_index < selection.num_particles(); ++sel_index) {
       const int particle_index = selection.particle_index(sel_index);
-      const Particle& part = config->select_particle(particle_index);
       for (int site_index : selection.site_indices(sel_index)) {
-        const Site& site = part.site(site_index);
-        if (site.is_physical()) {
-          domain.wrap_opt(site.position(), *origin_, relative_.get(),
+        if (config->select_site_is_physical(particle_index, site_index)) {
+          config->select_site_position(particle_index, site_index, &site_pos);
+          domain.wrap_opt(site_pos, *origin_, relative_.get(),
                           pbc_.get(), &r2);
-          energy_ += model->energy(*relative_, site, *config, model_params);
+          energy_ += model->energy(*relative_,
+            config->select_site_type(particle_index, site_index), *config,
+            model_params);
         }
       }
     }
@@ -104,12 +107,16 @@ void VisitModel::compute(
       const Particle& part = config->select_particle(particle_index);
       if (grp.is_in(part, particle_index)) {
         for (int site_index : selection.site_indices(sel_index)) {
-          const Site& site = part.site(site_index);
-          if (grp.is_in(site)) {
-            if (site.is_physical()) {
-              domain.wrap_opt(site.position(), *origin_, relative_.get(),
+          const int site_type = config->select_site_type(particle_index,
+                                                         site_index);
+          if (grp.is_site_type_in(site_type)) {
+            if (config->select_site_is_physical(particle_index, site_index)) {
+              config->select_site_position(particle_index, site_index,
+                                           &site_pos);
+              domain.wrap_opt(site_pos, *origin_, relative_.get(),
                               pbc_.get(), &r2);
-              energy_ += model->energy(*relative_, site, *config, model_params);
+              energy_ += model->energy(*relative_, site_type, *config,
+                                       model_params);
             }
           }
         }

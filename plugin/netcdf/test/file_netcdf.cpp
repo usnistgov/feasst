@@ -39,17 +39,17 @@ TEST(FileNETCDF, write) {
 //  std::ifstream xyz("../plugin/configuration/test/data/dimer4.xyz");
 //  FileNETCDF fxyz;
 //  fxyz.load_frame(xyz, config.get());
-//  EXPECT_EQ(config->particle(0).site(0).position().coord(0), 0);
-//  EXPECT_EQ(config->particle(0).site(1).position().coord(0), 0);
+//  EXPECT_EQ(config->site_position(0, 0).coord(0), 0);
+//  EXPECT_EQ(config->site_position(0, 1).coord(0), 0);
 //  fxyz.load_frame(xyz, config.get());
-//  EXPECT_EQ(config->particle(0).site(0).position().coord(0), 0);
-//  EXPECT_EQ(config->particle(0).site(1).position().coord(0), 1);
+//  EXPECT_EQ(config->site_position(0, 0).coord(0), 0);
+//  EXPECT_EQ(config->site_position(0, 1).coord(0), 1);
 //  fxyz.load_frame(xyz, config.get());
-//  EXPECT_EQ(config->particle(0).site(0).position().coord(0), 0);
-//  EXPECT_EQ(config->particle(0).site(1).position().coord(1), 1);
+//  EXPECT_EQ(config->site_position(0, 0).coord(0), 0);
+//  EXPECT_EQ(config->site_position(0, 1).coord(1), 1);
 //  fxyz.load_frame(xyz, config.get());
-//  EXPECT_EQ(config->particle(0).site(0).position().coord(0), 0);
-//  EXPECT_EQ(config->particle(0).site(1).position().coord(2), 1);
+//  EXPECT_EQ(config->site_position(0, 0).coord(0), 0);
+//  EXPECT_EQ(config->site_position(0, 1).coord(2), 1);
 //}
 
 }  // namespace feasst

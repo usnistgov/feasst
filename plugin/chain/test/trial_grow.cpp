@@ -1,6 +1,8 @@
 #include "utils/test/utils.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/accumulator.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/configuration.h"
 #include "system/include/potential.h"
 #include "system/include/thermo_params.h"
 #include "system/include/ideal_gas.h"
@@ -10,9 +12,7 @@
 #include "monte_carlo/include/trial_stage.h"
 #include "steppers/include/movie.h"
 #include "steppers/include/energy.h"
-#include "system/include/dont_visit_model.h"
 #include "chain/include/trial_grow.h"
-#include "charge/include/utils.h"
 #include "charge/test/charge_utils.h"
 
 namespace feasst {

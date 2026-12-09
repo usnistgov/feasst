@@ -1,18 +1,16 @@
 #include "utils/test/utils.h"
 #include "utils/include/checkpoint.h"
 #include "math/include/histogram.h"
-#include "math/include/random_mt19937.h"
 #include "math/include/histogram.h"
+#include "math/include/accumulator.h"
 #include "configuration/include/configuration.h"
 #include "system/include/potential.h"
 #include "system/include/thermo_params.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"
-#include "monte_carlo/include/acceptance.h"
 #include "monte_carlo/include/metropolis.h"
 #include "monte_carlo/include/trial_transfer.h"
 #include "monte_carlo/include/trial_translate.h"
-#include "monte_carlo/include/trial_add.h"
 #include "actions/include/run.h"
 #include "steppers/include/check_energy.h"
 #include "steppers/include/tune.h"
@@ -52,7 +50,7 @@ std::unique_ptr<MonteCarlo> monte_carlo(const int thread, const int min, const i
 //    {"output_file", "tmp/clones" + str(thread)}}));
   mc->add(MakeCriteriaUpdater({{"trials_per_update", str(trials_per)}}));
   mc->add(MakeCriteriaWriter({
-    {"trials_per_write", str(trials_per)},
+    {"trials_per_write", str(100*trials_per)},
     {"output_file", "tmp/clones" + str(thread) + "_crit.txt"}}));
   mc->set(MakeCheckpoint({{"num_hours", "0.0001"},
     {"checkpoint_file", "tmp/clone" + str(thread) + ".fst"}}));

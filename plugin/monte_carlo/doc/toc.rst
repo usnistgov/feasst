@@ -1,59 +1,58 @@
 
 .. toctree::
 
-   TrialCompute
-   TrialComputeMove
-   Trial
    TrialStage
-   TrialComputeAddRemove
-   TrialComputeAdd
-   TrialVolume
    Perturb
-   TrialAddRemove
-   TrialComputeRemove
-   Tunable
-   MonteCarlo
-   TrialFactory
-   TrialTransfer
-   TrialComputeTranslate
-   TrialRemove
-   PerturbMove
-   Stepper
-   Analyze
-   AnalyzeUpdateOnly
-   Modify
-   ModifyUpdateOnly
-   PerturbRemove
-   TrialSelect
-   TrialSelectBond
-   TrialComputeVolume
-   AnalyzeWriteOnly
-   Action
-   ConvertToRefPotential
    PerturbAddRemove
+   PerturbMove
+   TrialCompute
+   TrialComputeVolume
+   TrialComputeRemove
+   TrialComputeAddRemove
+   TrialComputeTranslate
+   TrialComputeAdd
+   Constraint
+   ConstrainVolumeByCutoff
+   Tunable
+   TrialSelect
    TrialSelectParticle
+   TrialSelectAll
+   Acceptance
+   TrialSelectBond
+   PerturbRemove
+   Action
+   TrialComputeMove
    TrialSelectAngle
    TrialSelectDihedral
-   Acceptance
-   TrialSelectAll
+   MonteCarlo
+   ConstrainNumParticles
+   PerturbVolume
+   Stepper
+   Analyze
+   AnalyzeWriteOnly
+   AnalyzeUpdateOnly
+   AnalyzeFactory
+   Modify
+   ModifyFactory
+   ModifyUpdateOnly
+   Trial
+   TrialFactory
+   TrialTransfer
+   TrialVolume
+   TrialRemove
+   TrialMove
+   TrialRotate
+   TrialTranslate
+   TrialAddRemove
+   TrialAdd
    Criteria
    AlwaysReject
    Metropolis
-   Constraint
-   ConstrainNumParticles
-   ConstrainVolumeByCutoff
-   TrialMove
-   TrialTranslate
-   TrialRotate
-   TrialAdd
-   AnalyzeFactory
-   PerturbVolume
-   ModifyFactory
-   PerturbRotate
+   PerturbTranslate
    PerturbDistance
    PerturbDistanceAngle
    PerturbDihedral
-   PerturbTranslate
+   PerturbRotate
    PerturbAnywhere
    PerturbAdd
    Rosenbluth

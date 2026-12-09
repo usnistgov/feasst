@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/histogram.h"
 #include "math/include/position.h"
 #include "configuration/include/select.h"
@@ -46,15 +47,15 @@ void RadiusOfGyration::update(const MonteCarlo& mc) {
     const Particle& part = system.configuration().select_particle(part_index);
     Position r_cm(system.configuration().dimension());
     for (int site_index : selection.site_indices(select_index)) {
-      const Site& site = part.site(site_index);
-      r_cm.add(site.position());
+      r_cm.add(system.configuration().select_site_position(part_index,
+                                                             site_index));
     }
     const int num_sites = selection.num_sites(select_index);
     r_cm.divide(num_sites);
     double rg = 0.;
     for (int site_index : selection.site_indices(select_index)) {
-      const Site& site = part.site(site_index);
-      rg += site.position().squared_distance(r_cm);
+      rg += system.configuration().select_site_position(part_index,
+                                                       site_index).squared_distance(r_cm);
     }
     const double rgn = std::sqrt(rg/num_sites);
     get_accumulator()->accumulate(rgn);

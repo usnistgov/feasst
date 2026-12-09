@@ -1,6 +1,7 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
 #include "utils/include/utils.h"
+#include "utils/include/debug.h"
 #include "configuration/include/select.h"
 #include "configuration/include/configuration.h"
 #include "system/include/system.h"
@@ -10,6 +11,7 @@
 #include "system/include/energy_map.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "cluster/include/calculate_cluster.h"
+#include "math/include/accumulator.h"
 
 namespace feasst {
 
@@ -46,7 +48,8 @@ void CalculateCluster::update(MonteCarlo * mc) {
     //if (!sel_all.is_overlap(select)) {
       Position frame_of_reference(config.dimension());
       select.add_particle(part, first_particle);
-      select.load_positions_of_last(part, frame_of_reference);
+      select.load_positions_of_last(config.particles(),
+                                    frame_of_reference);
       system->potential(0).visit_model().inner().energy_map().select_cluster(
         system->neighbor_criteria(neigh, conf),
         system->configuration(conf),

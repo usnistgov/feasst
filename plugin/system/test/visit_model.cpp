@@ -20,8 +20,8 @@ double en_lj(const double pos) {
 TEST(VisitModel, energy) {
   Configuration config = two_particle_configuration();
   const double pos = 1.25;
-  EXPECT_EQ(config.particle(0).site(0).position().coord(0), 0);
-  EXPECT_EQ(config.particle(1).site(0).position().coord(0), pos);
+  EXPECT_EQ(config.site_position(0, 0).coord(0), 0);
+  EXPECT_EQ(config.site_position(1, 0).coord(0), pos);
   LennardJones model;
   ModelParams * params = config.get_model_params();
   model.precompute(&config, params);
@@ -31,19 +31,17 @@ TEST(VisitModel, energy) {
   EXPECT_NEAR(en_lj(pos), visit.energy(), NEAR_ZERO);
 
   // check PBCs
-  Position position = config.particle(1).site(0).position();
+  Position position = config.site_position(1, 0);
   position.set_coord(0, 4);
 
-  Particle particle = config.particle(1);
-  Site site = particle.site(0);
-  site.set_position(position);
-  particle.set_site(0, site);
+  std::vector<Position> particle = config.particles().site_positions(1);
+  particle[0] = position;
   Select select;
   select.add_particle(config.select_particle(1), 1);
   config.replace_position(select, particle);
-  EXPECT_EQ(3, config.particle(0).site(0).position().size());
-  EXPECT_EQ(0, config.particle(0).site(0).position().coord(0));
-  EXPECT_EQ(4, config.particle(1).site(0).position().coord(0));
+  EXPECT_EQ(3, config.site_position(0, 0).size());
+  EXPECT_EQ(0, config.site_position(0, 0).coord(0));
+  EXPECT_EQ(4, config.site_position(1, 0).coord(0));
   model.compute(select, &config, &visit);
   EXPECT_NEAR(en_lj(2.), visit.energy(), NEAR_ZERO);
   Select select2;

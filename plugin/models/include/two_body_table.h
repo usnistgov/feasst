@@ -2,7 +2,6 @@
 #ifndef FEASST_MODELS_TWO_BODY_TABLE_H_
 #define FEASST_MODELS_TWO_BODY_TABLE_H_
 
-#include <string>
 #include <memory>
 #include "system/include/model_two_body.h"
 

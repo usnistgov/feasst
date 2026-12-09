@@ -2,7 +2,6 @@
 #ifndef FEASST_UTILS_DEFINITIONS_H_
 #define FEASST_UTILS_DEFINITIONS_H_
 
-#include <string>
 
 namespace feasst {
 

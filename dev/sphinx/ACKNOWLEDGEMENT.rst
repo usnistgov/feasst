@@ -16,10 +16,15 @@ For `contributing <https://github.com/usnistgov/feasst/graphs/contributors>`_, t
 
   * TablePotential fix https://github.com/usnistgov/feasst/pull/25
   * Run::num_trials int64 https://github.com/usnistgov/feasst/pull/31
+  * Configuration::revisions, ModelTwoBody::PairTerms, VisitModelCellOptSW, VisitModelFlat.
 
 * Dr. Samiha Sharlin
 
   * rxvb tutorial 2
+
+* `Dr. Thomas C. Allison <https://www.nist.gov/people/thomas-c-allison>`_
+
+  * https://feasst.nist.gov
 
 For testing and discussion:
 

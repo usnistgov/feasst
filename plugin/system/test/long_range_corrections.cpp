@@ -8,6 +8,7 @@
 #include "configuration/include/select.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/configuration.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

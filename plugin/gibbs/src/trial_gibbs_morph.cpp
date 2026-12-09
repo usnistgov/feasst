@@ -1,6 +1,7 @@
 #include "utils/include/serialize.h"
 #include "utils/include/io.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "monte_carlo/include/trial_select_particle.h"
 #include "gibbs/include/perturb_particle_type.h"
 #include "gibbs/include/compute_gibbs_morph.h"

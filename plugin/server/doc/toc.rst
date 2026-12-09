@@ -1,7 +1,7 @@
 
 .. toctree::
 
-   ModelServer
    Listen
-   VisitModelInnerServer
+   ModelServer
    Server
+   VisitModelInnerServer

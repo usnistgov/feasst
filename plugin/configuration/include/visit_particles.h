@@ -7,7 +7,6 @@ namespace feasst {
 class LoopOneBody;
 class ParticleFactory;
 class Select;
-class Site;
 
 class VisitParticles {
  public:
@@ -24,7 +23,9 @@ class LoopOneBody {
              const Select& select) {
     visitor->loop(particles, this, select);
   }
-  virtual void work(const Site& site) const = 0;
+  virtual void work(const ParticleFactory& particles,
+                    const int particle_index,
+                    const int site_index) const = 0;
   virtual ~LoopOneBody() {}
 };
 

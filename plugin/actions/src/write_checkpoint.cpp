@@ -1,8 +1,6 @@
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
 #include "utils/include/debug.h"
-#include "utils/include/timer.h"
-#include "math/include/utils_math.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "actions/include/write_checkpoint.h"
 

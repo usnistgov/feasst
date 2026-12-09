@@ -3,7 +3,6 @@
 #define FEASST_MATH_EULER_H_
 
 #include <string>
-#include <vector>
 
 namespace feasst {
 

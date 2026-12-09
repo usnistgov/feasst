@@ -10,6 +10,7 @@
 #include "monte_carlo/include/metropolis.h"
 #include "monte_carlo/include/trial_select_particle.h"
 #include "morph/include/macrostate_morph.h"
+#include "math/include/histogram.h"
 
 namespace feasst {
 

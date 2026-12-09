@@ -3,7 +3,6 @@
 #define FEASST_MORPH_TRIAL_MORPH_EXPANDED_H_
 
 #include <vector>
-#include <string>
 #include <memory>
 #include "monte_carlo/include/trial.h"
 

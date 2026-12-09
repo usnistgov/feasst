@@ -24,9 +24,9 @@ TEST(Trajectory, gibbs) {
     {"TrialGibbsParticleTransfer", {{"particle_type", "lj"},
                                     {"reference_index", "0"}}},
     {"TrialGibbsVolumeTransfer", {{"tunable_param", "20"},
-                                  {"reference_index", "0"}}},
+                                  {"reference_index", "0"}, {"weight", "0.03"}}},
   }}, true);
-  test_trajectory("gibbs", mc.get(), 2000, {-3.70196144440866, -2.05107112128872});
+  test_trajectory("gibbs", mc.get(), 2000, {-0.686270200010487, -2.30080600196404});
 }
 
 }  // namespace feasst

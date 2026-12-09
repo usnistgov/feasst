@@ -15,7 +15,6 @@
 #include "shape/include/shape_file.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
-#include "configuration/include/site.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
@@ -58,17 +57,17 @@ ModelTableCart1DHard::ModelTableCart1DHard(std::istream& istr)
 
 double ModelTableCart1DHard::energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) {
-  //const int type = site.type();
+  //const int type = site_type;
   //const double sigma = model_params.sigma().value(type);
   const std::vector<double>& sides = config.domain().side_lengths().coord();
   double val0 = 2.*wrapped_site.coord(0)/sides[0];
   if (val0 < 0) val0 *= -1;
   double val1 = 2.*wrapped_site.coord(1)/sides[1];
   if (val1 < 0) val1 *= -1;
-  const double val1_max = tables_[site.type()]->linear_interpolation(val0);
+  const double val1_max = tables_[site_type]->linear_interpolation(val0);
   if (val1 > val1_max) return NEAR_INFINITY;
   return 0.;
 }

@@ -2,7 +2,6 @@
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
 #include "utils/include/debug.h"
-#include "configuration/include/site.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/select.h"
@@ -73,9 +72,9 @@ void EnergyGrid::run(MonteCarlo * mc) {
 
   DEBUG(config.num_particles_of_type(0));
   DEBUG(config.num_particles_of_type(1));
-  DEBUG(config.particle(0).site(0).position().str());
-  DEBUG(config.particle(0).site(0).euler().str());
-  DEBUG(config.particle(1).site(0).position().str());
+  DEBUG(config.site_position(0, 0).str());
+  DEBUG(config.site_euler(0, 0).str());
+  DEBUG(config.site_position(1, 0).str());
 
   std::ofstream file(output_file_);
   file << "x,y,e" << std::endl;
@@ -93,7 +92,7 @@ void EnergyGrid::run(MonteCarlo * mc) {
       //file << x << "," << y << "," << sys->perturbed_energy(select, config_index) << std::endl;
       //file << x << "," << y << "," << sys->energy(config_index) << std::endl;
       trans.revert(sys);
-      DEBUG("after revert " << config.particle(1).site(0).position().str());
+      DEBUG("after revert " << config.site_position(1, 0).str());
     }
   }
 }

@@ -7,6 +7,7 @@
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/configuration.h"
 #include "patch/include/file_xyz_spherocylinder.h"
 
 namespace feasst {
@@ -45,13 +46,13 @@ void FileVMDSpherocylinder::get_params(const Configuration& config,
     DEBUG("ptype " << ptype);
     DEBUG("prev_sts " << prev_sts);
     int site_index = 0;
-    while (config.particle_type(ptype).site(site_index).type() != site_type) {
+    while (config.particle_types().site_type(ptype, site_index) != site_type) {
       ++site_index;
     }
     DEBUG("site_index " << site_index);
     *center_index = config.particle_type(ptype).bond_neighbors(site_index)[0];
     DEBUG("center_index " << *center_index);
-    const int center_type = config.particle_type(ptype).site(*center_index).type();
+    const int center_type = config.particle_types().site_type(ptype, *center_index);
     DEBUG("center_type " << center_type);
     const double sigma = config.model_params().select("sigma").value(center_type);
     *radius = 0.5*sigma;
@@ -78,28 +79,27 @@ PrinterXYZSpherocylinder::PrinterXYZSpherocylinder(std::shared_ptr<std::ofstream
   expand_factor_ = expand_factor;
 }
 
-void PrinterXYZSpherocylinder::work(const Site& site,
-    const Configuration& config,
+void PrinterXYZSpherocylinder::work(const Configuration& config,
     const LoopDescriptor& data) {
   double radius, length;
   int center_index;
-  vmd_.get_params(config, site.type(), &radius, &length, &center_index);
+  vmd_.get_params(config, config.select_site_type(data.particle_index, data.site_index), &radius, &length, &center_index);
   DEBUG("center index " << center_index);
   if (center_index >= 0) {
-    Position center = config.select_particle(data.particle_index).site(center_index).position();
+    Position center = config.select_site_position(data.particle_index, center_index);
     //Position end2 = end1;
     const double dz = 1./(expand_factor_-1);
     for (int iz = 0; iz < expand_factor_; ++iz) {
       const double z = -0.5+iz*dz;
       //for (double z = -0.5; z <= 0.5-1e-8; z += dz) {
-      Position end1 = site.position();
+      Position end1 = config.select_site_position(data.particle_index, data.site_index);
       end1.subtract(center);
       end1.normalize();
       end1.multiply(z*length);
       //end2.multiply(-0.5*length);
       end1.add(center);
       //end2.add(center);
-      (*file_.get()) << site.type() << " " << std::setprecision(num_places_);
+      (*file_.get()) << config.select_site_type(data.particle_index, data.site_index) << " " << std::setprecision(num_places_);
       for (int dim = 0; dim < config.dimension(); ++dim) {
         (*file_.get()) << end1.coord(dim) << " ";
       }
@@ -107,7 +107,7 @@ void PrinterXYZSpherocylinder::work(const Site& site,
         (*file_.get()) << "0 ";
       }
       (*file_.get()) << std::endl;
-      //<< site.type() << " ";
+      //<< config.select_site_type(data.particle_index, data.site_index) << " ";
 //      for (int dim = 0; dim < config.dimension(); ++dim) {
 //        (*file_.get()) << end2.coord(dim) << " ";
 //      }

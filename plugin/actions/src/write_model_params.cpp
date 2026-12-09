@@ -3,7 +3,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/debug.h"
 #include "utils/include/timer.h"
-#include "math/include/utils_math.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/configuration.h"
 #include "system/include/system.h"

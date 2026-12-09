@@ -3,7 +3,6 @@
 #define FEASST_UTILS_ARGUMENT_PARSE_H_
 
 #include <vector>
-#include <map>
 #include <string>
 
 namespace feasst {

@@ -2,10 +2,11 @@
 #ifndef FEASST_CHAIN_END_TO_END_DISTANCE
 #define FEASST_CHAIN_END_TO_END_DISTANCE
 
-#include "math/include/accumulator.h"
 #include "monte_carlo/include/analyze.h"
 
 namespace feasst {
+
+class Accumulator;
 
 /**
   Accumulate average end-to-end distance.

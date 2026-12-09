@@ -1,7 +1,6 @@
 #include "utils/test/utils.h"
 #include <cmath>
 #include "configuration/include/domain.h"
-#include "configuration/include/physical_constants.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "steppers/include/read_config_from_file.h"
 #include "chain/include/radius_of_gyration.h"

@@ -5,14 +5,16 @@
 #include <map>
 #include <string>
 #include <memory>
+#include "math/include/position.h"
 #include "configuration/include/model_params.h"
 
 namespace feasst {
 
 class Configuration;
 class EnergyMap;
-class ModelTwoBody;
+class ModelParams;
 class ModelThreeBody;
+class ModelTwoBody;
 class Position;
 class Select;
 
@@ -150,6 +152,9 @@ class VisitModelInner {
  protected:
   std::string class_name_ = "VisitModelInner";
   void serialize_visit_model_inner_(std::ostream& ostr) const;
+
+  // temporary site positions, not serialized
+  Position pos1_, pos2_;
 
  private:
   double energy_ = 0.;

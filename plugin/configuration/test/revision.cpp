@@ -2,9 +2,7 @@
 #include <vector>
 #include "utils/test/utils.h"
 #include "utils/include/revision.h"
-#include "utils/include/serialize.h"
 #include "math/include/position.h"
-#include "configuration/include/site.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/select.h"
 #include "configuration/include/domain.h"
@@ -61,7 +59,7 @@ TEST(Configuration, revisions_of_each_change) {
   // Reading does not change the revisions.
   std::vector<uint64_t> before = config.particle_revisions();
   uint64_t config_before = config.revision();
-  config.select_particle(1).site(0).position();
+  config.select_site_position(1, 0);
   config.num_sites_of_type(config.selection_of_all());
   EXPECT_EQ(before, config.particle_revisions());
   EXPECT_EQ(config_before, config.revision());
@@ -75,9 +73,11 @@ TEST(Configuration, revisions_of_each_change) {
   // replace the position
   before = config.particle_revisions();
   config_before = config.revision();
-  Particle part = config.select_particle(2);
-  part.displace(Position({0., 0.1, 0.}));
-  config.replace_position(particle_select(2, config), part);
+  Select part(2, config.particles());
+  for (int site = 0; site < part.num_sites(0); ++site) {
+    part.add_to_site_position(0, site, Position({0., 0.1, 0.}));
+  }
+  config.update_positions(part, true);
   expect_only_changed(2, before, config_before, config);
 
   // update the positions of a selection

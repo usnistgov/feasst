@@ -1,8 +1,10 @@
 #include "utils/test/utils.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/constants.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "system/include/system.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/potential.h"
@@ -68,19 +70,19 @@ TEST(PerturbMoveAVB, move) {
     DEBUG(sel_in2.mobile().str());
 
     DEBUG("b4 in->out");
-    DEBUG(config.particle(0).site(0).position().str());
-    DEBUG(config.particle(1).site(0).position().str());
+    DEBUG(config.site_position(0, 0).str());
+    DEBUG(config.site_position(1, 0).str());
     mv_out2.perturb(&system, &sel_in2, ran.get());
     DEBUG("perturb in->out");
-    DEBUG(config.particle(0).site(0).position().str());
-    DEBUG(config.particle(1).site(0).position().str());
+    DEBUG(config.site_position(0, 0).str());
+    DEBUG(config.site_position(1, 0).str());
     mv_out2.revert(&system);
     DEBUG("revert in->out");
-    EXPECT_NEAR(config.particle(0).site(0).position().coord(0), 0, NEAR_ZERO);
+    EXPECT_NEAR(config.site_position(0, 0).coord(0), 0, NEAR_ZERO);
     if (mol == "lj") {
-      EXPECT_NEAR(config.particle(1).site(0).position().coord(0), 1.5, NEAR_ZERO);
+      EXPECT_NEAR(config.site_position(1, 0).coord(0), 1.5, NEAR_ZERO);
     } else if (mol == "spce") {
-      EXPECT_NEAR(config.particle(1).site(0).position().coord(0), 4, NEAR_ZERO);
+      EXPECT_NEAR(config.site_position(1, 0).coord(0), 4, NEAR_ZERO);
     }
     EXPECT_TRUE(sel_in2.sel(&system, ran.get()));
     DEBUG(sel_in2.mobile().str());
@@ -88,11 +90,11 @@ TEST(PerturbMoveAVB, move) {
     mv_out2.finalize(&system);
     system.energy();
     DEBUG("af in->out");
-    DEBUG(config.particle(0).site(0).position().str());
-    DEBUG(config.particle(1).site(0).position().str());
+    DEBUG(config.site_position(0, 0).str());
+    DEBUG(config.site_position(1, 0).str());
 
-    Position rel = config.particle(sel_in2.mobile().particle_index(0)).site(0).position();
-    rel.subtract(config.particle(sel_in2.anchor().particle_index(0)).site(0).position());
+    Position rel = config.site_position(sel_in2.mobile().particle_index(0), 0);
+    rel.subtract(config.site_position(sel_in2.anchor().particle_index(0), 0));
     EXPECT_FALSE(system.get_neighbor_criteria(0, 0)->is_position_accepted(rel, config.domain()));
 
     SelectParticleAVB sel_out(
@@ -112,28 +114,28 @@ TEST(PerturbMoveAVB, move) {
     DEBUG(sel_out2.mobile().str());
 
     DEBUG("b4 out->in");
-    const double b4pos = config.particle(0).site(0).position().coord(0);
-    DEBUG(config.particle(0).site(0).position().str());
-    DEBUG(config.particle(1).site(0).position().str());
+    const double b4pos = config.site_position(0, 0).coord(0);
+    DEBUG(config.site_position(0, 0).str());
+    DEBUG(config.site_position(1, 0).str());
     mv_in2.perturb(&system, &sel_out2, ran.get());
     DEBUG("b4 revert out->in");
-    DEBUG(config.particle(0).site(0).position().str());
-    DEBUG(config.particle(1).site(0).position().str());
+    DEBUG(config.site_position(0, 0).str());
+    DEBUG(config.site_position(1, 0).str());
     mv_in2.revert(&system);
     DEBUG("af revert out->in");
-    DEBUG(config.particle(0).site(0).position().str());
-    DEBUG(config.particle(1).site(0).position().str());
-    EXPECT_NEAR(config.particle(0).site(0).position().coord(0), b4pos, NEAR_ZERO);
+    DEBUG(config.site_position(0, 0).str());
+    DEBUG(config.site_position(1, 0).str());
+    EXPECT_NEAR(config.site_position(0, 0).coord(0), b4pos, NEAR_ZERO);
     EXPECT_TRUE(sel_out2.sel(&system, ran.get()));
     DEBUG(sel_out2.mobile().str());
     mv_in2.perturb(&system, &sel_out2, ran.get());
     mv_in2.finalize(&system);
     DEBUG("af out->in");
-    DEBUG(config.particle(0).site(0).position().str());
-    DEBUG(config.particle(1).site(0).position().str());
+    DEBUG(config.site_position(0, 0).str());
+    DEBUG(config.site_position(1, 0).str());
 
-    rel = config.particle(sel_out2.mobile().particle_index(0)).site(0).position();
-    rel.subtract(config.particle(sel_out2.anchor().particle_index(0)).site(0).position());
+    rel = config.site_position(sel_out2.mobile().particle_index(0), 0);
+    rel.subtract(config.site_position(sel_out2.anchor().particle_index(0), 0));
     EXPECT_TRUE(system.get_neighbor_criteria(0, 0)->is_position_accepted(rel, config.domain()));
   }
 }
@@ -185,16 +187,16 @@ TEST(PerturbMoveAVB, AVB4) {
   DEBUG(sel_in2.mobile().str());
 
   DEBUG("b4");
-  DEBUG(config.particle(0).site(0).position().str());
-  DEBUG(config.particle(1).site(0).position().str());
-  DEBUG(config.particle(2).site(0).position().str());
+  DEBUG(config.site_position(0, 0).str());
+  DEBUG(config.site_position(1, 0).str());
+  DEBUG(config.site_position(2, 0).str());
   mv_in2.perturb(&system, &sel_in2, ran.get());
   mv_in2.finalize(&system);
   system.energy();
   DEBUG("af");
-  DEBUG(config.particle(0).site(0).position().str());
-  DEBUG(config.particle(1).site(0).position().str());
-  DEBUG(config.particle(2).site(0).position().str());
+  DEBUG(config.site_position(0, 0).str());
+  DEBUG(config.site_position(1, 0).str());
+  DEBUG(config.site_position(2, 0).str());
 }
 
 }  // namespace feasst

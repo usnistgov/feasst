@@ -1,7 +1,9 @@
 #include <string>
 #include "utils/test/utils.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/accumulator.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/configuration.h"
 #include "system/include/hard_sphere.h"
 #include "system/include/ideal_gas.h"
 #include "system/include/dont_visit_model.h"

@@ -3,14 +3,14 @@ Overview
 *************************
 
 The Free Energy and Advanced Sampling Simulation Toolkit (FEASST) is a free and open-source software to conduct molecular- and particle-based simulations with Monte Carlo methods.
-New users can start with the `website <https://pages.nist.gov/feasst/>`_ (`DOI <https://doi.org/10.18434/M3S095>`_), `manuscript <https://doi.org/10.1063/5.0224283>`_, `GitHub discussion <https://github.com/usnistgov/feasst/discussions>`_ and a `five minute video <https://www.nist.gov/video/how-use-feasst-0255-monte-carlo-molecular-simulation-software>`_.
+New users can start with the `website <https://feasst.nist.gov/>`_ (`DOI <https://doi.org/10.18434/M3S095>`_), `manuscript <https://doi.org/10.1063/5.0224283>`_, `GitHub discussion <https://github.com/usnistgov/feasst/discussions>`_ and a `five minute video <https://www.nist.gov/video/how-use-feasst-0255-monte-carlo-molecular-simulation-software>`_.
 Support FEASST with a `GitHub <https://github.com/usnistgov/feasst>`_ star or `manuscript <https://doi.org/10.1063/5.0224283>`_ citation!
 
 Features in version 0.25.21
 ================================================================================
 
 .. image:: dev/sphinx/feasst.png
-   :target: https://pages.nist.gov/feasst
+   :target: https://feasst.nist.gov
    :align: right
 
 The :doc:`/plugin/text_interface` includes:
@@ -150,8 +150,8 @@ Run in Python:
     Run until=complete Stepper=Tune
     Remove name=Log,Movie""")
     
-    print('# x-position of first particle/site.', mc.configuration(0).particle(0).site(0).position(0))
-    assert mc.configuration(0).particle(0).site(0).position(0) != 0.
+    print('# x-position of first particle/site.', mc.configuration(0).site_coord(0, 0, 0))
+    assert mc.configuration(0).site_coord(0, 0, 0) != 0.
     
     feasst.parse(mc, f"""Metropolis trials_per_cycle=1e4 cycles_to_complete=1e2
     Log {write}.csv
@@ -198,7 +198,7 @@ How to learn more
 * Use the "feasst-menu" command.
 * Review the :doc:`first <tutorial/tutorial>` and :doc:`second tutorial<tutorial/launch>`.
 
-  * Copy/paste or use the URL to find the code (e.g., https://pages.nist.gov/feasst/tutorial/launch.html is ``$HOME/feasst/tutorial/launch.py``).
+  * Copy/paste or use the URL to find the code (e.g., https://feasst.nist.gov/tutorial/launch.html is ``$HOME/feasst/tutorial/launch.py``).
   * See ``python launch.py --help`` (e.g., adjust ``--feasst_install`` or ``--hours_terminate``).
 * Find :doc:`tutorial/README` that are closest to what you would like to accomplish.
 * Reproduce the expected result of those :doc:`tutorial/README`.

@@ -1,22 +1,22 @@
 
 .. toctree::
 
+   SquareWell
    Yukawa
+   F3C
    TwoBodyTable
-   DihedralRyckaertBellemans
-   DihedralHarmonic
-   DihedralPeriodic
-   Jagla
+   AngleHarmonic
+   BondHarmonic
    FENE
+   DihedralRyckaertBellemans
+   DihedralPeriodic
+   DihedralHarmonic
+   DihedralTraPPE
+   TablePotential
    LennardJonesAlpha
    LennardJonesCutShift
+   LennardJonesForceShift
+   TwoBodyAlpha
+   Jagla
    MieLambdaR
    Mie
-   BondHarmonic
-   LennardJonesForceShift
-   DihedralTraPPE
-   AngleHarmonic
-   F3C
-   TwoBodyAlpha
-   SquareWell
-   TablePotential

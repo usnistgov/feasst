@@ -1,5 +1,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
@@ -58,13 +59,15 @@ void PerturbParticleType::perturb(
       "Implemented for only one particle if multiple sites.")
     const Position& ref_site_pos_old = select->mobile().site_positions()[0][0];
     //const int part_index = select->mobile().particle_indices()[0];
-    const Position& ref_site_pos_new = ref_part.site(0).position();
+    const ParticleFactory& types = config.particle_types();
     //if (tmp_pos_.size() == 0) {
     //  tmp_pos_.set_as_origin(ref_site_pos_old.dimension());
     //}
     for (int site = 1; site < num_sites; ++site) {
-      tmp_pos_ = ref_part.site(site).position();
-      tmp_pos_.subtract(ref_site_pos_new);
+      types.site_position(new_particle_type_, site, &tmp_pos_);
+      for (int dim = 0; dim < tmp_pos_.dimension(); ++dim) {
+        tmp_pos_.add_to_coord(dim, -types.site_coord(new_particle_type_, 0, dim));
+      }
       tmp_pos_.add(ref_site_pos_old);
       select->get_mobile()->set_site_position(0, site, tmp_pos_);
     }

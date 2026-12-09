@@ -33,7 +33,7 @@ TEST(GhostTrialMorph, analytical) {
     {"add_num_0_particles", "2"}}));
   Configuration * config = mc.get_system()->get_configuration();
   Position disp({std::pow(2., 1./6.), 0., 0.});
-  config->displace_particle(Select(1, config->select_particle(1)), disp);
+  config->displace_particle(Select(1, config->particles()), disp);
   mc.add(MakePotential(MakeLennardJones()));
   const double beta = 0.7, mu0 = -1.2, mu1 = -0.9;
   mc.set(MakeThermoParams({{"beta", str(beta)},
@@ -74,7 +74,7 @@ TEST(GhostTrialMorph, monte_carlo) {
   Configuration * config = mc.get_system()->get_configuration();
   for (int part = 1; part < 4; ++part) {
     Position disp({1.2*part, 0., 0.});
-    config->displace_particle(Select(part, config->select_particle(part)), disp);
+    config->displace_particle(Select(part, config->particles()), disp);
   }
   mc.add(MakePotential(MakeLennardJones()));
   mc.set(MakeThermoParams({{"beta", "1"}, {"chemical_potential", "1,1"}}));

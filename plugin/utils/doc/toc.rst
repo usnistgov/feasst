@@ -1,27 +1,29 @@
 
 .. toctree::
 
-   ProgressReport
-   file
-   Timer
-   ArgumentParse
    CustomException
+   compiler
+   Timer
+   TimerRDTSC
+   definitions
+   revision
+   arguments
+   For
+   Else
+   EndFor
+   arguments_extra
+   If
    max_precision
    utils
-   arguments
-   arguments_extra
-   Else
-   For
-   If
-   EndFor
-   definitions
-   io
    debug
+   ProgressReport
+   file
+   EndIf
+   ArgumentParse
+   io
+   Checkpoint
    serialize
    serialize_extra
-   Checkpoint
    Let
-   TimerRDTSC
-   Restart
    Cache
-   EndIf
+   Restart

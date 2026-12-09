@@ -5,7 +5,6 @@
 #include <map>
 #include <string>
 #include <memory>
-#include <vector>
 #include "math/include/minimize.h"
 
 namespace feasst {

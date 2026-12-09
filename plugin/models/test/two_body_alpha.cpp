@@ -1,6 +1,7 @@
 #include "utils/test/utils.h"
 #include "configuration/include/configuration.h"
 #include "models/include/two_body_alpha.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

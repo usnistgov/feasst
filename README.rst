@@ -5,7 +5,7 @@ README
 *************************
 
 The Free Energy and Advanced Sampling Simulation Toolkit (FEASST) is a free and open-source software to conduct molecular- and particle-based simulations with Monte Carlo methods.
-New users can start with the `website <https://pages.nist.gov/feasst/>`_ (`DOI <https://doi.org/10.18434/M3S095>`_), `manuscript <https://doi.org/10.1063/5.0224283>`_, `GitHub discussion <https://github.com/usnistgov/feasst/discussions>`_ and a `five minute video <https://www.nist.gov/video/how-use-feasst-0255-monte-carlo-molecular-simulation-software>`_.
+New users can start with the `website <https://feasst.nist.gov/>`_ (`DOI <https://doi.org/10.18434/M3S095>`_), `manuscript <https://doi.org/10.1063/5.0224283>`_, `GitHub discussion <https://github.com/usnistgov/feasst/discussions>`_ and a `five minute video <https://www.nist.gov/video/how-use-feasst-0255-monte-carlo-molecular-simulation-software>`_.
 Support FEASST with a `GitHub <https://github.com/usnistgov/feasst>`_ star or `manuscript <https://doi.org/10.1063/5.0224283>`_ citation!
 
 Quickstart
@@ -114,8 +114,8 @@ Run in Python:
     Run until=complete Stepper=Tune
     Remove name=Log,Movie""")
     
-    print('# x-position of first particle/site.', mc.configuration(0).particle(0).site(0).position(0))
-    assert mc.configuration(0).particle(0).site(0).position(0) != 0.
+    print('# x-position of first particle/site.', mc.configuration(0).site_coord(0, 0, 0))
+    assert mc.configuration(0).site_coord(0, 0, 0) != 0.
     
     feasst.parse(mc, f"""Metropolis trials_per_cycle=1e4 cycles_to_complete=1e2
     Log {write}.csv
@@ -133,7 +133,7 @@ Run in Python:
 Documentation
 =======================
 
-See https://pages.nist.gov/feasst. View documentation for your specific version using feasst-menu, or by `downloading FEASST <https://github.com/usnistgov/feasst/tags>`_ and opening the html/index.html file as shown by the following Bash commands.
+See https://feasst.nist.gov. View documentation for your specific version using feasst-menu, or by `downloading FEASST <https://github.com/usnistgov/feasst/tags>`_ and opening the html/index.html file as shown by the following Bash commands.
 
 .. code-block:: bash
 

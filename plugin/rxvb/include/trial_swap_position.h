@@ -2,8 +2,6 @@
 #ifndef FEASST_CHAIN_TRIAL_SWAP_POSITION_H_
 #define FEASST_CHAIN_TRIAL_SWAP_POSITION_H_
 
-#include <map>
-#include <string>
 #include <memory>
 #include "monte_carlo/include/trial_move.h"
 

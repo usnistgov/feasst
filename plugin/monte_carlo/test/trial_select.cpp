@@ -2,6 +2,7 @@
 #include "math/include/random_mt19937.h"
 #include "monte_carlo/include/trial_select_particle.h"
 #include "system/test/sys_utils.h"
+#include "configuration/include/select.h"
 
 namespace feasst {
 

@@ -36,7 +36,7 @@ The use of these parameters depends on the chosen models.
 For example, :cpp:class:`LennardJones <feasst::LennardJones>` or :cpp:class:`SquareWell <feasst::SquareWell>`.
 
 Other more complex models may utilize a custom defined ModelParam, such as :cpp:class:`patch_angle <feasst::PatchAngle>` as shown in /path/to/feasst/plugin/patch/particle/patch_one.fstprt.
-In addition, the name "director" is described in :cpp:class:`VisitModelInnerPatch <feasst::VisitModelInnerPatch>` and utilized by :cpp:class:`Site <feasst::Site>`.
+In addition, the name "director" is described in :cpp:class:`VisitModelInnerPatch <feasst::VisitModelInnerPatch>`.
 
 Sites
 ======

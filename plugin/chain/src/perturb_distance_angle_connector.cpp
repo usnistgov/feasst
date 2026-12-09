@@ -1,5 +1,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/configuration.h"
@@ -34,9 +35,10 @@ void PerturbDistanceAngleConnector::move_once(const bool is_position_held,
   // find this vector for both internal (fstprt) and external frame of reference (mobile)
   const Configuration& config = select->configuration(*system);
   const Particle& part = config.select_particle(select->mobile().particle_index(0));
-  const Particle& part_type = config.particle_type(part.type());
-  Position internal = part_type.site(select->anchor().site_index(0, 0)).position();
-  internal.subtract(part_type.site(select->mobile().site_index(0, 0)).position());
+  Position internal = config.particle_types().site_position(part.type(),
+    select->anchor().site_index(0, 0));
+  internal.subtract(config.particle_types().site_position(part.type(),
+    select->mobile().site_index(0, 0)));
   DEBUG("internal " << internal.str());
   Position external = select->anchor_position(0, 0, *system);
   external.subtract(select->mobile().site_positions()[0][0]);

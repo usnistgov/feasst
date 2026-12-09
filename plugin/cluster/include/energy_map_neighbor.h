@@ -4,9 +4,10 @@
 
 #include <vector>
 #include "system/include/energy_map.h"
-#include "configuration/include/neighbor_criteria.h"
 
 namespace feasst {
+
+class NeighborCriteria;
 
 typedef std::map<std::string, std::string> argtype;
 

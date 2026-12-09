@@ -1,8 +1,4 @@
 #include "utils/test/utils.h"
-#include "utils/include/debug.h"
-#include "utils/include/debug.h"
-#include "math/include/constants.h"
-#include "math/include/utils_math.h"
 #include "configuration/test/config_utils.h"
 #include "configuration/include/file_xyz.h"
 #include "configuration/include/domain.h"

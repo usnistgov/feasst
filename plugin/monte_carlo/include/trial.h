@@ -195,7 +195,7 @@ class Trial {
   bool is_equal(const Trial& trial) const;
 
   // prefetch synchronization
-  virtual void synchronize_(const Trial& trial) { data_ = trial.data(); }
+  virtual void synchronize_(const Trial& trial);
   const SynchronizeData& data() const { return data_; }
 
   // Access to factory of Trial objects.
@@ -215,7 +215,9 @@ class Trial {
   static std::shared_ptr<Trial> deserialize(std::istream& istr);
   std::shared_ptr<Trial> factory(const std::string name, argtype * args);
   explicit Trial(std::istream& istr);
-  virtual ~Trial() {}
+  virtual ~Trial();
+  Trial(const Trial&);
+  Trial& operator=(const Trial&);
 
   //@}
  protected:

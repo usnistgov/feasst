@@ -3,10 +3,12 @@
 #include "utils/include/utils.h"  // find_in_list
 #include "utils/include/io.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/utils_math.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/select.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "cluster/include/energy_map_neighbor.h"
 
 namespace feasst {
@@ -451,7 +453,7 @@ void EnergyMapNeighbor::select_cluster(
             frame.add(frame_of_reference);
             const Particle& part = config.select_particle(part2_index);
             cluster->add_particle(part, part2_index);
-            cluster->load_positions_of_last(part, frame);
+            cluster->load_positions_of_last(config.particles(), frame);
             DEBUG("frame: " << frame.str());
             DEBUG("added: " << cluster->site_positions().back().back().str());
             select_cluster(neighbor_criteria, config, part2_index, cluster, frame);
@@ -511,11 +513,11 @@ bool EnergyMapNeighbor::is_cluster_(const NeighborCriteria& neighbor_criteria,
                                      particle_index2, old);
   if (map2) {
     const int site_type1 =
-      config.select_particle(particle_index1).site(site_index1).type();
+      config.select_site_type(particle_index1, site_index1);
     for (const std::pair<int, map1type>& map1 : *map2) {
       const int site2 = map1.first;
       const int site_type2 =
-        config.select_particle(particle_index2).site(site2).type();
+        config.select_site_type(particle_index2, site2);
 
       // below was copied from EnergyMapAll, but with map1.second
       if (neighbor_criteria.is_accepted(map1.second[0], map1.second[1],
@@ -645,8 +647,7 @@ void EnergyMapNeighbor::neighbors(
     Select * neighbors,
     const int new_map) const {
   neighbors->clear();
-  const Site& site0 = config.select_particle(target_particle).site(target_site);
-  const int site_type0 = site0.type();
+  const int site_type0 = config.select_site_type(target_particle, target_site);
   DEBUG("site_type0:" << site_type0);
   DEBUG("target_particle " << target_particle);
   DEBUG("target_site " << target_site);
@@ -662,8 +663,7 @@ void EnergyMapNeighbor::neighbors(
       const map2type& map2 = (*map3)[pindex].second;
       int findex = -1;
       if (find_in_list(given_site_index, map2, &findex)) {
-        const Site& site1 = config.select_particle(part2).site(given_site_index);
-        const int site_type1 = site1.type();
+        const int site_type1 = config.select_site_type(part2, given_site_index);
         DEBUG("site_type1:" << site_type1);
         const map1type& map1 = map2[findex].second;
         DEBUG("site2: " << map2[findex].first);

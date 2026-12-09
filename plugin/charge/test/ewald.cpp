@@ -15,7 +15,6 @@
 #include "configuration/include/model_params.h"
 #include "math/include/constants.h"
 #include "utils/include/io.h"
-#include "charge/include/utils.h"
 #include "charge/test/charge_utils.h"
 #include "charge/test/system_example.h"
 #include "monte_carlo/include/perturb_translate.h"
@@ -161,7 +160,7 @@ TEST(Ewald, synchronize) {
   s1.precompute();
   s1.energy();
   System s2 = test_serialize(s1);
-  auto part = std::make_shared<Select>(0, s1.configuration().particle(0));
+  auto part = std::make_shared<Select>(0, s1.configuration().particles());
   Position disp({0.5, 0.5, 0.5});
   s1.get_configuration()->displace_particle(*part, disp);
   s1.energy();
@@ -175,14 +174,14 @@ TEST(Ewald, synchronize) {
 //  std::stringstream ss2;
 
 
-  EXPECT_NEAR(s1.configuration().particle(0).site(0).position().coord(0), 0.5, NEAR_ZERO);
+  EXPECT_NEAR(s1.configuration().site_position(0, 0).coord(0), 0.5, NEAR_ZERO);
 //  INFO(ewald1.eik().size());
   EXPECT_NEAR(ewald1.eik()[0][0][2], 0.95105651629515364, NEAR_ZERO);
   EXPECT_NEAR(s1.potential(0).visit_model().manual_data().dble_3D()[0][0][2], 0.95105651629515364, NEAR_ZERO);
-  EXPECT_NEAR(s2.configuration().particle(0).site(0).position().coord(0), 0., NEAR_ZERO);
+  EXPECT_NEAR(s2.configuration().site_position(0, 0).coord(0), 0., NEAR_ZERO);
   EXPECT_NEAR(s2.potential(0).visit_model().manual_data().dble_3D()[0][0][2], 1, NEAR_ZERO);
   s2.synchronize_(s1, {part});
-  EXPECT_NEAR(s2.configuration().particle(0).site(0).position().coord(0), 0.5, NEAR_ZERO);
+  EXPECT_NEAR(s2.configuration().site_position(0, 0).coord(0), 0.5, NEAR_ZERO);
   EXPECT_NEAR(s1.potential(0).visit_model().manual_data().dble_3D()[0][0][2], 0.95105651629515364, NEAR_ZERO);
   EXPECT_NEAR(s2.potential(0).visit_model().manual_data().dble_3D()[0][0][2], 0.95105651629515364, NEAR_ZERO);
 }
@@ -291,7 +290,7 @@ TEST(Ewald, struct_fact_rows) {
         const int part = all.particle_index(sp);
         for (int ss = 0; ss < all.num_sites(sp); ++ss) {
           const int site = all.site_index(sp, ss);
-          const int type = config->select_particle(part).site(site).type();
+          const int type = config->select_site_type(part, site);
           const double charge =
             config->model_params().select("charge").value(type);
           const double struct_sign = 1.;

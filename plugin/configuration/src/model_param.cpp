@@ -14,7 +14,6 @@
 #include "utils/include/utils.h"  // resize
 #include "math/include/utils_math.h"
 #include "math/include/constants.h"
-#include "configuration/include/particle.h"
 #include "configuration/include/physical_constants.h"
 #include "configuration/include/model_param.h"
 #include "configuration/include/model_params.h"
@@ -215,20 +214,21 @@ void ModelParam::add(const double value) {
   max_value_ = *std::max_element(values_.begin(), values_.end());
 }
 
-void ModelParam::add(const Site& site, const double default_value) {
+void ModelParam::add(const Properties& site_properties,
+                     const double default_value) {
   DEBUG(class_name() << " adding site");
   double value;
-  if (site.properties().value(class_name(), &value)) {
+  if (site_properties.value(class_name(), &value)) {
     add(value);
   } else {
     add(default_value);
   }
 }
 
-void ModelParam::add(const Particle& particle) {
+void ModelParam::add(const std::vector<Properties>& site_properties) {
   DEBUG("adding");
-  for (const Site& site : particle.sites()) {
-    add(site);
+  for (const Properties& properties : site_properties) {
+    add(properties);
   }
 }
 

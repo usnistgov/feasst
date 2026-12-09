@@ -5,4 +5,3 @@ VisitModelFlat
    :project: FEASST
    :members:
    :membergroups: Arguments
-   

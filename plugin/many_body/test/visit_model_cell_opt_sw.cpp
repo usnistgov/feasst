@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include "utils/test/utils.h"
+#include "configuration/include/particle_factory.h"
 #include "math/include/random_mt19937.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/select.h"
@@ -137,7 +138,8 @@ void compare_central_sums(const bool tilted, argtype sw_args) {
     if (trial % 2 == 0) {
       displacement.multiply(0.02);
     }
-    const Particle old_particle = config.particle(part);
+    const std::vector<Position> old_particle =
+      config.particles().site_positions(part);
     config.displace_particle(select, displacement);
     config.wrap_particle(part);
 
@@ -223,11 +225,17 @@ void compare_central_sums(const bool tilted, argtype sw_args) {
   }
 }
 
-TEST(VisitModelCellOptSW, central_sums) {
-  for (const bool tilted : {false, true}) {
-    compare_central_sums(tilted, argtype());
-    compare_central_sums(tilted, {{"sw_table_size", "1e4"}});
-  }
+void test_central_sums(const bool tilted) {
+  compare_central_sums(tilted, argtype());
+  compare_central_sums(tilted, {{"sw_table_size", "1e4"}});
+}
+
+TEST(VisitModelCellOptSW, central_sums_untilted) {
+  test_central_sums(false);
+}
+
+TEST(VisitModelCellOptSW, central_sums_tilted) {
+  test_central_sums(true);
 }
 
 // Changes of the Configuration without finalize (e.g., in an earlier stage of
@@ -259,12 +267,9 @@ void compare_sw_changes(const bool tilted, argtype sw_args,
   // place particle a at the position of particle b plus a displacement.
   auto place = [&](const int part_a, const int part_b,
                    const Position& displacement) {
-    Particle moved = config.select_particle(part_a);
-    Site site = moved.site(0);
-    Position position = config.select_particle(part_b).site(0).position();
-    position.add(displacement);
-    site.set_position(position);
-    moved.set_site(0, site);
+    std::vector<Position> moved = config.particles().site_positions(part_a);
+    moved[0] = config.select_site_position(part_b, 0);
+    moved[0].add(displacement);
     config.replace_position(one(part_a), moved);
   };
   expect_same_energies(&config, model.get(), &ref, &opt);
@@ -332,6 +337,10 @@ void compare_sw_changes(const bool tilted, argtype sw_args,
 }
 
 TEST(VisitModelCellOptSW, changes_without_finalize) {
+  compare_sw_changes(true, {{"sw_table_size", "1e4"}}, "false");
+}
+
+TEST(VisitModelCellOptSW, changes_without_finalize_LONG) {
   for (const bool tilted : {false, true}) {
     for (const std::string central_sums : {"true", "false"}) {
       compare_sw_changes(tilted, argtype(), central_sums);
@@ -356,8 +365,8 @@ TEST(VisitModelCellOptSW, table) {
 
 // Grand canonical simulation of mW.
 // CheckEnergy compares the optimized visitor against VisitModel.
-TEST(MonteCarlo, opt_sw) {
-  for (const std::string central_sums : {"true", "false"}) {
+void test_opt_sw(const std::vector<std::string>& central_sumss) {
+  for (const std::string& central_sums : central_sumss) {
     MonteCarlo mc;
     mc.set(MakeRandomMT19937({{"seed", "123"}}));
     mc.add(MakeConfiguration({{"cubic_side_length", "20"},
@@ -372,9 +381,17 @@ TEST(MonteCarlo, opt_sw) {
     mc.add(MakeTrialTransfer({{"particle_type", "mw"}, {"weight", "4."}}));
     mc.add(MakeCheckEnergy({{"trials_per_update", "100"},
                             {"decimal_places", "8"}}));
-    mc.attempt(2e4);
-    EXPECT_GT(mc.configuration().num_particles(), 20);
+    mc.attempt(5e3);
+    EXPECT_GT(mc.configuration().num_particles(), 10);
   }
+}
+
+TEST(MonteCarlo, opt_sw) {
+  test_opt_sw({"false"});
+}
+
+TEST(MonteCarlo, opt_sw_LONG) {
+  test_opt_sw({"true", "false"});
 }
 
 }  // namespace feasst

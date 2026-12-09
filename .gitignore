@@ -2,6 +2,8 @@
 syntax: glob
 
 build
+.benchmark
+.benchmark.lock
 build-gtest
 trash
 
@@ -13,7 +15,6 @@ pyfeasst/docs/build
 *egg-info
 feasst.egg*
 _skbuild
-MANIFEST.in
 dist/
 
 # file types
@@ -37,3 +38,6 @@ dist/
 # interface files
 dev/v0*
 
+
+# sphinx html lives on nist-pages; populated untracked for sdist
+/html/

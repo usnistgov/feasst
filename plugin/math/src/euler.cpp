@@ -1,6 +1,7 @@
 #include <cmath>
 #include <algorithm>
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/matrix.h"
 #include "math/include/euler.h"
 

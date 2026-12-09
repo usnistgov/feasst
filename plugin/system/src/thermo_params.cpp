@@ -1,6 +1,7 @@
 #include "utils/include/utils.h"
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "system/include/thermo_params.h"
 
 namespace feasst {

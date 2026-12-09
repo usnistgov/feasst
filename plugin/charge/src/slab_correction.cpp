@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "configuration/include/select.h"
 #include "configuration/include/physical_constants.h"
@@ -46,12 +47,12 @@ class SumDipole : public LoopConfigOneBody {
  public:
   explicit SumDipole(const int dim, const int charge_index)
     : dim_(dim), charge_index_(charge_index) {}
-  void work(const Site& site,
-      const Configuration& config,
+  void work(const Configuration& config,
       const LoopDescriptor& data) override {
-    const int type = site.type();
+    const int type = config.select_site_type(data.particle_index, data.site_index);
     const double q = config.model_params().select(charge_index_).value(type);
-    const double r = site.position().coord(dim_);
+    const double r = config.select_site_coord(data.particle_index,
+                                              data.site_index, dim_);
     dipole_ += q*r;
     DEBUG("type " << type << " q " << q << " r " << r << " dipole " << dipole_);
   }
@@ -124,15 +125,15 @@ void SlabCorrection::compute(ModelOneBody * model,
   for (int sel_part = 0; sel_part < selection.num_particles(); ++sel_part) {
     DEBUG("sel_part " << sel_part);
     const int part_index = selection.particle_index(sel_part);
-    const Particle& part = config->select_particle(part_index);
     for (int site_index : selection.site_indices(sel_part)) {
       DEBUG("site_index " << site_index);
-      const Site& site = part.site(site_index);
-      if (site.is_physical()) {
-        const double q = model_params.select(charge_index()).value(site.type());
+      if (config->select_site_is_physical(part_index, site_index)) {
+        const double q = model_params.select(charge_index()).value(
+          config->select_site_type(part_index, site_index));
         DEBUG("charge " << q);
-        DEBUG("position " << site.position().str());
-        sel_dipole += q*site.position().coord(dimension_);
+        DEBUG("position " << config->select_site_position(part_index, site_index).str());
+        sel_dipole += q*config->select_site_coord(part_index, site_index,
+                                                  dimension_);
       }
     }
   }

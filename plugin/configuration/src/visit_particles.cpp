@@ -12,10 +12,8 @@ void VisitParticles::loop(const ParticleFactory& particles,
        select_index < select.num_particles();
        ++select_index) {
     const int part_index = select.particle_index(select_index);
-    const Particle part = particles.particle(part_index);
     for (int site_index : select.site_indices(select_index)) {
-      const Site& site = part.sites()[site_index];
-      loop->work(site);
+      loop->work(particles, part_index, site_index);
     }
   }
 }

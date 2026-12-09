@@ -149,7 +149,7 @@ class Stepper {
 
   void serialize(std::ostream& ostr) const;
   explicit Stepper(std::istream& istr);
-  virtual ~Stepper() {}
+  virtual ~Stepper();
 
   //@}
  protected:

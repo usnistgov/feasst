@@ -1,7 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
-#include "math/include/constants.h"
+#include "utils/include/debug.h"
 #include "configuration/include/configuration.h"
 #include "models/include/lennard_jones_cut_shift.h"
 

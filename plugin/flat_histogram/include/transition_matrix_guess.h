@@ -4,7 +4,6 @@
 
 #include <memory>
 #include <string>
-#include <vector>
 #include "flat_histogram/include/bias.h"
 
 namespace feasst {

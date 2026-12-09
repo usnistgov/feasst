@@ -1,6 +1,7 @@
 #include <sstream>
 #include "utils/test/utils.h"
 #include "system/include/thermo_params.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

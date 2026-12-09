@@ -5,7 +5,6 @@
 #include "utils/include/io.h"
 #include "utils/include/progress_report.h"
 #include "threads/include/thread_omp.h"
-#include "math/include/constants.h"
 #include "math/include/random.h"
 #include "math/include/golden_search.h"
 #include "math/include/formula.h"
@@ -15,7 +14,6 @@
 #include "shape/include/shape_file.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
-#include "configuration/include/site.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
@@ -142,10 +140,10 @@ ModelTableCart3DIntegr::ModelTableCart3DIntegr(std::istream& istr)
 
 double ModelTableCart3DIntegr::energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) {
-  //const int type = site.type();
+  //const int type = site_type;
   //const double sigma = model_params.sigma().value(type);
   const std::vector<double>& sides = config.domain().side_lengths().coord();
   double val0 = 2.*wrapped_site.coord(0)/sides[0];
@@ -156,9 +154,9 @@ double ModelTableCart3DIntegr::energy(
   if (val2 < 0) val2 *= -1;
   TRACE(val0 << " " << val1 << " " << val2);
   TRACE(tables_.size());
-  TRACE(site.type());
-  assert_in_bounds(site.type(), tables_);
-  const double en = scale_*tables_[site.type()]->linear_interpolation(val0, val1, val2);
+  TRACE(site_type);
+  assert_in_bounds(site_type, tables_);
+  const double en = scale_*tables_[site_type]->linear_interpolation(val0, val1, val2);
   TRACE("en " << en);
   return en;
 }
@@ -307,7 +305,7 @@ void ModelTableCart3DIntegr::compute_table(
         // HWH configuration_index_
         const double energy = system->perturbed_energy(*select, 0);
         DEBUG("energy:" << energy);
-        TRACE(system->configuration().select_particle(0).site(0).position().str() << " " << energy);
+        TRACE(system->configuration().select_site_position(0, 0).str() << " " << energy);
         table->set_data(bin0, bin1, bin2, minimum(energy, std::numeric_limits<float>::max()/1e10));
         perturb.finalize(system);
         system->finalize(*select);
@@ -362,7 +360,7 @@ void ModelTableCart3DIntegr::compute_table_omp(
         // HWH configuration_index_
         double energy = system_t.perturbed_energy(select_t, 0);
         TRACE("energy:" << energy);
-        TRACE(system_t.configuration().select_particle(0).site(0).position().str() << " " << energy);
+        TRACE(system_t.configuration().select_site_position(0, 0).str() << " " << energy);
         table->set_data(bin0, bin1, bin2, minimum(energy, std::numeric_limits<float>::max()/1e10));
         TRACE("dat:" << table->data()[bin0][bin1][bin2]);
         perturb.finalize(&system_t);

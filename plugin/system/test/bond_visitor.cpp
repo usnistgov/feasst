@@ -3,6 +3,7 @@
 #include "system/include/bond_visitor.h"
 #include "system/include/bond_square_well.h"
 #include "system/include/angle_square_well.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

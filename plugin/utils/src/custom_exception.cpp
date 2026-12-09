@@ -1,6 +1,6 @@
 /*
  * FEASST - Free Energy and Advanced Sampling Simulation Toolkit
- * http://pages.nist.gov/feasst, National Institute of Standards and Technology
+ * http://feasst.nist.gov, National Institute of Standards and Technology
  * Harold W. Hatch, harold.hatch@nist.gov
  *
  * Permission to use this data/software is contingent upon your acceptance of
@@ -57,5 +57,8 @@ void CustomException::catMessage_() {
 //    }
 //  #endif  // _OPENMP
 }
+
+CustomException::CustomException(const CustomException&) = default;
+CustomException::~CustomException() throw() {}
 
 }  // namespace feasst

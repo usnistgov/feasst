@@ -3,7 +3,6 @@
 #define FEASST_SYSTEM_MODEL_TWO_BODY_FACTORY_H_
 
 #include <memory>
-#include <string>
 #include <vector>
 #include "system/include/model_two_body.h"
 

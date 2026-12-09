@@ -1,6 +1,8 @@
 #include "utils/test/utils.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/histogram.h"
+#include "math/include/accumulator.h"
 #include "configuration/include/configuration.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"
@@ -23,7 +25,6 @@
 #include "morph/include/trial_morph.h"
 #include "morph/include/trial_morph_expanded.h"
 #include "morph/include/macrostate_morph.h"
-#include "charge/include/utils.h"
 #include "charge/test/charge_utils.h"
 
 namespace feasst {

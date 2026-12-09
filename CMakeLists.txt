@@ -1,8 +1,8 @@
-cmake_minimum_required (VERSION 3.5)
+cmake_minimum_required (VERSION 3.13)
 project (FEASST)
 set (CMAKE_CXX_STANDARD 14)
 cmake_policy(SET CMP0042 NEW) # removes warning about macosx_rpath
-set(FEASST_VERSION 0.25.21)
+set(FEASST_VERSION 0.26.0)
 
 # set path to XDR if using xtc plugin
 set(XDRFILE_DIR "$ENV{HOME}/software/xdrfile-1.1b/build")
@@ -10,6 +10,7 @@ set(XDRFILE_DIR "$ENV{HOME}/software/xdrfile-1.1b/build")
 option(EV "Enable developer tools (feasst/dev/tools/depend.py and compiler debug)" OFF)
 option(USE_GTEST "Use gtest" OFF)
 option(USE_CCACHE "Use ccache to speed up builds" ON)
+option(USE_PCH "Precompile standard library and gtest headers to speed up builds" ON)
 option(USE_OPENMP "Use OpenMP" ON)
 option(USE_SPHINX "Use SPHINX for documentation" OFF)
 option(USE_GCOV "Use Coverage" OFF)
@@ -17,7 +18,6 @@ option(USE_FFTW "Use FFTW" OFF)
 option(USE_PYBIND11 "Use PYBIND11" ON)
 option(USE_PIP "Use PIP" ON)
 option(USE_MPI "Use MPI" OFF)
-option(USE_LTO "Link all plugins into each executable with link-time optimization, without plugin libraries" OFF)
 option(USE_HEADER_CHECK "Use stand-alone header check (requires cleanup)" OFF)
 set(FFTW_DIR "$ENV{HOME}/software/fftw-3.3.10/build/")
 option(USE_NETCDF "Use NetCDF" OFF)
@@ -58,6 +58,15 @@ if (EV)
 else (EV)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -pthread")
 endif (EV)
+
+# Link-time optimization is the default, except for developers (EV), who
+# rebuild often and may want the plugin libraries.
+if (EV)
+  set(USE_LTO_DEFAULT OFF)
+else (EV)
+  set(USE_LTO_DEFAULT ON)
+endif (EV)
+option(USE_LTO "Link all plugins into each executable with link-time optimization, without plugin libraries" ${USE_LTO_DEFAULT})
 
 if (FEASST_ARCH)
   # Without fused multiply-adds, the results do not depend on the processor, and
@@ -215,21 +224,27 @@ endif (EV)
 
 # Each plugin is a shared library, and link-time optimization cannot inline the
 # functions of one shared library in another. Thus, USE_LTO compiles the plugins
-# as objects that are linked directly into the executables.
+# as objects that are linked directly into the executables and the python module.
+# The pip install always uses LTO, and then does not install the plugin libraries.
+if (USE_PIP AND SKBUILD)
+  set(USE_LTO ON)
+endif()
 include(CheckCXXCompilerFlag)
-set(FEASST_LIB_TYPE SHARED)
 if (USE_LTO)
-  if (USE_PIP AND SKBUILD)
-    message(FATAL_ERROR "USE_LTO does not build the plugin libraries required by pip")
+  include(CheckIPOSupported)
+  check_ipo_supported(RESULT HAS_IPO OUTPUT IPO_ERROR LANGUAGES CXX)
+  if (NOT HAS_IPO)
+    message(WARNING "Link-time optimization is not supported, so USE_LTO is OFF: ${IPO_ERROR}")
+    set(USE_LTO OFF)
   endif()
-  set(FEASST_LIB_TYPE OBJECT)
-  set(FEASST_LTO_FLAG "-flto")
+  # Before CMake 3.24, GCC is given -flto, which links in serial.
   set(CMAKE_REQUIRED_FLAGS "-flto=auto")
   check_cxx_compiler_flag("-flto=auto" HAS_FLTO_AUTO)
   unset(CMAKE_REQUIRED_FLAGS)
-  if (HAS_FLTO_AUTO)
-    set(FEASST_LTO_FLAG "-flto=auto")
-  endif()
+endif()
+set(FEASST_LIB_TYPE SHARED)
+if (USE_LTO)
+  set(FEASST_LIB_TYPE OBJECT)
 elseif (UNIX AND NOT APPLE)
   # Within a plugin, call functions directly instead of allowing other
   # libraries to replace them.
@@ -238,6 +253,13 @@ elseif (UNIX AND NOT APPLE)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-semantic-interposition")
   endif()
   set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-Bsymbolic-functions")
+endif()
+
+# Precompiled headers need CMake 3.16
+set(FEASST_USE_PCH OFF)
+if (USE_PCH AND NOT CMAKE_VERSION VERSION_LESS 3.16)
+  set(FEASST_USE_PCH ON)
+  set(FEASST_PCH_HEADER "${CMAKE_SOURCE_DIR}/dev/cmake/pch_std.h")
 endif()
 
 # FEASST plugins
@@ -250,11 +272,26 @@ foreach (PLUGIN ${FEASST_PLUGINS})
   file (GLOB src_cpp "${PLUGIN_DIR}/src/*.cpp")
   add_library (feasst${PLUGIN} ${FEASST_LIB_TYPE} ${src_cpp})
   if (USE_LTO)
-    target_compile_options(feasst${PLUGIN} PRIVATE ${FEASST_LTO_FLAG})
+    set_property(TARGET feasst${PLUGIN} PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
+    if (USE_PIP AND USE_PYBIND11)
+      # the objects are also linked into the python module
+      set_target_properties(feasst${PLUGIN} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    endif()
   endif()
   target_link_libraries(feasst${PLUGIN} ${EXTRA_LIBS})
   if (OPENMP_FOUND)
     target_link_libraries(feasst${PLUGIN} OpenMP::OpenMP_CXX)
+  endif()
+  if (FEASST_USE_PCH)
+    # all plugin libraries share the precompiled header of the first one,
+    # which requires them to have the same definitions
+    set_target_properties(feasst${PLUGIN} PROPERTIES DEFINE_SYMBOL "")
+    if (NOT FEASST_PCH_TARGET)
+      set(FEASST_PCH_TARGET feasst${PLUGIN})
+      target_precompile_headers(feasst${PLUGIN} PRIVATE ${FEASST_PCH_HEADER})
+    else()
+      target_precompile_headers(feasst${PLUGIN} REUSE_FROM ${FEASST_PCH_TARGET})
+    endif()
   endif()
 endforeach (PLUGIN)
 
@@ -458,7 +495,13 @@ if (USE_CCACHE)
   find_program(CCACHE_PROGRAM ccache)
   if(CCACHE_PROGRAM)
     message("CCACHE FOUND")
-    set_property(GLOBAL PROPERTY RULE_LAUNCH_COMPILE "${CCACHE_PROGRAM}")
+    if (FEASST_USE_PCH)
+      # without this sloppiness, ccache does not cache compiles that use a
+      # precompiled header
+      set_property(GLOBAL PROPERTY RULE_LAUNCH_COMPILE "env CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime ${CCACHE_PROGRAM}")
+    else()
+      set_property(GLOBAL PROPERTY RULE_LAUNCH_COMPILE "${CCACHE_PROGRAM}")
+    endif()
   endif(CCACHE_PROGRAM)
 endif(USE_CCACHE)
 
@@ -625,12 +668,26 @@ if (USE_GTEST)
   # Now simply link against gtest or gtest_main as needed. Eg
   add_executable(unittest ${test_src})
   target_link_libraries(unittest gtest_main ${EXTRA_LIBS})
+  # Test code is mostly setup that runs once, while the simulation runs in the
+  # plugin libraries, so less optimization of the tests saves compile time.
+  # LTO builds (e.g., dev/tools/benchmark.py) keep the default optimization.
+  set(FEASST_TEST_OPT "-Og" CACHE STRING "Optimization flags for unittest sources in non-LTO builds")
+  if (NOT USE_LTO)
+    separate_arguments(FEASST_TEST_OPT_LIST UNIX_COMMAND "${FEASST_TEST_OPT}")
+    target_compile_options(unittest PRIVATE ${FEASST_TEST_OPT_LIST})
+  endif()
 
   foreach (PLUGIN ${FEASST_PLUGINS})
     target_link_libraries(unittest feasst${PLUGIN})
   endforeach (PLUGIN)
   if (USE_LTO)
-    target_link_options(unittest PRIVATE -O3 ${FEASST_LTO_FLAG})
+    set_property(TARGET unittest PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
+    if (HAS_FLTO_AUTO)
+      target_link_options(unittest PRIVATE -flto=auto)
+    endif()
+  endif()
+  if (FEASST_USE_PCH)
+    target_precompile_headers(unittest PRIVATE ${FEASST_PCH_HEADER} <gtest/gtest.h>)
   endif()
   add_test(NAME test COMMAND ./bin/unittest --gtest_shuffle --gtest_filter=-*LONG)
 
@@ -683,22 +740,24 @@ if (USE_PIP)
   set(BINDIR ${CMAKE_INSTALL_BINDIR})
 endif (USE_PIP)
 
-foreach (PLUGIN ${FEASST_PLUGINS})
-  message(feasst${PLUGIN})
-  install(TARGETS feasst${PLUGIN}
+# With USE_LTO, there are no plugin libraries for other projects to link.
+if (NOT USE_LTO)
+  foreach (PLUGIN ${FEASST_PLUGINS})
+    install(TARGETS feasst${PLUGIN}
+        EXPORT feasst-targets
+        ARCHIVE DESTINATION ${LIBDIR}
+        LIBRARY DESTINATION ${LIBDIR}
+        RUNTIME DESTINATION ${BINDIR})
+  endforeach (PLUGIN)
+  install(TARGETS feasstlib
       EXPORT feasst-targets
       ARCHIVE DESTINATION ${LIBDIR}
       LIBRARY DESTINATION ${LIBDIR}
       RUNTIME DESTINATION ${BINDIR})
-endforeach (PLUGIN)
-install(TARGETS feasstlib
-    EXPORT feasst-targets
-    ARCHIVE DESTINATION ${LIBDIR}
-    LIBRARY DESTINATION ${LIBDIR}
-    RUNTIME DESTINATION ${BINDIR})
-install(EXPORT feasst-targets
-    FILE feasst-config.cmake
-    DESTINATION lib/cmake/feasst)
+  install(EXPORT feasst-targets
+      FILE feasst-config.cmake
+      DESTINATION lib/cmake/feasst)
+endif()
 install(FILES ${CMAKE_BINARY_DIR}/feasst.h
     DESTINATION include)
 
@@ -712,7 +771,10 @@ if (${_index} GREATER -1)
     foreach (PLUGIN ${FEASST_PLUGINS})
       target_link_libraries (feasst LINK_PUBLIC feasst${PLUGIN})
     endforeach (PLUGIN)
-    target_link_options(feasst PRIVATE -O3 ${FEASST_LTO_FLAG})
+    set_property(TARGET feasst PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
+    if (HAS_FLTO_AUTO)
+      target_link_options(feasst PRIVATE -flto=auto)
+    endif()
   endif()
   # Classes are found by name when their plugin library is loaded. Linkers
   # that use --as-needed by default (e.g., Ubuntu) drop the plugins that the
@@ -775,8 +837,10 @@ if (USE_PIP)
     #message ("PARTICLE_FILES ${PARTICLE_FILES}")
     install(FILES ${PARTICLE_FILES}
             DESTINATION "${PYTHON_RELATIVE_SITE_PACKAGES_DIR}/feasst/data/particle")
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/html
-            DESTINATION "${PYTHON_RELATIVE_SITE_PACKAGES_DIR}/feasst/data/")
+    if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/html/index.html")
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/html
+              DESTINATION "${PYTHON_RELATIVE_SITE_PACKAGES_DIR}/feasst/data/")
+    endif ()
     foreach (PLUGIN ${FEASST_PLUGINS})
       file (GLOB PARTICLE_FILES "${CMAKE_CURRENT_SOURCE_DIR}/plugin/${PLUGIN}/particle/*.txt")
       #message ("PARTICLE_FILES ${PARTICLE_FILES}")
@@ -806,6 +870,12 @@ if (USE_PYBIND11)
   foreach (PLUGIN ${FEASST_PLUGINS})
     target_link_libraries(_core pybind11::module feasst${PLUGIN})
   endforeach (PLUGIN)
+  if (USE_LTO)
+    set_property(TARGET _core PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
+    if (HAS_FLTO_AUTO)
+      target_link_options(_core PRIVATE -flto=auto)
+    endif()
+  endif()
 
   install(TARGETS _core DESTINATION
           ${PYTHON_RELATIVE_SITE_PACKAGES_DIR}/feasst)

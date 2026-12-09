@@ -1,35 +1,35 @@
 
 .. toctree::
 
-   PerturbMoveAVB
-   ComputeAddAVBDivalent
-   PerturbPointReflect
+   ComputeMoveCluster
+   SelectCluster
    TrialAVB4
+   TrialRemoveAVB
+   TrialAVB2
+   TrialAddAVB
+   TrialTransferAVBDivalent
+   TrialRigidCluster
+   TrialRemoveAVBDivalent
+   TrialAddAVBDivalent
+   TrialRotateCluster
+   TrialTranslateCluster
+   TrialTransferAVB
+   ComputeGCA
+   ComputeAVB4
+   ComputeAVB2
    ComputeRemoveAVB
+   ComputeAddAVB
+   AnalyzeCluster
+   CalculateCluster
+   PerturbPointReflect
+   PerturbMoveAVB
+   PerturbAddAVB
    PerturbRotateCOM
    SelectParticleAVB
-   TrialTransferAVBDivalent
+   ComputeAddAVBDivalent
    SelectParticleAVBDivalent
-   AnalyzeCluster
-   TrialTranslateCluster
-   ComputeAVB2
-   TrialRigidCluster
-   TrialAddAVB
-   CalculateCluster
-   ComputeAddAVB
    ComputeRemoveAVBDivalent
-   TrialRemoveAVB
-   EnergyMapNeighbor
-   TrialRemoveAVBDivalent
-   SelectCluster
-   ComputeMoveCluster
-   ComputeGCA
-   TrialAVB2
-   TrialTransferAVB
-   PerturbAddAVB
-   TrialAddAVBDivalent
    EnergyMapAll
-   EnergyMapAllCriteria
+   EnergyMapNeighbor
    EnergyMapNeighborCriteria
-   TrialRotateCluster
-   ComputeAVB4
+   EnergyMapAllCriteria

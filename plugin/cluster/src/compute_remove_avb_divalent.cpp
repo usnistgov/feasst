@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/configuration.h"
@@ -8,8 +9,11 @@
 #include "configuration/include/neighbor_criteria.h"
 #include "system/include/energy_map.h"
 #include "system/include/thermo_params.h"
+#include "system/include/system.h"
 #include "monte_carlo/include/acceptance.h"
 #include "monte_carlo/include/trial_select.h"
+#include "monte_carlo/include/criteria.h"
+#include "monte_carlo/include/trial_stage.h"
 #include "cluster/include/compute_remove_avb_divalent.h"
 
 namespace feasst {

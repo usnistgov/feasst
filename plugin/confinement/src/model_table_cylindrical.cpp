@@ -1,10 +1,9 @@
 #include <fstream>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
-#include "math/include/constants.h"
+#include "utils/include/debug.h"
 #include "math/include/table.h"
 #include "shape/include/cylinder.h"
-#include "configuration/include/site.h"
 #include "configuration/include/configuration.h"
 #include "confinement/include/model_table_cartesian_1d.h" // precompute_table1D, radial_table1D_energy
 #include "confinement/include/model_table_cylindrical.h"
@@ -30,12 +29,12 @@ void ModelTableCylinder1D::precompute(Configuration * config, ModelParams * para
 
 double ModelTableCylinder1D::energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) {
   // negative nearest_distance means inside shape (cavity)
   return radial_table1D_energy(-cylinder_->nearest_distance(wrapped_site),
-    cylinder_->radius(), site.type(), tables_);
+    cylinder_->radius(), site_type, tables_);
 }
 
 void ModelTableCylinder1D::serialize(std::ostream& ostr) const {

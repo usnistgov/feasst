@@ -3,6 +3,7 @@
 #include "math/include/constants.h"
 #include "math/include/random_mt19937.h"
 #include "configuration/test/config_utils.h"
+#include "configuration/include/select.h"
 #include "system/include/visit_model.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/lennard_jones.h"
@@ -59,8 +60,8 @@ TEST(EnergyMap, energy_map) {
     std::vector<int> neighs, neighs_rcut = {1, 5, 8, 11, 14, 25};
     // {1, 4, 5, 8, 9, 11, 13, 14, 15, 21, 25, 27, 28}; // rcut 3
     for (int ipart = 1; ipart < config.num_particles(); ++ipart) {
-      Position pos = config.particle(ipart).site(0).position();
-      pos.subtract(config.particle(0).site(0).position());
+      Position pos = config.site_position(ipart, 0);
+      pos.subtract(config.site_position(0, 0));
       if (pos.distance() < rcut) {
         neighs.push_back(ipart);
       }

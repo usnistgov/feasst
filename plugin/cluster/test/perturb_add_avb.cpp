@@ -3,6 +3,7 @@
 #include "math/include/random_mt19937.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "system/include/system.h"
 #include "system/include/visit_model.h"
 #include "system/include/visit_model_inner.h"
@@ -55,7 +56,7 @@ TEST(PerturbAddAVB, gce_add) {
   EXPECT_EQ(sel2.anchor().particle_index(0), 0);
   EXPECT_EQ(sel2.anchor().site_index(0, 0), 0);
   EXPECT_EQ(system.configuration().num_particles(), 2);
-  EXPECT_LT(system.configuration().particle(1).site(0).position().distance(),
+  EXPECT_LT(system.configuration().site_position(1, 0).distance(),
             max_dist);
 }
 

@@ -3,6 +3,7 @@
 #include "system/include/long_range_corrections.h"
 #include "system/include/model_empty.h"
 #include "models/include/mie.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

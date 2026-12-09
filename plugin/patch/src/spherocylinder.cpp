@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/utils_math.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/domain.h"
@@ -71,17 +72,17 @@ void Spherocylinder::compute(
   TRACE("site1_index " << site1_index);
   TRACE("site2_index " << site2_index);
   const Particle& part1 = config->select_particle(part1_index);
-  const Site& site1 = part1.site(site1_index);
   const Particle& part2 = config->select_particle(part2_index);
-  const Site& site2 = part2.site(site2_index);
   clear_ixn(part1_index, site1_index, part2_index, site2_index);
   const ModelParam& director = model_params.select(director_index_);
   double squared_distance;
-  TRACE("site1pos " << site1.position().str());
-  TRACE("site2pos " << site2.position().str());
-  config->domain().wrap_opt(site1.position(), site2.position(), relative, pbc, &squared_distance);
-  const int type1 = site1.type();
-  const int type2 = site2.type();
+  TRACE("site1pos " << config->select_site_position(part1_index, site1_index).str());
+  TRACE("site2pos " << config->select_site_position(part2_index, site2_index).str());
+  config->select_site_position(part1_index, site1_index, &pos1_);
+  config->select_site_position(part2_index, site2_index, &pos2_);
+  config->domain().wrap_opt(pos1_, pos2_, relative, pbc, &squared_distance);
+  const int type1 = config->select_site_type(part1_index, site1_index);
+  const int type2 = config->select_site_type(part2_index, site2_index);
   const double cutoff = model_params.select(cutoff_index()).mixed_values()[type1][type2];
   // this cutoff should be based on max possible between centers.
   // HWH add error check for this assumption
@@ -94,27 +95,25 @@ void Spherocylinder::compute(
     const int part1_type = part1.type();
     for (const int dir1_index : config->particle_type(part1_type).bond_neighbors(site1_index)) {
       TRACE("dir1_index " << dir1_index);
-      const Site& dir1 = part1.site(dir1_index);
-      if (dir1.is_physical()) {
-        const int dir1_type = dir1.type();
+      if (config->select_site_is_physical(part1_index, dir1_index)) {
+        const int dir1_type = config->select_site_type(part1_index, dir1_index);
         if (director.value(dir1_type) > 0.5) {
           // loop through bonds on center2
           const int part2_type = part2.type();
           for (const int dir2_index : config->particle_type(part2_type).bond_neighbors(site2_index)) {
             TRACE("dir2_index " << dir2_index);
-            const Site& dir2 = part2.site(dir2_index);
-            if (dir2.is_physical()) {
-              const int dir2_type = dir2.type();
+            if (config->select_site_is_physical(part2_index, dir2_index)) {
+              const int dir2_type = config->select_site_type(part2_index, dir2_index);
               TRACE("dir2_type " << dir2_type);
               if (director.value(dir2_type) > 0.5) {
-                dir1_pos_.set_vector(dir1.position().coord());
-                dir1_pos_.subtract(site1.position());
+                config->select_site_position(part1_index, dir1_index, &dir1_pos_);
+                dir1_pos_.subtract(pos1_);
                 dir1_pos_.normalize();
                 TRACE("r " << relative->str());
                 TRACE("w1 " << dir1_pos_.str());
                 TRACE("sqdist " << squared_distance);
-                dir2_pos_.set_vector(dir2.position().coord());
-                dir2_pos_.subtract(site2.position());
+                config->select_site_position(part2_index, dir2_index, &dir2_pos_);
+                dir2_pos_.subtract(pos2_);
                 dir2_pos_.normalize();
                 const double lh1 = 0.5*length_.value(dir1_type);
                 TRACE("w2 " << dir2_pos_.str());

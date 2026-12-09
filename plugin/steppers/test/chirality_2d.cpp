@@ -1,5 +1,6 @@
 #include "utils/test/utils.h"
 #include "math/include/accumulator.h"
+#include "math/include/constants.h"
 #include "monte_carlo/include/analyze.h"
 #include "monte_carlo/include/monte_carlo.h"
 

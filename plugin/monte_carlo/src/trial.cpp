@@ -405,4 +405,9 @@ TrialStage * Trial::get_stage_(const int index) { return stages_[index].get(); }
 
 const Acceptance& Trial::accept() const { return *acceptance_; }
 
+void Trial::synchronize_(const Trial& trial) { data_ = trial.data(); }
+Trial::~Trial() {}
+Trial::Trial(const Trial&) = default;
+Trial& Trial::operator=(const Trial&) = default;
+
 }  // namespace feasst

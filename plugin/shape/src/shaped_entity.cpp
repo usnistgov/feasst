@@ -1,6 +1,5 @@
 #include "utils/include/serialize_extra.h"
 #include "utils/include/debug.h"
-#include "utils/include/arguments.h"
 #include "shape/include/shape.h"
 #include "shape/include/shaped_entity.h"
 

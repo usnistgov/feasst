@@ -3,6 +3,7 @@
 #include "math/include/accumulator.h"
 #include "steppers/include/seek_analyze.h"
 #include "monte_carlo/include/monte_carlo.h"
+#include "monte_carlo/include/analyze.h"
 
 namespace feasst {
 

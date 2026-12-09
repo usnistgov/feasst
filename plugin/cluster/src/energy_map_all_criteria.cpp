@@ -1,5 +1,6 @@
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "configuration/include/configuration.h"
 #include "cluster/include/energy_map_all_criteria.h"
 

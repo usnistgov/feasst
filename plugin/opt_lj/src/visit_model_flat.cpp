@@ -13,12 +13,12 @@
 #include "utils/include/utils.h"  // find_in_list
 #include "math/include/constants.h"
 #include "math/include/table.h"
-#include "configuration/include/site.h"
 #include "configuration/include/group.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/select.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/model_params.h"
+#include "configuration/include/particle_factory.h"
 #include "configuration/include/configuration.h"
 #include "system/include/model_two_body.h"
 #include "system/include/visit_model_inner.h"
@@ -345,9 +345,9 @@ void VisitModelFlat::build_cache_(const Configuration& config,
   mobile_site_types_.clear();
   for (int ptype = 0; ptype < config.num_particle_types(); ++ptype) {
     if (ptype != rigid_particle_type_) {
-      for (const Site& site : config.particle_type(ptype).sites()) {
-        if (!find_in_list(site.type(), mobile_site_types_)) {
-          mobile_site_types_.push_back(site.type());
+      for (const int type : config.particle_types().site_types(ptype)) {
+        if (!find_in_list(type, mobile_site_types_)) {
+          mobile_site_types_.push_back(type);
         }
       }
     }
@@ -367,12 +367,11 @@ void VisitModelFlat::build_cache_(const Configuration& config,
       rigid_parts_.push_back(part_index);
       rigid_revisions_.push_back(config.particle_revision(part_index));
       for (const int site_index : select_all.site_indices(select_index)) {
-        const Site& site = part.site(site_index);
-        if (site.is_physical()) {
+        if (config.select_site_is_physical(part_index, site_index)) {
           part_indices.push_back(part_index);
           site_indices.push_back(site_index);
-          if (!find_in_list(site.type(), rigid_site_types_)) {
-            rigid_site_types_.push_back(site.type());
+          if (!find_in_list(config.select_site_type(part_index, site_index), rigid_site_types_)) {
+            rigid_site_types_.push_back(config.select_site_type(part_index, site_index));
           }
         }
       }
@@ -406,11 +405,11 @@ void VisitModelFlat::build_cache_(const Configuration& config,
   // sort the sites by cell, without changing the order within a cell
   std::vector<int> cells(num, 0);
   if (num_cells > 1) {
+    const SiteArrays& sites = config.particles().site_arrays();
     for (int i = 0; i < num; ++i) {
-      const std::vector<double>& coord = config.select_particle(
-        part_indices[i]).site(site_indices[i]).position().coord();
+      const int g = sites.first_site[part_indices[i]] + site_indices[i];
       double sx, sy, sz;
-      box.fractional(coord[0], coord[1], coord[2], &sx, &sy, &sz);
+      box.fractional(sites.x[g], sites.y[g], sites.z[g], &sx, &sy, &sz);
       const int ix = std::min(num_cell_[0] - 1,
                               static_cast<int>(sx*num_cell_[0]));
       const int iy = std::min(num_cell_[1] - 1,
@@ -433,13 +432,12 @@ void VisitModelFlat::build_cache_(const Configuration& config,
   cell_begin_.assign(num_cells + 1, 0);
   for (int i = 0; i < num; ++i) {
     const int index = order[i];
-    const Site& site = config.select_particle(part_indices[index]).site(
-      site_indices[index]);
-    const std::vector<double>& coord = site.position().coord();
-    x_[i] = coord[0];
-    y_[i] = coord[1];
-    z_[i] = coord[2];
-    type_[i] = site.type();
+    const SiteArrays& sites = config.particles().site_arrays();
+    const int g = sites.first_site[part_indices[index]] + site_indices[index];
+    x_[i] = sites.x[g];
+    y_[i] = sites.y[g];
+    z_[i] = sites.z[g];
+    type_[i] = sites.type[g];
     cache_part_index_[i] = part_indices[index];
     cache_site_index_[i] = site_indices[index];
     ++cell_begin_[cells[index] + 1];
@@ -648,13 +646,15 @@ void VisitModelFlat::segments_(const double xi, const double yi,
 }
 
 template <bool TILTED>
-double VisitModelFlat::site_rigid_energy_(const Site& site,
+double VisitModelFlat::site_rigid_energy_(const int part_index,
+    const int site_index,
     const Configuration& config,
     ModelTwoBody * model,
     const ModelParams& model_params) {
-  const std::vector<double>& coord = site.position().coord();
-  const double xi = coord[0], yi = coord[1], zi = coord[2];
-  const int type1 = site.type();
+  const SiteArrays& sites = config.particles().site_arrays();
+  const int g = sites.first_site[part_index] + site_index;
+  const double xi = sites.x[g], yi = sites.y[g], zi = sites.z[g];
+  const int type1 = sites.type[g];
   const std::vector<double>& cutoffs =
     model_params.select(cutoff_index()).mixed_values()[type1];
   double max_cutoff = 0.;
@@ -712,14 +712,17 @@ double VisitModelFlat::site_rigid_energy_(const Site& site,
   return energy;
 }
 
-double VisitModelFlat::site_rigid_energy_(const Site& site,
+double VisitModelFlat::site_rigid_energy_(const int part_index,
+    const int site_index,
     const Configuration& config,
     ModelTwoBody * model,
     const ModelParams& model_params) {
   if (config.domain().is_tilted()) {
-    return site_rigid_energy_<true>(site, config, model, model_params);
+    return site_rigid_energy_<true>(part_index, site_index, config, model,
+                                    model_params);
   }
-  return site_rigid_energy_<false>(site, config, model, model_params);
+  return site_rigid_energy_<false>(part_index, site_index, config, model,
+                                   model_params);
 }
 
 void VisitModelFlat::build_mobile_(const Configuration& config) {
@@ -730,10 +733,10 @@ void VisitModelFlat::build_mobile_(const Configuration& config) {
   // the largest number of sites of each type in a mobile particle type or
   // mobile particle
   std::vector<int> block(num_types, 0), count(num_types);
-  auto count_sites = [&](const Particle& part) {
+  auto count_sites = [&](const std::vector<int>& site_types) {
     std::fill(count.begin(), count.end(), 0);
-    for (const Site& site : part.sites()) {
-      ++count[site.type()];
+    for (const int type : site_types) {
+      ++count[type];
     }
     for (int type = 0; type < num_types; ++type) {
       block[type] = std::max(block[type], count[type]);
@@ -741,13 +744,13 @@ void VisitModelFlat::build_mobile_(const Configuration& config) {
   };
   for (int ptype = 0; ptype < config.num_particle_types(); ++ptype) {
     if (ptype != rigid_particle_type_) {
-      count_sites(config.particle_type(ptype));
+      count_sites(config.particle_types().site_types(ptype));
     }
   }
   for (const int part : config.selection_of_all().particle_indices()) {
     const Particle& particle = config.select_particle(part);
     if (particle.type() != rigid_particle_type_) {
-      count_sites(particle);
+      count_sites(config.particles().site_types(part));
     }
   }
   // Entries for all particles, including ghosts and the rigid particles, so
@@ -826,19 +829,18 @@ bool VisitModelFlat::expected_copy_(const Configuration& config,
   }
   slot_count_.assign(copies_num_types_, 0);
   for (int site_index = 0; site_index < part.num_sites(); ++site_index) {
-    const Site& site = part.site(site_index);
-    const int type = site.type();
+    const int type = config.select_site_type(part_index, site_index);
     if (type >= copies_num_types_ || copies_[type].block == 0 ||
         slot_count_[type] >= copies_[type].block) {
       return false;
     }
     const int slot = slot_offset_[type] + slot_count_[type];
     ++slot_count_[type];
-    if (group.is_in(site) && site.is_physical()) {
-      const std::vector<double>& coord = site.position().coord();
-      (*copy)[3*slot] = coord[0];
-      (*copy)[3*slot + 1] = coord[1];
-      (*copy)[3*slot + 2] = coord[2];
+    if (group.is_site_type_in(type) &&
+        config.select_site_is_physical(part_index, site_index)) {
+      (*copy)[3*slot] = config.select_site_coord(part_index, site_index, 0);
+      (*copy)[3*slot + 1] = config.select_site_coord(part_index, site_index, 1);
+      (*copy)[3*slot + 2] = config.select_site_coord(part_index, site_index, 2);
     }
   }
   return true;
@@ -1140,12 +1142,14 @@ double VisitModelFlat::particle_mobile_energy_(const Particle& part,
     const ModelParams& model_params, double * row) {
   double energy = 0.;
   for (const int site_index : site_indices) {
-    const Site& site = part.site(site_index);
-    if (!site.is_physical()) {
+    if (!config.select_site_is_physical(part_index, site_index)) {
       continue;
     }
-    const int type1 = site.type();
-    const std::vector<double>& coord = site.position().coord();
+    const int type1 = config.select_site_type(part_index, site_index);
+    const double coord[3] = {
+      config.select_site_coord(part_index, site_index, 0),
+      config.select_site_coord(part_index, site_index, 1),
+      config.select_site_coord(part_index, site_index, 2)};
     for (const int type2 : copy_types_) {
       if (mobile_terms_[type1*copies_num_types_ + type2].kind != SKIP) {
         energy += type_energy_<TILTED>(coord[0], coord[1], coord[2], type1,
@@ -1390,17 +1394,17 @@ void VisitModelFlat::compute(
         static_cast<int>(site_indices.size()) == part1.num_sites()) {
       coord_.clear();
       bool is_supported = true;
-      for (const Site& site : part1.sites()) {
-        if (!site.is_physical() ||
-            !fused_params_(site.type(), model, model_params)) {
+      for (int site_index = 0; site_index < part1.num_sites(); ++site_index) {
+        if (!config->select_site_is_physical(part1_index, site_index) ||
+            !fused_params_(config->select_site_type(part1_index, site_index), model, model_params)) {
           is_supported = false;
           break;
         }
-        const std::vector<double>& coord = site.position().coord();
-        coord_.push_back(coord[0]);
-        coord_.push_back(coord[1]);
-        coord_.push_back(coord[2]);
-        coord_.push_back(static_cast<double>(site.type()));
+        for (int dim = 0; dim < 3; ++dim) {
+          coord_.push_back(config->select_site_coord(part1_index, site_index,
+                                                     dim));
+        }
+        coord_.push_back(static_cast<double>(config->select_site_type(part1_index, site_index)));
       }
       if (is_supported) {
         if (static_cast<int>(memo_.size()) <= part1_index) {
@@ -1437,9 +1441,9 @@ void VisitModelFlat::compute(
     } else {
       double energy_part = 0.;
       for (const int site1_index : site_indices) {
-        const Site& site1 = part1.site(site1_index);
-        if (site1.is_physical()) {
-          energy_part += site_rigid_energy_(site1, *config, model,
+        if (config->select_site_is_physical(part1_index, site1_index)) {
+          energy_part += site_rigid_energy_(part1_index, site1_index, *config,
+                                            model,
                                                 model_params);
         }
       }
@@ -1453,9 +1457,8 @@ void VisitModelFlat::compute(
     }
     if (!is_mobile_interacting) {
       for (const int site1_index : site_indices) {
-        const Site& site1 = part1.site(site1_index);
-        if (site1.is_physical() &&
-            is_mobile_interacting_(site1.type(), model_params)) {
+        if (config->select_site_is_physical(part1_index, site1_index) &&
+            is_mobile_interacting_(config->select_site_type(part1_index, site1_index), model_params)) {
           is_mobile_interacting = true;
           break;
         }
@@ -1609,18 +1612,16 @@ void VisitModelFlat::compute(
   double energy = 0.;
   bool is_mobile_interacting = false;
   for (const int select_index : mobile_) {
-    const Particle& part = config->select_particle(
-      select_all.particle_index(select_index));
+    const int part_index = select_all.particle_index(select_index);
     for (const int site_index : select_all.site_indices(select_index)) {
-      const Site& site = part.site(site_index);
-      if (site.is_physical()) {
+      if (config->select_site_is_physical(part_index, site_index)) {
         if (!rigid_site_types_.empty()) {
-          energy += site_rigid_energy_(site, *config, model,
+          energy += site_rigid_energy_(part_index, site_index, *config, model,
                                            model_params);
         }
         if (!is_mobile_interacting) {
           is_mobile_interacting =
-            is_mobile_interacting_(site.type(), model_params);
+            is_mobile_interacting_(config->select_site_type(part_index, site_index), model_params);
         }
         if ((energy_cutoff() != -1) && (energy > energy_cutoff())) {
           set_energy(energy);
@@ -1749,11 +1750,11 @@ void VisitModelFlat::check(const Configuration& config) const {
   for (int select_index = 0;
        select_index < select_all.num_particles();
        ++select_index) {
-    const Particle& part = config.select_particle(
-      select_all.particle_index(select_index));
+    const int part_index = select_all.particle_index(select_index);
+    const Particle& part = config.select_particle(part_index);
     if (part.type() == rigid_particle_type_) {
       for (const int site_index : select_all.site_indices(select_index)) {
-        if (part.site(site_index).is_physical()) {
+        if (config.select_site_is_physical(part_index, site_index)) {
           ++num;
         }
       }
@@ -1767,12 +1768,15 @@ void VisitModelFlat::check(const Configuration& config) const {
     const Particle& part = config.select_particle(cache_part_index_[i]);
     ASSERT(part.type() == rigid_particle_type_, "The particle type: " <<
       part.type() << " of a cached site changed.");
-    const Site& site = part.site(cache_site_index_[i]);
-    const std::vector<double>& coord = site.position().coord();
-    ASSERT(site.is_physical() && site.type() == type_[i] &&
+    const std::vector<double> coord = config.select_site_position(
+      cache_part_index_[i], cache_site_index_[i]).coord();
+    const int part_index = cache_part_index_[i];
+    const int site_index = cache_site_index_[i];
+    ASSERT(config.select_site_is_physical(part_index, site_index) &&
+           config.select_site_type(part_index, site_index) == type_[i] &&
            coord[0] == x_[i] && coord[1] == y_[i] && coord[2] == z_[i],
       "The rigid site: " << cache_site_index_[i] << " of particle: " <<
-      cache_part_index_[i] << " at position: " << site.position().str() <<
+      cache_part_index_[i] << " at position: " << feasst_str(coord) <<
       " is not the same as cached: " << MAX_PRECISION << x_[i] << "," <<
       y_[i] << "," << z_[i] << ", but the rigid particles have the " <<
       "same revisions.");

@@ -3,6 +3,7 @@
 #include "math/include/random_mt19937.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/select.h"
 #include "system/include/system.h"
 #include "monte_carlo/include/trial_select_particle.h"
 #include "chain/include/perturb_site_type.h"
@@ -20,9 +21,9 @@ TEST(PerturbSiteType, serialize) {
   sel->precompute(&sys);
   auto random = MakeRandomMT19937();
   sel->select(Select(), &sys, random.get(), NULL);
-  EXPECT_EQ(config.particle(0).site(1).type(), 0);
+  EXPECT_EQ(config.site_type(0, 1), 0);
   morph->set_site_type(&sys, *sel, 1);
-  EXPECT_EQ(config.particle(0).site(1).type(), 1);
+  EXPECT_EQ(config.site_type(0, 1), 1);
   PerturbSiteType morph2 = test_serialize(*morph);
 }
 

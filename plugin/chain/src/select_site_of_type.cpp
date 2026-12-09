@@ -1,5 +1,6 @@
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/random.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
@@ -58,7 +59,8 @@ int SelectSiteOfType::random_site_in_particle(
   const int particle_index = group.particle_index(pindex);
   DEBUG("particle_index " << particle_index);
   const Particle& part = config.select_particle(particle_index);
-  const int num_sites_of_type = part.num_sites_of_type(site_type());
+  const int num_sites_of_type = config.particles().num_sites_of_type(
+    particle_index, site_type());
   if (num_sites_of_type == 0) {
     DEBUG("no sites of type");
     return 0;
@@ -71,7 +73,7 @@ int SelectSiteOfType::random_site_in_particle(
   bool terminate = false;
   while (!terminate) {
     ++site_index;
-    if (part.site(site_index).type() == site_type()) {
+    if (config.select_site_type(particle_index, site_index) == site_type()) {
       ++count;
       if (count == sindex) {
         terminate = true;

@@ -1,4 +1,3 @@
-#include "utils/include/debug.h"
 #include "system/include/visit_model.h"
 #include "system/include/model_two_body.h"
 #include "system/include/model_three_body.h"

@@ -8,6 +8,7 @@
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
 #include "utils/include/utils.h"  // find_in_list
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
@@ -15,6 +16,7 @@
 #include "configuration/include/model_params.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/visit_configuration.h"
+#include "configuration/include/configuration.h"
 #include "system/include/synchronize_data.h"
 #include "charge/include/ewald.h"
 
@@ -518,8 +520,7 @@ void Ewald::update_struct_fact_eik(const Select& selection,
     const double struct_sign = sign_(selection, select_index);
     for (int ss_index = 0; ss_index < selection.num_sites(select_index); ++ss_index) {
       const int site_index = selection.site_index(select_index, ss_index);
-      const Site& site = config.select_particle(part_index).site(site_index);
-      if (site.is_physical()) {
+      if (config.select_site_is_physical(part_index, site_index)) {
         const int eikrx0_index = 0.;
         const int eikry0_index = eikrx0_index + kxmax_ + kymax_ + 1;//num_kx_ + kmax_;
         const int eikrz0_index = eikry0_index + kymax_ + kzmax_ + 1;//num_ky_;
@@ -540,10 +541,9 @@ void Ewald::update_struct_fact_eik(const Select& selection,
 
           // calculate eik of kx, ky and kz = 1 explicitly, the rest by
           // recursion
-          const std::vector<double>& pos = config.select_particle(part_index).site(site_index).position().coord();
-          const double x = pos[0];
-          const double y = pos[1];
-          const double z = pos[2];
+          const double x = config.select_site_coord(part_index, site_index, 0);
+          const double y = config.select_site_coord(part_index, site_index, 1);
+          const double z = config.select_site_coord(part_index, site_index, 2);
           //const double udotr = 2.*PI*(x/lx - y*xy/lx/ly + z*(xy*yz/lx/ly/lz - xz/lx/lz));
           const double udotr = ux*x + uy*y + uz*z;
           //const double vdotr = 2.*PI*(y/ly - z*yz/ly/lz);
@@ -556,7 +556,7 @@ void Ewald::update_struct_fact_eik(const Select& selection,
         }
 
         // compute structure factor
-        const int type = site.type();
+        const int type = config.select_site_type(part_index, site_index);
         const double charge = config.model_params().select(charge_index()).value(type);
         // A site without charge does not contribute.
         if (charge == 0.) {
@@ -659,10 +659,9 @@ Ewald::Ewald(std::istream& istr) : VisitModel(istr) {
 class SumCharge : public LoopConfigOneBody {
  public:
   SumCharge(int charge_index) : charge_index_(charge_index) {}
-  void work(const Site& site,
-      const Configuration& config,
+  void work(const Configuration& config,
       const LoopDescriptor& data) override {
-    const int type = site.type();
+    const int type = config.select_site_type(data.particle_index, data.site_index);
     ASSERT(charge_index_ != -1, "error");
     charge_ += config.model_params().select(charge_index_).value(type);
   }

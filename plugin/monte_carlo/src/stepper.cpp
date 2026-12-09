@@ -198,4 +198,6 @@ bool Stepper::is_multistate(const Criteria& criteria) const {
   return false;
 }
 
+Stepper::~Stepper() {}
+
 }  // namespace feasst

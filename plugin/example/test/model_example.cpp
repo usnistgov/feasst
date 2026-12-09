@@ -2,6 +2,7 @@
 #include "configuration/include/configuration.h"
 #include "configuration/include/model_params.h"
 #include "example/include/model_example.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

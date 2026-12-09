@@ -1,5 +1,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "gibbs/include/copy_following_lines.h"
 

@@ -36,7 +36,7 @@ class ElectricField : public ModelOneBody {
 
   double energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) override;
 

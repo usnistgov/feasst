@@ -11,7 +11,6 @@
 
 namespace feasst {
 
-class Particle;
 class PhysicalConstants;
 
 typedef std::map<std::string, std::string> argtype;
@@ -110,8 +109,8 @@ class ModelParams : public PropertiedEntity {
  public:
   ModelParams();
 
-  /// Add all site types in particle.
-  void add(const Particle& particle);
+  /// Add all site types, given the properties of each.
+  void add(const std::vector<Properties>& site_properties);
 
   /// Compute the mixed values.
   void mix();

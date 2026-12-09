@@ -1,15 +1,15 @@
 
 .. toctree::
 
-   CopyNextLine
-   ComputeGibbsParticleTransfer
-   CopyFollowingLines
-   CheckConstantVolume
-   ComputeGibbsMorph
-   TrialGibbsParticleTransfer
-   GibbsInitialize
-   PerturbParticleType
    TrialGibbsVolumeTransfer
+   ComputeGibbsParticleTransfer
+   GibbsInitialize
    TrialGibbsMorph
-   EndCopy
    ComputeGibbsVolumeTransfer
+   CopyNextLine
+   PerturbParticleType
+   CheckConstantVolume
+   TrialGibbsParticleTransfer
+   ComputeGibbsMorph
+   EndCopy
+   CopyFollowingLines

@@ -1,14 +1,18 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 //#include "math/include/constants.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/configuration.h"
 #include "system/include/thermo_params.h"
 #include "system/include/energy_map.h"
+#include "system/include/system.h"
 #include "monte_carlo/include/acceptance.h"
 #include "monte_carlo/include/trial_select.h"
+#include "monte_carlo/include/criteria.h"
+#include "monte_carlo/include/trial_stage.h"
 #include "rxvb/include/compute_rxvb.h"
 
 namespace feasst {

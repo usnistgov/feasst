@@ -2,9 +2,11 @@
 #ifndef FEASST_MODELS_MIE_PARAMETERS_H_
 #define FEASST_MODELS_MIE_PARAMETERS_H_
 
-#include "configuration/include/model_params.h"
+#include "configuration/include/model_param.h"
 
 namespace feasst {
+
+class ModelParams;
 
 /**
   The mie_lambda_r parameter has the default combining rule:

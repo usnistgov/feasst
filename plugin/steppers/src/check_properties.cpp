@@ -35,11 +35,13 @@ void CheckProperties::update(MonteCarlo * mc) {
          ++select_index) {
       const int part_index = selection.particle_index(select_index);
       for (int site_index : selection.site_indices(select_index)) {
-        const Site& site1 = config.select_particle(part_index).site(site_index);
-        const Site& site2 = system->configuration(iconf).select_particle(part_index).site(site_index);
-        if (!site1.properties().is_equal(site2.properties(), tolerance_)) {
-          INFO(site1.properties().str());
-          INFO(site2.properties().str());
+        const Properties& prop1 =
+          config.select_site_properties(part_index, site_index);
+        const Properties& prop2 = system->configuration(iconf)
+          .select_site_properties(part_index, site_index);
+        if (!prop1.is_equal(prop2, tolerance_)) {
+          INFO(prop1.str());
+          INFO(prop2.str());
           INFO("The site properties (old/new) are not equal for " <<
                "part_index:" << part_index << " and site_index:" << site_index);
           failure = true;

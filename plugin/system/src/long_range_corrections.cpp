@@ -2,10 +2,10 @@
 #include <cmath>
 #include <vector>
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle.h"
-#include "configuration/include/site.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
@@ -52,12 +52,11 @@ void LongRangeCorrections::precompute(Configuration * config, ModelParams * para
 namespace {
 
 // Add the number of physical sites of each type in the particle.
-void add_counts(const Particle& part, const std::vector<int>& site_indices,
-                std::vector<int> * num) {
+void add_counts(const Configuration& config, const int part_index,
+                const std::vector<int>& site_indices, std::vector<int> * num) {
   for (const int site_index : site_indices) {
-    const Site& site = part.site(site_index);
-    if (site.is_physical()) {
-      (*num)[site.type()] += 1;
+    if (config.select_site_is_physical(part_index, site_index)) {
+      (*num)[config.select_site_type(part_index, site_index)] += 1;
     }
   }
 }
@@ -77,7 +76,7 @@ void LongRangeCorrections::count_particle_(const Configuration& config,
   const std::vector<int>& parts = group.particle_indices();
   const auto found = std::find(parts.begin(), parts.end(), part_index);
   if (found != parts.end()) {
-    add_counts(config.select_particle(part_index),
+    add_counts(config, part_index,
                group.site_indices(static_cast<int>(found - parts.begin())),
                counts);
     for (int type = 0; type < totals_num_types_; ++type) {
@@ -122,7 +121,7 @@ void LongRangeCorrections::count_group_(const Configuration& config,
          ++select_index) {
       const int part_index = group.particle_index(select_index);
       std::vector<int> * counts = &particle_counts_[part_index];
-      add_counts(config.select_particle(part_index),
+      add_counts(config, part_index,
                  group.site_indices(select_index), counts);
       for (int type = 0; type < num_types; ++type) {
         totals_[type] += (*counts)[type];
@@ -151,7 +150,7 @@ void LongRangeCorrections::check(const Configuration& config) const {
         particle_count_revisions_[part_index] ==
           config.particle_revision(part_index)) {
       std::vector<int> counts(config.num_site_types(), 0);
-      add_counts(config.select_particle(part_index),
+      add_counts(config, part_index,
                  group.site_indices(select_index), &counts);
       ASSERT(counts == particle_counts_[part_index], "The stored number of " <<
         "sites of each type of particle: " << part_index << " is not the " <<

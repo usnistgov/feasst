@@ -1,6 +1,7 @@
 #include "utils/test/utils.h"
 #include "math/include/utils_math.h"
 #include "configuration/include/group.h"
+#include "configuration/include/configuration.h"
 #include "system/include/hard_sphere.h"
 #include "system/include/potential.h"
 #include "system/include/visit_model.h"

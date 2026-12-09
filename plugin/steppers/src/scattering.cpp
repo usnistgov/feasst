@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "math/include/accumulator.h"
 #include "configuration/include/select.h"
@@ -67,13 +68,14 @@ void Scattering::update(const MonteCarlo& mc) {
        select_index < selection.num_particles();
        ++select_index) {
     const int part_index = selection.particle_index(select_index);
-    const Particle& part = config.select_particle(part_index);
     for (int site_index : selection.site_indices(select_index)) {
-      const Site& site = part.site(site_index);
-      if (site.is_physical()) {
+      if (config.select_site_is_physical(part_index, site_index)) {
+        const int site_type = config.select_site_type(part_index, site_index);
+        const Position pos = config.select_site_position(part_index,
+                                                         site_index);
         for (int k = 0; k < num_vectors(); ++k) {
-          const double kr = site.position().dot_product(kvecs_[k]);
-          const double ff = site_ff_[k][site.type()];
+          const double kr = pos.dot_product(kvecs_[k]);
+          const double ff = site_ff_[k][site_type];
           fq[k] += ff*std::cos(kr);
           fq[k+num_vectors()] -= ff*std::sin(kr);
         }

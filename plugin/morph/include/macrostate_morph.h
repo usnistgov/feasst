@@ -2,11 +2,13 @@
 #ifndef FEASST_MORPH_MACROSTATE_MORPH_H_
 #define FEASST_MORPH_MACROSTATE_MORPH_H_
 
-#include "math/include/matrix.h"
+#include <vector>
 #include "monte_carlo/include/constrain_num_particles.h"
 #include "flat_histogram/include/macrostate.h"
 
 namespace feasst {
+
+class Matrix;
 
 // HWH if type is -1, spaceholder, don't do anything
 // HWH but everything after -1 must be more -1 within the same step

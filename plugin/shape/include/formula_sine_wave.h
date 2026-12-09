@@ -2,9 +2,7 @@
 #ifndef FEASST_SHAPE_FORMULA_SINE_WAVE_H_
 #define FEASST_SHAPE_FORMULA_SINE_WAVE_H_
 
-#include <string>
 #include <memory>
-#include <vector>
 #include "math/include/formula.h"
 
 namespace feasst {

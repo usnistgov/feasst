@@ -1,5 +1,6 @@
 #include <cmath>
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "example/include/model_param_example.h"
 
 namespace feasst {

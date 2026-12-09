@@ -3,6 +3,7 @@
 #include <fstream>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "math/include/utils_math.h"
 #include "configuration/include/particle_factory.h"
@@ -69,15 +70,11 @@ void VisitModelInnerServer::compute(
     const double weight) {
   TRACE("*** VisitModelInnerServer ***");
   set_interacted(0);
-  const Particle& part1 = config->select_particle(part1_index);
-  const Site& site1 = part1.site(site1_index);
-  const Particle& part2 = config->select_particle(part2_index);
-  const Site& site2 = part2.site(site2_index);
   clear_ixn(part1_index, site1_index, part2_index, site2_index);
   TRACE("aniso_index_ " << aniso_index_);
   const ModelParam& aniso = model_params.select(aniso_index_);
-  int type1 = site1.type();
-  int type2 = site2.type();
+  int type1 = config->select_site_type(part1_index, site1_index);
+  int type2 = config->select_site_type(part2_index, site2_index);
 
   // check if sites are anisotropic
   TRACE("type1 " << type1)
@@ -90,7 +87,9 @@ void VisitModelInnerServer::compute(
   // check if sites are within the global cutoff
   const double cutoff = model_params.select(cutoff_index()).mixed_values()[type1][type2];
   double squared_distance;
-  config->domain().wrap_opt(site1.position(), site2.position(), relative, pbc, &squared_distance);
+  config->select_site_position(part1_index, site1_index, &pos1_);
+  config->select_site_position(part2_index, site2_index, &pos2_);
+  config->domain().wrap_opt(pos1_, pos2_, relative, pbc, &squared_distance);
   TRACE("squared_distance " << squared_distance);
   TRACE("relative " << relative->str());
   TRACE("cutoff " << cutoff);
@@ -121,9 +120,11 @@ void VisitModelInnerServer::compute(
 
   // obtain the inverse rotation matrix that sets the reference frame on site 1
   if (flip) {
-    site2.euler().compute_rotation_matrix(&rot1_);
+    config->select_site_euler(part2_index, site2_index).compute_rotation_matrix(
+      &rot1_);
   } else {
-    site1.euler().compute_rotation_matrix(&rot1_);
+    config->select_site_euler(part1_index, site1_index).compute_rotation_matrix(
+      &rot1_);
   }
   rot1_.transpose();
   TRACE("rot1 " << rot1_.str());
@@ -145,9 +146,11 @@ void VisitModelInnerServer::compute(
 
   // obtain the relative orientation of site 2 in frame of site 1.
   if (flip) {
-    site1.euler().compute_rotation_matrix(&rot2_);
+    config->select_site_euler(part1_index, site1_index).compute_rotation_matrix(
+      &rot2_);
   } else {
-    site2.euler().compute_rotation_matrix(&rot2_);
+    config->select_site_euler(part2_index, site2_index).compute_rotation_matrix(
+      &rot2_);
   }
   rot1_.multiply(rot2_, &rot3_, &pos1_, &pos2_);
   euler_.set(rot3_);

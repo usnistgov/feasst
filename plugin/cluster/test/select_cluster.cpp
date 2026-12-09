@@ -3,12 +3,15 @@
 #include "cluster/include/select_cluster.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/select.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "system/include/system.h"
 #include "system/include/visit_model_cell.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/potential.h"
 #include "system/include/thermo_params.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/constants.h"
 #include "system/include/lennard_jones.h"
 #include "monte_carlo/include/perturb_translate.h"
 #include "cluster/include/energy_map_all.h"
@@ -82,22 +85,22 @@ TEST(SelectCluster, serialize) {
     PerturbTranslate trans;
     trans.perturb(&sys, &add, ran.get());
     if (add.mobile().num_particles() == 1) {
-      DEBUG(sys.configuration().particle(2).site(0).position().str());
+      DEBUG(sys.configuration().site_position(2, 0).str());
       EXPECT_NEAR(0, sys.perturbed_energy(add.mobile()), NEAR_ZERO);
     } else {
-      DEBUG(sys.configuration().particle(0).site(0).position().str());
-      DEBUG(sys.configuration().particle(1).site(0).position().str());
+      DEBUG(sys.configuration().site_position(0, 0).str());
+      DEBUG(sys.configuration().site_position(1, 0).str());
       EXPECT_NEAR(en_lj(1.25), sys.perturbed_energy(add.mobile()), NEAR_ZERO);
     }
 
     auto rotate = MakePerturbRotateCOM({{"tunable_param", "0.2"}});
     rotate->perturb(&sys, &add, ran.get());
     if (add.mobile().num_particles() == 1) {
-      DEBUG(sys.configuration().particle(2).site(0).position().str());
+      DEBUG(sys.configuration().site_position(2, 0).str());
       EXPECT_DOUBLE_EQ(0, sys.perturbed_energy(add.mobile()));
     } else {
-      DEBUG(sys.configuration().particle(0).site(0).position().str());
-      DEBUG(sys.configuration().particle(1).site(0).position().str());
+      DEBUG(sys.configuration().site_position(0, 0).str());
+      DEBUG(sys.configuration().site_position(1, 0).str());
       EXPECT_NEAR(en_lj(1.25), sys.perturbed_energy(add.mobile()), 1e-10);
     }
   }

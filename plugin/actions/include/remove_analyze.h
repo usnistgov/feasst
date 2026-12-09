@@ -4,7 +4,6 @@
 
 #include <memory>
 #include <string>
-#include <vector>
 #include "monte_carlo/include/action.h"
 
 namespace feasst {

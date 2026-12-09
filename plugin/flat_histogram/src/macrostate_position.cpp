@@ -1,5 +1,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/histogram.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/particle_factory.h"
@@ -34,7 +35,7 @@ double MacrostatePosition::value(const System& system,
     const Criteria& criteria,
     const Acceptance& acceptance) {
   ASSERT(system.num_configurations() == 1, "not implemented");
-  return system.configuration().particle(particle_index_).site(site_index_).position().coord(dimension_);
+  return system.configuration().site_position(particle_index_, site_index_).coord(dimension_);
 }
 
 FEASST_MAPPER(MacrostatePosition, argtype({{"width", "1"}, {"max", "1"}}));

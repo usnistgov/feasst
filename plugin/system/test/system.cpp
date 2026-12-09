@@ -10,7 +10,7 @@ namespace feasst {
 TEST(System, serialize) {
   System system = two_particle_system();
   System system2 = test_serialize(system);
-  EXPECT_EQ(system2.configuration().particle(1).site(0).position().coord(0), 1.25);
+  EXPECT_EQ(system2.configuration().site_position(1, 0).coord(0), 1.25);
 }
 
 TEST(System, cache) {

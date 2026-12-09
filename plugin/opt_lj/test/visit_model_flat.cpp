@@ -5,12 +5,14 @@
 #include <string>
 #include <vector>
 #include "utils/test/utils.h"
+#include "configuration/include/particle_factory.h"
 #include "utils/include/io.h"
 #include "math/include/random_mt19937.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/select.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/model_params.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/model_two_body_factory.h"
 #include "system/include/visit_model.h"
@@ -429,7 +431,8 @@ void compare_mobile_pairs(const bool tilted, const bool energy_cache,
     ++num_moves;
     Select select;
     select.add_particle(config.select_particle(part), part);
-    const Particle old_particle = config.select_particle(part);
+    const std::vector<Position> old_particle =
+      config.particles().site_positions(part);
     Position displacement = config.domain().random_position(&random);
     if (trial % 2 == 0) {
       displacement.multiply(0.05);
@@ -766,13 +769,19 @@ void compare_changes_without_finalize(const bool tilted,
   expect_all();
 }
 
-TEST(VisitModelFlat, changes_without_finalize) {
-  for (const bool tilted : {false, true}) {
-    for (const bool energy_cache : {false, true}) {
-      compare_changes_without_finalize(tilted, energy_cache);
-    }
-    compare_changes_without_finalize(tilted, true, false);
+void test_changes_without_finalize(const bool tilted) {
+  for (const bool energy_cache : {false, true}) {
+    compare_changes_without_finalize(tilted, energy_cache);
   }
+  compare_changes_without_finalize(tilted, true, false);
+}
+
+TEST(VisitModelFlat, changes_without_finalize_untilted) {
+  test_changes_without_finalize(false);
+}
+
+TEST(VisitModelFlat, changes_without_finalize_tilted) {
+  test_changes_without_finalize(true);
 }
 
 // The energy with the framework is not remembered for ModelExpanded, which
@@ -1005,32 +1014,38 @@ std::shared_ptr<MonteCarlo> tip4p_fluid(const std::string& pair_energies,
   return mc;
 }
 
-TEST(MonteCarlo, visit_model_flat_tip4p) {
-  for (const std::string table : {"2e4", "0"}) {
-    for (const std::string pair_energies : {"true", "false"}) {
-      auto mc = tip4p_fluid(pair_energies, table, 3000);
-      EXPECT_GE(mc->configuration().num_particles(), 74);
-      EXPECT_LE(mc->configuration().num_particles(), 80);
-      const auto * opt = static_cast<const VisitModelFlat *>(
-        &mc->system().optimized().potential(0).visit_model());
-      ASSERT(opt->class_name() == "VisitModelFlat", "class: " <<
-        opt->class_name());
-      INFO(pair_energies << " sums " << opt->num_pair_sums() <<
-           " restores " << opt->num_pair_restores());
-      std::cout << "pair_energies " << pair_energies << " sums " <<
-        opt->num_pair_sums() << " restores " << opt->num_pair_restores() <<
-        " invalidations " << opt->num_pair_invalidations() << std::endl;
-      if (pair_energies == "true") {
-        EXPECT_GT(opt->num_pair_sums(), 2000);
-        EXPECT_GT(opt->num_pair_restores(), 500);
-        // only when particles are added with new indices, before the flat
-        // histogram simulation
-        EXPECT_LT(opt->num_pair_invalidations(), 90);
-      } else {
-        EXPECT_EQ(0, opt->num_pair_sums());
-      }
+void test_visit_model_flat_tip4p(const std::string& table) {
+  for (const std::string pair_energies : {"true", "false"}) {
+    auto mc = tip4p_fluid(pair_energies, table, 3000);
+    EXPECT_GE(mc->configuration().num_particles(), 74);
+    EXPECT_LE(mc->configuration().num_particles(), 80);
+    const auto * opt = static_cast<const VisitModelFlat *>(
+      &mc->system().optimized().potential(0).visit_model());
+    ASSERT(opt->class_name() == "VisitModelFlat", "class: " <<
+      opt->class_name());
+    INFO(pair_energies << " sums " << opt->num_pair_sums() <<
+         " restores " << opt->num_pair_restores());
+    std::cout << "pair_energies " << pair_energies << " sums " <<
+      opt->num_pair_sums() << " restores " << opt->num_pair_restores() <<
+      " invalidations " << opt->num_pair_invalidations() << std::endl;
+    if (pair_energies == "true") {
+      EXPECT_GT(opt->num_pair_sums(), 2000);
+      EXPECT_GT(opt->num_pair_restores(), 500);
+      // only when particles are added with new indices, before the flat
+      // histogram simulation
+      EXPECT_LT(opt->num_pair_invalidations(), 90);
+    } else {
+      EXPECT_EQ(0, opt->num_pair_sums());
     }
   }
+}
+
+TEST(MonteCarlo, visit_model_flat_tip4p_table) {
+  test_visit_model_flat_tip4p("2e4");
+}
+
+TEST(MonteCarlo, visit_model_flat_tip4p_no_table) {
+  test_visit_model_flat_tip4p("0");
 }
 
 }  // namespace feasst
@@ -1104,7 +1119,8 @@ TEST(VisitModelFlat, pair_energies) {
       const int part = random.uniform(0, 59);
       const Select select = one(part);
       expect_same(part);
-      const Particle old_particle = config.select_particle(part);
+      const std::vector<Position> old_particle =
+      config.particles().site_positions(part);
       Position displacement = config.domain().random_position(&random);
       displacement.multiply(0.1);
       config.displace_particle(select, displacement);
@@ -1126,7 +1142,8 @@ TEST(VisitModelFlat, pair_energies) {
     // changed in the meantime.
     {
       const int part = 20, other = 21;
-      const Particle old_particle = config.select_particle(part);
+      const std::vector<Position> old_particle =
+      config.particles().site_positions(part);
       config.displace_particle(one(part), Position({0.4, -0.3, 0.2}));
       expect_same(part);
       config.displace_particle(one(other), Position({-0.2, 0.1, 0.3}));
@@ -1139,13 +1156,14 @@ TEST(VisitModelFlat, pair_energies) {
     // The same if another particle, within the cutoff, was removed.
     {
       const int part = 22, other = 23;
-      Position near = config.select_particle(part).site(0).position();
-      near.subtract(config.select_particle(other).site(0).position());
+      Position near = config.select_site_position(part, 0);
+      near.subtract(config.select_site_position(other, 0));
       near.add(Position({3., 0., 0.}));
       config.displace_particle(one(other), near);
       expect_same(other);
       expect_same(part);
-      const Particle old_particle = config.select_particle(part);
+      const std::vector<Position> old_particle =
+      config.particles().site_positions(part);
       config.displace_particle(one(part), Position({0.4, -0.3, 0.2}));
       expect_same(part);
       config.remove_particle(one(other));
@@ -1193,12 +1211,13 @@ TEST(VisitModelFlat, pair_energies) {
     // meantime keep their energies with it.
     {
       const int part = 10, other = 11;
-      Position near = config.select_particle(part).site(0).position();
-      near.subtract(config.select_particle(other).site(0).position());
+      Position near = config.select_site_position(part, 0);
+      near.subtract(config.select_site_position(other, 0));
       near.add(Position({3.2, 0., 0.}));
       config.displace_particle(one(other), near);
       expect_same(40);  // the rows are invalid after other changed
-      const Particle old_particle = config.select_particle(part);
+      const std::vector<Position> old_particle =
+      config.particles().site_positions(part);
       config.displace_particle(one(part), Position({0.3, -0.2, 0.1}));
       expect_same(part);
       expect_same(other);

@@ -1,6 +1,7 @@
 #include "utils/test/utils.h"
 #include "configuration/include/configuration.h"
 #include "aniso/include/visit_model_inner_table.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

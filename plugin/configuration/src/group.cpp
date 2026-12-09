@@ -2,6 +2,7 @@
 #include "utils/include/arguments.h"
 #include "utils/include/utils.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/group.h"
@@ -121,10 +122,10 @@ bool Group::is_empty() const {
   return false;
 }
 
-bool Group::is_in(const Site& site) const {
+bool Group::is_site_type_in(const int site_type) const {
   bool type = false;
   if ((site_types_.size() == 0) ||
-      find_in_list(site.type(), site_types_)) {
+      find_in_list(site_type, site_types_)) {
     type = true;
   }
   return type;
@@ -144,43 +145,12 @@ bool Group::is_in(const Particle& particle, const int particle_index) const {
   return (type && index);
 }
 
-void Group::remove_sites(Particle * particle) const {
-//                         std::vector<int> * full_to_partial,
-//                         std::vector<int> * partial_to_full) const {
-//  // compute site mappings (if requested) before removal
-//  if (full_to_partial != NULL and partial_to_full != NULL) {
-//    int partial_site = 0;
-//    for (int index = 0; index < particle->num_sites(); ++index) {
-//      if (is_in(particle->site(index))) {
-//        (*full_to_partial).push_back(partial_site);
-//        ++partial_site;
-//        (*partial_to_full).push_back(index);
-//      } else {
-//        (*full_to_partial).push_back(-1);
-//      }
-//    }
-//  }
-
-  // loop backward to remove sites
-  for (int index = particle->num_sites() - 1; index >= 0; --index) {
-    if (!is_in(particle->site(index))) {
-      particle->remove_site(index);
-    }
-  }
-}
-
-// Particle Group::remove_sites(const Particle& particle) const {
-// //                             std::vector<int> * full_to_partial,
-// //                             std::vector<int> * partial_to_full) const {
-//   Particle filtered(particle);
-//   remove_sites(&filtered);//, full_to_partial, partial_to_full);
-//   return filtered;
-// }
-
-std::vector<int> Group::site_indices(const Particle& particle) const {
+std::vector<int> Group::site_indices(const ParticleFactory& particles,
+    const int particle_index) const {
   std::vector<int> indices;
-  for (int index = 0; index < particle.num_sites(); ++index) {
-    if (is_in(particle.site(index))) {
+  const int num_sites = particles.particle(particle_index).num_sites();
+  for (int index = 0; index < num_sites; ++index) {
+    if (is_site_type_in(particles.site_type(particle_index, index))) {
       indices.push_back(index);
     }
   }

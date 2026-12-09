@@ -1,13 +1,13 @@
 
 .. toctree::
 
-   Anisotropic
+   CombineParallelFiles
    ModelRecursiveTable
    Backmap
-   CombineParallelFiles
+   Rotator
+   BuildRecursiveTable
+   TabulateTwoRigidBody3D
    VisitModelInnerTable
    RecursiveTable
    VisitModelInnerNN
-   Rotator
-   TabulateTwoRigidBody3D
-   BuildRecursiveTable
+   Anisotropic

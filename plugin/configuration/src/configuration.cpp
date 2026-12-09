@@ -1,3 +1,4 @@
+#include <cmath>
 #include <algorithm>
 #include "utils/include/arguments.h"
 #include "utils/include/utils.h"
@@ -337,9 +338,14 @@ bool Configuration::is_ghost(const int particle_index) const {
   return is_ghost_[particle_index] != 0;
 }
 
-void Configuration::add_(const Particle particle) {
-  Particle part = particle;
-  particles_->add(part);
+void Configuration::add_(const Particle& particle,
+    const std::vector<Position>& positions,
+    const std::vector<int>& site_types,
+    const std::vector<Properties>& site_properties) {
+  // Site names are only kept for particle and site types.
+  particles_->add(particle, positions, site_types,
+                  std::vector<std::string>(particle.num_sites()),
+                  site_properties);
   touch_(particles_->num() - 1);
   for (const std::shared_ptr<Select>& select : group_selects_) {
     add_to_selection_(particles_->num() - 1, select.get());
@@ -350,7 +356,9 @@ void Configuration::add_(const Particle particle) {
 void Configuration::add_non_ghost_particle_of_type(const int type) {
   Particle part = particle_types_->particle(type);
   part.erase_bonds();
-  add_(part);
+  add_(part, particle_types_->site_positions(type),
+       particle_types_->site_types(type),
+       particle_types_->site_properties(type));
   newest_particle_index_ = particles_->num() - 1;
   ++num_particles_of_type_[type];
 }
@@ -416,9 +424,9 @@ void Configuration::displace_particle_(const int particle_index,
 void Configuration::displace_site_(const int particle_index,
                                    const int site_index,
                                    const Position &displacement) {
-  Position pos = displacement;
-  pos.add(select_particle(particle_index).site(site_index).position());
-  particles_->replace_position(particle_index, site_index, pos);
+  select_site_position(particle_index, site_index, &wrap_position_);
+  wrap_position_.add(displacement);
+  particles_->replace_position(particle_index, site_index, wrap_position_);
   touch_(particle_index);
   position_tracker_(particle_index, site_index);
 }
@@ -438,16 +446,21 @@ void Configuration::displace_particle(const Select& selection,
 }
 
 void Configuration::replace_position(const Select& select,
-                                     const Particle& replacement) {
+    const std::vector<Position>& positions) {
   ASSERT(select.num_particles() == 1, "only one particle can be selected");
-  replace_position_(select.particle_index(0), replacement);
+  const int particle_index = select.particle_index(0);
+  ASSERT(select_particle(particle_index).num_sites() ==
+         static_cast<int>(positions.size()), "size error");
+  for (int site = 0; site < static_cast<int>(positions.size()); ++site) {
+    particles_->replace_position(particle_index, site, positions[site]);
+  }
+  touch_(particle_index);
+  position_tracker_(particle_index);
 }
 
 void Configuration::replace_position_(const int particle_index,
-                                      const Particle& replacement) {
-  ASSERT(select_particle(particle_index).num_sites() ==
-         replacement.num_sites(), "size error");
-  particles_->replace_position(particle_index, replacement);
+    const ParticleFactory& particles, const int replacement_index) {
+  particles_->replace_position(particle_index, particles, replacement_index);
   touch_(particle_index);
   position_tracker_(particle_index);
 }
@@ -546,11 +559,9 @@ void Configuration::check() const {
 }
 
 bool Configuration::are_all_sites_physical() const {
-  for (const Particle& part : particles_->particles()) {
-    for (const Site& site : part.sites()) {
-      if (!site.is_physical()) {
-        return false;
-      }
+  for (const char physical : particles_->site_arrays().is_physical) {
+    if (!physical) {
+      return false;
     }
   }
   return true;
@@ -586,18 +597,15 @@ void Configuration::update_positions(
   Position position;
   int iter_site = 0;
   for (int part_index : group_selects_[0]->particle_indices()) {
-    Particle part = select_particle(part_index);
+    const int num_sites = select_particle(part_index).num_sites();
     DEBUG("part_index " << part_index);
-    for (int site_index = 0;
-         site_index < part.num_sites();
-         ++site_index) {
+    for (int site_index = 0; site_index < num_sites; ++site_index) {
       position.set_vector(coords[iter_site]);
-      Site site = part.site(site_index);
-      site.set_position(position);
-      part.set_site(site_index, site);
+      particles_->replace_position(part_index, site_index, position);
       ++iter_site;
     }
-    replace_position_(part_index, part);
+    touch_(part_index);
+    position_tracker_(part_index);
   }
 }
 
@@ -638,7 +646,8 @@ void Configuration::add_to_selection_(const int particle_index,
   const Particle& part = select_particle(particle_index);
   const Group& group = select->group();
   if (group.is_in(part, particle_index)) {
-    select->add_particle(particle_index, group.site_indices(part));
+    select->add_particle(particle_index,
+                         group.site_indices(*particles_, particle_index));
   }
 }
 
@@ -647,7 +656,8 @@ void Configuration::update_selection_(const int particle_index,
   const Particle& part = select_particle(particle_index);
   const Group& group = select->group();
   if (group.is_in(part, particle_index)) {
-    select->add_particle(particle_index, group.site_indices(part), true);
+    select->add_particle(particle_index,
+                         group.site_indices(*particles_, particle_index), true);
   } else {
     select->remove_particle(particle_index);
   }
@@ -695,10 +705,8 @@ void Configuration::update_positions(const Select& select,
       for (int site_index : select.site_indices(pindex)) {
         DEBUG("particle_index " << particle_index);
         DEBUG("site_index " << site_index);
-        const Particle& part = select_particle(particle_index);
-        const int site_type = part.site(site_index).type();
-        const int particle_type = part.type();
-        if (unique_type(particle_type, site_type).is_anisotropic()) {
+        const int site_type = particles_->site_type(particle_index, site_index);
+        if (is_site_type_anisotropic(site_type)) {
           DEBUG(select.site_eulers().size());
           DEBUG(select.site_eulers()[pindex].size());
           DEBUG("pindex " << pindex);
@@ -812,13 +820,18 @@ Particle Configuration::particle(const int index,
   const Select& select_group = *group_selects_[group];
   const int particle_index = select_group.particle_index(index);
   Particle part = particles_->particle(particle_index);
-  select_group.group().remove_sites(&part);
+  for (int site = part.num_sites() - 1; site >= 0; --site) {
+    if (!select_group.group().is_site_type_in(
+        particles_->site_type(particle_index, site))) {
+      part.remove_site(site);
+    }
+  }
   return part;
 }
 
 void Configuration::add(std::shared_ptr<ModelParam> param) {
-  for (const Particle& particle : unique_types().particles()) {
-    param->add(particle);
+  for (int ptype = 0; ptype < unique_types().num(); ++ptype) {
+    param->add(unique_types().site_properties(ptype));
   }
   unique_types_->add(param);
 }
@@ -837,15 +850,14 @@ int Configuration::num_particles_of_type(const int type) const {
 
 void Configuration::wrap_particle(const int particle_index) {
   if (wrap_) {
-    const Position& site0_position =
-      select_particle(particle_index).site(0).position();
+    select_site_position(particle_index, 0, &wrap_position_);
+    const Position& site0_position = wrap_position_;
     const Position& pbc_shift = domain_->shift_opt(site0_position);
     DEBUG("site0_position " << site0_position.str());
     DEBUG("pbc " << pbc_shift.str());
     if (pbc_shift.squared_distance() > NEAR_ZERO) {
       displace_particle_(particle_index, pbc_shift);
-      DEBUG("new pos " <<
-        select_particle(particle_index).site(0).position().str());
+      DEBUG("new pos " << select_site_position(particle_index, 0).str());
     }
   }
 }
@@ -879,14 +891,13 @@ bool Configuration::is_equal(const Configuration& configuration,
   // check position of first particle.
   if (num_particles() > 0) {
     for (int pindex = 0; pindex < num_particles(); ++pindex) {
-      const Particle p1 = particle(pindex);
-      const Particle p2 = configuration.particle(pindex);
-      for (int is = 0; is < p1.num_sites(); ++is) {
-        if (!p1.site(is).position().is_equal(p2.site(is).position(),
-                                             tolerance)) {
+      const int num_sites = particle(pindex).num_sites();
+      for (int is = 0; is < num_sites; ++is) {
+        const Position pos1 = site_position(pindex, is);
+        const Position pos2 = configuration.site_position(pindex, is);
+        if (!pos1.is_equal(pos2, tolerance)) {
           DEBUG("unequal site" << is << " positions: "
-            << p1.site(is).position().str() << " vs "
-            << p2.site(is).position().str());
+            << pos1.str() << " vs " << pos2.str());
           return false;
         }
       }
@@ -938,11 +949,9 @@ void Configuration::num_sites_of_type(const Select& selection,
        select_index < selection.num_particles();
        ++select_index) {
     const int part_index = selection.particle_index(select_index);
-    const Particle& part = select_particle(part_index);
     for (int site_index : selection.site_indices(select_index)) {
-      const Site& site = part.site(site_index);
-      if (site.is_physical()) {
-        (*num)[site.type()] += 1;
+      if (particles_->is_site_physical(part_index, site_index)) {
+        (*num)[particles_->site_type(part_index, site_index)] += 1;
       }
     }
   }
@@ -1054,7 +1063,8 @@ void Configuration::copy_particles(const Configuration& config,
   DEBUG("replace positions");
   int part2 = 0;
   for (const int part1 : selection_of_all().particle_indices()) {
-    replace_position_(part1, config.particle(part2));
+    replace_position_(part1, *config.particles_,
+      config.selection_of_all().particle_index(part2));
     ++part2;
   }
 }
@@ -1093,7 +1103,7 @@ void Configuration::set_particle_type(const int ptype,
       "cannot morph into particle with different number of sites");
     for (int isite = 0; isite < part.num_sites(); ++isite) {
       particles_->set_site_type(particle_index, isite,
-                                particle_type(ptype).site(isite).type());
+                                particle_types_->site_type(ptype, isite));
     }
     for (const std::shared_ptr<Select>& sel : group_selects_) {
       update_selection_(particle_index, sel.get());
@@ -1145,25 +1155,16 @@ int Configuration::group_index(const std::string& name) const {
 
 std::string Configuration::str() const {
   std::stringstream ss;
-  for (const Particle& part : particles_->particles()) {
-    for (const Site& site : part.sites()) {
-      ss << site.position().str() << std::endl;
+  for (int part = 0; part < particles_->num(); ++part) {
+    for (int site = 0; site < particles_->particle(part).num_sites(); ++site) {
+      ss << particles_->site_position(part, site).str() << std::endl;
     }
   }
   return ss.str();
 }
 
 void Configuration::check_dimensions() const {
-  int dim = 0, dim_prev = 0;
-  for (const Particle& part : particle_types_->particles()) {
-    for (const Site& site : part.sites()) {
-      dim = site.position().dimension();
-      if (dim_prev != 0) {
-        ASSERT(dim == dim_prev, "Particles have a mix of 2D and 3D");
-      }
-      dim_prev = dim;
-    }
-  }
+  const int dim = particle_types_->dimension();
   ASSERT(domain_->dimension() == 0 || domain_->dimension() == dim || dim == 0,
     "Dimension of particles: " << dim << " does not match dimension of domain: "
     << domain_->dimension());
@@ -1173,8 +1174,9 @@ int Configuration::site_type_to_particle_type(const int site_type) const {
   return unique_types().site_type_to_particle_type(site_type);
 }
 
-const Site& Configuration::unique_type(const int ptype, const int stype) const {
-  return unique_types().unique_type(ptype, stype);
+const Properties& Configuration::site_type_properties(
+    const int site_type) const {
+  return unique_types().site_type_properties(site_type);
 }
 
 std::vector<std::vector<int> >
@@ -1182,11 +1184,11 @@ std::vector<std::vector<int> >
   int prev = 0;
   std::vector<std::vector<int> > nstppt(num_particle_types());
   for (int ptype = 0; ptype < num_particle_types(); ++ptype) {
-    const Particle& part = particle_types().particle(ptype);
     const int num_site_types = unique_types().particle(ptype).num_sites();
     std::vector<int> st(num_site_types+prev);
     for (int stype = 0; stype < num_site_types; ++stype) {
-      st[stype + prev] += part.num_sites_of_type(stype + prev);
+      st[stype + prev] += particle_types().num_sites_of_type(ptype,
+                                                             stype + prev);
     }
     prev += num_site_types;
     nstppt[ptype] = st;
@@ -1284,13 +1286,40 @@ void Configuration::set_cell(const int particle_index, const int site_index,
   particles_->set_cell(particle_index, site_index, cell_list, cell);
 }
 
-void Configuration::add_cell(const int particle_index, const int site_index,
-    const int cell) {
-  particles_->add_cell(particle_index, site_index, cell);
-}
-
 const Particle& Configuration::select_particle(const int index) const {
   return particles_->particle(index); }
+
+Position Configuration::select_site_position(const int index,
+    const int site_index) const {
+  return particles_->site_position(index, site_index);
+}
+
+
+Position Configuration::site_position(const int index,
+    const int site_index) const {
+  return particles_->site_position(selection_of_all().particle_index(index),
+                                   site_index);
+}
+
+Euler Configuration::site_euler(const int index, const int site_index) const {
+  return particles_->site_euler(selection_of_all().particle_index(index),
+                                site_index);
+}
+
+bool Configuration::is_site_type_anisotropic(const int site_type) const {
+  return unique_types_->is_site_type_anisotropic(site_type);
+}
+
+int Configuration::site_type(const int index, const int site_index) const {
+  return particles_->site_type(selection_of_all().particle_index(index),
+                               site_index);
+}
+
+double Configuration::site_coord(const int index, const int site_index,
+    const int dim) const {
+  return particles_->site_coord(selection_of_all().particle_index(index),
+                                site_index, dim);
+}
 
 void Configuration::set_property(const std::string name,
     const double value,
@@ -1423,5 +1452,11 @@ bool Configuration::anisotropic_sites() const {
 ModelParams * Configuration::get_model_params() {
   return unique_types_->get_model_params();
 }
+
+Configuration::Configuration(const Configuration&) = default;
+Configuration::Configuration(Configuration&&) noexcept = default;
+Configuration& Configuration::operator=(const Configuration&) = default;
+Configuration& Configuration::operator=(Configuration&&) noexcept = default;
+Configuration::~Configuration() {}
 
 }  // namespace feasst

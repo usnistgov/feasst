@@ -317,4 +317,7 @@ double Accumulator::block_stdev(const Formula& formula, const int min) const {
   return avs.stdev_of_av();
 }
 
+Accumulator::Accumulator(const Accumulator&) = default;
+Accumulator& Accumulator::operator=(const Accumulator&) = default;
+
 }  // namespace feasst

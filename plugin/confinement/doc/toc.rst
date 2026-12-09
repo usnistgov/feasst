@@ -1,16 +1,16 @@
 
 .. toctree::
 
+   ZeroBackground
+   trial_anywhere
    ModelTableCylinder1D
    ModelTableSphere1D
-   trial_anywhere
-   ZeroBackground
-   ModelTableCart3DIntegr
-   ModelTableCart1DHard
    ModelTableCart1D
    ModelTableCart2DIntegr
+   ModelTableCart3DIntegr
+   ModelTableCart1DHard
+   HenryCoefficient
+   Background
    ModelLJShape
    ModelSquareWellShape
    ModelHardShape
-   Background
-   HenryCoefficient

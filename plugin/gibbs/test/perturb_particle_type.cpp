@@ -1,12 +1,13 @@
 #include "utils/test/utils.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/constants.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/select.h"
 #include "system/include/potential.h"
 #include "system/include/lennard_jones.h"
 #include "monte_carlo/include/trial_select_particle.h"
-#include "charge/include/utils.h"
 #include "charge/test/charge_utils.h"
 #include "gibbs/include/perturb_particle_type.h"
 
@@ -37,7 +38,7 @@ TEST(PerturbParticleType, serialize) {
   morph->precompute(select.get(), &sys);
   PerturbParticleType morph2 = test_serialize(*morph);
   EXPECT_EQ(config.particle(0).type(), 0);
-  EXPECT_EQ(config.particle(0).site(0).type(), 0);
+  EXPECT_EQ(config.site_type(0, 0), 0);
   EXPECT_EQ(config.num_particles_of_type(0), 2);
   EXPECT_EQ(config.num_particles_of_type(1), 0);
   EXPECT_EQ(config.group_select(0).num_particles(), 2);
@@ -50,7 +51,7 @@ TEST(PerturbParticleType, serialize) {
   sys.configuration().check();
   const Particle& part = config.select_particle(select->mobile().particle_index(0));
   EXPECT_EQ(part.type(), 1);
-  EXPECT_EQ(part.site(0).type(), 1);
+  EXPECT_EQ(config.select_site_type(select->mobile().particle_index(0), 0), 1);
   EXPECT_EQ(config.num_particles_of_type(0), 1);
   EXPECT_EQ(config.num_particles_of_type(1), 1);
   EXPECT_EQ(config.group_select(0).num_particles(), 2);
@@ -59,7 +60,7 @@ TEST(PerturbParticleType, serialize) {
   EXPECT_NEAR(sys.energy(), -0.0088108241166350975, NEAR_ZERO);
   morph2.revert(&sys);
   EXPECT_EQ(config.particle(0).type(), 0);
-  EXPECT_EQ(config.particle(0).site(0).type(), 0);
+  EXPECT_EQ(config.site_type(0, 0), 0);
   EXPECT_EQ(config.num_particles_of_type(0), 2);
   EXPECT_EQ(config.num_particles_of_type(1), 0);
   EXPECT_EQ(config.group_select(0).num_particles(), 2);

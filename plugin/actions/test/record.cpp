@@ -1,5 +1,4 @@
 #include "utils/test/utils.h"
-#include "configuration/include/site.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/configuration.h"
 #include "actions/include/record.h"
@@ -40,14 +39,15 @@ TEST(Record, save_load) {
   }}, true);
   for (int part = 0; part < 2; ++part) {
     for (int site = 0; site < 2; ++site) {
-      const Site& s1 =  mc->configuration().particle(part).site(site);
-      const Site& s2 = mc2->configuration().particle(part).site(site);
+      const Euler s1 =  mc->configuration().site_euler(part, site);
+      const Euler s2 = mc2->configuration().site_euler(part, site);
       for (int dim = 0; dim < mc->configuration().dimension(); ++dim) {
-        EXPECT_NEAR(s1.position(dim), s2.position(dim), 1e-4);
+        EXPECT_NEAR(mc->configuration().site_coord(part, site, dim),
+                    mc2->configuration().site_coord(part, site, dim), 1e-4);
       }
-      EXPECT_NEAR(s1.euler().phi(), s2.euler().phi(), 1e-4);
-      EXPECT_NEAR(s1.euler().theta(), s2.euler().theta(), 1e-4);
-      EXPECT_NEAR(s1.euler().psi(), s2.euler().psi(), 1e-4);
+      EXPECT_NEAR(s1.phi(), s2.phi(), 1e-4);
+      EXPECT_NEAR(s1.theta(), s2.theta(), 1e-4);
+      EXPECT_NEAR(s1.psi(), s2.psi(), 1e-4);
     }
   }
 }

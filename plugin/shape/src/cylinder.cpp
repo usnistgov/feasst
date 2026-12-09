@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments_extra.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "shape/include/cylinder.h"
 
 namespace feasst {

@@ -2,8 +2,6 @@
 #include <cmath>
 #include "math/include/random_mt19937.h"
 #include "configuration/include/configuration.h"
-#include "configuration/include/particle.h"
-#include "configuration/include/site.h"
 #include "system/include/hard_sphere.h"
 #include "system/include/potential.h"
 #include "system/include/system.h"
@@ -36,9 +34,9 @@ TEST(BondHarmonic, perturb_distance_potential_acceptance) {
     ASSERT_TRUE(select.sel(&system, &random));
     select.zero_exclude_energy();
     perturb.move(false, &system, &select, &random, &acceptance);
-    const Particle& part = system.configuration().particle(0);
+    const Configuration& config = system.configuration();
     const double distance =
-      part.site(0).position().distance(part.site(1).position());
+      config.site_position(0, 0).distance(config.site_position(0, 1));
     EXPECT_GE(distance, 1.);
     EXPECT_NEAR(5.*std::pow(distance - 1., 2), select.exclude_energy(), 1e-10);
   }

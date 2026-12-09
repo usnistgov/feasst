@@ -2,6 +2,7 @@
 #include "utils/include/io.h"
 #include "utils/include/arguments.h"
 #include "utils/include/utils.h"
+#include "utils/include/debug.h"
 #include "math/include/utils_math.h"
 #include "math/include/random.h"
 #include "configuration/include/particle_factory.h"

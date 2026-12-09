@@ -1,5 +1,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "math/include/random.h"
 #include "configuration/include/select.h"
@@ -109,7 +110,9 @@ void PerturbTranslate::mid_stage(const TrialSelect& select,
   if (select.mobile().num_sites() == 1) {
     // Fix this , mobile isn't in the chosen position!
     //anchor_ = select.mobile().site_positions()[0][0];
-    anchor_ = select.configuration(system).select_particle(select.mobile().particle_index(0)).site(select.mobile().site_index(0, 0)).position();
+    select.configuration(system).select_site_position(
+      select.mobile().particle_index(0), select.mobile().site_index(0, 0),
+      &anchor_);
     anchor_set_ = true;
   }
 }

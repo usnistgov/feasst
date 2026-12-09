@@ -17,7 +17,7 @@ TEST(FileXTC, XTC) {
     config.add_particle_of_type(0);
   }
   EXPECT_EQ(0, file.load(xdrfile_read_only, &config));
-  EXPECT_NEAR(0.8275, config.particle(0).site(0).position().coord(0), 1e-5);
+  EXPECT_NEAR(0.8275, config.site_position(0, 0).coord(0), 1e-5);
   EXPECT_EQ(1, file.load(xdrfile_read_only, &config));
 
   XDRFILE * xdrfile_write = xdrfile_open("tmp/1L2Ycpy.xtc", "w");

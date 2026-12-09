@@ -9,7 +9,6 @@
 #include <map>
 #include <cstdint>
 #include "utils/include/max_precision.h"
-#include "utils/include/definitions.h"
 
 namespace feasst {
 

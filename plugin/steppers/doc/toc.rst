@@ -1,35 +1,35 @@
 
 .. toctree::
 
-   AnalyzeData
-   CriteriaUpdater
-   NumParticles
-   CheckPhysicality
-   GhostTrialVolume
-   Log
-   ProfileCPU
    Chirality2D
-   IncrementPhase
-   SeekModify
-   ReadConfigFromFile
-   CheckProperties
-   WrapParticles
-   Movie
-   Tune
-   WallClockLimit
-   Check
-   CheckEnergy
-   CriteriaWriter
+   NumParticles
+   AnalyzeData
    CPUTime
-   DensityProfile
-   PairDistributionInner
-   Energy
+   Log
+   Movie
+   CriteriaWriter
+   ProfileCPU
+   CheckPhysicality
+   Check
+   WallClockLimit
+   Tune
+   SeekModify
+   GhostTrialVolume
+   CriteriaUpdater
+   WrapParticles
+   IncrementPhase
+   CheckProperties
+   CheckEnergy
    ExtensiveMoments
-   Density
-   Scattering
    SpecificEnergy
-   HeatCapacity
+   Energy
    SpecificVolume
-   MeanSquaredDisplacement
-   Volume
+   HeatCapacity
+   Density
    ProfileTrials
+   Volume
+   DensityProfile
+   Scattering
+   MeanSquaredDisplacement
+   ReadConfigFromFile
+   PairDistributionInner

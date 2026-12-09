@@ -20,9 +20,10 @@ TEST(PerturbPointReflect, serialize) {
 }
 
 double dihedral_radians(const System& system) {
-  const Particle part = system.configuration().particle(0);
-  return part.site(0).position().torsion_angle_radians(part.site(1).position(),
-    part.site(2).position(), part.site(3).position());
+  const Configuration& config = system.configuration();
+  return config.site_position(0, 0).torsion_angle_radians(
+    config.site_position(0, 1), config.site_position(0, 2),
+    config.site_position(0, 3));
 }
 
 // Return the dihedral angle before and after the reflection.

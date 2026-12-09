@@ -1,6 +1,5 @@
 #include "utils/include/debug.h"
 #include "utils/include/arguments.h"
-#include "utils/include/serialize_extra.h"
 #include "monte_carlo/include/analyze_write_only.h"
 
 namespace feasst {

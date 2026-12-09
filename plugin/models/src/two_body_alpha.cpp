@@ -2,7 +2,9 @@
 #include "utils/include/arguments.h"
 #include "utils/include/io.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "models/include/two_body_alpha.h"
+#include "configuration/include/model_params.h"
 
 namespace feasst {
 

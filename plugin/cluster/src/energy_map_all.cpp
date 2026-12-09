@@ -1,12 +1,14 @@
 #include "utils/include/utils.h"  // find_in_list
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "math/include/random.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/select.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "cluster/include/energy_map_all.h"
 
 namespace feasst {
@@ -155,7 +157,7 @@ void EnergyMapAll::select_cluster(const NeighborCriteria& neighbor_criteria,
         frame.add(frame_of_reference);
         const Particle& part = config.select_particle(part2_index);
         cluster->add_particle(part, part2_index);
-        cluster->load_positions_of_last(part, frame);
+        cluster->load_positions_of_last(config.particles(), frame);
         DEBUG("frame: " << frame.str());
         DEBUG("added: " << cluster->site_positions().back().back().str());
         select_cluster(neighbor_criteria, config, part2_index, cluster, frame);
@@ -172,12 +174,10 @@ bool EnergyMapAll::is_cluster_(
     const Configuration& config,
     Position * frame) const {
   for (int s0i = 0; s0i < static_cast<int>(smap.size()); ++s0i) {
-    const Site& site0 = config.select_particle(particle_index0).site(s0i);
-    const int site_type0 = site0.type();
+    const int site_type0 = config.select_site_type(particle_index0, s0i);
     const std::vector<std::vector<double> >& map2 = smap[s0i];
     for (int s1i = 0; s1i < static_cast<int>(map2.size()); ++s1i) {
-      const Site& site1 = config.select_particle(particle_index1).site(s1i);
-      const int site_type1 = site1.type();
+      const int site_type1 = config.select_site_type(particle_index1, s1i);
       const std::vector<double>& map1 = smap[s0i][s1i];
       if (neighbor_criteria.is_accepted(map1[0], map1[1],
                                          site_type0, site_type1)) {
@@ -248,8 +248,7 @@ void EnergyMapAll::neighbors(
     Select * neighbors,
     const int new_map) const {
   neighbors->clear();
-  const Site& site0 = config.select_particle(target_particle).site(target_site);
-  const int site_type0 = site0.type();
+  const int site_type0 = config.select_site_type(target_particle, target_site);
   DEBUG("site_type0 " << site_type0);
   DEBUG("target_particle " << target_particle);
   DEBUG("sz " << map().size());
@@ -258,8 +257,7 @@ void EnergyMapAll::neighbors(
     map4 = const_cast<vec4 * const>(&map_new()[target_particle]);
   }
   for (int ipart = 0; ipart < static_cast<int>(map4->size()); ++ipart) {
-    const Site& site1 = config.select_particle(ipart).site(given_site_index);
-    const int site_type1 = site1.type();
+    const int site_type1 = config.select_site_type(ipart, given_site_index);
     const std::vector<double> & map1 = (*map4)[ipart][target_site][given_site_index];
     DEBUG("site_type1 " << site_type1);
     if (neighbor_criteria.is_accepted(map1[0], map1[1], site_type0, site_type1)) {

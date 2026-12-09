@@ -3,9 +3,9 @@
 #include "math/include/constants.h"
 #include "math/include/utils_math.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle.h"
-#include "configuration/include/site.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
 #include "monte_carlo/include/monte_carlo.h"
@@ -81,14 +81,12 @@ void ScatteringFFTW::fill_grid_(const Configuration& config, const bool centers)
        select_index < selection.num_particles();
        ++select_index) {
     const int part_index = selection.particle_index(select_index);
-    const Particle& part = config.select_particle(part_index);
     for (int site_index : selection.site_indices(select_index)) {
-      const Site& site = part.site(site_index);
-      if (site.is_physical()) {
+      if (config.select_site_is_physical(part_index, site_index)) {
         for (int dim = 0; dim < config.dimension(); ++dim) {
           const int num_bin = num_bin_[dim];
           int * cen = &center[dim];
-          *cen = static_cast<int>((site.position().coord(dim) - lower_bound_[dim])/bin_dist_[dim]);
+          *cen = static_cast<int>((config.select_site_coord(part_index, site_index, dim) - lower_bound_[dim])/bin_dist_[dim]);
           // wrap positions in grid
           if (*cen >= num_bin) {
             *cen -= num_bin;
@@ -98,7 +96,7 @@ void ScatteringFFTW::fill_grid_(const Configuration& config, const bool centers)
           ASSERT((*cen < num_bin) && (*cen >= 0),
             "Not wrapped: " << *cen << " num_bin:" << num_bin);
         }
-        DEBUG("pos " << site.position().str());
+        DEBUG("pos " << config.select_site_position(part_index, site_index).str());
         DEBUG("center " << feasst_str(center));
         if (centers) {
           const int bin = center[2] + nz*(center[1] + ny*center[0]);

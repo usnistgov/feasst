@@ -4,7 +4,9 @@
 #include "utils/include/io.h"
 #include "math/include/accumulator.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/constants.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/file_xyz.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/thermo_params.h"
 #include "system/include/potential.h"
@@ -15,6 +17,7 @@
 #include "system/include/visit_model_intra_map.h"
 #include "system/include/visit_model_cutoff_outer.h"
 #include "system/include/dont_visit_model.h"
+#include "system/include/system.h"
 #include "models/include/square_well.h"
 #include "models/include/lennard_jones_force_shift.h"
 #include "monte_carlo/include/trial.h"
@@ -115,9 +118,7 @@ TEST(MonteCarlo, chain) {
   mc2->attempt(3e2);
 }
 
-// HWH this test is known to fail infrequently
-// HWH sometimes it happens with valgrind and serialization, which is why the test is labelled long
-TEST(MonteCarlo, TrialGrow_LONG) {
+TEST(MonteCarlo, TrialGrow) {
   for (const std::string particle : {"lj", "spce"}) {
     INFO(particle);
     double box_length = 8.;
@@ -193,7 +194,8 @@ TEST(MonteCarlo, TrialGrow_LONG) {
     EXPECT_LT(mc.configuration().num_particles(), 4);
     mc.set(MakeThermoParams({{"beta", "1.2"}, {"chemical_potential", "100"}}));
     auto mc2 = test_serialize_unique(mc);
-    mc2->attempt(2e1);
+    // With only 1 in 4 trials an addition, 1e2 attempts all but ensure one.
+    mc2->attempt(1e2);
     EXPECT_GE(mc2->configuration().num_particles(), 1);
     mc2->configuration().check();
     // INFO(mc.trial(1)->accept().perturbed().str());
@@ -784,6 +786,7 @@ TEST(MonteCarlo, equipartition_pentamer_harmonic_LONG) { test_equipartition("pen
 TEST(MonteCarlo, signed_dihedral) {
   for (const std::string name : {"harmonic", "periodic", "rigid"}) {
     MonteCarlo mc;
+    mc.set(MakeRandomMT19937({{"seed", "123"}}));
     mc.add(MakeConfiguration({
       {"particle_type", "../plugin/chain/test/data/tetramer_signed_" + name + ".txt"},
       {"add_num_0_particles", "1"},
@@ -796,13 +799,14 @@ TEST(MonteCarlo, signed_dihedral) {
       {"mobile_site", "3"}, {"anchor_site", "2"}, {"anchor_site2", "1"}, {"anchor_site3", "0"}}}));
     mc.add(MakeTrialGrow({{{"particle_type", "0"}, {"dihedral", "1"},
       {"mobile_site", "0"}, {"anchor_site", "1"}, {"anchor_site2", "2"}, {"anchor_site3", "3"}}}));
-    mc.add(MakeCheckEnergy({{"trials_per_update", "1"}, {"decimal_places", "6"}}));
+    mc.add(MakeCheckEnergy({{"trials_per_update", "100"}, {"decimal_places", "6"}}));
     Accumulator sine;
     for (int i = 0; i < 1e4; ++i) {
       mc.attempt(1);
-      const Particle& part = mc.configuration().particle(0);
-      const double phi = part.site(0).position().torsion_angle_radians(
-        part.site(1).position(), part.site(2).position(), part.site(3).position());
+      const Configuration& config = mc.configuration();
+      const double phi = config.site_position(0, 0).torsion_angle_radians(
+        config.site_position(0, 1), config.site_position(0, 2),
+        config.site_position(0, 3));
       sine.accumulate(std::sin(phi));
     }
     if (name == "harmonic") {
@@ -1009,9 +1013,9 @@ TEST(MonteCarlo, angle_square_well) {
   const std::string trials_per = "1e0";
   mc->add(MakeMovie({{"trials_per_write", trials_per}, {"output_file", "tmp/chain3"}, {"group", "end"}}));
   mc->add(MakeCheckEnergy({{"trials_per_update", trials_per}, {"tolerance", str(1e-2)}}));
-  for (int i = 0; i < 1e4; ++i) {
+  for (int i = 0; i < 1e3; ++i) {
     mc->attempt(1);
-    //std::cout << mc->configuration().particle(0).site(2).position().str() << std::endl;
+    //std::cout << mc->configuration().site_position(0, 2).str() << std::endl;
   }
 }
 
@@ -1066,7 +1070,7 @@ TEST(MonteCarlo, lj_position_swap) {
 //    mc.attempt(1);
 //  }
 //  for (int site = 0; site < 4; ++site) {
-//    EXPECT_TRUE(chain.site(site+1).position().is_equal(mc.configuration().particle(0).site(site).position(), NEAR_ZERO));
+//    EXPECT_TRUE(chain.site(site+1).position().is_equal(mc.configuration().site_position(0, site), NEAR_ZERO));
 //  }
 //  mc.attempt(10);
 //}

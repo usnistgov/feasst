@@ -1,8 +1,8 @@
 
 .. toctree::
 
-   TrialMorphExpanded
    GhostTrialMorph
+   TrialMorphExpanded
    TrialMorph
    TrialPositionSwap
    ComputeMorph

@@ -1,6 +1,7 @@
 #include <vector>
 #include "utils/test/utils.h"
 #include "flat_histogram/include/window_custom.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

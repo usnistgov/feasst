@@ -1,6 +1,7 @@
 #include <fstream>
 #include <string>
 #include "utils/test/utils.h"
+#include "configuration/include/particle_factory.h"
 #include "math/include/constants.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle.h"
@@ -34,13 +35,9 @@ double dimer_energy(const std::string& cutoff_outer, VisitModel * visit) {
                         {"add_num_dimer_particles", "2"}});
   EXPECT_EQ(std::stod(cutoff_outer),
             config.model_params().select("cutoff_outer").value(0));
-  Particle particle = config.particle(1);
+  std::vector<Position> particle = config.particles().site_positions(1);
   for (int site_index = 0; site_index < 2; ++site_index) {
-    Site site = particle.site(site_index);
-    Position position = site.position();
-    position.set_coord(0, 3.5 + site_index);
-    site.set_position(position);
-    particle.set_site(site_index, site);
+    particle[site_index].set_coord(0, 3.5 + site_index);
   }
   Select select;
   select.add_particle(config.select_particle(1), 1);

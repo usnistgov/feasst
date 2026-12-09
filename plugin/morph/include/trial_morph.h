@@ -2,8 +2,6 @@
 #ifndef FEASST_MORPH_TRIAL_MORPH_H_
 #define FEASST_MORPH_TRIAL_MORPH_H_
 
-#include <vector>
-#include <string>
 #include <memory>
 #include "monte_carlo/include/trial_factory.h"
 

@@ -1,7 +1,7 @@
 
 #include <algorithm>
-#include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/spline.h"
 
 namespace feasst {

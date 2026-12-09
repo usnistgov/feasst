@@ -8,6 +8,8 @@
 #include <vector>
 /// HWH refactor
 #include "utils/include/revision.h"
+#include "math/include/position.h"
+#include "configuration/include/particle_factory.h"
 
 namespace feasst {
 
@@ -22,7 +24,6 @@ class PhysicalConstants;
 class Position;
 class Properties;
 class Select;
-class Site;
 class Table3D;
 class Table4D;
 class Table5D;
@@ -96,6 +97,11 @@ class Configuration {
    */
   explicit Configuration(argtype args = argtype());
   explicit Configuration(argtype * args);
+  Configuration(const Configuration&);
+  Configuration(Configuration&&) noexcept;
+  Configuration& operator=(const Configuration&);
+  Configuration& operator=(Configuration&&) noexcept;
+  ~Configuration();
 
   //@}
   /** @name Typing
@@ -215,8 +221,8 @@ class Configuration {
   /// Return the unique type by individual particle.
   const Particle& unique_type(const int type) const;
 
-  /// Return the site of unique type by individual particle and site type.
-  const Site& unique_type(const int ptype, const int stype) const;
+  /// Return the properties of a site type.
+  const Properties& site_type_properties(const int site_type) const;
 
   /// Return the maximum number of sites in any particle type.
   int max_sites_in_any_particle() const;
@@ -297,6 +303,20 @@ class Configuration {
   /// Note that this method can be slow because the particle index
   /// filters out ghost particles.
   const Particle& particle(const int index) const;
+
+  /// Return the position of a site in a particle, indexed as particle(index).
+  Position site_position(const int index, const int site_index) const;
+
+  /// Return the type of a site in a particle, indexed as particle(index).
+  int site_type(const int index, const int site_index) const;
+
+  /// Return the orientation of a site in a particle, indexed as
+  /// particle(index).
+  Euler site_euler(const int index, const int site_index) const;
+
+  /// Return the coordinate of a site in a particle, indexed as particle(index).
+  double site_coord(const int index, const int site_index,
+                    const int dim) const;
 
   /// Same as above, but filter the particle by the group index.
   /// Returns a copy of the filtered particle, instead of a constant reference.
@@ -385,8 +405,9 @@ class Configuration {
   /// Displace the selection. No periodic boundary conditions applied.
   void displace(const Select& selection, const Position &displacement);
 
-  /// Replace positions of particle by selection.
-  void replace_position(const Select& select, const Particle& replacement);
+  /// Replace positions of the sites of the one particle in the selection.
+  void replace_position(const Select& select,
+                        const std::vector<Position>& positions);
 
   /// Remove particle(s) in selection.
   void remove_particles(const Select& selection);
@@ -449,18 +470,61 @@ class Configuration {
   /// Warning: typically not for users because it may include ghost particles.
   const ParticleFactory& particles() const { return *particles_; }
 
-  // Set the cell of a site in an existing cell list (for VisitModelCell).
+  // Set the cell of a site in a cell list (for VisitModelCell).
   // The cells are not part of the revision of a particle.
   void set_cell(const int particle_index, const int site_index,
                 const int cell_list, const int cell);
 
-  // Add the cell of a site in the next cell list (for VisitModelCell).
-  void add_cell(const int particle_index, const int site_index,
-                const int cell);
-
   /// Return particle by index provided in selection.
   /// Warning: typically not for users because it may include ghost particles.
   const Particle& select_particle(const int index) const;
+
+  /// Return the position of a site by selection index (includes ghosts).
+  Position select_site_position(const int index, const int site_index) const;
+
+  /// Set position to that of a site by selection index, without allocation
+  /// if already sized.
+  void select_site_position(const int index, const int site_index,
+                            Position * position) const {
+    particles_->site_position(index, site_index, position); }
+
+  /// Return the type of a site by selection index (includes ghosts).
+  int select_site_type(const int index, const int site_index) const {
+    return particles_->site_type(index, site_index); }
+
+  /// Return the cell of a site by selection index (includes ghosts) in a cell
+  /// list, or -1 if the site is not in that cell list.
+  int select_site_cell(const int index, const int site_index,
+                       const int cell_list) const {
+    return particles_->site_cell(index, site_index, cell_list); }
+
+  /// Return the properties of a site by selection index (includes ghosts).
+  const Properties& select_site_properties(const int index,
+                                           const int site_index) const {
+    return particles_->site_properties(index, site_index); }
+
+  /// Return the orientation of a site by selection index (includes ghosts).
+  Euler select_site_euler(const int index, const int site_index) const {
+    return particles_->site_euler(index, site_index); }
+
+  /// Return true if the site, by selection index (includes ghosts), is
+  /// anisotropic.
+  bool select_site_is_anisotropic(const int index,
+                                  const int site_index) const {
+    return particles_->is_site_anisotropic(index, site_index); }
+
+  /// Return true if the site type is anisotropic.
+  bool is_site_type_anisotropic(const int site_type) const;
+
+  /// Return true if the site, by selection index (includes ghosts), is
+  /// physically present.
+  bool select_site_is_physical(const int index, const int site_index) const {
+    return particles_->is_site_physical(index, site_index); }
+
+  /// Return the coordinate of a site by selection index (includes ghosts).
+  double select_site_coord(const int index, const int site_index,
+                           const int dim) const {
+    return particles_->site_coord(index, site_index, dim); }
 
   /// Return the selection-based index (includes ghosts) of the last particle
   /// added.
@@ -670,6 +734,7 @@ class Configuration {
   std::shared_ptr<ParticleFactory> particle_types_;
   std::shared_ptr<ParticleFactory> unique_types_;
   std::shared_ptr<ParticleFactory> particles_;
+  Position wrap_position_;  // temporary, not serialized
   std::shared_ptr<Domain> domain_;
   bool wrap_;
   int num_cell_lists_ = 0;
@@ -684,7 +749,9 @@ class Configuration {
   std::vector<std::shared_ptr<Select> > group_selects_;
 
   /// Add particle.
-  void add_(const Particle particle);
+  void add_(const Particle& particle, const std::vector<Position>& positions,
+            const std::vector<int>& site_types,
+            const std::vector<Properties>& site_properties);
 
   /// Remove particle by index.
   void remove_particle_(const int index);
@@ -698,9 +765,11 @@ class Configuration {
                       const int site_index,
                       const Position &displacement);
 
-  /// Replace positions of particle by index.
+  /// Replace positions of particle by index with those of a particle in
+  /// another factory.
   void replace_position_(const int index,
-                         const Particle& replacement);
+                         const ParticleFactory& particles,
+                         const int replacement_index);
 
   /// Replace position of site in particle.
   void replace_position_(const int particle_index,

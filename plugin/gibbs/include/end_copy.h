@@ -3,8 +3,6 @@
 #define FEASST_GIBBS_END_COPY_H_
 
 #include <memory>
-#include <string>
-#include <vector>
 #include "monte_carlo/include/action.h"
 
 namespace feasst {

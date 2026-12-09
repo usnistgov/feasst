@@ -1,5 +1,6 @@
 #include <cmath>
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/utils_math.h" // round
 #include "math/include/constants.h"
 #include "math/include/random.h" // normal

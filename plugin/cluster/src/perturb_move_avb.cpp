@@ -1,5 +1,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/random.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
@@ -48,9 +49,7 @@ void PerturbMoveAVB::move(const bool is_position_held,
   if (displace_.dimension() == 0) {
     displace_.set_to_origin(config.dimension());
   }
-  const Position& anchor_pos = config.select_particle(
-    select->anchor().particle_index(0)).site(
-    select->anchor().site_index(0, 0)).position();
+  const Position& anchor_pos = select->anchor_position(0, 0, *system);
   DEBUG("anchor site " << select->anchor().site_index(0, 0));
   DEBUG("anchor_pos " << anchor_pos.str());
 
@@ -89,9 +88,9 @@ void PerturbMoveAVB::move(const bool is_position_held,
   DEBUG("mobile_pos " << mobile_pos.str());
   displace_.subtract(mobile_pos);
   DEBUG("displace + anchor - mobile" << displace_.str());
-  DEBUG("old pos " << config.select_particle(select->mobile().particle_index(0)).site(0).position().str());
+  DEBUG("old pos " << config.select_site_position(select->mobile().particle_index(0), 0).str());
   translate_.move(displace_, system, select);
-  DEBUG("new pos " << config.select_particle(select->mobile().particle_index(0)).site(0).position().str());
+  DEBUG("new pos " << config.select_site_position(select->mobile().particle_index(0), 0).str());
 }
 
 PerturbMoveAVB::PerturbMoveAVB(std::istream& istr)

@@ -1,4 +1,5 @@
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "system/include/model_empty.h"
 
 namespace feasst {
@@ -18,7 +19,7 @@ ModelEmpty::ModelEmpty(std::istream& istr) : ModelOneBody(istr) {
 
 double ModelEmpty::energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) {
   FATAL("Empty model should not be called");

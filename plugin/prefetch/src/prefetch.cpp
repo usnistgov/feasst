@@ -6,6 +6,7 @@
 #include <random>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "threads/include/thread_omp.h"
 #include "configuration/include/select.h"
 #include "configuration/include/configuration.h"

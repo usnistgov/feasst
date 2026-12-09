@@ -3,7 +3,6 @@
 #define FEASST_ANISO_RECURSIVE_TABLE_H_
 
 #include <string>
-#include <sstream>
 #include <memory>
 #include "math/include/recursive_table.h"
 #include "aniso/include/visit_model_inner_table.h"

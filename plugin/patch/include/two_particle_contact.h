@@ -2,15 +2,15 @@
 #ifndef FEASST_PATCH_TWO_PARTICLE_CONTACT_H_
 #define FEASST_PATCH_TWO_PARTICLE_CONTACT_H_
 
-#include <vector>
 #include <memory>
 #include "math/include/formula.h"
-#include "system/include/system.h"
 #include "monte_carlo/include/trial_select_particle.h"
 #include "monte_carlo/include/perturb_translate.h"
 #include "monte_carlo/include/action.h"
 
 namespace feasst {
+
+class System;
 
 typedef std::map<std::string, std::string> argtype;
 

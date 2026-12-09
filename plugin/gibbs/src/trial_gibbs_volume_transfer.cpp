@@ -1,10 +1,13 @@
 #include "utils/include/serialize.h"
 #include "utils/include/io.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "system/include/potential.h"
 #include "system/include/visit_model.h"
+#include "system/include/system.h"
 #include "monte_carlo/include/trial_select_all.h"
 #include "monte_carlo/include/perturb_volume.h"
+#include "monte_carlo/include/trial_stage.h"
 #include "gibbs/include/compute_gibbs_volume_transfer.h"
 #include "gibbs/include/trial_gibbs_volume_transfer.h"
 

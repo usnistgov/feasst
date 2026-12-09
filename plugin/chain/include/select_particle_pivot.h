@@ -2,7 +2,6 @@
 #ifndef FEASST_CHAIN_SELECT_PARTICLE_PIVOT_H_
 #define FEASST_CHAIN_SELECT_PARTICLE_PIVOT_H_
 
-#include <vector>
 #include <memory>
 #include "monte_carlo/include/trial_select.h"
 

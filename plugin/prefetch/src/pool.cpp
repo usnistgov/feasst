@@ -1,3 +1,4 @@
+#include <sstream>
 #include "prefetch/include/pool.h"
 
 namespace feasst {

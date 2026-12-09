@@ -2,11 +2,12 @@
 #ifndef FEASST_MODELS_MIE_H_
 #define FEASST_MODELS_MIE_H_
 
-#include "configuration/include/model_params.h"
 #include "system/include/model_two_body.h"
 #include "models/include/mie_parameters.h"
 
 namespace feasst {
+
+class ModelParams;
 
 typedef std::map<std::string, std::string> argtype;
 

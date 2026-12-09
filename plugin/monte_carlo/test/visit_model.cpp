@@ -1,7 +1,4 @@
 #include "utils/test/utils.h"
-#include "math/include/random_mt19937.h"
-#include "math/include/constants.h"
-#include "configuration/include/file_xyz.h"
 #include "configuration/test/config_utils.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"
@@ -52,7 +49,7 @@ TEST(VisitModel, spce_reference_config) {
 //  config.check();
 //  visit.compute(model, new_part, &config);
 //  EXPECT_NEAR(pe_previous, visit.energy(), NEAR_ZERO);
-//  const double x2_previous = config.select_particle(new_part.particle_index(0)).site(0).position().coord(1);
+//  const double x2_previous = config.select_site_position(new_part.particle_index(0), 0).coord(1);
 //  EXPECT_EQ(x1_previous, x2_previous);
 //  visit.check_energy(model, &config);
 

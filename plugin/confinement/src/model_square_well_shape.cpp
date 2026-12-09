@@ -1,7 +1,7 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
-#include "configuration/include/site.h"
 #include "configuration/include/model_params.h"
 #include "confinement/include/model_square_well_shape.h"
 
@@ -29,10 +29,10 @@ ModelSquareWellShape::ModelSquareWellShape(std::istream& istr)
 
 double ModelSquareWellShape::energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) {
-  const int type = site.type();
+  const int type = site_type;
   const double sigma = model_params.select(sigma_index()).value(type);
   const double cutoff = model_params.select(cutoff_index()).value(type);
   const double distance = -shape()->nearest_distance(wrapped_site);

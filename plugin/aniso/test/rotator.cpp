@@ -2,7 +2,9 @@
 #include "system/include/hard_sphere.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/potential.h"
+#include "system/include/system.h"
 #include "aniso/include/rotator.h"
+#include "configuration/include/configuration.h"
 
 namespace feasst {
 

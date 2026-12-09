@@ -2,10 +2,7 @@
 #ifndef FEASST_SHAPE_SHAPED_ENTITY_H_
 #define FEASST_SHAPE_SHAPED_ENTITY_H_
 
-#include <map>
 #include <memory>
-#include <string>
-#include <vector>
 
 namespace feasst {
 

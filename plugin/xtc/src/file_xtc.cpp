@@ -84,11 +84,12 @@ void FileXTC::write(XDRFILE * file, const Configuration& config) {
   x_xtc = reinterpret_cast<rvec *>(calloc(natoms_xtc, sizeof(x_xtc[0])));
   float prec_xtc = 1000.0;
   int atom = 0;
-  for (const Particle& part : config.particles().particles()) {
-    for (const Site& site : part.sites()) {
+  for (int part = 0; part < config.particles().num(); ++part) {
+    const int num_sites = config.particles().particle(part).num_sites();
+    for (int site = 0; site < num_sites; ++site) {
   //for (int i = 0; i < natoms_xtc; ++i) {
       for (int dim = 0; dim < config.dimension(); ++dim) {
-        x_xtc[atom][dim] = site.position().coord(dim);
+        x_xtc[atom][dim] = config.particles().site_coord(part, site, dim);
       }
       ++atom;
     }

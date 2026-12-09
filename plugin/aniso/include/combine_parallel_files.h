@@ -3,9 +3,6 @@
 #define FEASST_ANISO_COMBINE_PARALLEL_FILES_H_
 
 #include <memory>
-#include <string>
-#include <vector>
-#include <cstdint>
 #include "monte_carlo/include/action.h"
 
 namespace feasst {

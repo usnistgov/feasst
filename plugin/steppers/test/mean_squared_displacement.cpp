@@ -2,6 +2,7 @@
 #include <fstream>
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "math/include/accumulator.h"
+#include "math/include/constants.h"
 #include "configuration/include/configuration.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"

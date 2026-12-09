@@ -2,7 +2,6 @@
 #include <vector>
 #include <fstream>
 #include "utils/include/utils.h" // find_in_list
-#include "utils/include/arguments.h"
 #include "utils/include/file.h"
 #include "utils/include/debug.h"
 #include "utils/include/io.h"
@@ -112,8 +111,9 @@ int FileParticle::name_to_index(const std::string& name, const std::vector<std::
   return index;
 }
 
-Particle FileParticle::read(const std::string file_name) {
+ParticleFactory FileParticle::read(const std::string file_name) {
   feasst::Particle particle;
+  std::vector<Position> positions;
 
   std::ifstream file(file_name.c_str());
   ASSERT(file.good(), "cannot find file " << file_name.c_str());
@@ -130,7 +130,7 @@ Particle FileParticle::read(const std::string file_name) {
   std::vector<std::string> snames(num_sites_), stypes, btypes, atypes, dtypes;
   std::vector<double> xtmp(num_dimensions_);
   std::string cm, typetmp;
-  feasst::Site site;
+  std::vector<int> site_types;
   feasst::Position position;
   std::string line;
   for (int site_index = 0; site_index < num_sites_; ++site_index) {
@@ -140,13 +140,12 @@ Particle FileParticle::read(const std::string file_name) {
       file >> xtmp[dim];
     }
     position.set_vector(xtmp);
-    site.set_position(position);
+    positions.push_back(position);
     const int type = find_type_index_(stype, stypes_);
-    site.set_type(type);
-    site.set_name(sname);
+    site_types.push_back(type);
     DEBUG("stype: " << stype << " sname: " << sname << " type: " << type);
     snames[site_index] = sname;
-    particle.add(site);
+    particle.add_site();
   }
   DEBUG("snames:" << feasst_str(snames));
   DEBUG("stypes:" << feasst_str(stypes_));
@@ -213,7 +212,11 @@ Particle FileParticle::read(const std::string file_name) {
   }
 
 // read Impropers section
-  return particle;
+  ParticleFactory particles;
+  particles.unique_particles();  // keep the names
+  particles.add(particle, positions, site_types, snames,
+                std::vector<Properties>(num_sites_));
+  return particles;
 }
 
 void find_properties_(const std::vector<std::string>& sections,
@@ -234,7 +237,11 @@ void find_properties_(const std::vector<std::string>& sections,
 }
 
 void FileParticle::read_properties(const std::string file_name,
-                               Particle* particle) {
+    Particle* particle, std::vector<std::string> * site_names,
+    std::vector<Properties> * site_properties) {
+  if (site_properties && site_properties->size() == 0) {
+    site_properties->resize(particle->num_sites());
+  }
   DEBUG("file_name: " << file_name);
   std::ifstream file(file_name.c_str());
   ASSERT(file.good(), "cannot find file " << file_name.c_str());
@@ -242,7 +249,8 @@ void FileParticle::read_properties(const std::string file_name,
   read_num_and_types_(file_name);
 
   find_properties_({"Site Types", "Site Properties"}, file_name, file);
-  read_properties_("site", num_site_types_, particle, file);
+  read_properties_("site", num_site_types_, particle, file, site_names,
+                   site_properties);
 
   if (num_bonds_ != 0) {
     find_properties_({"Bond Types", "Bond Properties"}, file_name, file);
@@ -259,7 +267,9 @@ void FileParticle::read_properties(const std::string file_name,
 }
 
 void FileParticle::read_properties_(const std::string& property_type,
-    const int num_types, Particle * particle, std::ifstream & file) const {
+    const int num_types, Particle * particle, std::ifstream & file,
+    std::vector<std::string> * site_names,
+    std::vector<Properties> * site_properties) const {
   std::string line;
   std::getline(file, line);
   DEBUG("property_type " << property_type);
@@ -329,16 +339,16 @@ void FileParticle::read_properties_(const std::string& property_type,
       const std::string name = properties[2*index + 1 + shift];
       const double value = stod(properties[2*index + 2 + shift]);
       if (property_type == "site") {
-        Site * site = particle->get_site(type);
-        if (index == 0) {
-          site->set_name(properties[0]);
+        if (index == 0 && site_names) {
+          ASSERT(type < static_cast<int>(site_names->size()), "size error");
+          (*site_names)[type] = properties[0];
         }
-        DEBUG("adding " << name << " "  << value);
-        site->add_property(name, value);
-        if (name == "anisotropic") {
-          site->set_anisotropic(true);
+        if (site_properties) {
+          ASSERT(type < static_cast<int>(site_properties->size()),
+            "size error");
+          DEBUG("adding " << name << " "  << value);
+          (*site_properties)[type].add(name, value);
         }
-        // particle->set_site(type, site);
       } else if (property_type == "bond") {
         DEBUG("adding bond coeff of type " << type << " name " << name <<
               " value " << value);

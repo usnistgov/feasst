@@ -548,4 +548,10 @@ const PotentialFactory& System::optimized(const int config) const {
   return optimized_[config];
 }
 
+System::System(const System&) = default;
+System::System(System&&) noexcept = default;
+System& System::operator=(const System&) = default;
+System& System::operator=(System&&) noexcept = default;
+System::~System() {}
+
 }  // namespace feasst

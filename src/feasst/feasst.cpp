@@ -9,7 +9,6 @@
 #include "math/include/accumulator.h"
 #include "math/include/position.h"
 #include "math/include/random_mt19937.h"
-#include "configuration/include/site.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
@@ -92,13 +91,12 @@ PYBIND11_MODULE(_core, m) {
         ;
 
     py::class_<feasst::Configuration>(m, "Configuration")
-        .def("particle", py::overload_cast<int>(&feasst::Configuration::particle, py::const_));
+        .def("particle", py::overload_cast<int>(&feasst::Configuration::particle, py::const_))
+        .def("site_coord", &feasst::Configuration::site_coord)
+        .def("site_type", &feasst::Configuration::site_type);
 
     py::class_<feasst::Particle>(m, "Particle")
-        .def("site", &feasst::Particle::site);
-
-    py::class_<feasst::Site>(m, "Site")
-        .def("position", py::overload_cast<int>(&feasst::Site::position, py::const_));
+        .def("num_sites", &feasst::Particle::num_sites);
 
     m.def("parse", &parse, R"pbdoc(
         Parse a single line with the text interface format.
@@ -133,7 +131,6 @@ PYBIND11_MODULE(_core, m) {
         .def("serialize", py::overload_cast<>(&feasst::Table3D::serialize, py::const_))
         //.def("serialize", py::overload_cast<(feasst::Table3D::*)()>(&feasst::Table3D::serialize), py::const_)
         //.def("serialize", static_cast<std::string (feasst::Table3D::*)()>(&feasst::Table3D::serialize), py::const_)
-        //.def("position", py::overload_cast<int>(&feasst::Site::position, py::const_));
         .def("deserialize", &feasst::Table3D::deserialize)
         ;
 

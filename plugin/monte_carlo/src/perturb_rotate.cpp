@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "math/include/random.h"
 #include "configuration/include/select.h"
@@ -72,14 +73,13 @@ void PerturbRotate::update_eulers(const RotationMatrix& rotation,
          ++select_site) {
       const int site_index = rotated->site_index(select_index, select_site);
       DEBUG("part_index " << part_index);
-      const Particle& part = config.select_particle(part_index);
       DEBUG("site_index " << site_index);
-      const Site& site = part.site(site_index);
-      const int type = site.type();
+      const int type = config.select_site_type(part_index, site_index);
       DEBUG("type " << type);
-      DEBUG("aniso? " << config.unique_type(part.type(), type).is_anisotropic());
-      if (config.unique_type(part.type(), type).is_anisotropic()) {
-        site.euler().compute_rotation_matrix(&rot_mat3_);
+      DEBUG("aniso? " << config.is_site_type_anisotropic(type));
+      if (config.is_site_type_anisotropic(type)) {
+        const Euler euler = config.select_site_euler(part_index, site_index);
+        euler.compute_rotation_matrix(&rot_mat3_);
         DEBUG("rot mat3 " << rot_mat3_.str());
         DEBUG("rotation " << rotation.str());
         rotation.multiply(rot_mat3_, &rot_mat2_, &axis_tmp_, &vec1_);

@@ -7,8 +7,6 @@
 #include "utils/include/serialize_extra.h"
 #include "utils/include/utils.h"  // resize
 #include "math/include/utils_math.h"
-#include "math/include/constants.h"
-#include "configuration/include/particle.h"
 #include "configuration/include/physical_constants.h"
 #include "configuration/include/model_params.h"
 
@@ -43,11 +41,11 @@ ModelParams::ModelParams() : PropertiedEntity() {
 //   }
 // }
 
-void ModelParams::add(const Particle& particle) {
+void ModelParams::add(const std::vector<Properties>& site_properties) {
   DEBUG("adding");
   // new params added based on properties of unique site types
-  for (const Site& site : particle.sites()) {
-    for (const std::string& name : site.properties().names()) {
+  for (const Properties& properties : site_properties) {
+    for (const std::string& name : properties.names()) {
       if (ModelParam().deserialize_map().count(name) != 0) {
         bool found = false;
         for (std::shared_ptr<ModelParam> param : params_) {
@@ -64,7 +62,7 @@ void ModelParams::add(const Particle& particle) {
   }
 
   for (std::shared_ptr<ModelParam> param : params_) {
-    param->add(particle);
+    param->add(site_properties);
   }
   mix();
 }

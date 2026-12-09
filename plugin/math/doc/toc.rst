@@ -1,26 +1,26 @@
 
 .. toctree::
 
-   LinearSpline1D
-   Matrix
-   Minimize
    Random
-   RandomModulo
-   Euler
-   Table
-   utils_math
-   RTable
-   constants
-   quadratic_equation
    Formula
-   FormulaPolynomial
    FormulaExponential
-   GoldenSearch
    RandomMT19937
+   Matrix
+   constants
+   Minimize
+   Table
+   LinearSpline1D
+   FormulaPolynomial
+   GoldenSearch
+   RandomModulo
+   quadratic_equation
+   RTable
+   Accumulator
+   Euler
+   utils_math
+   Solver
+   SolverBisection
+   SolverNewtonRaphson
+   SolverBrentDekker
    Histogram
    Position
-   Accumulator
-   Solver
-   SolverNewtonRaphson
-   SolverBisection
-   SolverBrentDekker

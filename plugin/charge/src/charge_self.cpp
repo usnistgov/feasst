@@ -1,8 +1,8 @@
 #include <cmath>
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "configuration/include/physical_constants.h"
-#include "configuration/include/site.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/configuration.h"
 #include "charge/include/charge_self.h"
@@ -28,10 +28,10 @@ ChargeSelf::ChargeSelf(std::istream& istr) : ModelOneBody(istr) {
 
 double ChargeSelf::energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) {
-  const int type = site.type();
+  const int type = site_type;
   const double charge = model_params.select(charge_index()).value(type);
   TRACE("charge " << charge);
   TRACE("alpha " << alpha_);

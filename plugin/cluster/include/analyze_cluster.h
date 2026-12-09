@@ -2,10 +2,11 @@
 #ifndef FEASST_CLUSTER_ANALYZE_CLUSTER_H_
 #define FEASST_CLUSTER_ANALYZE_CLUSTER_H_
 
-#include "math/include/accumulator.h"
 #include "monte_carlo/include/analyze.h"
 
 namespace feasst {
+
+class Accumulator;
 
 /**
   Harvest cluster size information from any Trial with SelectCluster in its first stage (e.g., TrialTranslateCluster and TrialRotateCluster).

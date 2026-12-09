@@ -3,6 +3,7 @@
 #include "math/include/random_mt19937.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/select.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/system.h"
 #include "system/include/potential.h"
@@ -29,7 +30,7 @@ TEST(TrialSwapSites, swap) {
   auto trial = MakeTrialSwapSites({{"particle_type", "chain"}, {"site_type1", "0"}, {"site_type2", "1"}});
   trial->attempt(criteria.get(), &sys, random.get());
   EXPECT_EQ(trial->num_success(), 1);
-  EXPECT_EQ(sys.configuration().particle(0).site(0).type(), 0);
+  EXPECT_EQ(sys.configuration().site_type(0, 0), 0);
   const int site_index = trial->stage(0).trial_select().mobile().site_index(0, 0);
   EXPECT_TRUE(site_index == 1 ||
               site_index == 3 ||
@@ -39,7 +40,7 @@ TEST(TrialSwapSites, swap) {
               site_index == 7 ||
               site_index == 8 ||
               site_index == 9);
-  EXPECT_EQ(sys.configuration().particle(0).site(site_index).type(), 1);
+  EXPECT_EQ(sys.configuration().site_type(0, site_index), 1);
 }
 
 }  // namespace feasst

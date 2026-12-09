@@ -1,7 +1,7 @@
 #include "utils/test/utils.h"
-#include "utils/include/debug.h"
 //#include "math/include/histogram.h"
 #include "math/include/accumulator.h"
+#include "math/include/constants.h"
 #include "shape/include/sphere.h"
 
 namespace feasst {

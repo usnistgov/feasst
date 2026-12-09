@@ -3,6 +3,7 @@
 #include "system/include/visit_model_intra.h"
 #include "system/include/visit_model_bond.h"
 #include "charge/test/system_example.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

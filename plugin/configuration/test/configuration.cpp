@@ -3,6 +3,7 @@
 #include "configuration/test/config_utils.h"
 #include "configuration/include/file_xyz.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/select.h"
 #include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "math/include/utils_math.h"
@@ -55,7 +56,7 @@ TEST(Configuration, type_to_file_name) {
     EXPECT_EQ(1, nstppt[3][4]);
     EXPECT_EQ(1, nstppt[4][5]);
 
-    EXPECT_NEAR(config.unique_type(2, 3).position().coord(0), 1., NEAR_ZERO);
+    EXPECT_NEAR(config.unique_types().site_arrays().x[3], 1., NEAR_ZERO);
     EXPECT_EQ("0", config.site_type_to_name(0));
     EXPECT_EQ("1", config.site_type_to_name(1));
     EXPECT_EQ("1", config.site_index_to_name(1, 0));
@@ -67,52 +68,52 @@ TEST(Configuration, type_to_file_name) {
       EXPECT_EQ("2", config.site_type_to_name(4));
       EXPECT_EQ("3", config.site_type_to_name(5));
     }
-    EXPECT_EQ(config.particle_type(0).site(0).name(), "0");
-    EXPECT_EQ(config.unique_type(0).site(0).name(), "0");
-    EXPECT_EQ(config.particle_type(1).site(0).name(), "1");
-    EXPECT_EQ(config.unique_type(1).site(0).name(), "1");
+    EXPECT_EQ(config.particle_types().site_name(0, 0), "0");
+    EXPECT_EQ(config.unique_types().site_name(0, 0), "0");
+    EXPECT_EQ(config.particle_types().site_name(1, 0), "1");
+    EXPECT_EQ(config.unique_types().site_name(1, 0), "1");
     if (spce == "spce.txt" ||
         spce == "../plugin/configuration/test/data/spce.txt.old") {
       EXPECT_EQ("2", config.site_type_to_name(2));
       EXPECT_EQ("3", config.site_type_to_name(3));
-      EXPECT_EQ(config.particle_type(2).site(0).name(), "2");
-      EXPECT_EQ(config.particle_type(2).site(1).name(), "3");
-      EXPECT_EQ(config.particle_type(2).site(2).name(), "4");
-      EXPECT_EQ(config.unique_type(2).site(0).name(), "2");
-      EXPECT_EQ(config.unique_type(2).site(1).name(), "3");
+      EXPECT_EQ(config.particle_types().site_name(2, 0), "2");
+      EXPECT_EQ(config.particle_types().site_name(2, 1), "3");
+      EXPECT_EQ(config.particle_types().site_name(2, 2), "4");
+      EXPECT_EQ(config.unique_types().site_name(2, 0), "2");
+      EXPECT_EQ(config.unique_types().site_name(2, 1), "3");
       EXPECT_EQ(config.particle_type(2).bond(0).name(), "0");
       EXPECT_EQ(config.particle_type(2).bond(1).name(), "1");
       EXPECT_EQ(config.unique_type(2).bond(0).name(), "0");
       EXPECT_EQ(config.particle_type(2).angle(0).name(), "0");
       EXPECT_EQ(config.unique_type(2).angle(0).name(), "0");
-      EXPECT_EQ(config.particle_type(3).site(0).name(), "5");
-      EXPECT_EQ(config.particle_type(4).site(0).name(), "6");
+      EXPECT_EQ(config.particle_types().site_name(3, 0), "5");
+      EXPECT_EQ(config.particle_types().site_name(4, 0), "6");
     } else if (spce ==  "../plugin/configuration/test/data/spce.txt.new") {
       EXPECT_EQ("O", config.site_type_to_name(2));
       EXPECT_EQ("H", config.site_type_to_name(3));
       EXPECT_EQ("H2", config.site_index_to_name(2, 2));
-      EXPECT_EQ(config.particle_type(2).site(0).name(), "O1");
+      EXPECT_EQ(config.particle_types().site_name(2, 0), "O1");
       EXPECT_EQ(config.site_name_to_index("O1"), 0);
       TRY(
         config.site_name_to_index("OX1");
         CATCH_PHRASE("Could not find");
       );
-      EXPECT_EQ(config.particle_type(2).site(1).name(), "H1");
+      EXPECT_EQ(config.particle_types().site_name(2, 1), "H1");
       EXPECT_EQ(config.site_name_to_index("H1"), 1);
-      EXPECT_EQ(config.particle_type(2).site(2).name(), "H2");
+      EXPECT_EQ(config.particle_types().site_name(2, 2), "H2");
       EXPECT_EQ(config.site_name_to_index("H2"), 2);
-      EXPECT_EQ(config.unique_type(2).site(0).name(), "O");
+      EXPECT_EQ(config.unique_types().site_name(2, 0), "O");
       EXPECT_EQ(config.site_type_name_to_index("O"), 2);
-      EXPECT_EQ(config.unique_type(2).site(1).name(), "H");
+      EXPECT_EQ(config.unique_types().site_name(2, 1), "H");
       EXPECT_EQ(config.site_type_name_to_index("H"), 3);
-      EXPECT_EQ(config.unique_type(2).site(1).name(), "H");
+      EXPECT_EQ(config.unique_types().site_name(2, 1), "H");
       EXPECT_EQ(config.particle_type(2).bond(0).name(), "O1H1");
       EXPECT_EQ(config.particle_type(2).bond(1).name(), "O1H2");
       EXPECT_EQ(config.unique_type(2).bond(0).name(), "OH");
       EXPECT_EQ(config.particle_type(2).angle(0).name(), "H1O1H2");
       EXPECT_EQ(config.unique_type(2).angle(0).name(), "HOH");
-      EXPECT_EQ(config.particle_type(3).site(0).name(), "2");
-      EXPECT_EQ(config.particle_type(4).site(0).name(), "3");
+      EXPECT_EQ(config.particle_types().site_name(3, 0), "2");
+      EXPECT_EQ(config.particle_types().site_name(4, 0), "3");
       EXPECT_EQ(config.site_type_name_to_index("2"), 4);
       EXPECT_EQ(config.site_type_name_to_index("3"), 5);
     }
@@ -128,7 +129,7 @@ TEST(Configuration, coordinates_and_wrapping) {
   pos.set_coord(0, -583);
   pos.set_coord(1, 83.34);
   pos.set_coord(2, 0.005783);
-  Select select(0, config->select_particle(0));
+  Select select(0, config->particles());
   //select.particle(0, config);
   config->displace_particles(select, pos);
   config->wrap_particle(0);
@@ -137,7 +138,7 @@ TEST(Configuration, coordinates_and_wrapping) {
 
   Configuration config2 = test_serialize(*config);
 
-  { const Position& site_position = config2.select_particle(0).site(0).position();
+  { const Position& site_position = config2.select_site_position(0, 0);
     EXPECT_NEAR(2.,       site_position.coord(0), 10*NEAR_ZERO);
     EXPECT_NEAR(-1.66,    site_position.coord(1), 10*NEAR_ZERO);
     EXPECT_NEAR(0.005783, site_position.coord(2), 10*NEAR_ZERO);
@@ -148,7 +149,7 @@ TEST(Configuration, coordinates_and_wrapping) {
   config2.displace_particles(select, pos);
   config2.wrap_particle(0);
   Configuration config3 = test_serialize(config2);
-  { const Position& site_position = config3.select_particle(0).site(0).position();
+  { const Position& site_position = config3.select_site_position(0, 0);
     EXPECT_NEAR(2 - 583,       site_position.coord(0), 10*NEAR_ZERO);
     EXPECT_NEAR(-1.66 + 83.34,    site_position.coord(1), 10*NEAR_ZERO);
     EXPECT_NEAR(0.005783 + 0.005783, site_position.coord(2), 10*NEAR_ZERO);
@@ -163,13 +164,13 @@ TEST(Configuration, particle_types_lj) {
   EXPECT_EQ(1, config->particle_types().num_site_types());
   EXPECT_EQ(1, config->particle_types().num_sites());
   EXPECT_EQ(1, config->particle_type(0).num_sites());
-  EXPECT_EQ(0, config->particle_type(0).site(0).type());
+  EXPECT_EQ(0, config->particle_types().site_type(0, 0));
   EXPECT_EQ(1, config->unique_types().num_site_types());
   EXPECT_EQ(1, config->unique_types().num_sites());
-  EXPECT_EQ(0, config->unique_type(0).site(0).type());
-  EXPECT_EQ(3., config->unique_type(0).site(0).property("cutoff"));
-  EXPECT_EQ(1., config->unique_type(0).site(0).property("epsilon"));
-  EXPECT_EQ(1., config->unique_type(0).site(0).property("sigma"));
+  EXPECT_EQ(0, config->unique_types().site_type(0, 0));
+  EXPECT_EQ(3., config->site_type_properties(0).value("cutoff"));
+  EXPECT_EQ(1., config->site_type_properties(0).value("epsilon"));
+  EXPECT_EQ(1., config->site_type_properties(0).value("sigma"));
   EXPECT_EQ(1, config->max_sites_in_any_particle());
 }
 
@@ -180,21 +181,21 @@ TEST(Configuration, particle_types_spce) {
   EXPECT_EQ(3, config->particle_types().num_sites());
   EXPECT_EQ(1, config->particle_types().num());
   EXPECT_EQ(3, config->particle_type(0).num_sites());
-  EXPECT_EQ(0, config->particle_type(0).site(0).type());
-  EXPECT_EQ(1, config->particle_type(0).site(1).type());
-  EXPECT_EQ(1, config->particle_type(0).site(2).type());
+  EXPECT_EQ(0, config->particle_types().site_type(0, 0));
+  EXPECT_EQ(1, config->particle_types().site_type(0, 1));
+  EXPECT_EQ(1, config->particle_types().site_type(0, 2));
   EXPECT_EQ(2, config->unique_types().num_site_types());
   EXPECT_EQ(2, config->unique_types().num_sites());
-  EXPECT_EQ(0, config->unique_type(0).site(0).type());
-  EXPECT_EQ(1, config->unique_type(0).site(1).type());
-  EXPECT_EQ(10., config->unique_type(0).site(0).property("cutoff"));
-  EXPECT_EQ(0.650169581, config->unique_type(0).site(0).property("epsilon"));
-  EXPECT_EQ(3.16555789, config->unique_type(0).site(0).property("sigma"));
-  EXPECT_EQ(-0.8476, config->unique_type(0).site(0).property("charge"));
-  EXPECT_EQ(10., config->unique_type(0).site(1).property("cutoff"));
-  EXPECT_EQ(0., config->unique_type(0).site(1).property("epsilon"));
-  EXPECT_EQ(0, config->unique_type(0).site(1).property("sigma"));
-  EXPECT_EQ(0.4238, config->unique_type(0).site(1).property("charge"));
+  EXPECT_EQ(0, config->unique_types().site_type(0, 0));
+  EXPECT_EQ(1, config->unique_types().site_type(0, 1));
+  EXPECT_EQ(10., config->site_type_properties(0).value("cutoff"));
+  EXPECT_EQ(0.650169581, config->site_type_properties(0).value("epsilon"));
+  EXPECT_EQ(3.16555789, config->site_type_properties(0).value("sigma"));
+  EXPECT_EQ(-0.8476, config->site_type_properties(0).value("charge"));
+  EXPECT_EQ(10., config->site_type_properties(1).value("cutoff"));
+  EXPECT_EQ(0., config->site_type_properties(1).value("epsilon"));
+  EXPECT_EQ(0, config->site_type_properties(1).value("sigma"));
+  EXPECT_EQ(0.4238, config->site_type_properties(1).value("charge"));
   EXPECT_EQ(3, config->max_sites_in_any_particle());
 }
 
@@ -323,15 +324,15 @@ TEST(Configuration, set_type_type) {
   Configuration config = spce_sample1();
   config.add_particle_of_type(0);
   config.add_particle_of_type(0);
-  EXPECT_EQ(1, config.particle_type(0).site(1).type());
-  EXPECT_EQ(1, config.particle(0).site(1).type());
-  EXPECT_EQ(1, config.particle(1).site(1).type());
-  EXPECT_EQ(2, config.particle(1).num_sites_of_type(1));
+  EXPECT_EQ(1, config.particle_types().site_type(0, 1));
+  EXPECT_EQ(1, config.site_type(0, 1));
+  EXPECT_EQ(1, config.site_type(1, 1));
+  EXPECT_EQ(2, config.particles().num_sites_of_type(1, 1));
   config.set_site_type(0, 1, 0);
-  EXPECT_EQ(0, config.particle_type(0).site(1).type());
-  EXPECT_EQ(0, config.particle(0).site(1).type());
-  EXPECT_EQ(0, config.particle(1).site(1).type());
-  EXPECT_EQ(1, config.particle(1).num_sites_of_type(1));
+  EXPECT_EQ(0, config.particle_types().site_type(0, 1));
+  EXPECT_EQ(0, config.site_type(0, 1));
+  EXPECT_EQ(0, config.site_type(1, 1));
+  EXPECT_EQ(1, config.particles().num_sites_of_type(1, 1));
 }
 
 TEST(Configuration, copy_particles) {
@@ -343,7 +344,7 @@ TEST(Configuration, copy_particles) {
   );
   config1.copy_particles(config2, true);
   EXPECT_EQ(100, config1.num_particles());
-  EXPECT_NEAR(config1.particle(99).site(1).position().coord(1),
+  EXPECT_NEAR(config1.site_position(99, 1).coord(1),
     6.158403915960, NEAR_ZERO);
 }
 
@@ -355,14 +356,14 @@ TEST(Configuration, change_volume) {
   Select second;
   second.add_particle(config->particle(1), 1);
   config->displace_particle(second, Position({1, 1, 1}));
-  EXPECT_NEAR(config->particle(0).site(0).position().coord(0), 0, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(0).site(1).position().coord(0), 1.0, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(0).site(2).position().coord(0), -0.333313247568237, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(0).site(2).position().coord(1), 0.942816142731718, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(0).position().coord(0), 1, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(1).position().coord(0), 2.0, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(2).position().coord(0), 0.666686752431763, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(2).position().coord(1), 1.942816142731718, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 0).coord(0), 0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 1).coord(0), 1.0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 2).coord(0), -0.333313247568237, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 2).coord(1), 0.942816142731718, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 0).coord(0), 1, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 1).coord(0), 2.0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 2).coord(0), 0.666686752431763, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 2).coord(1), 1.942816142731718, NEAR_ZERO);
   EXPECT_EQ(config->domain().volume(), 1000);
   EXPECT_EQ(config->domain().side_length(0), 10);
   EXPECT_EQ(config->domain().side_length(1), 10);
@@ -372,27 +373,27 @@ TEST(Configuration, change_volume) {
   EXPECT_EQ(config->domain().side_length(0), 9.9);
   EXPECT_EQ(config->domain().side_length(1), 10);
   EXPECT_EQ(config->domain().side_length(2), 10);
-  EXPECT_NEAR(config->particle(0).site(0).position().coord(0), 0, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(0).site(1).position().coord(0), 1.0, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(0).site(2).position().coord(0), -0.333313247568237, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(0).site(2).position().coord(1), 0.942816142731718, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(0).position().coord(0), 0.99, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(1).position().coord(0), 1.99, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(2).position().coord(0), 0.656686752431763, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(2).position().coord(1), 1.942816142731718, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 0).coord(0), 0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 1).coord(0), 1.0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 2).coord(0), -0.333313247568237, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 2).coord(1), 0.942816142731718, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 0).coord(0), 0.99, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 1).coord(0), 1.99, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 2).coord(0), 0.656686752431763, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 2).coord(1), 1.942816142731718, NEAR_ZERO);
   config->change_volume(-10, {{"dimension", "-1"}});
   EXPECT_NEAR(config->domain().volume(), 980, 1e-12);
   EXPECT_NEAR(config->domain().side_length(0), 9.86655379913093, 1e-12);
   EXPECT_NEAR(config->domain().side_length(1), 9.96621595871811, 1e-12);
   EXPECT_NEAR(config->domain().side_length(2), 9.96621595871811, 1e-12);
-  EXPECT_NEAR(config->particle(0).site(0).position().coord(0), 0, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(0).site(1).position().coord(0), 1.0, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(0).site(2).position().coord(0), -0.333313247568237, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(0).site(2).position().coord(1), 0.942816142731718, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(0).position().coord(0), 0.986655379913093, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(1).position().coord(0), 1.986655379913093, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(2).position().coord(0), 0.653342132344856, NEAR_ZERO);
-  EXPECT_NEAR(config->particle(1).site(2).position().coord(1), 1.93943773860353, 2e-15);
+  EXPECT_NEAR(config->site_position(0, 0).coord(0), 0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 1).coord(0), 1.0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 2).coord(0), -0.333313247568237, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(0, 2).coord(1), 0.942816142731718, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 0).coord(0), 0.986655379913093, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 1).coord(0), 1.986655379913093, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 2).coord(0), 0.653342132344856, NEAR_ZERO);
+  EXPECT_NEAR(config->site_position(1, 2).coord(1), 1.93943773860353, 2e-15);
 }
 
 TEST(Configuration, add_particles_of_type) {
@@ -453,8 +454,8 @@ TEST(Configuration, xyz_euler_file) {
     {"particle_type", "euler:../particle/euler.txt"},
     {"xyz_euler_file", "../plugin/configuration/test/data/euler.xyze"}});
   EXPECT_NEAR(200, config->domain().side_length(0), 1e-6);
-  EXPECT_NEAR(35.652456, config->particle(0).site(0).position().coord(0), 1e-6);
-  EXPECT_NEAR(-2.7106179, config->particle(0).site(0).euler().phi(), 1e-6);
+  EXPECT_NEAR(35.652456, config->site_position(0, 0).coord(0), 1e-6);
+  EXPECT_NEAR(-2.7106179, config->site_euler(0, 0).phi(), 1e-6);
 }
 
 TEST(Configuration, 2dfstprt_with_xyz) {
@@ -493,25 +494,25 @@ TEST(Configuration, model_param_file) {
 TEST(Configuration, site_name_order) {
   auto config = MakeConfiguration({{"particle_type", "spce:../plugin/configuration/test/data/spce_inverted.txt"},
                                    {"add_num_spce_particles", "1"}});
-  EXPECT_EQ(config->unique_type(0).site(0).name(), "H");
-  EXPECT_EQ(config->unique_type(0).site(1).name(), "O");
-  EXPECT_EQ(config->unique_type(0).site(0).type(), 1);
-  EXPECT_EQ(config->unique_type(0).site(1).type(), 0);
+  EXPECT_EQ(config->unique_types().site_name(0, 0), "H");
+  EXPECT_EQ(config->unique_types().site_name(0, 1), "O");
+  EXPECT_EQ(config->unique_types().site_type(0, 0), 1);
+  EXPECT_EQ(config->unique_types().site_type(0, 1), 0);
   EXPECT_EQ(config->model_params().select("sigma").value(0), 0);
   EXPECT_EQ(config->model_params().select("sigma").value(1), 3.16555789);
-  EXPECT_EQ(config->particle_type(0).site(0).name(), "O1");
-  EXPECT_EQ(config->particle_type(0).site(1).name(), "H1");
-  EXPECT_EQ(config->particle_type(0).site(2).name(), "H2");
-  EXPECT_EQ(config->particle_type(0).site(0).type(), 1);
-  EXPECT_EQ(config->particle_type(0).site(1).type(), 0);
-  EXPECT_EQ(config->particle_type(0).site(2).type(), 0);
+  EXPECT_EQ(config->particle_types().site_name(0, 0), "O1");
+  EXPECT_EQ(config->particle_types().site_name(0, 1), "H1");
+  EXPECT_EQ(config->particle_types().site_name(0, 2), "H2");
+  EXPECT_EQ(config->particle_types().site_type(0, 0), 1);
+  EXPECT_EQ(config->particle_types().site_type(0, 1), 0);
+  EXPECT_EQ(config->particle_types().site_type(0, 2), 0);
   FileXYZ().write("tmp/ttt.xyz", *config);
 }
 
 TEST(Configuration, euler2d) {
   auto config = MakeConfiguration({{"particle_type", "p:../plugin/aniso/particle/aniso_l3_2d.txt"},
                                    {"add_num_p_particles", "1"}});
-  EXPECT_TRUE(config->unique_type(0).site(0).is_anisotropic());
+  EXPECT_TRUE(config->is_site_type_anisotropic(0));
 }
 
 }  // namespace feasst

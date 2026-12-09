@@ -4,16 +4,16 @@
    ShapedEntity
    FormulaSineWave
    Shape
-   Sphere
+   HalfSpaceTilted
    ShapeUnion
+   Cuboid
+   ShapeIntersect
+   SlabSine
+   FiniteCylinder
+   Slab
+   ShapeFile
+   Supertoroid
+   Sphere
    HalfSpace
    HalfSpaceSine
-   HalfSpaceTilted
-   ShapeIntersect
-   FiniteCylinder
-   SlabSine
-   Slab
-   Cuboid
-   Supertoroid
-   ShapeFile
    Cylinder

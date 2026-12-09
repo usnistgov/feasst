@@ -1,6 +1,8 @@
 #include "utils/test/utils.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/histogram.h"
+#include "math/include/accumulator.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/domain.h"
 #include "system/include/lennard_jones.h"
@@ -10,6 +12,7 @@
 #include "monte_carlo/include/metropolis.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "monte_carlo/include/trial_transfer.h"
+#include "monte_carlo/include/acceptance.h"
 #include "actions/include/run.h"
 #include "steppers/include/energy.h"
 #include "steppers/include/criteria_writer.h"
@@ -233,12 +236,12 @@ TEST(TrialGrow, transfer_avb_spce) {
   ASSERT(accepted, "er");
   EXPECT_EQ(config.particle(0).type(), 0);
   EXPECT_EQ(config.particle(1).type(), 0);
-  DEBUG(config.particle(0).site(0).position().str());
-  DEBUG(config.particle(0).site(1).position().str());
-  DEBUG(config.particle(0).site(2).position().str());
-  DEBUG(config.particle(1).site(0).position().str());
-  DEBUG(config.particle(1).site(1).position().str());
-  DEBUG(config.particle(1).site(2).position().str());
+  DEBUG(config.site_position(0, 0).str());
+  DEBUG(config.site_position(0, 1).str());
+  DEBUG(config.site_position(0, 2).str());
+  DEBUG(config.site_position(1, 0).str());
+  DEBUG(config.site_position(1, 1).str());
+  DEBUG(config.site_position(1, 2).str());
   double delta = grow->trials()[0]->accept().energy_new() - en_old;
   DEBUG("deltaU " << delta);
   DEBUG(grow->trials()[0]->accept().ln_metropolis_prob());

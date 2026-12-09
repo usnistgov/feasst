@@ -99,8 +99,7 @@ class PrinterNETCDF : public LoopConfigOneBody {
              std::vector<int> * site_types,
              double * xyzs,
              float * xyzs_f);
-  void work(const Site& site,
-    const Configuration& config,
+  void work(const Configuration& config,
     const LoopDescriptor& data) override;
  private:
   bool euler_;

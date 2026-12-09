@@ -6,10 +6,11 @@
 #include <map>
 #include <memory>
 #include <string>
-#include "configuration/include/configuration.h"
 #include "configuration/include/visit_configuration.h"
 
 namespace feasst {
+
+class Configuration;
 
 typedef std::map<std::string, std::string> argtype;
 
@@ -19,8 +20,7 @@ class PrinterXYZ : public LoopConfigOneBody {
   PrinterXYZ(std::shared_ptr<std::ofstream> file,
              const bool euler,
              const int num_places = 8);
-  void work(const Site& site,
-    const Configuration& config,
+  void work(const Configuration& config,
     const LoopDescriptor& data) override;
  private:
   int num_places_;

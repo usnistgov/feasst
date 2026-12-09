@@ -1,5 +1,6 @@
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/accumulator.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/configuration.h"
@@ -46,9 +47,11 @@ void AnalyzeExample::initialize(MonteCarlo * mc) {
 class AveragePosition : public LoopConfigOneBody {
  public:
   AveragePosition() {}
-  void work(const Site& site,
-    const Configuration& config,
-    const LoopDescriptor& data) override { average_.add(site.position()); }
+  void work(const Configuration& config,
+    const LoopDescriptor& data) override {
+    average_.add(config.select_site_position(data.particle_index,
+                                             data.site_index));
+  }
   const Position& average() const { return average_; }
   void zero_average(const int num_dimen) { average_.set_to_origin(num_dimen); }
  private:

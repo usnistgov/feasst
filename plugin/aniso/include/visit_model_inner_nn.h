@@ -4,7 +4,6 @@
 
 #include <memory>
 #include "math/include/table.h"
-#include "math/include/matrix.h"
 #include "math/include/euler.h"
 #include "aniso/include/visit_model_inner_table.h"
 

@@ -2,8 +2,10 @@
 #include "utils/test/utils.h"
 #include "configuration/include/domain.h"
 #include "configuration/test/config_utils.h"
+#include "configuration/include/select.h"
 #include "system/include/visit_model_intra.h"
 #include "system/include/lennard_jones.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

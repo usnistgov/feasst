@@ -3,6 +3,7 @@
 #include "math/include/random_mt19937.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/thermo_params.h"
@@ -60,12 +61,12 @@ TEST(TrialTransferAVBDivalent, add_remove) {
   EXPECT_EQ(config.particle(0).type(), 0);
   EXPECT_EQ(config.particle(1).type(), 1);
   EXPECT_EQ(config.particle(2).type(), 1);
-  DEBUG(config.particle(0).site(0).position().str());
-  DEBUG(config.particle(1).site(0).position().str());
-  DEBUG(config.particle(2).site(0).position().str());
-  DEBUG(config.particle(1).site(0).position().str());
-  DEBUG(config.particle(2).site(0).position().str());
-  DEBUG(config.particle(3).site(0).position().str());
+  DEBUG(config.site_position(0, 0).str());
+  DEBUG(config.site_position(1, 0).str());
+  DEBUG(config.site_position(2, 0).str());
+  DEBUG(config.site_position(1, 0).str());
+  DEBUG(config.site_position(2, 0).str());
+  DEBUG(config.site_position(3, 0).str());
   double delta = add->accept().energy_new() - add->accept().energy_old();
   EXPECT_NEAR(add->accept().ln_metropolis_prob(),
     std::log(config.domain().volume()/1.)
@@ -91,9 +92,9 @@ TEST(TrialTransferAVBDivalent, add_remove) {
   EXPECT_EQ(remove->stage(1).select().particle_type(), 1);
   EXPECT_EQ(remove->stage(2).select().particle_type(), 1);
   remove->attempt(metropolis.get(), &system, ran.get());
-  DEBUG(config.particle(0).site(0).position().str());
-  DEBUG(config.particle(1).site(0).position().str());
-  DEBUG(config.particle(2).site(0).position().str());
+  DEBUG(config.site_position(0, 0).str());
+  DEBUG(config.site_position(1, 0).str());
+  DEBUG(config.site_position(2, 0).str());
   delta = - remove->accept().energy_old();
   EXPECT_NEAR(remove->accept().ln_metropolis_prob(),
     -std::log(config.domain().volume()/1.)

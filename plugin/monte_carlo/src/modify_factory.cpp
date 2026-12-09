@@ -1,5 +1,7 @@
 #include "utils/include/serialize.h"
 #include "utils/include/timer_rdtsc.h"
+#include "utils/include/debug.h"
+#include "utils/include/utils.h"
 #include "monte_carlo/include/trial_factory.h"
 #include "monte_carlo/include/criteria.h"
 #include "monte_carlo/include/monte_carlo.h"

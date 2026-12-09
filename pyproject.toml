@@ -16,8 +16,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "feasst"
-version = "0.25.21"
-description="https://pages.nist.gov/feasst"
+version = "0.26.0"
+description="https://feasst.nist.gov"
 readme = "README.rst"
 authors = [
   { name = "Harold Hatch", email = "harold.hatch@nist.gov" },

@@ -8,12 +8,12 @@
 #include "monte_carlo/include/monte_carlo.h"
 #include "flat_histogram/include/window.h"
 #include "flat_histogram/include/ln_probability.h"
-#include "flat_histogram/include/flat_histogram.h"
 #include "flat_histogram/include/collection_matrix.h"
 
 namespace feasst {
 
 class Checkpoint;
+class FlatHistogram;
 class Histogram;
 
 /**

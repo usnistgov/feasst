@@ -2,9 +2,9 @@
 #ifndef FEASST_UTILS_INCLUDE_TIMER_RDTSC_H_
 #define FEASST_UTILS_INCLUDE_TIMER_RDTSC_H_
 
-#include <string>
 #include <vector>
 #include <cstdint>
+#include <iosfwd>
 
 namespace feasst {
 

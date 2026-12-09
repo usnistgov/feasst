@@ -1,4 +1,5 @@
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "configuration/include/select.h"
 #include "system/include/system.h"
 #include "monte_carlo/include/acceptance.h"

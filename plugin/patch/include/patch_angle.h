@@ -2,9 +2,11 @@
 #ifndef FEASST_PATCH_PATCH_ANGLE_H_
 #define FEASST_PATCH_PATCH_ANGLE_H_
 
-#include "configuration/include/model_params.h"
+#include "configuration/include/model_param.h"
 
 namespace feasst {
+
+class ModelParams;
 
 /**
   The patch_angle is given in particle files in units of degrees (not radians).

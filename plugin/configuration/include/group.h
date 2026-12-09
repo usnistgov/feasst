@@ -12,7 +12,6 @@ namespace feasst {
 
 class Particle;
 class ParticleFactory;
-class Site;
 
 typedef std::map<std::string, std::string> argtype;
 
@@ -65,17 +64,15 @@ class Group : public PropertiedEntity {
   /// Return true if group has no group definitions.
   bool is_empty() const;
 
-  /// Return true if the site is in the group.
-  bool is_in(const Site& site) const;
+  /// Return true if a site of the given type is in the group.
+  bool is_site_type_in(const int site_type) const;
 
   /// Return true if the particle is in the group.
   bool is_in(const Particle& particle, const int particle_index) const;
 
-  /// Remove sites from the particle which are not in the group.
-  void remove_sites(Particle * particle) const;
-
-  /// Return the list of site indices in Particle which are in the group.
-  std::vector<int> site_indices(const Particle& particle) const;
+  /// Return the list of site indices of a particle which are in the group.
+  std::vector<int> site_indices(const ParticleFactory& particles,
+                                const int particle_index) const;
 
   void serialize(std::ostream& ostr) const;
   explicit Group(std::istream& istr);

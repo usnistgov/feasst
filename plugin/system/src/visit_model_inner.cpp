@@ -52,17 +52,15 @@ void VisitModelInner::compute(
 //    query_ixn(part1_index, site1_index, part2_index, site2_index);
 //    return;
 //  }
-  const Particle& part1 = config->particles().particle(part1_index);
-  const Site& site1 = part1.site(site1_index);
   if (!is_old_config) clear_ixn(part1_index, site1_index, part2_index, site2_index);
-  if (site1.is_physical()) {
-    const Particle& part2 = config->particles().particle(part2_index);
-    const Site& site2 = part2.site(site2_index);
-    if (site2.is_physical()) {
-      config->domain().wrap_opt(site1.position(), site2.position(), relative,
+  if (config->select_site_is_physical(part1_index, site1_index)) {
+    if (config->select_site_is_physical(part2_index, site2_index)) {
+      config->select_site_position(part1_index, site1_index, &pos1_);
+      config->select_site_position(part2_index, site2_index, &pos2_);
+      config->domain().wrap_opt(pos1_, pos2_, relative,
                                 pbc, &squared_distance_);
-      const int type1 = site1.type();
-      const int type2 = site2.type();
+      const int type1 = config->select_site_type(part1_index, site1_index);
+      const int type2 = config->select_site_type(part2_index, site2_index);
       const double cutoff = model_params.select(cutoff_index()).mixed_values()[type1][type2];
       TRACE("cutoff " << cutoff);
       TRACE("cutoff^2 " << cutoff*cutoff);
@@ -252,18 +250,12 @@ void VisitModelInner::compute3body(
     const bool is_old_config,
     const double weight) {
   TRACE("VisitModelInner::compute3body p1 " << part1_index << " s1 " << site1_index << " p2 " << part2_index << " s2 " << site2_index << " p3 " << part3_index << " s3 " << site3_index);
-  const Particle& part1 = config->particles().particle(part1_index);
-  const Site& site1 = part1.site(site1_index);
-  if (site1.is_physical()) {
-    const Particle& part2 = config->particles().particle(part2_index);
-    const Site& site2 = part2.site(site2_index);
-    if (site2.is_physical()) {
-      const Particle& part3 = config->particles().particle(part3_index);
-      const Site& site3 = part3.site(site3_index);
-      if (site3.is_physical()) {
-        const int type1 = site1.type();
-        const int type2 = site2.type();
-        const int type3 = site3.type();
+  if (config->select_site_is_physical(part1_index, site1_index)) {
+    if (config->select_site_is_physical(part2_index, site2_index)) {
+      if (config->select_site_is_physical(part3_index, site3_index)) {
+        const int type1 = config->select_site_type(part1_index, site1_index);
+        const int type2 = config->select_site_type(part2_index, site2_index);
+        const int type3 = config->select_site_type(part3_index, site3_index);
         const double cutoff12 = model_params.select(cutoff_index()).mixed_values()[type1][type2];
         const double squared_distance12 = r12.squared_distance();
         if (squared_distance12 <= cutoff12*cutoff12) {

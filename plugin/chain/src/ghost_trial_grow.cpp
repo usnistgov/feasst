@@ -3,6 +3,7 @@
 #include "utils/include/io.h"
 #include "utils/include/utils.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/utils_math.h"
 #include "math/include/random_mt19937.h" // HWH remove this
 #include "configuration/include/domain.h"

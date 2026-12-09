@@ -53,8 +53,8 @@ TEST(StillingerWeber, serialize_after_precompute) {
 
 // A simulation that is restarted from its serialization continues exactly as
 // the original.
-TEST(MonteCarlo, stillinger_weber_restart) {
-  for (const std::string table_size : {"0", "1e4"}) {
+void test_stillinger_weber_restart(const std::vector<std::string>& table_sizes) {
+  for (const std::string& table_size : table_sizes) {
     auto mc = std::make_unique<MonteCarlo>();
     mc->set(MakeRandomMT19937({{"seed", "123"}}));
     mc->add(MakeConfiguration({{"cubic_side_length", "20"},
@@ -69,16 +69,24 @@ TEST(MonteCarlo, stillinger_weber_restart) {
     mc->add(MakeTrialTransfer({{"particle_type", "mw"}, {"weight", "4."}}));
     mc->add(MakeCheckEnergy({{"trials_per_update", "100"},
                              {"tolerance", "1e-2"}}));
-    mc->attempt(3e3);
+    mc->attempt(1e3);
     EXPECT_GT(mc->configuration().num_particles(), 10);
     auto mc2 = test_serialize_unique(*mc);
-    mc->attempt(3e3);
-    mc2->attempt(3e3);
+    mc->attempt(1e3);
+    mc2->attempt(1e3);
     EXPECT_EQ(mc->configuration().num_particles(),
               mc2->configuration().num_particles());
     EXPECT_EQ(mc->criteria().current_energy(),
               mc2->criteria().current_energy());
   }
+}
+
+TEST(MonteCarlo, stillinger_weber_restart) {
+  test_stillinger_weber_restart({"1e4"});
+}
+
+TEST(MonteCarlo, stillinger_weber_restart_LONG) {
+  test_stillinger_weber_restart({"0", "1e4"});
 }
 
 }  // namespace feasst

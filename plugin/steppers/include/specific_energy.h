@@ -3,9 +3,10 @@
 #define FEASST_STEPPERS_SPECIFIC_ENERGY_H_
 
 #include "monte_carlo/include/analyze.h"
-#include "math/include/accumulator.h"
 
 namespace feasst {
+
+class Accumulator;
 
 /**
   Accumulate average energy per number of particles.

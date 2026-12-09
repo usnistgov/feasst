@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/position.h"
 #include "math/include/utils_math.h"
 #include "configuration/include/bond.h"
@@ -85,25 +86,25 @@ void AnalyzeBonds::update(const MonteCarlo& mc) {
     const Particle& part = config.select_particle(part_index);
     const int part_type = part.type();
     for (const Bond& bond : config.particle_type(part_type).bonds()) {
-      const Position& ri = part.site(bond.site(0)).position();
-      const Position& rj = part.site(bond.site(1)).position();
+      const Position& ri = config.select_site_position(part_index, bond.site(0));
+      const Position& rj = config.select_site_position(part_index, bond.site(1));
       const double distance = ri.distance(rj);
       bond_[bond.type()].accumulate(distance);
       bond_hist_[bond.type()].add(distance);
     }
     for (const Angle& angle : config.particle_type(part_type).angles()) {
-      const Position& ri = part.site(angle.site(0)).position();
-      const Position& rj = part.site(angle.site(1)).position();
-      const Position& rk = part.site(angle.site(2)).position();
+      const Position& ri = config.select_site_position(part_index, angle.site(0));
+      const Position& rj = config.select_site_position(part_index, angle.site(1));
+      const Position& rk = config.select_site_position(part_index, angle.site(2));
       const double theta = rj.vertex_angle_radians(ri, rk);
       angle_[angle.type()].accumulate(theta);
       angle_hist_[angle.type()].add(theta);
     }
     for (const Dihedral& dihedral : config.particle_type(part_type).dihedrals()) {
-      const Position& ri = part.site(dihedral.site(0)).position();
-      const Position& rj = part.site(dihedral.site(1)).position();
-      const Position& rk = part.site(dihedral.site(2)).position();
-      const Position& rl = part.site(dihedral.site(3)).position();
+      const Position& ri = config.select_site_position(part_index, dihedral.site(0));
+      const Position& rj = config.select_site_position(part_index, dihedral.site(1));
+      const Position& rk = config.select_site_position(part_index, dihedral.site(2));
+      const Position& rl = config.select_site_position(part_index, dihedral.site(3));
       const double phi = ri.torsion_angle_radians(rj, rk, rl);
       dihedral_[dihedral.type()].accumulate(phi);
       dihedral_hist_[dihedral.type()].add(phi);

@@ -1,6 +1,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
-#include "utils/include/utils.h"  // find_in_list
+#include "utils/include/debug.h"
 #include "math/include/random.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
@@ -32,8 +32,9 @@ void SelectParticlePivot::precompute(System * system) {
   get_anchor()->clear();
   get_anchor()->add_site(0, pivot_site_);
 
-  const int pivot_type = conf.particle_type(particle_type()).site(pivot_site_).type();
-  if (conf.unique_type(particle_type(), pivot_type).is_anisotropic()) {
+  const int pivot_type = conf.particle_types().site_type(particle_type(),
+                                                       pivot_site_);
+  if (conf.is_site_type_anisotropic(pivot_type)) {
     FATAL("The pivot anchor is anisotropic, and will not be rotated properly. "
       << "SelectParticlePivot assumes the ancho is anisotropic. "
       << "Use TrialRotate instead.");
@@ -52,7 +53,7 @@ bool SelectParticlePivot::select(const Select& perturbed,
   const Select& group = config.group_select(group_index());
   const int particle_index = group.particle_index(index);
   if (mobile().num_sites() == 0) {
-    set_mobile(Select(particle_index, config.select_particle(particle_index)));
+    set_mobile(Select(particle_index, config.particles()));
     get_mobile()->remove_sites(particle_index, {pivot_site_});
     ASSERT(mobile().num_sites() > 0,
       "no point pivoting a particle with one site");

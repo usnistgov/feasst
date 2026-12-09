@@ -2,6 +2,7 @@
 #include "utils/include/io.h"
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/formula.h"
 #include "math/include/golden_search.h"
 #include "configuration/include/particle_factory.h"
@@ -9,6 +10,7 @@
 #include "configuration/include/configuration.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "patch/include/two_particle_contact.h"
+#include "system/include/system.h"
 
 namespace feasst {
 
@@ -83,7 +85,7 @@ double TwoParticleContact::energy(const double distance, System * system) {
   //ASSERT(select_->mobile().num_particles() == 1, "err");
   en = system->perturbed_energy(select_->mobile());
   revert(system);
-  DEBUG("position of first site of mobile after revert " << system->configuration().particle(1).site(0).position().str());
+  DEBUG("position of first site of mobile after revert " << system->configuration().site_position(1, 0).str());
   return en;
 }
 
@@ -94,15 +96,15 @@ void TwoParticleContact::update_xyz(const double distance, System * system) {
   select_->select_particle(1, system->configuration());
   translate_->set_revert_possible(true, select_.get());
   translate_->move(com1_, system, select_.get());
-  DEBUG("first atom " << system->configuration().particle(1).site(0).position().str());
-  DEBUG("first atom fixed " << system->configuration().particle(0).site(0).position().str());
+  DEBUG("first atom " << system->configuration().site_position(1, 0).str());
+  DEBUG("first atom fixed " << system->configuration().site_position(0, 0).str());
 }
 
 void TwoParticleContact::revert(System * system) {
-  DEBUG("position of first site of mobile before revert " << system->configuration().particle(1).site(0).position().str());
+  DEBUG("position of first site of mobile before revert " << system->configuration().site_position(1, 0).str());
   system->revert(select_->mobile());
   translate_->revert(system);
-  DEBUG("position of first site of mobile after revert " << system->configuration().particle(1).site(0).position().str());
+  DEBUG("position of first site of mobile after revert " << system->configuration().site_position(1, 0).str());
 }
 
 }  // namespace feasst

@@ -3,10 +3,11 @@
 #define FEASST_MODELS_JAGLA_H_
 
 #include <memory>
-#include "configuration/include/model_params.h"
 #include "system/include/model_two_body.h"
 
 namespace feasst {
+
+class ModelParams;
 
 /**
 \rst

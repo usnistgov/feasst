@@ -2,11 +2,9 @@
 #ifndef FEASST_ANISO_TABULATE_TWO_RIGID_BODY_3D_H_
 #define FEASST_ANISO_TABULATE_TWO_RIGID_BODY_3D_H_
 
-#include <vector>
 #include <memory>
 #include "math/include/formula.h"
 #include "configuration/include/file_xyz.h"
-#include "system/include/system.h"
 #include "monte_carlo/include/action.h"
 #include "monte_carlo/include/trial_select_particle.h"
 #include "monte_carlo/include/perturb_rotate.h"
@@ -14,6 +12,8 @@
 #include "aniso/include/rotator.h"
 
 namespace feasst {
+
+class System;
 
 typedef std::map<std::string, std::string> argtype;
 

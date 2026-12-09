@@ -4,6 +4,7 @@
 #include "utils/include/file.h"  // remove_file
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "aniso/include/recursive_table.h"
 #include "aniso/include/build_recursive_table.h"
 #include "aniso/include/combine_parallel_files.h"

@@ -4,7 +4,6 @@
 
 #include <string>
 #include <sstream>
-#include "utils/include/utils.h"  // assert_in_bounds
 #include "utils/include/definitions.h"
 #include "utils/include/custom_exception.h"
 

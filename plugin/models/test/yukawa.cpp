@@ -1,6 +1,7 @@
 #include "utils/test/utils.h"
 #include "models/include/yukawa.h"
 #include "configuration/test/config_utils.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

@@ -1,5 +1,6 @@
 #include "system/include/dont_visit_model.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 
 namespace feasst {
 

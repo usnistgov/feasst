@@ -5,7 +5,6 @@
 #include <cstdint>
 #include <memory>
 #include <vector>
-#include <string>
 #include "system/include/visit_model.h"
 
 namespace feasst {

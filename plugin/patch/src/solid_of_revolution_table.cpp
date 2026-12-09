@@ -217,25 +217,26 @@ void SolidOfRevolutionTable::compute(
   TRACE("*** SolidOfRevolutionTable ***");
   set_interacted(0);
   const Particle& part1 = config->select_particle(part1_index);
-  const Site& site1 = part1.site(site1_index);
   const Particle& part2 = config->select_particle(part2_index);
-  const Site& site2 = part2.site(site2_index);
-  TRACE("site1.pos " << site1.position().str());
-  TRACE("site2.pos " << site2.position().str());
+  TRACE("site1.pos " << config->select_site_position(part1_index, site1_index).str());
+  TRACE("site2.pos " << config->select_site_position(part2_index, site2_index).str());
 
   // check if either site is physical
-  if (!site1.is_physical() || !site2.is_physical()) {
+  if (!config->select_site_is_physical(part1_index, site1_index) ||
+      !config->select_site_is_physical(part2_index, site2_index)) {
     return;
   }
 
   clear_ixn(part1_index, site1_index, part2_index, site2_index);
   TRACE("director_index_ " << director_index_);
   const ModelParam& director = model_params.select(director_index_);
-  int type1 = site1.type();
-  int type2 = site2.type();
+  int type1 = config->select_site_type(part1_index, site1_index);
+  int type2 = config->select_site_type(part2_index, site2_index);
 
   double squared_distance;
-  config->domain().wrap_opt(site1.position(), site2.position(), relative, pbc, &squared_distance);
+  config->select_site_position(part1_index, site1_index, &pos1_);
+  config->select_site_position(part2_index, site2_index, &pos2_);
+  config->domain().wrap_opt(pos1_, pos2_, relative, pbc, &squared_distance);
   TRACE("squared_distance " << squared_distance);
   TRACE("relative " << relative->str());
 
@@ -243,21 +244,19 @@ void SolidOfRevolutionTable::compute(
   const int part1_type = part1.type();
   for (const int dir1_index : config->particle_type(part1_type).bond_neighbors(site1_index)) {
     TRACE("dir1_index " << dir1_index);
-    const Site& dir1 = part1.site(dir1_index);
-    if (dir1.is_physical()) {
-      const int dir1_type = dir1.type();
+    if (config->select_site_is_physical(part1_index, dir1_index)) {
+      const int dir1_type = config->select_site_type(part1_index, dir1_index);
       if (director.value(dir1_type) > 0.5) {
-        TRACE("dir1 pos " << dir1.position().str());
+        TRACE("dir1 pos " << config->select_site_position(part1_index, dir1_index).str());
         // loop through bonds on center2
         const int part2_type = part2.type();
         for (const int dir2_index : config->particle_type(part2_type).bond_neighbors(site2_index)) {
           TRACE("dir2_index " << dir2_index);
-          const Site& dir2 = part2.site(dir2_index);
-          if (dir2.is_physical()) {
-            const int dir2_type = dir2.type();
+          if (config->select_site_is_physical(part2_index, dir2_index)) {
+            const int dir2_type = config->select_site_type(part2_index, dir2_index);
             TRACE("dir2_type " << dir2_type);
             if (director.value(dir2_type) > 0.5) {
-              TRACE("dir2 pos " << dir2.position().str());
+              TRACE("dir2 pos " << config->select_site_position(part2_index, dir2_index).str());
 
               // convert director site type to table type
               int tabtype1 = t2index_[dir1_type];
@@ -269,12 +268,12 @@ void SolidOfRevolutionTable::compute(
               const double cutoff = model_params.select(cutoff_index()).mixed_values()[dir1_type][dir2_type];
               TRACE("cutoff " << cutoff);
               if (squared_distance < cutoff*cutoff) {
-                dir1_pos_.set_vector(dir1.position().coord());
-                dir1_pos_.subtract(site1.position());
+                config->select_site_position(part1_index, dir1_index, &dir1_pos_);
+                dir1_pos_.subtract(pos1_);
                 dir1_pos_.normalize();
                 TRACE("dir1_pos " << dir1_pos_.str());
-                dir2_pos_.set_vector(dir2.position().coord());
-                dir2_pos_.subtract(site2.position());
+                config->select_site_position(part2_index, dir2_index, &dir2_pos_);
+                dir2_pos_.subtract(pos2_);
                 dir2_pos_.normalize();
                 TRACE("dir2_pos " << dir2_pos_.str());
 

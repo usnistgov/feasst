@@ -1,7 +1,9 @@
 #include <algorithm>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/histogram.h"
+#include "math/include/matrix.h"
 #include "configuration/include/configuration.h"
 #include "system/include/system.h"
 #include "morph/include/trial_morph_expanded.h"

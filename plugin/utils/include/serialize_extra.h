@@ -6,6 +6,8 @@
 #include <memory>
 #include <string>
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
+#include "monte_carlo/include/trial_stage.h"
 
 namespace feasst {
 

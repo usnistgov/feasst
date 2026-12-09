@@ -1,6 +1,4 @@
 #include "utils/test/utils.h"
-#include "utils/include/debug.h"
-#include "math/include/accumulator.h"
 #include "shape/include/supertoroid.h"
 
 namespace feasst {

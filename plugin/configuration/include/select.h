@@ -174,8 +174,8 @@ class Select {
   /// Construct with positions.
   Select(const Select& select, const ParticleFactory& particles);
 
-  /// Construct with positions.
-  Select(const int particle_index, const Particle& particle);
+  /// Construct with all sites and positions of a particle by index.
+  Select(const int particle_index, const ParticleFactory& particles);
 
   /// Return true if select has positions.
   bool has_positions() const;
@@ -215,13 +215,13 @@ class Select {
                            const Properties& properties);
 
   /// Load the positions of a particle with existing selection indices.
-  void load_position(const int pindex, const Particle& particle);
+  void load_position(const int pindex, const ParticleFactory& particles);
 
   /// Load the positions from the existing selection indices.
   void load_positions(const ParticleFactory& particles);
 
   /// Load the positions and properties of the last particle added.
-  void load_positions_of_last(const Particle& particle,
+  void load_positions_of_last(const ParticleFactory& particles,
                               /// shift the positions by the frame of reference
                               const Position& frame_of_reference);
 
@@ -316,7 +316,9 @@ class Select {
 
   virtual void serialize(std::ostream& ostr) const;
   explicit Select(std::istream& istr);
-  virtual ~Select() {}
+  virtual ~Select();
+  Select(const Select&);
+  Select& operator=(const Select&);
 
  private:
   std::vector<int> particle_indices_;

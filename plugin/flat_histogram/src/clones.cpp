@@ -163,9 +163,8 @@ void Clones::run_until_complete_omp_(argtype run_args,
         if (init) {
           // wait until thread is initialized
           while (!is_initialized[thread]) {
-            std::this_thread::sleep_for (std::chrono::seconds(1));
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
           }
-          //while (!is_initialized[thread]) sleep(0.01);
           DEBUG("thread " << thread << " is initialized");
 
           // initialize next thread, if applicable

@@ -2,6 +2,7 @@
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "math/include/random_mt19937.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/select.h"
 #include "system/include/system.h"
 #include "monte_carlo/include/trial_select_particle.h"
 

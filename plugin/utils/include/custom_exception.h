@@ -1,6 +1,6 @@
 /*
  * FEASST - Free Energy and Advanced Sampling Simulation Toolkit
- * http://pages.nist.gov/feasst, National Institute of Standards and Technology
+ * http://feasst.nist.gov, National Institute of Standards and Technology
  * Harold W. Hatch, harold.hatch@nist.gov
  *
  * Permission to use this data/software is contingent upon your acceptance of
@@ -26,6 +26,8 @@ class CustomException : public std::exception {
  public:
   /// Instantiate an exeption with a user-defined error message.
   explicit CustomException(std::stringstream& m);
+  CustomException(const CustomException&);
+  ~CustomException() throw();
 
   /// Return the user's message
   const char* what() const throw() { return msg_.c_str(); }

@@ -1,6 +1,6 @@
 #include "utils/test/utils.h"
-#include "utils/include/debug.h"
 #include "shape/include/cuboid.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

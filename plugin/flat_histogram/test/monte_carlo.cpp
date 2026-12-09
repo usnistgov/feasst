@@ -1,8 +1,10 @@
 #include "utils/test/utils.h"
 #include "math/include/histogram.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/constants.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/model_params.h"
+#include "configuration/include/configuration.h"
 #include "system/include/potential.h"
 #include "system/include/thermo_params.h"
 #include "system/include/hard_sphere.h"
@@ -13,9 +15,7 @@
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"
 #include "monte_carlo/include/monte_carlo.h"
-#include "monte_carlo/include/acceptance.h"
 #include "monte_carlo/include/metropolis.h"
-#include "monte_carlo/include/convert_to_ref_potential.h"
 #include "monte_carlo/include/trial_transfer.h"
 #include "monte_carlo/include/trial_rotate.h"
 #include "monte_carlo/include/trial_translate.h"
@@ -283,12 +283,12 @@ TEST(MonteCarlo, soft_min_macro) {
   EXPECT_NEAR(1, fh->macrostate().value(0), NEAR_ZERO);
 }
 
-TEST(MonteCarlo, lj_fh_with0) {
-  //for (int num_steps : {1}) {
-  for (int num_steps : {1, 2}) {
-    //for (const std::string bias_name : {"WLTM"}) {
-    for (const std::string bias_name : {"TM", "WL", "WLTM"}) {
-      for (const bool dont_use_multi : {true, false}) {
+void test_lj_fh_with0(const std::vector<int>& steps,
+                      const std::vector<std::string>& biases,
+                      const std::vector<bool>& dont_use_multis) {
+  for (int num_steps : steps) {
+    for (const std::string& bias_name : biases) {
+      for (const bool dont_use_multi : dont_use_multis) {
         auto mc = test_serialize_unique(*test_lj_fh(num_steps, bias_name, 10, false, 0, 5, dont_use_multi));
         //mc.attempt(1e4);
         //mc.attempt(1e5); // note more than 1e4 steps required for TM
@@ -316,6 +316,14 @@ TEST(MonteCarlo, lj_fh_with0) {
       }
     }
   }
+}
+
+TEST(MonteCarlo, lj_fh_with0) {
+  test_lj_fh_with0({1}, {"WLTM"}, {false});
+}
+
+TEST(MonteCarlo, lj_fh_with0_LONG) {
+  test_lj_fh_with0({1, 2}, {"TM", "WL", "WLTM"}, {true, false});
 }
 
 TEST(MonteCarlo, lj_fh_LONG) {

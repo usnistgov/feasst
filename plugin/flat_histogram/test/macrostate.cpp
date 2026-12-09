@@ -3,7 +3,6 @@
 //#include "utils/include/io.h"
 //#include "flat_histogram/include/flat_histogram.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
-#include "flat_histogram/include/macrostate_num_particles.h"
 
 namespace feasst {
 

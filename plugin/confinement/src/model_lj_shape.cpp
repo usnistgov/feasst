@@ -2,10 +2,10 @@
 #include "utils/include/max_precision.h"
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "math/include/utils_math.h"
 #include "shape/include/shape_file.h"
-#include "configuration/include/site.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/configuration.h"
 #include "confinement/include/model_lj_shape.h"
@@ -150,12 +150,12 @@ double ModelLJShape::epsilon(const int site_type, const ModelParams& params) {
 
 double ModelLJShape::energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) {
   const double distance = -shape()->nearest_distance(wrapped_site);
   TRACE("distance: " << distance);
-  const int type = site.type();
+  const int type = site_type;
   TRACE("type: " << type);
   const double cutoff = model_params.select(cutoff_index()).value(type);
   TRACE("cutoff: " << cutoff);

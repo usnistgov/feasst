@@ -8,7 +8,6 @@ namespace feasst {
 
 class Configuration;
 class Position;
-class Site;
 class VisitModel;
 
 class ModelOneBody : public Model {
@@ -57,13 +56,15 @@ class ModelOneBody : public Model {
   /// Return the energy given the wrapped coordinates, site, config and params.
   virtual double energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) = 0;
 
   /// Same as above, but assume that the site position is already wrapped.
+  /// The particle index is as in Configuration::particle.
   double energy_no_wrap(
-    const Site& site,
+    const int particle_index,
+    const int site_index,
     const Configuration& config,
     const ModelParams& model_params);
 

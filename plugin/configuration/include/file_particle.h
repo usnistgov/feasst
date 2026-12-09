@@ -3,20 +3,29 @@
 #define FEASST_CONFIGURATION_FILE_PARTICLE_H_
 
 #include <string>
-#include "configuration/include/particle.h"
+#include "configuration/include/particle_factory.h"
 
 namespace feasst {
+
+class Particle;
 
 /**
   See <a href="../../../particle/README.html">Particle files and units</a> for more details.
  */
 class FileParticle {
  public:
-  /// Create a particle from the FEASST particle file format.
-  Particle read(const std::string file_name);
+  /// Return a ParticleFactory with one particle, and its positions, from the
+  /// FEASST particle file format.
+  ParticleFactory read(const std::string file_name);
 
-  /// Read pair properties from file and assign properties to particle
-  void read_properties(const std::string file_name, Particle* particle);
+  /// Read pair properties from file and assign bond, angle and dihedral
+  /// properties to particle, which must have one site of each type.
+  /// Optionally, set the name of each site (by type) to its site type name.
+  /// Optionally, add the properties of each site (by type), which are sized
+  /// to the number of sites if empty.
+  void read_properties(const std::string file_name, Particle* particle,
+                       std::vector<std::string> * site_names = NULL,
+                       std::vector<Properties> * site_properties = NULL);
 
   /// Return the number of enteries in a given section, which is defined by
   /// an empty line at the beginning and end.
@@ -56,7 +65,9 @@ class FileParticle {
   void read_properties_(const std::string& property_type,
                         const int num_types,
                         Particle * particle,
-                        std::ifstream & file) const;
+                        std::ifstream & file,
+                        std::vector<std::string> * site_names = NULL,
+                        std::vector<Properties> * site_properties = NULL) const;
 
   // return the type as an index given type name and list of types
   int find_type_index_(const std::string& type,

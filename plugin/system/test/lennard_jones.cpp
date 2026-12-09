@@ -2,6 +2,7 @@
 #include "utils/test/utils.h"
 #include "system/include/lennard_jones.h"
 #include "configuration/include/configuration.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

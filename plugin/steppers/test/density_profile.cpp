@@ -1,6 +1,7 @@
 #include "utils/test/utils.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "steppers/include/density_profile.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

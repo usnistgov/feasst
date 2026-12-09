@@ -2,7 +2,6 @@
 #ifndef FEASST_CLUSTER_ENERGY_MAP_ALL_CRITERIA_H_
 #define FEASST_CLUSTER_ENERGY_MAP_ALL_CRITERIA_H_
 
-#include <vector>
 #include "configuration/include/neighbor_criteria.h"
 #include "cluster/include/energy_map_all.h"
 

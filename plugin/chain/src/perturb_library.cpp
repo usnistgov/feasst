@@ -1,5 +1,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/random.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
@@ -54,9 +55,8 @@ void PerturbLibrary::precompute(TrialSelect * select, System * system) {
   std::vector<Position> one_xyz(num_sites);
   while (xyz.peek() != EOF) {
     file_xyz.load_frame(xyz, one_particle_config.get());
-    const Particle& part = one_particle_config->particle(0);
     for (int site = 0; site < num_sites; ++site) {
-      one_xyz[site] = part.site(site).position();
+      one_xyz[site] = one_particle_config->site_position(0, site);
     }
     xyz_.push_back(one_xyz);
   }

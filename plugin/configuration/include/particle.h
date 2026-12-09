@@ -6,7 +6,6 @@
 #include <string>
 #include "utils/include/utils.h"
 #include "configuration/include/properties.h"
-#include "configuration/include/site.h"
 #include "configuration/include/bond.h"
 
 namespace feasst {
@@ -15,15 +14,16 @@ namespace feasst {
   Particles may be a collection of sites (anisotropic) or a single site
   (isotropic).
 
-  The position of a site is often used as its "center" with respect to
-  whole-particle operations such as the following:
+  The positions of the sites are not stored in the Particle, but in the
+  ParticleFactory (or Select) which contains it.
+  The site types, physical flags, names and properties (and other per-site
+  data) are also stored only in the ParticleFactory.
+  The position of the first site is often used as the "center" of the
+  particle with respect to whole-particle operations such as the following:
 
   1. distance-based particle cut-off methods
   2. wrapping positions about periodic boundary conditions
   3. rigid rotation of the particle
-
-  Each site has its own position which is not relative to the position of
-  the particle. Reference sites may be stored optionally.
  */
 class Particle : public PropertiedEntity {
  public:
@@ -39,22 +39,11 @@ class Particle : public PropertiedEntity {
     Sites of the particle. */
   //@{
 
-  /// Add a Site to the Particle.
-  void add(Site site) { sites_.push_back(site); }
+  /// Add a site to the Particle.
+  void add_site() { ++num_sites_; }
 
-  /// Return a site for a given index.
-  const Site& site(const int index) const {
-    return sites_[index];
-  }
-
-  /// Set the site of a given index.
-  void set_site(const int index, const Site& site);
-
-  /// Return the sites.
-  const std::vector<Site>& sites() const { return sites_; }
-
-  /// Return the number of Sites.
-  int num_sites() const { return sites_.size(); }
+  /// Return the number of sites.
+  int num_sites() const { return num_sites_; }
 
   /// Remove a particular site by its index.
   void remove_site(const int index);
@@ -68,78 +57,12 @@ class Particle : public PropertiedEntity {
   /// Return true if the particle is isotropic (e.g., 1 or less sites)
   bool is_isotropic();
 
-  /// Set a site as physical/nonphysical.
-  void set_site_physical(const int site, const bool physical) {
-    sites_[site].set_physical(physical); }
-
-  /// Check that the dimensionality of the site and particle positions match.
+  /// Check the properties.
   void check();
 
-  /// Increment the types of the sites.
-  void increment_site_types(const int increment);
-
-  /// Remove sites and bonds which are of the same type as a previous one.
-  void remove_non_unique_types();
-
-  /// Set the site type.
-  void set_site_type(const int site, const int type) {
-    sites_[site].set_type(type); }
-
-  // HWH optimize this
-  /// Return the number of sites of a given type.
-  int num_sites_of_type(const int type) const;
-
-  //@}
-  /** @name Movement
-    Move the sites and the particle.
-   */
-  //@{
-
-  /// Displace the Particle. This also displaces the Sites.
-  void displace(const Position& displacement);
-
-  /// Swap the positions of particle with self.
-  void replace_position(const Particle& particle);
-
-  /// Replace the position of site by index.
-  void replace_position(const int site_index, const Position& replacement);
-
-  //@}
-  /** @name Properties
-    Change the properties of the sites in the particle
-   */
-  //@{
-
-  /// Replace the properties of site by index.
-  void replace_properties(const int site_index,
-      const Properties& replacement) {
-    sites_[site_index].set_properties(replacement); }
-
-  /// Add the property of a site.
-  void add_site_property(const std::string name,
-      const double value,
-      const int site_index) {
-    sites_[site_index].add_property(name, value);
-  }
-
-  /// Add or set the property of a site.
-  void add_or_set_site_property(const std::string name,
-      const double value,
-      const int site_index) {
-    sites_[site_index].add_or_set_property(name, value);
-  }
-
-  /// Set the property of a site.
-  void set_site_property(const std::string name,
-      const double value,
-      const int site_index) {
-    sites_[site_index].set_property(name, value);
-  }
-  void set_site_property(const int index,
-      const double value,
-      const int site_index) {
-    sites_[site_index].set_property(index, value);
-  }
+  /// Remove sites and bonds which are of the same type as a previous one,
+  /// given the type of each site (site types are stored in ParticleFactory).
+  void remove_non_unique_types(const std::vector<int>& site_types);
 
   //@}
   /** @name Bonds
@@ -275,13 +198,9 @@ class Particle : public PropertiedEntity {
    */
   //@{
 
-  /// Return the maximum distance of a site from the origin.
-  double max_distance() const;
-
-  /// Rename names from sites, bonds, angles, dihedrals.
+  /// Clear the names of the bonds, angles and dihedrals.
   void clear_names();
 
-  Site * get_site(const int index);
   Bond * get_bond(const int index);
   Angle * get_angle(const int index);
   Dihedral * get_dihedral(const int index);
@@ -291,7 +210,7 @@ class Particle : public PropertiedEntity {
 
  private:
   int type_ = 0;
-  std::vector<Site> sites_;
+  int num_sites_ = 0;
   std::vector<Bond> bonds_;
   std::vector<Angle> angles_;
   std::vector<Dihedral> dihedrals_;

@@ -2,6 +2,7 @@
 #include "utils/include/io.h"
 #include "utils/include/utils.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/group.h"
 #include "configuration/include/domain.h"
@@ -62,6 +63,12 @@ int VisitModelCell::cell_id_opt_(const Domain& domain,
   domain.cartesian2scaled_wrap(position, scaled);
   const int cellid = cells_->id(scaled->coord());
   return cellid;
+}
+
+int VisitModelCell::cell_id_opt_(const Configuration& config,
+    const int particle_index, const int site_index) {
+  config.select_site_position(particle_index, site_index, &site_pos_);
+  return cell_id_opt_(config.domain(), site_pos_);
 }
 
 double VisitModelCell::min_len_(const Configuration& config) const {
@@ -270,7 +277,7 @@ void VisitModelCell::compute(
     std::vector<int> list;
     for (const int site1_index : selection.site_indices(0)) {
       list.clear();
-      const int cell1 = cell_id_opt_(domain, part1.site(site1_index).position());
+      const int cell1 = cell_id_opt_(*config, selection.particle_index(0), site1_index);
       for (const int cell2 : cells_->neighbor()[cell1]) {
         const std::vector<int>& list2 = cells_->site_list(cell2,
                                                           sites.first_site);
@@ -296,8 +303,7 @@ void VisitModelCell::compute(
       const Particle& part1 = config->select_particle(part1_index);
       for (int site1_index : selection.site_indices(select1_index)) {
         pairs.set_site1(part1_index, site1_index);
-        const Site& site1 = part1.site(site1_index);
-        const int cell1_index = cell_id_opt_(domain, site1.position());
+        const int cell1_index = cell_id_opt_(*config, part1_index, site1_index);
         for (int cell2_index : cells_->neighbor()[cell1_index]) {
           const Select& cell2_parts = cells_->particles()[cell2_index];
           for (int select2_index = 0;
@@ -332,8 +338,7 @@ void VisitModelCell::compute(
       const Particle& part1 = config->select_particle(part1_index);
       for (int site1_index : selection.site_indices(select1_index)) {
         pairs.set_site1(part1_index, site1_index);
-        const Site& site1 = part1.site(site1_index);
-        const int cell1_index = cell_id_opt_(domain, site1.position());
+        const int cell1_index = cell_id_opt_(*config, part1_index, site1_index);
         for (int cell2_index : cells_->neighbor()[cell1_index]) {
           const Select& cell2_parts = cells_->particles()[cell2_index];
           for (int select2_index = 0;
@@ -482,8 +487,7 @@ void VisitModelCell::compute(
       const int part1_index = selection.particle_index(select1_index);
       const Particle& part1 = config->select_particle(part1_index);
       for (int site1_index : selection.site_indices(select1_index)) {
-        const Site& site1 = part1.site(site1_index);
-        const int cell1_index = cell_id_opt_(domain, site1.position());
+        const int cell1_index = cell_id_opt_(*config, part1_index, site1_index);
         for (int cell2_index : cells_->neighbor()[cell1_index]) {
           const Select& cell2_parts = cells_->particles()[cell2_index];
           for (int select2_index = 0;
@@ -568,9 +572,9 @@ void VisitModelCell::position_tracker_(const Select& select,
       DEBUG("is group empty: " << sel.is_group_empty());
       const Group& group = config->group_select(group_index).group();
       if (group.is_in(part, particle_index)) {
-        const Site& site = part.site(site_index);
-        if (group.is_in(site)) {
-          const int cell_new = cell_id_opt_(config->domain(), site.position());
+        if (group.is_site_type_in(
+            config->select_site_type(particle_index, site_index))) {
+          const int cell_new = cell_id_opt_(*config, particle_index, site_index);
           if (!one_site_select_) {
             one_site_select_ = std::make_shared<Select>();
           }
@@ -579,28 +583,20 @@ void VisitModelCell::position_tracker_(const Select& select,
           }
           one_site_select_->set_particle(0, particle_index);
           one_site_select_->set_site(0, 0, site_index);
-          if (cells_->type() < site.num_cells()) {
-            DEBUG(cells_->type());
-            const int cell_old = site.cell(cells_->type());
+          const int cell_old = config->select_site_cell(particle_index,
+            site_index, cells_->type());
+          config->set_cell(particle_index, site_index, cells_->type(),
+                           cell_new);
+          if (cell_old != -1) {
             DEBUG("index " << particle_index << " " << site_index);
             DEBUG("new cell " << cell_new << " old cell " << cell_old);
 //            DEBUG("before new cell set: " <<
 //              particles->particle(particle_index).site(
 //              site_index).property("cell0"));
-            config->set_cell(particle_index, site_index, cells_->type(), cell_new);
             DEBUG(one_site_select_->str());
             DEBUG(cells_->num_total());
             cells_->update(*one_site_select_, cell_new, cell_old);
           } else {
-            // add cells in lists the site is not in
-            int attempt = 0;
-            while (cells_->type() > site.num_cells()) {
-              config->add_cell(particle_index, site_index, -1);
-              attempt += 1;
-              ASSERT(attempt < 1e3, "infinite loop");
-            }
-            // finally, add cell the site is actually in when cell type == num_cells
-            config->add_cell(particle_index, site_index, cell_new);
             DEBUG("adding to cell list cllnw "
               << cell_new << " si " << site_index);
             cells_->add(*one_site_select_, cell_new);
@@ -622,10 +618,11 @@ void VisitModelCell::finalize(const Select& select, Configuration * config) {
       const Group& group = config->group_select(group_index).group();
       if (group.is_in(part, particle_index)) {
         for (int site_index = 0; site_index < part.num_sites(); ++site_index) {
-          const Site& site = part.site(site_index);
-          if (group.is_in(site)) {
-            if (cells_->type() < site.num_cells()) {
-              const int cell_old = site.cell(cells_->type());
+          if (group.is_site_type_in(
+            config->select_site_type(particle_index, site_index))) {
+            const int cell_old = config->select_site_cell(particle_index,
+              site_index, cells_->type());
+            if (cell_old != -1) {
               Select select;
               select.add_site(particle_index, site_index);
               cells_->remove(select, cell_old);
@@ -647,12 +644,14 @@ void VisitModelCell::check(const Configuration& config) const {
   DEBUG("cells_->type() " << cells_->type());
   for (const int part_index : config.group_selects()[group_index_]->particle_indices()) {
     DEBUG("part_index " << part_index);
-    for (const Site& site : config.select_particle(part_index).sites()) {
-      DEBUG("num cells " << site.num_cells());
-      if (site.num_cells() > cells_->type()) {
+    const Particle& part = config.select_particle(part_index);
+    for (int site_index = 0; site_index < part.num_sites(); ++site_index) {
+      const int old_cell = config.select_site_cell(part_index, site_index,
+                                                   cells_->type());
+      if (old_cell != -1) {
         ++num_sites_in_cell;
-        const int old_cell = site.cell(cells_->type());
-        const int cur_cell = cell_id(config.domain(), site.position());
+        const int cur_cell = cell_id(config.domain(),
+          config.select_site_position(part_index, site_index));
         ASSERT(old_cell == cur_cell,
           "old_cell: " << old_cell << " != cur_cell: " << cur_cell);
       }

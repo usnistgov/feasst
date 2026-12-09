@@ -4,6 +4,7 @@
 #include "utils/include/utils.h"
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/formula.h"
 #include "math/include/accumulator.h"
 #include "math/include/utils_math.h"

@@ -1,7 +1,6 @@
 #include "utils/test/utils.h"
 #include "monte_carlo/include/trial_select_angle.h"
 #include "system/include/system.h"
-#include "configuration/include/site.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/configuration.h"
 #include "math/include/random_mt19937.h"
@@ -28,9 +27,9 @@ TEST(PerturbDistanceAngle, initially_collinear) {
   RandomMT19937 random(argtype({{"seed", "123"}}));
   ASSERT_TRUE(select.sel(&system, &random));
   perturb.place_in_circle(1., 2.*PI/3., &system, &select, &random);
-  const Particle& part = system.configuration().particle(0);
-  EXPECT_NEAR(2.*PI/3., part.site(1).position().vertex_angle_radians(
-    part.site(0).position(), part.site(2).position()), 1e-10);
+  const Configuration& config = system.configuration();
+  EXPECT_NEAR(2.*PI/3., config.site_position(0, 1).vertex_angle_radians(
+    config.site_position(0, 0), config.site_position(0, 2)), 1e-10);
 }
 
 }  // namespace feasst

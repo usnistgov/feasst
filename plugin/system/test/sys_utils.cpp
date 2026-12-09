@@ -1,7 +1,4 @@
 #include <cmath>  // abs
-#include "utils/include/debug.h"
-#include "utils/include/io.h"
-#include "math/include/constants.h"
 #include "configuration/test/config_utils.h"
 #include "configuration/include/domain.h"
 #include "system/test/sys_utils.h"

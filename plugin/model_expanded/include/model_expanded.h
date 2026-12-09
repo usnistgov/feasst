@@ -3,8 +3,6 @@
 #define FEASST_MODEL_EXPANDED_MODEL_EXPANDED_H_
 
 #include <memory>
-#include <string>
-#include <vector>
 #include "system/include/model_two_body_factory.h"
 
 namespace feasst {

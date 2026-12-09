@@ -1,37 +1,37 @@
 
 .. toctree::
 
+   SelectCrankshaftSmall
+   SelectSiteOfType
    SelectParticlePivot
-   TrialPivot
-   TrialReptateUnopt
-   TrialCrankshaftSmall
+   PerturbSiteType
+   PerturbToAnchor
    PerturbPositionSwap
-   TrialGrow
    SelectBranch
    SelectPerturbed
-   PerturbSiteType
-   TrialReptate
-   SelectCrankshaftSmall
+   SelectTwoSites
    SelectSegment
    SelectEndSegment
-   TrialCrankshaft
    TrialGrowLinear
-   SelectSiteOfType
-   PerturbToAnchor
    TrialSwapSites
-   SelectTwoSites
+   TrialGrow
+   TrialReptateUnopt
+   TrialCrankshaftSmall
    TrialParticlePivot
+   TrialReptate
+   TrialPivot
+   TrialCrankshaft
    PerturbConnector
-   PerturbParticlePivot
-   PerturbCrankshaft
-   PerturbLibrary
-   PerturbCrankshaftSmall
-   PerturbPivot
+   EndToEndDistance
+   AnalyzeBonds
+   GhostTrialGrow
+   RadiusOfGyration
    PerturbReptate
    PerturbDistanceAngleConnector
    PerturbBranch
+   PerturbLibrary
+   PerturbCrankshaftSmall
+   PerturbPivot
+   PerturbParticlePivot
+   PerturbCrankshaft
    SelectReptate
-   GhostTrialGrow
-   RadiusOfGyration
-   AnalyzeBonds
-   EndToEndDistance

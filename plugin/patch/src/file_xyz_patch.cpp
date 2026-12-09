@@ -7,6 +7,7 @@
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/configuration.h"
 #include "patch/include/file_xyz_patch.h"
 
 namespace feasst {
@@ -47,13 +48,13 @@ void FileVMDPatch::get_params(const Configuration& config,
     DEBUG("ptype " << ptype);
     DEBUG("prev_sts " << prev_sts);
     int site_index = 0;
-    while (config.particle_type(ptype).site(site_index).type() != site_type) {
+    while (config.particle_types().site_type(ptype, site_index) != site_type) {
       ++site_index;
     }
     DEBUG("site_index " << site_index);
     *center_index = config.particle_type(ptype).bond_neighbors(site_index)[0];
     DEBUG("center_index " << *center_index);
-    const int center_type = config.particle_type(ptype).site(*center_index).type();
+    const int center_type = config.particle_types().site_type(ptype, *center_index);
     DEBUG("center_type " << center_type);
     const double sigma = config.model_params().select("sigma").value(center_type);
 
@@ -84,22 +85,21 @@ PrinterXYZPatch::PrinterXYZPatch(std::shared_ptr<std::ofstream> file,
   num_places_ = num_places;
 }
 
-void PrinterXYZPatch::work(const Site& site,
-    const Configuration& config,
+void PrinterXYZPatch::work(const Configuration& config,
     const LoopDescriptor& data) {
-  (*file_.get()) << site.type() << " ";
+  (*file_.get()) << config.select_site_type(data.particle_index, data.site_index) << " ";
   (*file_.get()) << std::setprecision(num_places_);
   double radius, distance;
   int center_index;
-  vmd_.get_params(config, site.type(), &radius, &distance, &center_index);
+  vmd_.get_params(config, config.select_site_type(data.particle_index, data.site_index), &radius, &distance, &center_index);
   DEBUG("center index " << center_index);
   if (center_index < 0) {
     for (int dim = 0; dim < config.dimension(); ++dim) {
-      (*file_.get()) << site.position().coord(dim) << " ";
+      (*file_.get()) << config.select_site_coord(data.particle_index, data.site_index, dim) << " ";
     }
   } else {
-    Position center = config.select_particle(data.particle_index).site(center_index).position();
-    Position diff = site.position();
+    Position center = config.select_site_position(data.particle_index, center_index);
+    Position diff = config.select_site_position(data.particle_index, data.site_index);
     diff.subtract(center);
     diff.normalize();
     diff.multiply(distance);

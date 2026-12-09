@@ -2,10 +2,11 @@
 #ifndef FEASST_CLUSTER_CALCULATE_CLUSTER_H_
 #define FEASST_CLUSTER_CALCULATE_CLUSTER_H_
 
-#include "math/include/accumulator.h"
 #include "monte_carlo/include/modify.h"
 
 namespace feasst {
+
+class Accumulator;
 
 /**
   Compute cluster sizes.

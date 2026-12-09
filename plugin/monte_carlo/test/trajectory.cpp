@@ -63,9 +63,9 @@ TEST(Trajectory, lj_NPT) {
     {"Run", {{"until_num_particles", "40"}}},
     {"Remove", {{"name", "TrialAdd"}}},
     {"TrialTranslate", {{"tunable_param", "1"}}},
-    {"TrialVolume", {{"tunable_param", "0.05"}}},
+    {"TrialVolume", {{"tunable_param", "0.05"}, {"weight", "0.025"}}},
   }}, true);
-  test_trajectory("lj_NPT", mc.get(), 2000, {-52.8553710881584});
+  test_trajectory("lj_NPT", mc.get(), 2000, {-23.5155248140891});
 }
 
 // The cells are built again after each change in volume.
@@ -84,9 +84,9 @@ TEST(Trajectory, lj_cell_NPT) {
     {"Run", {{"until_num_particles", "100"}}},
     {"Remove", {{"name", "TrialAdd"}}},
     {"TrialTranslate", {{"tunable_param", "1"}}},
-    {"TrialVolume", {{"tunable_param", "0.05"}}},
+    {"TrialVolume", {{"tunable_param", "0.05"}, {"weight", "0.01"}}},
   }}, true);
-  test_trajectory("lj_cell_NPT", mc.get(), 2000, {-81.09714966282});
+  test_trajectory("lj_cell_NPT", mc.get(), 2000, {-81.010288449883});
 }
 
 TEST(Trajectory, lj_cell_triclinic_muVT) {

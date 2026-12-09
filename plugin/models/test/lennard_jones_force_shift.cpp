@@ -1,6 +1,8 @@
 #include "utils/test/utils.h"
 #include "models/include/lennard_jones_force_shift.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/model_params.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

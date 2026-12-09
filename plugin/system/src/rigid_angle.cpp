@@ -1,7 +1,7 @@
 #include <cmath>
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/utils_math.h"
-#include "math/include/constants.h"
 #include "configuration/include/bond.h"
 #include "system/include/rigid_angle.h"
 

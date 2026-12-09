@@ -3,6 +3,7 @@
 #include "utils/include/io.h"
 #include "utils/include/file.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "shape/include/sphere.h"
 #include "shape/include/shape_file.h"
 #include "shape/include/shape_union.h"

@@ -1,8 +1,8 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "shape/include/shape_file.h"
-#include "configuration/include/site.h"
 #include "configuration/include/model_params.h"
 #include "confinement/include/model_hard_shape.h"
 
@@ -35,11 +35,11 @@ ModelHardShape::ModelHardShape(std::istream& istr)
 
 double ModelHardShape::energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) {
   TRACE("wrapped_site " << wrapped_site.str());
-  const int type = site.type();
+  const int type = site_type;
   TRACE("type " << type);
   const double sigma = model_params.select(sigma_index()).value(type);
   TRACE("sigma " << sigma);

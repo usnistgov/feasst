@@ -5,6 +5,8 @@
 #include <memory>
 #include <map>
 #include <string>
+#include <deque>
+#include "math/include/position.h"
 
 namespace feasst {
 
@@ -109,6 +111,7 @@ class TrialSelect {
   Select * get_anchor();
 
   /// Return anchor position.
+  /// The reference is valid until the next call with the same indices.
   const Position& anchor_position(
     /// anchor index, not configuration index
     const int particle_index,
@@ -180,7 +183,7 @@ class TrialSelect {
   virtual std::shared_ptr<TrialSelect> create(std::istream& istr) const;
   static std::map<std::string, std::shared_ptr<TrialSelect> >& deserialize_map();
   static std::shared_ptr<TrialSelect> deserialize(std::istream& istr);
-  virtual ~TrialSelect() {}
+  virtual ~TrialSelect();
 
   //@}
  protected:
@@ -197,6 +200,9 @@ class TrialSelect {
   explicit TrialSelect(std::istream& istr);
 
  private:
+  // temporary anchor positions by anchor particle and site, not serialized.
+  // A deque, so that growing it does not move the returned references.
+  mutable std::deque<std::deque<Position> > anchor_positions_;
   int group_index_;
   std::string group_;
   int particle_type_;

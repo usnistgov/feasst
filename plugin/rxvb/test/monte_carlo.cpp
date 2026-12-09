@@ -1,6 +1,7 @@
 #include "utils/test/utils.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/accumulator.h"
 #include "configuration/include/configuration.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"
@@ -14,15 +15,11 @@
 #include "flat_histogram/include/transition_matrix.h"
 #include "flat_histogram/include/ln_probability.h"
 #include "flat_histogram/include/wang_landau.h"
-#include "steppers/include/criteria_writer.h"
 #include "steppers/include/energy.h"
-#include "steppers/include/criteria_updater.h"
 #include "steppers/include/check_energy.h"
 #include "steppers/include/tune.h"
 #include "morph/include/trial_morph.h"
 #include "morph/include/trial_morph_expanded.h"
-#include "morph/include/macrostate_morph.h"
-#include "charge/include/utils.h"
 #include "charge/test/charge_utils.h"
 
 namespace feasst {
@@ -252,28 +249,28 @@ TEST(MonteCarlo, rxvb2_dimer) {
   std::shared_ptr<MonteCarlo> mc = make_mc_dimer("../plugin/rxvb/test/data/chem2_dimer.xyz", -1);
   mc->get_random()->seed(1234567);
   const Configuration& config = mc->configuration();
-  Position p0s0 = config.particle(0).site(0).position();
-  Position p0s1 = config.particle(0).site(1).position();
-  Position p1s0 = config.particle(1).site(0).position();
-  Position p1s1 = config.particle(1).site(1).position();
-  DEBUG(config.particle(0).site(0).position().str());
-  DEBUG(config.particle(0).site(1).position().str());
-  DEBUG(config.particle(1).site(0).position().str());
-  DEBUG(config.particle(1).site(1).position().str());
+  Position p0s0 = config.site_position(0, 0);
+  Position p0s1 = config.site_position(0, 1);
+  Position p1s0 = config.site_position(1, 0);
+  Position p1s1 = config.site_position(1, 1);
+  DEBUG(config.site_position(0, 0).str());
+  DEBUG(config.site_position(0, 1).str());
+  DEBUG(config.site_position(1, 0).str());
+  DEBUG(config.site_position(1, 1).str());
   EXPECT_EQ(config.num_particles_of_type(0), 1);
   EXPECT_EQ(config.num_particles_of_type(1), 1);
   EXPECT_EQ(config.num_particles_of_type(2), 0);
   EXPECT_EQ(config.num_particles_of_type(3), 0);
   mc->run_num_trials(1);
   // by seed, the first reaction is AVB and accepted
-  DEBUG(config.particle(0).site(0).position().str());
-  DEBUG(config.particle(0).site(1).position().str());
-  DEBUG(config.particle(1).site(0).position().str());
-  DEBUG(config.particle(1).site(1).position().str());
-  EXPECT_TRUE(config.particle(0).site(0).position().is_equal(p0s0));
-  EXPECT_FALSE(config.particle(0).site(1).position().is_equal(p0s1));
-  EXPECT_TRUE(config.particle(1).site(0).position().is_equal(p1s0));
-  EXPECT_FALSE(config.particle(1).site(1).position().is_equal(p1s1));
+  DEBUG(config.site_position(0, 0).str());
+  DEBUG(config.site_position(0, 1).str());
+  DEBUG(config.site_position(1, 0).str());
+  DEBUG(config.site_position(1, 1).str());
+  EXPECT_TRUE(config.site_position(0, 0).is_equal(p0s0));
+  EXPECT_FALSE(config.site_position(0, 1).is_equal(p0s1));
+  EXPECT_TRUE(config.site_position(1, 0).is_equal(p1s0));
+  EXPECT_FALSE(config.site_position(1, 1).is_equal(p1s1));
   EXPECT_EQ(config.num_particles_of_type(0), 0);
   EXPECT_EQ(config.num_particles_of_type(1), 0);
   EXPECT_EQ(config.num_particles_of_type(2), 1);

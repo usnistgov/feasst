@@ -7,6 +7,7 @@
 #include "math/include/accumulator.h"
 #include "math/include/random_mt19937.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/configuration.h"
 #include "system/include/potential.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"
@@ -14,6 +15,7 @@
 #include "system/include/visit_model_cell.h"
 #include "system/include/dont_visit_model.h"
 #include "system/include/ideal_gas.h"
+#include "system/include/system.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "monte_carlo/include/trial.h"
 #include "monte_carlo/include/monte_carlo.h"
@@ -30,7 +32,6 @@
 #include "steppers/include/check_energy.h"
 #include "steppers/include/log.h"
 #include "steppers/include/movie.h"
-#include "steppers/include/profile_trials.h"
 #include "gibbs/include/trial_gibbs_particle_transfer.h"
 #include "gibbs/include/trial_gibbs_volume_transfer.h"
 

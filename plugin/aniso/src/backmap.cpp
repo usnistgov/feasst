@@ -1,6 +1,7 @@
 #include "utils/include/arguments.h"
 #include "utils/include/utils.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
@@ -76,8 +77,7 @@ void Backmap::initialize(MonteCarlo * mc) {
     }
   }
   for (const int site_type : site_types_) {
-    const int part_type = config.site_type_to_particle_type(site_type);
-    ASSERT(config.unique_type(part_type, site_type).is_anisotropic(),
+    ASSERT(config.is_site_type_anisotropic(site_type),
       "site_type:" << site_type << " is not anisotropic.");
   }
 
@@ -119,19 +119,21 @@ std::string Backmap::write(const MonteCarlo& mc) {
     const Particle& part = orig_config.select_particle(part_index);
     //const int part_type = part.type();
     for (int site_index : all.site_indices(select_index)) {
-      const Site& site = part.site(site_index);
-      const int site_type = site.type();
+      const int site_type = orig_config.select_site_type(part_index,
+                                                         site_index);
       int findex;
       if (find_in_list(site_type, site_types_, &findex)) {
         std::shared_ptr<TrialSelectParticle> sel = sels[findex];
-        const Position& center = site.position();
-        const Euler& euler = site.euler();
+        const Position center = orig_config.select_site_position(part_index,
+                                                                site_index);
+        const Euler euler = orig_config.select_site_euler(part_index,
+                                                          site_index);
         new_config->add_particle_of_type(findex);
         DEBUG("euler: " << euler.str());
         euler.compute_rotation_matrix(&rot_mat);
         DEBUG("rot_mat " << rot_mat.str());
         sel->select_particle(new_config->num_particles()-1, *new_config);
-        DEBUG("size pos:" << site.position().str());
+        DEBUG("size pos:" << center.str());
         DEBUG("sel: " << sel->mobile().str());
         DEBUG("sel prop size:" << sel->mobile().site_properties().size());
         DEBUG("num particles:" << new_config->num_particles());

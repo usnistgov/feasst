@@ -1,5 +1,6 @@
 #include "utils/test/utils.h"
 #include "shape/include/formula_sine_wave.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

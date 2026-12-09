@@ -4,7 +4,6 @@
 #include <limits>
 #include "utils/include/io.h"
 #include "utils/include/debug.h"
-#include "utils/include/definitions.h"
 
 namespace feasst {
 

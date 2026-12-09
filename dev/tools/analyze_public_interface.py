@@ -10,6 +10,14 @@ parser.add_argument("--compare_previous_interface", "-c", help="json file of p",
 args = parser.parse_args()
 print('args', args)
 
+def sorted_files(path, pattern):
+    """ Return the files that match the pattern, sorted so that the output does not
+    depend on the order of the files in the file system, and skipping hidden
+    directories (e.g., the .benchmark worktree). """
+    return sorted(f for f in Path(path).rglob(pattern)
+                  if not any(part.startswith('.') and part != '..'
+                             for part in f.parts))
+
 def analyze_header_file(filename):
     """ Obtain public interface arguments from header, assuming one public class per header. """
     #print('reading', filename)
@@ -106,7 +114,7 @@ def analyze_header_file(filename):
             newr = newr[:-1]
             descript = descript.replace(result, newrs+newr)
         #descript += ':parent:'+str(parent)+':nback:'+str(nback)+':newrs:'+str(newrs)+':result:'+str(result)+":newr:"+str(newr)
-        descript = descript.replace('<a href="', '(https://pages.nist.gov/feasst/').replace('.html">', '.html)').replace('</a>', '')
+        descript = descript.replace('<a href="', '(https://feasst.nist.gov/').replace('.html">', '.html)').replace('</a>', '')
         return descript
     descript = descript.replace('\n\n', '__TEMP1234__').replace('\n', ' ').replace('__TEMP1234__', '\n\n').replace('  ', ' ').replace('  ', ' ').replace('  ', ' ').replace('  ', ' ').replace('\n ', '\n')
     descript = href_to_http(descript, filename.parent)
@@ -116,7 +124,7 @@ def analyze_header_file(filename):
     #print('classname', classname, 'targs', targs)
     for it,tad in enumerate(targdes):
         tad = href_to_http(tad, filename.parent)
-        #tad = tad.replace('<a href=', '(https://pages.nist.gov/feasst/').replace('</a>', ')')
+        #tad = tad.replace('<a href=', '(https://feasst.nist.gov/').replace('</a>', ')')
         targdes[it] = tad.replace('\n', ' ').replace('  ', ' ').replace('  ', ' ').replace('  ', ' ').replace('  ', ' ')
     return classname, targs, descript, targdes
 
@@ -128,7 +136,7 @@ print('***********************************')
 print('classes containing public arguments')
 print('***********************************')
 print('\n')
-for filename in Path('../plugin/').rglob('*.h'):
+for filename in sorted_files('../plugin/', '*.h'):
     #if 'build' and 'dev' and 'feasst_test_env' and 'library' not in str(filename.parent):
     excluded = ['html', 'build', 'dev', 'feasst_test_env', 'library', '_sources', '_skbuild']
     if not any(word in str(filename.parent) for word in excluded):
@@ -186,7 +194,7 @@ if args.compare_previous_interface != "":
 
 # output list of particle files
 particle_files = dict()
-for filename in Path('../').rglob('particle/*.txt'):
+for filename in sorted_files('../', 'particle/*.txt'):
     excluded = ['html', 'build', 'dev', 'feasst_test_env', 'library', '_sources', '_skbuild', 'dist']
     if not any(word in str(filename.parent) for word in excluded):
     #if 'html' and 'build' and 'dev' and 'feasst_test_env' and 'library' and '_sources' and '_skbuild' not in str(filename.parent):

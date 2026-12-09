@@ -3,30 +3,22 @@
 
 namespace feasst {
 
-TEST(Particle, getset) {
-  Position position;
-  Site site;
-  std::vector<double> x = {3.5, 796.4, -45.4};
-  position.set_vector(x);
-  site.set_position(position);
-}
-
 TEST(Particle, check) {
   Particle particle;
-  particle.add(Site(Position({0, 0, 0})));
-  Site site;
-  Position pos;
-  pos.set_vector({0, 0});
-  site.set_position(pos);
+  particle.add_site();
+  particle.add_site();
+  ParticleFactory particles;
   TRY(
-    particle.add(site);
-    particle.check();
-    CATCH_PHRASE("size error");
+    particles.add(particle, std::vector<Position>{Position(std::vector<double>{0., 0., 0.}),
+                                             Position(std::vector<double>{0., 0.})},
+                  std::vector<int>{0, 0}, std::vector<std::string>(2),
+                  std::vector<Properties>(2));
+    CATCH_PHRASE("mix of 2D and 3D");
   );
 }
 
 TEST(Particle, bond) {
-  Particle chain = FileParticle().read("../particle/chain10.txt");
+  Particle chain = FileParticle().read("../particle/chain10.txt").particle(0);
   TRY(
     chain.bond(9, 10);
     CATCH_PHRASE("site:10 is > number of sites");
@@ -46,7 +38,7 @@ TEST(Particle, bond) {
 }
 
 TEST(Particle, angle) {
-  Particle spce = FileParticle().read("../particle/spce.txt");
+  Particle spce = FileParticle().read("../particle/spce.txt").particle(0);
   EXPECT_EQ(0, spce.angle(1, 0, 2).type());
   EXPECT_EQ(0, spce.angle(1, 2, 0).type());
   EXPECT_EQ(0, spce.angle(0, 1, 2).type());

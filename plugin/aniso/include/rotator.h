@@ -6,13 +6,14 @@
 #include <memory>
 #include "math/include/formula.h"
 #include "configuration/include/file_xyz.h"
-#include "system/include/system.h"
 #include "monte_carlo/include/action.h"
 #include "monte_carlo/include/trial_select_particle.h"
 #include "monte_carlo/include/perturb_rotate.h"
 #include "monte_carlo/include/perturb_translate.h"
 
 namespace feasst {
+
+class System;
 
 typedef std::map<std::string, std::string> argtype;
 

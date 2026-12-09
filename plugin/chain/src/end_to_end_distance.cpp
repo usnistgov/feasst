@@ -1,6 +1,8 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/position.h"
+#include "math/include/accumulator.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/configuration.h"
@@ -39,8 +41,8 @@ void EndToEndDistance::update(const MonteCarlo& mc) {
        ++select_index) {
     const int part_index = selection.particle_index(select_index);
     const Particle& part = config.select_particle(part_index);
-    const Position& site0pos = part.site(0).position();
-    const Position& sitenpos = part.site(part.num_sites() - 1).position();
+    const Position& site0pos = config.select_site_position(part_index, 0);
+    const Position& sitenpos = config.select_site_position(part_index, part.num_sites() - 1);
     const double distance = site0pos.distance(sitenpos);
     get_accumulator()->accumulate(distance);
   }

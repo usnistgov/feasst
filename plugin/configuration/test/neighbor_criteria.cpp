@@ -1,5 +1,6 @@
 #include "utils/test/utils.h"
 #include "configuration/include/neighbor_criteria.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

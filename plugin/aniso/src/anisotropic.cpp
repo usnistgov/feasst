@@ -1,4 +1,5 @@
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "aniso/include/anisotropic.h"
 
 namespace feasst {

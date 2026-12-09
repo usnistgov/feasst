@@ -2,6 +2,6 @@
 .. toctree::
 
    ModelExample
-   ActionExample
    AnalyzeExample
+   ActionExample
    Gamma

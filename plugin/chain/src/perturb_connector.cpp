@@ -1,7 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
-#include "math/include/constants.h"
+#include "utils/include/debug.h"
 #include "math/include/random.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
@@ -47,19 +47,21 @@ void PerturbConnector::move(const bool is_position_held,
   const Particle& part = config.select_particle(select->mobile().particle_index(0));
   const int particle_type = part.type();
   DEBUG("particle_type " << particle_type);
-  const int site_type = part.site(select->mobile().site_index(0, 0)).type();
+  const int site_type = config.select_site_type(
+    select->mobile().particle_index(0), select->mobile().site_index(0, 0));
   DEBUG("site_type " << site_type);
-  const Particle& part_type = config.particle_type(part.type());
-  const Position& fixed_mobile = part_type.site(select->mobile().site_index(0, 0)).position();
-  DEBUG("fixed mobile " << fixed_mobile.str());
-  const Position& fixed_anchor = part_type.site(select->anchor().site_index(0, 0)).position();
-  DEBUG("fixed anchor " << fixed_anchor.str());
-  *mobile = fixed_mobile;
-  mobile->subtract(fixed_anchor);
+  const ParticleFactory& types = config.particle_types();
+  const int anchor_site = select->anchor().site_index(0, 0);
+  types.site_position(part.type(), select->mobile().site_index(0, 0), mobile);
+  DEBUG("fixed mobile " << mobile->str());
+  for (int dim = 0; dim < mobile->dimension(); ++dim) {
+    mobile->add_to_coord(dim, -types.site_coord(part.type(), anchor_site, dim));
+  }
   DEBUG("mobile " << mobile->str());
 
   // rotate mobile by current eulers in anchor
-  const Euler& euler = config.select_particle(select->anchor().particle_index(0)).site(select->anchor().site_index(0, 0)).euler();
+  const Euler euler = config.select_site_euler(
+    select->anchor().particle_index(0), select->anchor().site_index(0, 0));
   DEBUG("euler " << euler.str());
   euler.compute_rotation_matrix(&rot_mat_);
   DEBUG("rot mat " << rot_mat_.str());

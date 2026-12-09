@@ -1,6 +1,7 @@
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
 #include "utils/include/timer_rdtsc.h"
+#include "utils/include/debug.h"
 #include "math/include/accumulator.h"
 #include "monte_carlo/include/criteria.h"
 #include "monte_carlo/include/analyze_factory.h"

@@ -1,6 +1,6 @@
 #include <cmath>
 #include "utils/include/serialize.h"
-#include "math/include/constants.h"
+#include "utils/include/debug.h"
 #include "math/include/random.h"
 #include "configuration/include/bond.h"
 #include "models/include/bond_harmonic.h"

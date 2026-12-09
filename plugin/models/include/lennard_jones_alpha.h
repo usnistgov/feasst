@@ -2,10 +2,12 @@
 #ifndef FEASST_MODELS_LENNARD_JONES_ALPHA_H_
 #define FEASST_MODELS_LENNARD_JONES_ALPHA_H_
 
-#include "configuration/include/model_params.h"
 #include "system/include/lennard_jones.h"
+#include "configuration/include/model_param.h"
 
 namespace feasst {
+
+class ModelParams;
 
 typedef std::map<std::string, std::string> argtype;
 

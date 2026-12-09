@@ -3,7 +3,6 @@
 #define FEASST_SHAPE_FINITE_CYLINDER_H_
 
 #include <memory>
-#include "shape/include/formula_sine_wave.h"
 #include "shape/include/shape_intersect.h"
 
 namespace feasst {

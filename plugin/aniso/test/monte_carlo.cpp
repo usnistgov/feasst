@@ -1,8 +1,11 @@
 #include "utils/test/utils.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/select.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "aniso/include/visit_model_inner_table.h"
+#include "math/include/constants.h"
+#include "system/include/system.h"
 
 namespace feasst {
 
@@ -42,11 +45,12 @@ TEST(MonteCarlo, VisitModelInnerTable) {
   }}, true);
   EXPECT_EQ(2, mc->configuration().num_particles());
   // EXPECT_NEAR(-1, mc->criteria().current_energy(), NEAR_ZERO);
-  EXPECT_TRUE(mc->configuration().unique_type(0).site(0).is_anisotropic());
-  EXPECT_FALSE(mc->configuration().particle_type(0).site(0).is_anisotropic());
-  EXPECT_TRUE(mc->configuration().particle(0).site(0).is_anisotropic());
-//  EXPECT_NEAR(-2.060346185437E+00, mc->configuration().particle(0).site(0).position().coord(0), NEAR_ZERO);
-//  EXPECT_TRUE(std::abs(mc->configuration().particle(0).site(0).position().coord(0)-1.077169909511E+00)>1e-8);
+  EXPECT_TRUE(mc->configuration().is_site_type_anisotropic(0));
+  EXPECT_FALSE(mc->configuration().particle_types().is_site_anisotropic(0, 0));
+  EXPECT_TRUE(mc->configuration().select_site_is_anisotropic(
+    mc->configuration().selection_of_all().particle_index(0), 0));
+//  EXPECT_NEAR(-2.060346185437E+00, mc->configuration().site_position(0, 0).coord(0), NEAR_ZERO);
+//  EXPECT_TRUE(std::abs(mc->configuration().site_position(0, 0).coord(0)-1.077169909511E+00)>1e-8);
 }
 
 TEST(MonteCarlo, rigid_body_connector) {

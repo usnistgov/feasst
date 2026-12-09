@@ -2,7 +2,9 @@
 #include "utils/test/utils.h"
 #include "math/include/utils_math.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/constants.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/model_params.h"
 #include "system/test/sys_utils.h"
 #include "system/include/hard_sphere.h"
 #include "system/include/lennard_jones.h"
@@ -20,7 +22,6 @@
 #include "actions/include/run.h"
 #include "mayer/include/mayer_sampling.h"
 #include "charge/include/coulomb.h"
-#include "charge/include/utils.h"
 #include "models/include/lennard_jones_force_shift.h"
 
 namespace feasst {

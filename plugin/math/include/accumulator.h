@@ -1,6 +1,6 @@
 /*
  * FEASST - Free Energy and Advanced Sampling Simulation Toolkit
- * http://pages.nist.gov/feasst, National Institute of Standards and Technology
+ * http://feasst.nist.gov, National Institute of Standards and Technology
  * Harold W. Hatch, harold.hatch@nist.gov
  *
  * Permission to use this data/software is contingent upon your acceptance of
@@ -173,6 +173,8 @@ class Accumulator {
   void serialize(std::ostream& ostr) const;
   explicit Accumulator(std::istream& istr);
   ~Accumulator();
+  Accumulator(const Accumulator&);
+  Accumulator& operator=(const Accumulator&);
 
   //@}
  private:

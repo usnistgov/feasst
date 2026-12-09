@@ -9,6 +9,7 @@
 #include "monte_carlo/include/trial_translate.h"
 #include "steppers/include/log.h"
 #include "steppers/include/movie.h"
+#include "configuration/include/configuration.h"
 
 namespace feasst {
 

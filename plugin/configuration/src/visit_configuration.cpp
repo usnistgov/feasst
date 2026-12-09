@@ -1,6 +1,5 @@
 #include <vector>
 #include "configuration/include/select.h"
-#include "configuration/include/particle_factory.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/visit_configuration.h"
 
@@ -18,11 +17,10 @@ void VisitConfiguration::loop(const Configuration& config,
     const Particle& part = config.select_particle(part_index);
     data_.particle_type = part.type();
     for (int site_index : select.site_indices(select_index)) {
-      const Site& site = part.sites()[site_index];
-      if (site.is_physical()) {
+      if (config.select_site_is_physical(part_index, site_index)) {
         ++num_sites_;
         data_.site_index = site_index;
-        loop->work(site, config, data_);
+        loop->work(config, data_);
       }
     }
   }

@@ -1,6 +1,4 @@
 #include "utils/test/utils.h"
-#include "utils/include/debug.h"
-#include "utils/include/io.h"
 #include "shape/include/half_space_tilted.h"
 #include "shape/include/finite_cylinder.h"
 

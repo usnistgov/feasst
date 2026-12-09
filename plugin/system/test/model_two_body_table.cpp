@@ -7,6 +7,7 @@
 #include "system/include/system.h"
 #include "system/include/model_two_body_factory.h"
 #include "system/include/model_two_body_table.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

@@ -1,4 +1,5 @@
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "models/include/two_body_table.h"
 
 namespace feasst {

@@ -10,7 +10,6 @@
 namespace feasst {
 
 class Particle;
-class Site;
 class StillingerWeber;
 
 /**
@@ -231,7 +230,7 @@ class VisitModelCellOptSW : public VisitModelCell {
                          const Configuration& config);
   void rebuild_sums_(const Configuration& config, const Select * removed);
   void update_sums_(const Select& select, const Configuration& config);
-  bool compute_with_sums_(const int part1_index, const Site& site1,
+  bool compute_with_sums_(const int part1_index, const int site1_index,
                           ModelThreeBody * model,
                           const ModelParams& model_params,
                           const Configuration& config);

@@ -5,6 +5,7 @@
 #include <memory>
 #include <string>
 #include <map>
+#include "math/include/position.h"
 
 namespace feasst {
 
@@ -51,6 +52,7 @@ class BondVisitor {
   void serialize_bond_visitor_(std::ostream& ostr) const;
 
  private:
+  Position r_[4];  // temporary site positions, not serialized
   double energy_ = 0.;
   double energy_two_body_ = 0.;
   double energy_three_body_ = 0.;

@@ -2,15 +2,15 @@
 .. toctree::
 
    Record
-   Wait
-   WriteModelParams
-   RemoveTrial
-   Run
-   OptPotential
    EnergyGrid
-   RefPotential
-   RemoveModify
-   WriteStepper
-   Remove
    RemoveAnalyze
+   Remove
+   WriteStepper
+   RemoveModify
+   Run
+   RefPotential
+   Wait
+   RemoveTrial
+   OptPotential
    WriteCheckpoint
+   WriteModelParams

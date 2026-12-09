@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "system/include/system.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "gibbs/include/check_constant_volume.h"

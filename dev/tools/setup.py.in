@@ -15,7 +15,7 @@ setuptools.setup(
     author_email='harold.hatch@nist.gov',
     description='Free Energy and Advanced Sampling Simulation Toolkit',
     #long_description=long_description,
-    long_description='see https://pages.nist.gov/feasst',
+    long_description='see https://feasst.nist.gov',
     long_description_content_type="text/x-rst",
     url='https://github.com/usnistgov/feasst',
     #version='${GIT_COMMIT_HASH}',

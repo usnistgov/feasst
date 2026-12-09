@@ -5,6 +5,7 @@
 #include "utils/include/arguments.h"
 #include "utils/include/utils.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/constants.h"
 #include "math/include/utils_math.h"
 #include "configuration/include/particle_factory.h"
@@ -325,7 +326,7 @@ bool VisitModelInnerTable::is_flip_(const double xpos, const int part1_index,
 }
 
 void VisitModelInnerTable::set_sph(const int part1_index,
-    const int part2_index, const Site& site1, const Site& site2,
+    const int part2_index, const int site1_index, const int site2_index,
     const Configuration * config, int * type1, int * type2, Position * relative,
     bool * flip) {
   *flip = is_flip_(relative->coord(0), part1_index, part2_index, type1, type2);
@@ -336,9 +337,11 @@ void VisitModelInnerTable::set_sph(const int part1_index,
 
   // obtain the inverse rotation matrix that sets the reference frame on site 1
   if (*flip) {
-    site2.euler().compute_rotation_matrix(&rot1_);
+    config->select_site_euler(part2_index, site2_index).compute_rotation_matrix(
+      &rot1_);
   } else {
-    site1.euler().compute_rotation_matrix(&rot1_);
+    config->select_site_euler(part1_index, site1_index).compute_rotation_matrix(
+      &rot1_);
   }
   rot1_.transpose();
   TRACE("rot1 " << rot1_.str());
@@ -363,10 +366,11 @@ void VisitModelInnerTable::set_sph(const int part1_index,
 }
 
 void VisitModelInnerTable::set_sph_euler(const int part1_index,
-    const int part2_index, const Site& site1, const Site& site2,
+    const int part2_index, const int site1_index, const int site2_index,
     const Configuration * config, int * type1, int * type2, Position * relative,
     bool * flip) {
-  set_sph(part1_index, part2_index, site1, site2, config, type1, type2, relative,
+  set_sph(part1_index, part2_index, site1_index, site2_index, config, type1,
+    type2, relative,
     flip);
 
   // obtain the relative orientation of site 2 in frame of site 1.
@@ -374,9 +378,11 @@ void VisitModelInnerTable::set_sph_euler(const int part1_index,
     rot2_.set_size(config->dimension());
   }
   if (*flip) {
-    site1.euler().compute_rotation_matrix(&rot2_);
+    config->select_site_euler(part1_index, site1_index).compute_rotation_matrix(
+      &rot2_);
   } else {
-    site2.euler().compute_rotation_matrix(&rot2_);
+    config->select_site_euler(part2_index, site2_index).compute_rotation_matrix(
+      &rot2_);
   }
   TRACE("rot2_.size():" << rot2_.num_rows());
   TRACE("rot3_.size():" << rot3_.num_rows());
@@ -399,22 +405,18 @@ void VisitModelInnerTable::compute(
     const double weight) {
   TRACE("*** VisitModelInnerTable ***");
   set_interacted(0);
-  const Particle& part1 = config->select_particle(part1_index);
-  const Site& site1 = part1.site(site1_index);
-  const Particle& part2 = config->select_particle(part2_index);
-  const Site& site2 = part2.site(site2_index);
 
   // check if either site is physical
-  TRACE("physical? " << site1.is_physical() << " " << site2.is_physical());
-  if (!site1.is_physical() || !site2.is_physical()) {
+  if (!config->select_site_is_physical(part1_index, site1_index) ||
+      !config->select_site_is_physical(part2_index, site2_index)) {
     return;
   }
 
   clear_ixn(part1_index, site1_index, part2_index, site2_index);
   TRACE("aniso_index_ " << aniso_index_);
   const ModelParam& aniso = model_params.select(aniso_index_);
-  int type1 = site1.type();
-  int type2 = site2.type();
+  int type1 = config->select_site_type(part1_index, site1_index);
+  int type2 = config->select_site_type(part2_index, site2_index);
 
   // check if either site is anisotropic
   TRACE("type1 " << type1)
@@ -440,7 +442,9 @@ void VisitModelInnerTable::compute(
   // check if sites are within the global cutoff
   const double cutoff = model_params.select(cutoff_index()).mixed_values()[type1][type2];
   double squared_distance;
-  config->domain().wrap_opt(site1.position(), site2.position(), relative, pbc, &squared_distance);
+  config->select_site_position(part1_index, site1_index, &pos1_);
+  config->select_site_position(part2_index, site2_index, &pos2_);
+  config->domain().wrap_opt(pos1_, pos2_, relative, pbc, &squared_distance);
   TRACE("squared_distance " << squared_distance);
   TRACE("relative " << relative->str());
   TRACE("cutoff " << cutoff);
@@ -457,19 +461,23 @@ void VisitModelInnerTable::compute(
   bool flip;
   if (is_both) {
     if (is_2d) {
-      set_sph_euler(part1_index, part2_index, site1, site2, config, &type1, &type2, relative, &flip);
+      set_sph_euler(part1_index, part2_index, site1_index, site2_index, config,
+        &type1, &type2, relative, &flip);
       scaled_relative_orientation(sph_.coord(1), euler_.phi(), dimen, &s1, &e1);
     } else {
-      set_sph_euler(part1_index, part2_index, site1, site2, config, &type1, &type2, relative, &flip);
+      set_sph_euler(part1_index, part2_index, site1_index, site2_index, config,
+        &type1, &type2, relative, &flip);
       scaled_relative_orientation(sph_.coord(1), sph_.coord(2), euler_.phi(), euler_.theta(), euler_.psi(),
         &s1, &s2, &e1, &e2, &e3);
     }
   } else {
     if (is_2d) {
-      set_sph(part1_index, part2_index, site1, site2, config, &type1, &type2, relative, &flip);
+      set_sph(part1_index, part2_index, site1_index, site2_index, config,
+        &type1, &type2, relative, &flip);
       scaled_relative_orientation(sph_.coord(1), &s1);
     } else {
-      set_sph(part1_index, part2_index, site1, site2, config, &type1, &type2, relative, &flip);
+      set_sph(part1_index, part2_index, site1_index, site2_index, config,
+        &type1, &type2, relative, &flip);
       scaled_relative_orientation(sph_.coord(1), sph_.coord(2), dimen, &s1, &s2);
     }
   }

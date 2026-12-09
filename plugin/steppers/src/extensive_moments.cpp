@@ -1,6 +1,7 @@
 #include "utils/include/arguments.h"
 #include "utils/include/utils.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "math/include/accumulator.h"
 #include "configuration/include/configuration.h"
 #include "system/include/system.h"

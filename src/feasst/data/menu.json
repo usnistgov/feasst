@@ -109,7 +109,7 @@
     [
       "OptPotential",
       "OptPotential",
-      "OptPotential does not optimize or speed up the potential. CheckEnergy simply ensures this optimized Potential returns the same energy as an unoptimized Potential. Thus, OptPotential can be used for testing alternative implementations which may be faster than the more simple and easier to test algorithms. For example, a cell list may be implemented in the OptPotential but not in the Potential to ensure that the cell list is not missing important interactions. See (https://pages.nist.gov/feasst/plugin/monte_carlo/tutorial/tutorial_4_lj_triclinic_celllist.html)this tutorial for an example of testing VisitModelCell. If there are multiple Potential, OptPotential must include all Potential even if identical (e.g., in the example, LongRangeCorrections are required in OptPotential if included in Potential). "
+      "OptPotential does not optimize or speed up the potential. CheckEnergy simply ensures this optimized Potential returns the same energy as an unoptimized Potential. Thus, OptPotential can be used for testing alternative implementations which may be faster than the more simple and easier to test algorithms. For example, a cell list may be implemented in the OptPotential but not in the Potential to ensure that the cell list is not missing important interactions. See (https://feasst.nist.gov/plugin/monte_carlo/tutorial/tutorial_4_lj_triclinic_celllist.html)this tutorial for an example of testing VisitModelCell. If there are multiple Potential, OptPotential must include all Potential even if identical (e.g., in the example, LongRangeCorrections are required in OptPotential if included in Potential). "
     ],
     [
       "Record",
@@ -1933,7 +1933,7 @@
     [
       "MayerSampling",
       "MayerSampling",
-      "\\rst Mayer-sampling Monte Carlo acceptance criteria as described in :footcite:t:`singh_mayer_2004`. Extrapolation in temperature is performed as descirbed in :footcite:t:`hatch_communication:_2017`. The coefficients for the Taylor series extrapolation are written to file and include the factorial division.\n\nThe RefPotential may need to be carefully adjusted when the tutorials are changed. Typically, the RefPotential is a HardSphere with a given ModelParams::sigma. For example, in (https://pages.nist.gov/feasst/plugin/mayer/tutorial/tutorial_4_cgmab.html)this tutorial, the size of the HardSphere RefPotential is given by \"sigmaCOM=30 cutoffCOM=30\". Too small of a sigma leads to high error bars because the RefPotential will not often be sampled while sampling the Potential. Too large of a sigma means the RefPotential will not be fully sampled while sampling the Potential, and therefore gives incorrect results. A more optimal value of sigma typically results in a mayer_ref() of approximately 0.3 to 0.5.\n\nReferences:\n\n.. footbibliography:: \\endrst "
+      "\\rst Mayer-sampling Monte Carlo acceptance criteria as described in :footcite:t:`singh_mayer_2004`. Extrapolation in temperature is performed as descirbed in :footcite:t:`hatch_communication:_2017`. The coefficients for the Taylor series extrapolation are written to file and include the factorial division.\n\nThe RefPotential may need to be carefully adjusted when the tutorials are changed. Typically, the RefPotential is a HardSphere with a given ModelParams::sigma. For example, in (https://feasst.nist.gov/plugin/mayer/tutorial/tutorial_4_cgmab.html)this tutorial, the size of the HardSphere RefPotential is given by \"sigmaCOM=30 cutoffCOM=30\". Too small of a sigma leads to high error bars because the RefPotential will not often be sampled while sampling the Potential. Too large of a sigma means the RefPotential will not be fully sampled while sampling the Potential, and therefore gives incorrect results. A more optimal value of sigma typically results in a mayer_ref() of approximately 0.3 to 0.5.\n\nReferences:\n\n.. footbibliography:: \\endrst "
     ],
     [
       "AlwaysReject",
@@ -3535,42 +3535,6 @@
       ""
     ],
     [
-      "site",
-      "TrialSelectParticle__optional__",
-      "site name to select. If all sites, set to -1 (default). ",
-      ""
-    ],
-    [
-      "min_particles",
-      "TrialSelectParticle__optional__",
-      "do not select if less than min number of particles. If -1, no constraint (default: -1). Note that this is the number of particles before the Trial. ",
-      ""
-    ],
-    [
-      "max_particles",
-      "TrialSelectParticle__optional__",
-      "do not select if more than max number of particles. If -1, no constraint (default: -1). Note that this is the number of particles before the Trial. ",
-      ""
-    ],
-    [
-      "group_index",
-      "TrialSelect__optional__",
-      "index of group defined within system (default: 0). ",
-      ""
-    ],
-    [
-      "group",
-      "TrialSelect__optional__",
-      "name of group defined within system (default: \"\"). ",
-      "group_chooser"
-    ],
-    [
-      "config",
-      "TrialSelect__optional__",
-      "name of Configuration (default: 0) ",
-      "configuration_chooser"
-    ],
-    [
       "trials_per_write",
       "Stepper__optional__",
       "Set the number of trials per write (default: 1). Disabled if negative value is provided. ",
@@ -3671,6 +3635,42 @@
       "Accumulator__optional__",
       "If not empty (default empty), output the block standard deviation as a function of block sizes. ",
       ""
+    ],
+    [
+      "site",
+      "TrialSelectParticle__optional__",
+      "site name to select. If all sites, set to -1 (default). ",
+      ""
+    ],
+    [
+      "min_particles",
+      "TrialSelectParticle__optional__",
+      "do not select if less than min number of particles. If -1, no constraint (default: -1). Note that this is the number of particles before the Trial. ",
+      ""
+    ],
+    [
+      "max_particles",
+      "TrialSelectParticle__optional__",
+      "do not select if more than max number of particles. If -1, no constraint (default: -1). Note that this is the number of particles before the Trial. ",
+      ""
+    ],
+    [
+      "group_index",
+      "TrialSelect__optional__",
+      "index of group defined within system (default: 0). ",
+      ""
+    ],
+    [
+      "group",
+      "TrialSelect__optional__",
+      "name of group defined within system (default: \"\"). ",
+      "group_chooser"
+    ],
+    [
+      "config",
+      "TrialSelect__optional__",
+      "name of Configuration (default: 0) ",
+      "configuration_chooser"
     ]
   ],
   "GhostTrialVolume": [],
@@ -4249,7 +4249,7 @@
     [
       "max_precision",
       "Log__optional__",
-      "use maximum precision if true (default: false). See (https://pages.nist.gov/feasst/plugin/monte_carlo/tutorial/tutorial_0_ref_configs.html)this tutorial for an example. ",
+      "use maximum precision if true (default: false). See (https://feasst.nist.gov/plugin/monte_carlo/tutorial/tutorial_0_ref_configs.html)this tutorial for an example. ",
       ""
     ],
     [
@@ -4873,7 +4873,7 @@
     [
       "LennardJonesAlpha",
       "LennardJonesAlpha",
-      "This Lennard-Jones potential, \\f$U_{LJ}\\f$ is a generalization of the one described in LennardJones.\n\n\\f$ U_{LJ} = 4\\epsilon \\left[ \\left(\\frac{\\sigma + \\Delta_\\sigma}{r + \\Delta_\\sigma}\\right)^{2\\alpha}  - \\left(\\frac{\\sigma + \\Delta_\\sigma}{r + \\Delta_\\sigma}\\right)^\\alpha \\right] \\f$,\n\nIn this class, the \\f$\\alpha\\f$ parameter may be varied (default: 6). In addition, the delta_sigma parameter may be set as a site-specific ModelParam in the fstprt file (default: 0).\n\nNote that \\f$U_{LJ}\\f$ crosses zero when \\f$r=\\sigma\\f$.\n\nConsider an alternative interpretation for \\f$\\Delta_\\sigma = \\sigma_r - \\sigma\\f$\n\n\\f$ U_{LJ} = 4\\epsilon \\left[ \\left(\\frac{\\sigma_r}{r - \\sigma + \\sigma_r}\\right)^{2\\alpha}  - \\left(\\frac{\\sigma_r}{r - \\sigma + \\sigma_r}\\right)^\\alpha \\right] \\f$\n\nThus, \\f$\\sigma_r = \\sigma + \\Delta_\\sigma\\f$ determines the well width and shape of the potential, while \\f$\\sigma\\f$ determines the excluded volume by shifting the potential right or left.\n\nThe Ashbaugh-Hatch model described in https://dx.doi.org/10.1021/ja802124e is also available with the site-specific \"lambda\" ModelParam in the fstprt file. The lambda parameter decouples the attractive and repulsive portions of the LJ potential to allow for a modified well-depth or a repulsive shoulder, as shown in Fig. 1 of https://doi.org/10.1039/C7SM01005B and also described in https://dx.doi.org/10.1021/ja802124e.\n\n\\f$ U^\\lambda = \\left\\{ \\begin{array}{lr} U_{LJ} + \\epsilon(1 - \\lambda_{ij}) & r \\le r_m \\\\ \\lambda_{ij}U_{LJ} & r > r_m \\end{array} \\right. \\f$\n\nwhere \\f$r_m = (\\sigma + \\Delta_\\sigma)2^{1/\\alpha}-\\Delta_\\sigma\\f$ is the minimum. The lambda parameter is a site-specific ModelParam in the fstprt file, just like epsilon or sigma.\n\nSee (https://pages.nist.gov/feasst/plugin/models/tutorial/tutorial_0_ref_configs.html)this tutorial for an example. \\rst References: :footcite:p:`ashbaugh_natively_2008`\n\n.. footbibliography:: \\endrst "
+      "This Lennard-Jones potential, \\f$U_{LJ}\\f$ is a generalization of the one described in LennardJones.\n\n\\f$ U_{LJ} = 4\\epsilon \\left[ \\left(\\frac{\\sigma + \\Delta_\\sigma}{r + \\Delta_\\sigma}\\right)^{2\\alpha}  - \\left(\\frac{\\sigma + \\Delta_\\sigma}{r + \\Delta_\\sigma}\\right)^\\alpha \\right] \\f$,\n\nIn this class, the \\f$\\alpha\\f$ parameter may be varied (default: 6). In addition, the delta_sigma parameter may be set as a site-specific ModelParam in the fstprt file (default: 0).\n\nNote that \\f$U_{LJ}\\f$ crosses zero when \\f$r=\\sigma\\f$.\n\nConsider an alternative interpretation for \\f$\\Delta_\\sigma = \\sigma_r - \\sigma\\f$\n\n\\f$ U_{LJ} = 4\\epsilon \\left[ \\left(\\frac{\\sigma_r}{r - \\sigma + \\sigma_r}\\right)^{2\\alpha}  - \\left(\\frac{\\sigma_r}{r - \\sigma + \\sigma_r}\\right)^\\alpha \\right] \\f$\n\nThus, \\f$\\sigma_r = \\sigma + \\Delta_\\sigma\\f$ determines the well width and shape of the potential, while \\f$\\sigma\\f$ determines the excluded volume by shifting the potential right or left.\n\nThe Ashbaugh-Hatch model described in https://dx.doi.org/10.1021/ja802124e is also available with the site-specific \"lambda\" ModelParam in the fstprt file. The lambda parameter decouples the attractive and repulsive portions of the LJ potential to allow for a modified well-depth or a repulsive shoulder, as shown in Fig. 1 of https://doi.org/10.1039/C7SM01005B and also described in https://dx.doi.org/10.1021/ja802124e.\n\n\\f$ U^\\lambda = \\left\\{ \\begin{array}{lr} U_{LJ} + \\epsilon(1 - \\lambda_{ij}) & r \\le r_m \\\\ \\lambda_{ij}U_{LJ} & r > r_m \\end{array} \\right. \\f$\n\nwhere \\f$r_m = (\\sigma + \\Delta_\\sigma)2^{1/\\alpha}-\\Delta_\\sigma\\f$ is the minimum. The lambda parameter is a site-specific ModelParam in the fstprt file, just like epsilon or sigma.\n\nSee (https://feasst.nist.gov/plugin/models/tutorial/tutorial_0_ref_configs.html)this tutorial for an example. \\rst References: :footcite:p:`ashbaugh_natively_2008`\n\n.. footbibliography:: \\endrst "
     ],
     [
       "LennardJonesCutShift",
@@ -7482,7 +7482,7 @@
     [
       "until",
       "Run__optional__",
-      "if \"complete\", run until Criteria is complete (default: empty). Afterward, write all Analyze and Modify. See (https://pages.nist.gov/feasst/plugin/flat_histogram/tutorial/tutorial_01_lj_gcmc.html)this tutorial. ",
+      "if \"complete\", run until Criteria is complete (default: empty). Afterward, write all Analyze and Modify. See (https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_01_lj_gcmc.html)this tutorial. ",
       ""
     ],
     [
@@ -8161,14 +8161,6 @@
     [
       "[Finish \"ShapedEntity\"]",
       "ShapedEntity__optional__",
-      "Selecting this option will finish adding parameters for the class listed above."
-    ]
-  ],
-  "Site": [],
-  "Site__optional__": [
-    [
-      "[Finish \"Site\"]",
-      "Site__optional__",
       "Selecting this option will finish adding parameters for the class listed above."
     ]
   ],
@@ -9278,7 +9270,7 @@
     [
       "TrialVolume",
       "TrialVolume",
-      "Attempt to change the volume. See (https://pages.nist.gov/feasst/plugin/monte_carlo/tutorial/tutorial_1_lj_npt.html)this tutorial for an example. "
+      "Attempt to change the volume. See (https://feasst.nist.gov/plugin/monte_carlo/tutorial/tutorial_1_lj_npt.html)this tutorial for an example. "
     ]
   ],
   "TrialAVB2": [
@@ -11215,6 +11207,24 @@
       ""
     ],
     [
+      "tunable_param",
+      "Tunable__optional__",
+      "initial value of the tunable parameter (default: 0.1). ",
+      ""
+    ],
+    [
+      "tunable_target_acceptance",
+      "Tunable__optional__",
+      "optionally set target acceptance (default: 0.25). ",
+      ""
+    ],
+    [
+      "tunable_percent_change",
+      "Tunable__optional__",
+      "optionally set the percent change (default: 1). ",
+      ""
+    ],
+    [
       "group_index",
       "TrialSelect__optional__",
       "index of group defined within system (default: 0). ",
@@ -11237,24 +11247,6 @@
       "TrialSelect__optional__",
       "name of Configuration (default: 0) ",
       "configuration_chooser"
-    ],
-    [
-      "tunable_param",
-      "Tunable__optional__",
-      "initial value of the tunable parameter (default: 0.1). ",
-      ""
-    ],
-    [
-      "tunable_target_acceptance",
-      "Tunable__optional__",
-      "optionally set target acceptance (default: 0.25). ",
-      ""
-    ],
-    [
-      "tunable_percent_change",
-      "Tunable__optional__",
-      "optionally set the percent change (default: 1). ",
-      ""
     ],
     [
       "num_steps",
@@ -12632,7 +12624,7 @@
     [
       "Ewald",
       "Ewald",
-      "The Ewald summation accounts for the long-range nature of the electrostatic interaction by applying a Gaussian screening charge, computing a Fourier-space long-range component, and then correcting for the various spurious terms that are included in the Fourier summation, such as self and intra-particle.\n\nSee \"Computer simulation of liquids\" by M. P. Allen and D. J. Tildesley. The LAMMPS and DL_POLY manuals also include thorough descriptions of the Ewald summation.\n\nEwald is not supported for use as a reference state for dual-cut.\n\nFollowing the description in the classic DL-POLY user manual (version 1.9), if the real space basis vectors are given by \\f$\\vec{a}, \\vec{b}, \\vec{c}\\f$, then reciprocal space basis vectors are\n\n\\f$V = \\vec{a} \\cdot \\vec{b} \\times \\vec{c}\\f$\n\n\\f$\\vec{u} = 2\\pi\\vec{b}\\times\\vec{c}/V\\f$\n\n\\f$\\vec{v} = 2\\pi\\vec{c}\\times\\vec{a}/V\\f$\n\n\\f$\\vec{w} = 2\\pi\\vec{a}\\times\\vec{b}/V\\f$\n\nSee (https://pages.nist.gov/feasst/plugin/charge/tutorial/tutorial_0_spce_ref_config.html)this tutorial for an example. "
+      "The Ewald summation accounts for the long-range nature of the electrostatic interaction by applying a Gaussian screening charge, computing a Fourier-space long-range component, and then correcting for the various spurious terms that are included in the Fourier summation, such as self and intra-particle.\n\nSee \"Computer simulation of liquids\" by M. P. Allen and D. J. Tildesley. The LAMMPS and DL_POLY manuals also include thorough descriptions of the Ewald summation.\n\nEwald is not supported for use as a reference state for dual-cut.\n\nFollowing the description in the classic DL-POLY user manual (version 1.9), if the real space basis vectors are given by \\f$\\vec{a}, \\vec{b}, \\vec{c}\\f$, then reciprocal space basis vectors are\n\n\\f$V = \\vec{a} \\cdot \\vec{b} \\times \\vec{c}\\f$\n\n\\f$\\vec{u} = 2\\pi\\vec{b}\\times\\vec{c}/V\\f$\n\n\\f$\\vec{v} = 2\\pi\\vec{c}\\times\\vec{a}/V\\f$\n\n\\f$\\vec{w} = 2\\pi\\vec{a}\\times\\vec{b}/V\\f$\n\nSee (https://feasst.nist.gov/plugin/charge/tutorial/tutorial_0_spce_ref_config.html)this tutorial for an example. "
     ],
     [
       "LongRangeCorrections",
@@ -12856,7 +12848,7 @@
     [
       "VisitModelInnerTable",
       "VisitModelInnerTable",
-      "Represent anisotropic sites using a tabular potential that is precomputed and read from a file.\n\nThe relative position and orientation of an arbitrary rigid body is given by 5 orientational degrees of freedom and the radial distance, r between the centers of the two bodies.\n\nThe spherical coordinate azimuthal angle [0, 2pi] and polar angle [0, pi] are denoted s1 and s2, and are as described in the Position class. Note that there is increased resolution at the poles. While something resembling a Fibonacci lattice could more uniformly represent a spherical surface, interpolation would be more complicated.\n\nThe Euler angles, [e1, e2, e3], in order, are as described in the Euler class.\n\nThe radial distance, r, is transformed into z which varies from z=0 at the hard contact distance, r_h, to z=1 at the cutoff, r_c. A stretching parameter, \\f$\\gamma\\f$, increases the resolution at shorter distances when negative.\n\n\\f$z=[(r^\\gamma - r_h^\\gamma)/(r_c^\\gamma - r_h^\\gamma)]\\f$.\n\nThe format of the tabular potential stored in a file is as follows.\n\nThe first line should be 'site_types' followed by the number of site types and then the identity of each of those site types in order of the tables given below. (e.g., \"site_types n i\" where n is the number of site types and each following number is the type of each anisotropic site.)\n\nThere is a table for each unique pair of site types. For example, if the first line is as follows: \"site_types 2 1 7\" then the first table will be for interactions of site type 1 with site type 1 (i.e., 1-1), the second table will be for 1-7 interactions, and the third table will be for 7-7 interactions.\n\nFor each pair of site types, i <= j, a table is given by the following lines.\n\n1. \"num_orientations_per_pi [value]\" is used to determine the resolution of all 5 orientational degrees of freedom.\n\n2. \"gamma [value]\" is the expononent for the definition of z. But, if gamma==0, then use a square well potential.\n\n3. \"delta [value]\" is the distance between the hard particle inner cutoff and the outer cutoff when the potential goes to zero (e.g., delta = r_c - r_h).\n\n4. \"num_z [value]\" is the number of energy values along the z parameter.\n\n5. \"smoothing_distance [value]\" is the distance to linearly interpolate the energy to zero. Specifically, r_c - smoothing_distance is the z=1 value. If smoothing_distance is <= 0, then it is not used at all.\n\n6. The remaining lines are for each unique set of the five angles separated by spaces. The outer loop is s1, with range [-pi, pi]. If i == j, the range is [0, pi] for i-j swap symmetry (e.g., swap i and j if s1 < 0). The next loop is s2 in [0, pi], then e1 in [-pi, pi], e2 and [0, pi], and finally e3 in [-pi, pi]. The number of lines should be (k+1)^3(2k+1)^2 for i==j, and (k+1)^2(2k+1)^3 lines for i!=j, where k=num_orientations_per_pi. Each line then reports the contact distance, r_h, followed by num_z values of the potential energy uniformly in the z range of [0, 1]. If the orientation is duplicate, then the first number is -1 and the second is the integer number of the orientation that it is a duplicate of.\n\nFinally, the contact and cutoff are scaled by the Sigma of an anisotropic Site, and the energy is scaled by the Epsilon. "
+      "Represent anisotropic sites using a tabular potential that is precomputed and read from a file.\n\nThe relative position and orientation of an arbitrary rigid body is given by 5 orientational degrees of freedom and the radial distance, r between the centers of the two bodies.\n\nThe spherical coordinate azimuthal angle [0, 2pi] and polar angle [0, pi] are denoted s1 and s2, and are as described in the Position class. Note that there is increased resolution at the poles. While something resembling a Fibonacci lattice could more uniformly represent a spherical surface, interpolation would be more complicated.\n\nThe Euler angles, [e1, e2, e3], in order, are as described in the Euler class.\n\nThe radial distance, r, is transformed into z which varies from z=0 at the hard contact distance, r_h, to z=1 at the cutoff, r_c. A stretching parameter, \\f$\\gamma\\f$, increases the resolution at shorter distances when negative.\n\n\\f$z=[(r^\\gamma - r_h^\\gamma)/(r_c^\\gamma - r_h^\\gamma)]\\f$.\n\nThe format of the tabular potential stored in a file is as follows.\n\nThe first line should be 'site_types' followed by the number of site types and then the identity of each of those site types in order of the tables given below. (e.g., \"site_types n i\" where n is the number of site types and each following number is the type of each anisotropic site.)\n\nThere is a table for each unique pair of site types. For example, if the first line is as follows: \"site_types 2 1 7\" then the first table will be for interactions of site type 1 with site type 1 (i.e., 1-1), the second table will be for 1-7 interactions, and the third table will be for 7-7 interactions.\n\nFor each pair of site types, i <= j, a table is given by the following lines.\n\n1. \"num_orientations_per_pi [value]\" is used to determine the resolution of all 5 orientational degrees of freedom.\n\n2. \"gamma [value]\" is the expononent for the definition of z. But, if gamma==0, then use a square well potential.\n\n3. \"delta [value]\" is the distance between the hard particle inner cutoff and the outer cutoff when the potential goes to zero (e.g., delta = r_c - r_h).\n\n4. \"num_z [value]\" is the number of energy values along the z parameter.\n\n5. \"smoothing_distance [value]\" is the distance to linearly interpolate the energy to zero. Specifically, r_c - smoothing_distance is the z=1 value. If smoothing_distance is <= 0, then it is not used at all.\n\n6. The remaining lines are for each unique set of the five angles separated by spaces. The outer loop is s1, with range [-pi, pi]. If i == j, the range is [0, pi] for i-j swap symmetry (e.g., swap i and j if s1 < 0). The next loop is s2 in [0, pi], then e1 in [-pi, pi], e2 and [0, pi], and finally e3 in [-pi, pi]. The number of lines should be (k+1)^3(2k+1)^2 for i==j, and (k+1)^2(2k+1)^3 lines for i!=j, where k=num_orientations_per_pi. Each line then reports the contact distance, r_h, followed by num_z values of the potential energy uniformly in the z range of [0, 1]. If the orientation is duplicate, then the first number is -1 and the second is the integer number of the orientation that it is a duplicate of.\n\nFinally, the contact and cutoff are scaled by the Sigma of an anisotropic site, and the energy is scaled by the Epsilon. "
     ]
   ],
   "VisitModelInnerNN": [],
@@ -13814,12 +13806,12 @@
     [
       "[I'm ready to simulate now]",
       "simulate",
-      "The selected option is shown highlighted at the top, and the description of your current selection is provided below.\n\n- Press the arrow keys (or w-a-s-d) to change your current selection.\n- Press the \"enter\" key to choose your current selection.\n- Press the \"u\" key to undo your last choice.\n- Press the \"r\" key to redo your last undo.\n- A mouse scroll wheel and swiping up, down, left or right on a touch screen or track pad may also function as arrow key presses.\n\nThe feasst-menu helps write the text-based script needed to start a fresh Monte Carlo simulation. You can also ask for things that aren't on the menu by editting a text-based script directly. And you can find a lot of FEASST recipes here: https://pages.nist.gov/feasst/tutorial/README.html , which also include post processing and analysis of the simulations."
+      "The selected option is shown highlighted at the top, and the description of your current selection is provided below.\n\n- Press the arrow keys (or w-a-s-d) to change your current selection.\n- Press the \"enter\" key to choose your current selection.\n- Press the \"u\" key to undo your last choice.\n- Press the \"r\" key to redo your last undo.\n- A mouse scroll wheel and swiping up, down, left or right on a touch screen or track pad may also function as arrow key presses.\n\nThe feasst-menu helps write the text-based script needed to start a fresh Monte Carlo simulation. You can also ask for things that aren't on the menu by editting a text-based script directly. And you can find a lot of FEASST recipes here: https://feasst.nist.gov/tutorial/README.html , which also include post processing and analysis of the simulations."
     ],
     [
       "[What is FEASST?]",
       "",
-      "The Free Energy and Advanced Sampling Simulation Toolkit (FEASST) is a free and open-source software to conduct molecular- and particle-based simulations with Monte Carlo methods.\n\nNew users can start with the website (https://pages.nist.gov/feasst/ or https://doi.org/10.18434/M3S095>), manuscript (https://doi.org/10.1063/5.0224283), GitHub discussion (https://github.com/usnistgov/feasst/discussions) and a five minute video (https://www.nist.gov/video/how-use-feasst-0255-monte-carlo-molecular-simulation-software).\n\nSupport FEASST with a GitHub (https://github.com/usnistgov/feasst) star or manuscript (https://doi.org/10.1063/5.0224283) citation!"
+      "The Free Energy and Advanced Sampling Simulation Toolkit (FEASST) is a free and open-source software to conduct molecular- and particle-based simulations with Monte Carlo methods.\n\nNew users can start with the website (https://feasst.nist.gov/ or https://doi.org/10.18434/M3S095>), manuscript (https://doi.org/10.1063/5.0224283), GitHub discussion (https://github.com/usnistgov/feasst/discussions) and a five minute video (https://www.nist.gov/video/how-use-feasst-0255-monte-carlo-molecular-simulation-software).\n\nSupport FEASST with a GitHub (https://github.com/usnistgov/feasst) star or manuscript (https://doi.org/10.1063/5.0224283) citation!"
     ],
     [
       "[Load save]",
@@ -13834,7 +13826,7 @@
     [
       "[Open HTML]",
       "",
-      "Open the local HTML documentation specific to your exact version of FEASST, which is located on your computer in /feasst/data/html/index.html. May require \"sudo apt install xdg-utils\". For WSL users, \"sudo apt install wslu\" to enable xdg-open."
+      "Open the local HTML documentation specific to your exact version of FEASST, which is located on your computer in /feasst/data/html/index.html (or the online documentation at https://feasst.nist.gov if not installed locally). May require \"sudo apt install xdg-utils\". For WSL users, \"sudo apt install wslu\" to enable xdg-open."
     ],
     [
       "[Settings]",
@@ -13846,6 +13838,121 @@
   "excluded_args": [],
   "exit": [],
   "factory": {
+    "ModelParam": [
+      "AStillingerWeber",
+      "Anisotropic",
+      "BStillingerWeber",
+      "Charge",
+      "CosPatchAngle",
+      "CutOff",
+      "CutoffOuter",
+      "DeltaSigma",
+      "Director",
+      "EnergyAtCutOff",
+      "EnergyDerivAtCutOff",
+      "Epsilon",
+      "Gamma",
+      "Lambda",
+      "MieLambdaA",
+      "MieLambdaR",
+      "MiePrefactor",
+      "ModelLJShapeEnergyAtCutoff",
+      "PStillingerWeber",
+      "PatchAngle",
+      "QStillingerWeber",
+      "Sigma",
+      "SpherocylinderLength"
+    ],
+    "Bias": [
+      "TransitionMatrix",
+      "TransitionMatrixGuess",
+      "WLTM",
+      "WangLandau"
+    ],
+    "Macrostate": [
+      "MacrostateBeta",
+      "MacrostateEnergy",
+      "MacrostateModel",
+      "MacrostateMorph",
+      "MacrostateNumParticles",
+      "MacrostatePosition"
+    ],
+    "Formula": [
+      "FormulaExponential",
+      "FormulaPolynomial",
+      "FormulaSineWave",
+      "TwoParticleContactObjective"
+    ],
+    "Random": [
+      "RandomMT19937",
+      "RandomModulo"
+    ],
+    "Action": [
+      "ActionExample",
+      "CombineParallelFiles",
+      "EnergyGrid",
+      "Listen",
+      "OptPotential",
+      "Record",
+      "RefPotential",
+      "Remove",
+      "Run",
+      "TabulateTwoRigidBody3D",
+      "TwoParticleContact",
+      "Wait",
+      "WriteCheckpoint",
+      "WriteFileAndCheck",
+      "WriteModelParams",
+      "WriteStepper",
+      "ZeroBackground"
+    ],
+    "Analyze": [
+      "AnalyzeBonds",
+      "AnalyzeCluster",
+      "AnalyzeExample",
+      "Backmap",
+      "CPUTime",
+      "Check",
+      "CheckNetCharge",
+      "CheckPhysicality",
+      "Chirality2D",
+      "CriteriaWriter",
+      "Density",
+      "DensityProfile",
+      "EndToEndDistance",
+      "Energy",
+      "ExtensiveMoments",
+      "HeatCapacity",
+      "HenryCoefficient",
+      "Log",
+      "MeanSquaredDisplacement",
+      "Movie",
+      "MovieNETCDF",
+      "MoviePatch",
+      "MovieSpherocylinder",
+      "NumParticles",
+      "ProfileCPU",
+      "RadiusOfGyration",
+      "Scattering",
+      "ScatteringFFTW",
+      "SpecificEnergy",
+      "SpecificVolume",
+      "Volume",
+      "WallClockLimit"
+    ],
+    "Constraint": [
+      "AEqualB",
+      "AHalfB",
+      "ConstrainModelIndex",
+      "ConstrainNumParticles",
+      "ConstrainVolumeByCutoff"
+    ],
+    "Criteria": [
+      "Metropolis",
+      "FlatHistogram",
+      "MayerSampling",
+      "AlwaysReject"
+    ],
     "Modify": [
       "CheckConstantVolume",
       "CheckEnergy",
@@ -13860,13 +13967,6 @@
       "ReadConfigFromFile",
       "Tune",
       "WrapParticles"
-    ],
-    "Constraint": [
-      "AEqualB",
-      "AHalfB",
-      "ConstrainModelIndex",
-      "ConstrainNumParticles",
-      "ConstrainVolumeByCutoff"
     ],
     "Trial": [
       "TrialAVB2Half",
@@ -13906,87 +14006,26 @@
       "TrialTranslateCluster",
       "TrialVolume"
     ],
-    "Analyze": [
-      "AnalyzeBonds",
-      "AnalyzeCluster",
-      "AnalyzeExample",
-      "Backmap",
-      "CPUTime",
-      "Check",
-      "CheckNetCharge",
-      "CheckPhysicality",
-      "Chirality2D",
-      "CriteriaWriter",
-      "Density",
-      "DensityProfile",
-      "EndToEndDistance",
-      "Energy",
-      "ExtensiveMoments",
-      "HeatCapacity",
-      "HenryCoefficient",
-      "Log",
-      "MeanSquaredDisplacement",
-      "Movie",
-      "MovieNETCDF",
-      "MoviePatch",
-      "MovieSpherocylinder",
-      "NumParticles",
-      "ProfileCPU",
-      "RadiusOfGyration",
-      "Scattering",
-      "ScatteringFFTW",
-      "SpecificEnergy",
-      "SpecificVolume",
-      "Volume",
-      "WallClockLimit"
+    "Shape": [
+      "Cuboid",
+      "Cylinder",
+      "FiniteCylinder",
+      "HalfSpace",
+      "HalfSpaceSine",
+      "HalfSpaceTilted",
+      "ShapeFile",
+      "ShapeIntersect",
+      "ShapeUnion",
+      "Slab",
+      "SlabSine",
+      "Sphere",
+      "Supertoroid"
     ],
-    "Action": [
-      "ActionExample",
-      "CombineParallelFiles",
-      "EnergyGrid",
-      "Listen",
-      "OptPotential",
-      "Record",
-      "RefPotential",
-      "Remove",
-      "Run",
-      "TabulateTwoRigidBody3D",
-      "TwoParticleContact",
-      "Wait",
-      "WriteCheckpoint",
-      "WriteFileAndCheck",
-      "WriteModelParams",
-      "WriteStepper",
-      "ZeroBackground"
-    ],
-    "Criteria": [
-      "Metropolis",
-      "FlatHistogram",
-      "MayerSampling",
-      "AlwaysReject"
-    ],
-    "VisitModelInner": [
-      "RecursiveTable",
-      "SolidOfRevolutionTable",
-      "Spherocylinder",
-      "VisitModelInnerNN",
-      "VisitModelInnerPatch",
-      "VisitModelInnerServer",
-      "VisitModelInnerTable"
-    ],
-    "VisitModel": [
-      "Background",
-      "DontVisitModel",
-      "Ewald",
-      "LongRangeCorrections",
-      "SlabCorrection",
-      "VisitModelBond",
-      "VisitModelCell",
-      "VisitModelCellOptSW",
-      "VisitModelCutoffOuter",
-      "VisitModelFlat",
-      "VisitModelIntra",
-      "VisitModelIntraMap"
+    "EnergyMap": [
+      "EnergyMapAll",
+      "EnergyMapAllCriteria",
+      "EnergyMapNeighbor",
+      "EnergyMapNeighborCriteria"
     ],
     "Model": [
       "ChargeScreened",
@@ -14033,75 +14072,28 @@
       "TwoBodyTable",
       "Yukawa"
     ],
-    "EnergyMap": [
-      "EnergyMapAll",
-      "EnergyMapAllCriteria",
-      "EnergyMapNeighbor",
-      "EnergyMapNeighborCriteria"
+    "VisitModel": [
+      "Background",
+      "DontVisitModel",
+      "Ewald",
+      "LongRangeCorrections",
+      "SlabCorrection",
+      "VisitModelBond",
+      "VisitModelCell",
+      "VisitModelCellOptSW",
+      "VisitModelCutoffOuter",
+      "VisitModelFlat",
+      "VisitModelIntra",
+      "VisitModelIntraMap"
     ],
-    "Macrostate": [
-      "MacrostateBeta",
-      "MacrostateEnergy",
-      "MacrostateModel",
-      "MacrostateMorph",
-      "MacrostateNumParticles",
-      "MacrostatePosition"
-    ],
-    "Bias": [
-      "TransitionMatrix",
-      "TransitionMatrixGuess",
-      "WLTM",
-      "WangLandau"
-    ],
-    "Random": [
-      "RandomMT19937",
-      "RandomModulo"
-    ],
-    "Formula": [
-      "FormulaExponential",
-      "FormulaPolynomial",
-      "FormulaSineWave",
-      "TwoParticleContactObjective"
-    ],
-    "ModelParam": [
-      "AStillingerWeber",
-      "Anisotropic",
-      "BStillingerWeber",
-      "Charge",
-      "CosPatchAngle",
-      "CutOff",
-      "CutoffOuter",
-      "DeltaSigma",
-      "Director",
-      "EnergyAtCutOff",
-      "EnergyDerivAtCutOff",
-      "Epsilon",
-      "Gamma",
-      "Lambda",
-      "MieLambdaA",
-      "MieLambdaR",
-      "MiePrefactor",
-      "ModelLJShapeEnergyAtCutoff",
-      "PStillingerWeber",
-      "PatchAngle",
-      "QStillingerWeber",
-      "Sigma",
-      "SpherocylinderLength"
-    ],
-    "Shape": [
-      "Cuboid",
-      "Cylinder",
-      "FiniteCylinder",
-      "HalfSpace",
-      "HalfSpaceSine",
-      "HalfSpaceTilted",
-      "ShapeFile",
-      "ShapeIntersect",
-      "ShapeUnion",
-      "Slab",
-      "SlabSine",
-      "Sphere",
-      "Supertoroid"
+    "VisitModelInner": [
+      "RecursiveTable",
+      "SolidOfRevolutionTable",
+      "Spherocylinder",
+      "VisitModelInnerNN",
+      "VisitModelInnerPatch",
+      "VisitModelInnerServer",
+      "VisitModelInnerTable"
     ]
   },
   "future_state": null,
@@ -14215,7 +14207,7 @@
     [
       "ThermoParams",
       "ThermoParams",
-      "Intensive thermodynamic state variables. Units should be consistent with the (https://pages.nist.gov/feasst/particle/README.html)particle. "
+      "Intensive thermodynamic state variables. Units should be consistent with the (https://feasst.nist.gov/particle/README.html)particle. "
     ],
     [
       "Potential",
@@ -14259,7 +14251,7 @@
     [
       "ThermoParams",
       "ThermoParams",
-      "Intensive thermodynamic state variables. Units should be consistent with the (https://pages.nist.gov/feasst/particle/README.html)particle. "
+      "Intensive thermodynamic state variables. Units should be consistent with the (https://feasst.nist.gov/particle/README.html)particle. "
     ],
     [
       "Checkpoint",
@@ -14313,7 +14305,7 @@
     [
       "ThermoParams",
       "ThermoParams",
-      "Intensive thermodynamic state variables. Units should be consistent with the (https://pages.nist.gov/feasst/particle/README.html)particle. "
+      "Intensive thermodynamic state variables. Units should be consistent with the (https://feasst.nist.gov/particle/README.html)particle. "
     ],
     [
       "Checkpoint",
@@ -15730,7 +15722,7 @@
     [
       "Server",
       "server",
-      "Server is not yet documented here.\n\nSee https://pages.nist.gov/feasst/plugin/server/README.html"
+      "Server is not yet documented here.\n\nSee https://feasst.nist.gov/plugin/server/README.html"
     ],
     [
       "Restart",

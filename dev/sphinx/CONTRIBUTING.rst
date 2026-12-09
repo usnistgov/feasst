@@ -36,9 +36,8 @@ These may be further refined on a case-by-case basis.
 * Former collaborators may become users and *vice versa*.
 
 -------------------------------------------------------
-LLM coding assistants
+LLM coding agents
 -------------------------------------------------------
 
-FEASST version 0.25.21 and all earlier versions are entirely free of influence from LLM coding assistants.
-In later versions, starting with version 0.26.0 and commit 481ce9dc322073125c5438cf6719e2a1e0dec2c6, development may include help from LLM coding assistants.
-Whenever LLM coding assistants are used, every line of code was inspected, edited and validated by the authors listed.
+FEASST version 0.25.21 and all earlier versions are entirely free of influence from LLM coding agents.
+In later versions, starting with version 0.26.0 and commit 481ce9dc322073125c5438cf6719e2a1e0dec2c6, development may include help from LLM coding agents.

@@ -2,10 +2,6 @@
 #ifndef FEASST_MONTE_CARLO_ANALYZE_WRITE_ONLY_H_
 #define FEASST_MONTE_CARLO_ANALYZE_WRITE_ONLY_H_
 
-#include <vector>
-#include <memory>
-#include <string>
-#include <map>
 #include "monte_carlo/include/analyze.h"
 
 namespace feasst {

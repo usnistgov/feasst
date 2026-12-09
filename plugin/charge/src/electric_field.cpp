@@ -1,8 +1,7 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
-#include "math/include/constants.h"
+#include "utils/include/debug.h"
 #include "configuration/include/physical_constants.h"
-#include "configuration/include/site.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/configuration.h"
 #include "charge/include/electric_field.h"
@@ -44,10 +43,10 @@ ElectricField::ElectricField(std::istream& istr) : ModelOneBody(istr) {
 
 double ElectricField::energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) {
-  const int type = site.type();
+  const int type = site_type;
   TRACE("type: " << type);
   const double charge = model_params.select(charge_index()).value(type);
   TRACE("charge: " << charge);

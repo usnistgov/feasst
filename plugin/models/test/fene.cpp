@@ -5,6 +5,7 @@
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/model_params.h"
 #include "system/include/visit_model_bond.h"
 #include "system/include/bond_visitor.h"
 #include "system/include/system.h"

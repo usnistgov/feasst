@@ -45,15 +45,15 @@ inline uint64_t trajectory_hash(const MonteCarlo& mc) {
       const Particle& part = config.select_particle(ip);
       hash_bits(config.is_ghost(ip), &hash);
       hash_bits(part.type(), &hash);
-      for (const Site& site : part.sites()) {
-        hash_bits(site.type(), &hash);
-        hash_bits(site.is_physical(), &hash);
-        for (const double coord : site.position().coord()) {
-          hash_bits(coord, &hash);
+      for (int is = 0; is < part.num_sites(); ++is) {
+        hash_bits(config.select_site_type(ip, is), &hash);
+        hash_bits(config.select_site_is_physical(ip, is), &hash);
+        for (int dim = 0; dim < config.dimension(); ++dim) {
+          hash_bits(config.select_site_coord(ip, is, dim), &hash);
         }
-        hash_bits(site.euler().phi(), &hash);
-        hash_bits(site.euler().theta(), &hash);
-        hash_bits(site.euler().psi(), &hash);
+        hash_bits(config.select_site_euler(ip, is).phi(), &hash);
+        hash_bits(config.select_site_euler(ip, is).theta(), &hash);
+        hash_bits(config.select_site_euler(ip, is).psi(), &hash);
       }
     }
   }

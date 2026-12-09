@@ -1,6 +1,7 @@
 #include "utils/include/serialize.h"
 #include "utils/include/io.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/accumulator.h"
 #include "configuration/include/select.h"
 #include "configuration/include/configuration.h"
@@ -38,7 +39,7 @@ void SelectCluster::select_cluster(const int first_particle,
   const Particle& part = config.select_particle(first_particle);
   Position frame_of_reference(config.dimension());
   select->add_particle(part, first_particle);
-  select->load_positions_of_last(part, frame_of_reference);
+  select->load_positions_of_last(config.particles(), frame_of_reference);
   DEBUG("first node " << select->str());
   DEBUG("first node pos " << select->site_positions()[0][0].str());
   // HWH update with configuration_index_

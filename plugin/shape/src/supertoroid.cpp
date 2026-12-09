@@ -1,8 +1,7 @@
 #include <cmath>
 #include "utils/include/arguments_extra.h"
 #include "utils/include/serialize.h"
-#include "math/include/constants.h"
-#include "math/include/utils_math.h"
+#include "utils/include/debug.h"
 #include "shape/include/supertoroid.h"
 
 namespace feasst {

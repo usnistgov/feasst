@@ -15,7 +15,6 @@
 #include "shape/include/shape_file.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
-#include "configuration/include/site.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
@@ -98,12 +97,12 @@ double radial_table1D_energy(const double distance, const double radius,
 
 double ModelTableCart1D::energy(
     const Position& wrapped_site,
-    const Site& site,
+    const int site_type,
     const Configuration& config,
     const ModelParams& model_params) {
   TRACE(tables_.size());
-  TRACE(site.type());
-  const Table1D* table = tables_[site.type()].get();
+  TRACE(site_type);
+  const Table1D* table = tables_[site_type].get();
   if (!table) {
     return 0.;
   }

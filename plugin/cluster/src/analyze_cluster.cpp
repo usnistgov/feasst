@@ -1,6 +1,8 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/accumulator.h"
 #include "monte_carlo/include/trial_select.h"
 #include "monte_carlo/include/trial_factory.h"
 #include "monte_carlo/include/trial_stage.h"

@@ -1,9 +1,9 @@
 
 .. toctree::
 
-   TrialSwapPosition
-   SelectAnchor
-   TrialRxVB
-   SelectTwoParticles
-   ComputeRxVB
    PerturbSwapPosition
+   SelectTwoParticles
+   SelectAnchor
+   ComputeRxVB
+   TrialSwapPosition
+   TrialRxVB

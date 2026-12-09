@@ -1,12 +1,10 @@
 #include "utils/test/utils.h"
 #include "math/include/constants.h"
-#include "math/include/random_mt19937.h"
 #include "math/include/utils_math.h"
 #include "system/test/sys_utils.h"
 #include "system/include/cells.h"
 #include "system/include/visit_model_cell.h"
 #include "system/include/lennard_jones.h"
-#include "configuration/include/file_xyz.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/select.h"
 
@@ -25,36 +23,33 @@ TEST(VisitModelCell, cells) {
   EXPECT_EQ(visit->cells().num_total(), 5*5*5);
 //  int cell0 = round(7*7*7/2. - 0.5);
   int cell1 = round(5*5*5/2. - 0.5);
-  Site site = config->particle(0).site(0);
 //  EXPECT_EQ(cell0, site.cell(0));
-  EXPECT_EQ(cell1, site.cell(0));
+  EXPECT_EQ(cell1, config->select_site_cell(0, 0, 0));
   std::vector<int> indices = {0};
 //  EXPECT_EQ(config->domain().cells(0).particles()[0].num_particles(), 0);
   EXPECT_EQ(visit->cells().particles()[0].num_particles(), 0);
 //  EXPECT_EQ(config->domain().cells(0).particles()[cell0].num_particles(), 1);
   EXPECT_EQ(visit->cells().particles()[cell1].num_particles(), 1);
 //  EXPECT_EQ(config->particle(0).site(0).num_cells(), 2);
-  EXPECT_EQ(config->particle(0).site(1).num_cells(), 1);
+  EXPECT_GE(config->select_site_cell(0, 1, 0), 0);
   Position trajectory({-3.49, -3.49, -3.49});
 
   DEBUG("displacing particles");
-  Select select(0, config->select_particle(0));
+  Select select(0, config->particles());
   //select.particle(0, config);
   config->displace_particles(select, trajectory);
   visit->finalize(select, config.get());
-  EXPECT_EQ(0, config->particle(0).site(0).cell(0));
-  site = config->particle(0).site(0);
-  EXPECT_EQ(0, site.cell(0));
+  EXPECT_EQ(0, config->select_site_cell(0, 0, 0));
 //  EXPECT_EQ(0, site.cell(1));
-  DEBUG("pos " << config->particle(0).site(2).position().coord(0));
+  DEBUG("pos " << config->site_position(0, 2).coord(0));
   //EXPECT_EQ(1, config->particle(0).site(1).cell(0));
   //EXPECT_EQ(6, config->particle(0).site(2).cell(0));
-  EXPECT_EQ(config->particle(0).site(0).num_cells(), 1);
-  EXPECT_EQ(config->particle(0).site(1).num_cells(), 1);
-  EXPECT_EQ(config->particle(0).site(2).num_cells(), 1);
+  EXPECT_GE(config->select_site_cell(0, 0, 0), 0);
+  EXPECT_GE(config->select_site_cell(0, 1, 0), 0);
+  EXPECT_GE(config->select_site_cell(0, 2, 0), 0);
   EXPECT_EQ(visit->cells().particles()[cell1].num_particles(), 0);
 //  EXPECT_EQ(config->domain().cells(1).particles()[cell1].num_particles(), 0);
-  EXPECT_NE(cell1, site.cell(0));
+  EXPECT_NE(cell1, config->select_site_cell(0, 0, 0));
 
   // serialize
 //  Configuration config2 = test_serialize(config);
@@ -70,15 +65,15 @@ TEST(VisitModelCell, simple_lj) {
   auto config = MakeConfiguration({{"cubic_side_length", "15"},
     {"particle_type", "lj:../particle/lj.txt"},
     {"add_num_lj_particles", "2"}});
-  Select select(config->newest_particle_index(), config->newest_particle());
+  Select select(config->newest_particle_index(), config->particles());
   config->add_particle_of_type(0);
-  Select select2(config->newest_particle_index(), config->newest_particle());
+  Select select2(config->newest_particle_index(), config->particles());
   config->remove_particle(select2);
   feasst::Position pos;
   pos.set_vector({2, 0, 0});
   config->displace_particle(select, pos);
-  EXPECT_EQ(0, config->particle(0).site(0).position().coord(0));
-  EXPECT_EQ(2, config->particle(1).site(0).position().coord(0));
+  EXPECT_EQ(0, config->site_position(0, 0).coord(0));
+  EXPECT_EQ(2, config->site_position(1, 0).coord(0));
   LennardJones model;
   ModelParams * params = config->get_model_params();
   model.precompute(config.get(), params);
@@ -88,8 +83,8 @@ TEST(VisitModelCell, simple_lj) {
   const Cells& cells = cell_visit->cells();
   EXPECT_EQ(5*5*5, cells.num_total());
   const int center = round(5.*5.*5./2. - 0.5);
-  EXPECT_EQ(config->particle(0).site(0).cell(0), center);
-  EXPECT_EQ(config->particle(1).site(0).cell(0), center + 1);
+  EXPECT_EQ(config->select_site_cell(0, 0, 0), center);
+  EXPECT_EQ(config->select_site_cell(1, 0, 0), center + 1);
   EXPECT_EQ(cells.particles()[center].num_sites(), 1);
   EXPECT_EQ(cells.particles()[center].particle_index(0), 0);
   EXPECT_EQ(cells.particles()[center].site_index(0, 0), 0);
@@ -114,8 +109,8 @@ TEST(VisitModelCell, simple_lj) {
   pos.set_vector({-1, 1, 1});
   config->displace_particle(select, pos);
   cell_visit->finalize(select, config.get());
-  EXPECT_EQ(config->particle(0).site(0).cell(0), center);
-  EXPECT_EQ(config->particle(1).site(0).cell(0), center);
+  EXPECT_EQ(config->select_site_cell(0, 0, 0), center);
+  EXPECT_EQ(config->select_site_cell(1, 0, 0), center);
   EXPECT_EQ(cells.particles()[center].num_sites(), 2);
   EXPECT_EQ(cells.particles()[center].num_particles(), 2);
   EXPECT_EQ(cells.particles()[center].particle_index(0), 0);

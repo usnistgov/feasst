@@ -11,7 +11,6 @@
 
 namespace feasst {
 
-class Site;
 
 typedef std::map<std::string, std::string> argtype;
 
@@ -82,7 +81,7 @@ typedef std::map<std::string, std::string> argtype;
      is the integer number of the orientation that it is a duplicate of.
 
    Finally, the contact and cutoff are scaled by the Sigma of an anisotropic
-   Site, and the energy is scaled by the Epsilon.
+   site, and the energy is scaled by the Epsilon.
  */
 class VisitModelInnerTable : public VisitModelInner {
  public:
@@ -168,10 +167,12 @@ class VisitModelInnerTable : public VisitModelInner {
     Position * pbc,
     const double factor = 1.) override;
   void set_sph(const int part1_index, const int part2_index,
-    const Site& site1, const Site& site2, const Configuration * config,
+    const int site1_index, const int site2_index,
+    const Configuration * config,
     int * type1, int * type2, Position * relative, bool * flip);
   void set_sph_euler(const int part1_index, const int part2_index,
-    const Site& site1, const Site& site2, const Configuration * config,
+    const int site1_index, const int site2_index,
+    const Configuration * config,
     int * type1, int * type2, Position * relative, bool * flip);
   std::shared_ptr<VisitModelInner> create(std::istream& istr) const override {
     return std::make_shared<VisitModelInnerTable>(istr); }

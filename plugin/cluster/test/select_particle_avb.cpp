@@ -3,6 +3,7 @@
 #include "math/include/random_mt19937.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "system/include/system.h"
 #include "system/include/visit_model_cell.h"
 #include "system/include/visit_model_inner.h"

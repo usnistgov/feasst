@@ -4,11 +4,11 @@
 
 #include <map>
 #include <string>
-#include <fstream>
-#include "configuration/include/configuration.h"
 #include "configuration/include/visit_configuration.h"
 
 namespace feasst {
+
+class Configuration;
 
 typedef std::map<std::string, std::string> argtype;
 

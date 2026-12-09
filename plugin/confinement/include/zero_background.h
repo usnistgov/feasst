@@ -3,7 +3,6 @@
 #define FEASST_CONFINEMENT_ZERO_BACKGROUND_H_
 
 #include <memory>
-#include <vector>
 #include "monte_carlo/include/action.h"
 
 namespace feasst {

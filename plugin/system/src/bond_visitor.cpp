@@ -75,16 +75,16 @@ void BondVisitor::compute_two(const Select& selection,
     if (part_type.num_bonds() == 0) continue;
     for (int site0_index : selection.site_indices(select_index)) {
       DEBUG("site0_index " << site0_index);
-      const Site& site0 = part.site(site0_index);
       for (int site1_index : part_type.bond_neighbors(site0_index)) {
         DEBUG("site1_index " << site1_index);
-        const Site& site1 = part.site(site1_index);
-        if (site1.is_physical()) {
+        if (config.select_site_is_physical(part_index, site1_index)) {
           if (site0_index < site1_index ||
               !find_in_list(site1_index,
                             selection.site_indices(select_index))) {
-            const Position& ri = site0.position();
-            const Position& rj = site1.position();
+            config.select_site_position(part_index, site0_index, &r_[0]);
+            config.select_site_position(part_index, site1_index, &r_[1]);
+            const Position& ri = r_[0];
+            const Position& rj = r_[1];
             const Bond& bond_type = part_type.bond(site0_index, site1_index);
             const Bond& bond = unique_part.bond(bond_type.type());
             const auto& models = bond_->deserialize_map();
@@ -120,14 +120,12 @@ void BondVisitor::compute_three(
     if (part_type.num_angles() == 0) continue;
     const Particle& unique_part = config.unique_type(part.type());
     for (int site0_index : selection.site_indices(select_index)) {
-      const Site& site0 = part.site(site0_index);
       DEBUG("site0_index " << site0_index);
       for (const std::vector<int>& ang : part_type.angle_neighbors(site0_index)) {
         const int site1_index = ang[0];
         const int site2_index = ang[1];
-        const Site& site1 = part.site(site1_index);
-        const Site& site2 = part.site(site2_index);
-        if (site1.is_physical() && site2.is_physical()) {
+        if (config.select_site_is_physical(part_index, site1_index) &&
+            config.select_site_is_physical(part_index, site2_index)) {
           /*
              three bodies are defined by sites 0-1-2, which also appear as 2-1-0
              but never 1-0-2, as that would change the angle/vertex.
@@ -137,9 +135,12 @@ void BondVisitor::compute_three(
           if (site0_index < site2_index ||
               !find_in_list(site2_index, selection.site_indices(select_index))) {
             TRACE("sites " << site0_index << " " << site1_index << " " << site2_index);
-            const Position * ri = &site0.position();
-            const Position * rj = &site1.position();
-            const Position * rk = &site2.position();
+            config.select_site_position(part_index, site0_index, &r_[0]);
+            config.select_site_position(part_index, site1_index, &r_[1]);
+            config.select_site_position(part_index, site2_index, &r_[2]);
+            const Position * ri = &r_[0];
+            const Position * rj = &r_[1];
+            const Position * rk = &r_[2];
             const Angle& angle_type = part_type.angle(site0_index,
               site1_index, site2_index);
             const Angle& angle = unique_part.angle(angle_type.type());
@@ -153,8 +154,8 @@ void BondVisitor::compute_three(
             if (ri->dimension() == 2) {
               TRACE("site0 of angle " << angle_type.site(0));
               if (angle_type.site(0) != site0_index) {
-                ri = &site2.position();
-                rk = &site0.position();
+                ri = &r_[2];
+                rk = &r_[0];
               }
             }
             en += model->second->energy(*ri, *rj, *rk, angle);
@@ -193,15 +194,13 @@ void BondVisitor::compute_four(
     const Particle& part_type = config.particle_type(part.type());
     if (part_type.num_dihedrals() == 0) continue;
     for (int site0_index : selection.site_indices(select_index)) {
-      const Site& site0 = part.site(site0_index);
       for (const std::vector<int>& dih : part_type.dihedral_neighbors(site0_index)) {
         const int site1_index = dih[0];
         const int site2_index = dih[1];
         const int site3_index = dih[2];
-        const Site& site1 = part.site(site1_index);
-        const Site& site2 = part.site(site2_index);
-        const Site& site3 = part.site(site3_index);
-        if (site1.is_physical() && site2.is_physical() && site3.is_physical()) {
+        if (config.select_site_is_physical(part_index, site1_index) &&
+            config.select_site_is_physical(part_index, site2_index) &&
+            config.select_site_is_physical(part_index, site3_index)) {
           /*
              four bodies defined by sites 0-1-2-3 also appear as 3-2-1-0,
              but never 0-2-1-3, etc, as that would change the angle.
@@ -210,10 +209,14 @@ void BondVisitor::compute_four(
            */
           if (site0_index < site3_index ||
               !find_in_list(site3_index, selection.site_indices(select_index))) {
-            const Position& ri = site0.position();
-            const Position& rj = site1.position();
-            const Position& rk = site2.position();
-            const Position& rl = site3.position();
+            config.select_site_position(part_index, site0_index, &r_[0]);
+            config.select_site_position(part_index, site1_index, &r_[1]);
+            config.select_site_position(part_index, site2_index, &r_[2]);
+            config.select_site_position(part_index, site3_index, &r_[3]);
+            const Position& ri = r_[0];
+            const Position& rj = r_[1];
+            const Position& rk = r_[2];
+            const Position& rl = r_[3];
             TRACE("ri " << ri.str());
             TRACE("rj " << rj.str());
             TRACE("rk " << rk.str());

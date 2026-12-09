@@ -26,6 +26,11 @@ typedef std::vector<vvpvpv> vvvpvpv;
 class SynchronizeData {
  public:
   SynchronizeData() {}
+  SynchronizeData(const SynchronizeData&);
+  SynchronizeData(SynchronizeData&&) noexcept;
+  SynchronizeData& operator=(const SynchronizeData&);
+  SynchronizeData& operator=(SynchronizeData&&) noexcept;
+  ~SynchronizeData();
 
   /// Return 1D double precision data.
   const std::vector<double>& dble_1D() const { return dble_1D_; }

@@ -1,5 +1,6 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
+#include "utils/include/debug.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/configuration.h"
@@ -50,7 +51,8 @@ void PerturbSiteType::set_site_type(
   ASSERT(select.num_sites() == 1, "assumes 1 site: " << select.num_sites());
   const Configuration& config = tselect.configuration(*system);
   const Particle& part = config.select_particle(select.particle_index(0));
-  old_site_type_ = part.site(select.site_index(0, 0)).type();
+  old_site_type_ = config.select_site_type(select.particle_index(0),
+                                          select.site_index(0, 0));
   old_particle_type_ = part.type();
   const int site = select.site_index(0, 0);
   tselect.get_configuration(system)->set_site_type(old_particle_type_, site, type);

@@ -40,6 +40,11 @@ class System {
  public:
   /// Empty constructor
   System() {}
+  System(const System&);
+  System(System&&) noexcept;
+  System& operator=(const System&);
+  System& operator=(System&&) noexcept;
+  ~System();
 
   // HWH make configuration a shared pointer so can be extended?
   // Construct with a Configuration.

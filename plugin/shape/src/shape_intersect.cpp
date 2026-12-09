@@ -1,5 +1,6 @@
 #include <memory>
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "shape/include/shape_intersect.h"
 
 namespace feasst {

@@ -4,27 +4,12 @@
 
 namespace feasst {
 
-TEST(Group, remove_sites) {
-  Particle particle = FileParticle().read("../particle/spce.txt");
-  EXPECT_EQ(3, particle.num_sites());
-
-  Particle oxygen(particle);
-  MakeGroup({{"site_type", "0"}})->remove_sites(&oxygen);
-  EXPECT_EQ(1, oxygen.num_sites());
-
-  feasst::Particle hydrogen(particle);
-//  std::vector<int> full_to_partial, partial_to_full;
-  MakeGroup({{"site_type", "1"}})->remove_sites(&hydrogen);
-//                                                &full_to_partial,
-//                                                &partial_to_full);
-  EXPECT_EQ(2, hydrogen.num_sites());
-//  EXPECT_EQ(3, static_cast<int>(full_to_partial.size()));
-//  EXPECT_EQ(-1, full_to_partial[0]);
-//  EXPECT_EQ(0, full_to_partial[1]);
-//  EXPECT_EQ(1, full_to_partial[2]);
-//  EXPECT_EQ(2, static_cast<int>(partial_to_full.size()));
-//  EXPECT_EQ(1, partial_to_full[0]);
-//  EXPECT_EQ(2, partial_to_full[1]);
+TEST(Group, site_indices) {
+  const ParticleFactory spce = FileParticle().read("../particle/spce.txt");
+  EXPECT_EQ(3, spce.particle(0).num_sites());
+  const std::vector<int> oxygen = {0}, hydrogen = {1, 2};
+  EXPECT_EQ(oxygen, MakeGroup({{"site_type", "0"}})->site_indices(spce, 0));
+  EXPECT_EQ(hydrogen, MakeGroup({{"site_type", "1"}})->site_indices(spce, 0));
 }
 
 TEST(Group, multiple_particles) {
@@ -43,10 +28,10 @@ TEST(Group, serialize) {
   std::stringstream ss2;
   grp2.serialize(ss2);
   EXPECT_EQ(ss.str(), ss2.str());
-  Particle particle = FileParticle().read("../particle/spce.txt");
-  EXPECT_EQ(grp->site_indices(particle), grp2.site_indices(particle));
+  const ParticleFactory spce = FileParticle().read("../particle/spce.txt");
+  EXPECT_EQ(grp->site_indices(spce, 0), grp2.site_indices(spce, 0));
   std::vector<int> indices = {1, 2};
-  EXPECT_EQ(grp->site_indices(particle), indices);
+  EXPECT_EQ(grp->site_indices(spce, 0), indices);
 
   Group grp3 = test_serialize(*grp);
 }

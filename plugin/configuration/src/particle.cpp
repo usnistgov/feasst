@@ -6,20 +6,12 @@
 
 namespace feasst {
 
-void Particle::displace(const Position& displacement) {
-  for (Site& site : sites_) {
-    site.displace(displacement);
-  }
-}
-
 void Particle::check() {
-  for (Site site : sites_) {
-    ASSERT(sites_[0].position().size() == site.position().size(), "size error");
-  }
   properties().check();
 }
 
-void Particle::remove_non_unique_types() {
+void Particle::remove_non_unique_types(const std::vector<int>& site_types) {
+  ASSERT(static_cast<int>(site_types.size()) == num_sites(), "size error");
   std::vector<std::string> names = {"site", "bond", "angle", "dihedral"};
   for (std::string name : names) {
     int num = -1;
@@ -39,7 +31,7 @@ void Particle::remove_non_unique_types() {
     for (int index = 0; index < num; ++index) {
       int type;
       if (name == "site") {
-        type = sites_[index].type();
+        type = site_types[index];
       } else if (name == "bond") {
         type = bonds_[index].type();
       } else if (name == "angle") {
@@ -58,7 +50,7 @@ void Particle::remove_non_unique_types() {
     for (int index = num - 1; index >= 0; --index) {
       if (find_in_list(index, to_remove)) {
         if (name == "site") {
-          sites_.erase(sites_.begin()  + index);
+          --num_sites_;
         } else if (name == "bond") {
           bonds_.erase(bonds_.begin()  + index);
         } else if (name == "angle") {
@@ -72,33 +64,15 @@ void Particle::remove_non_unique_types() {
 }
 
 void Particle::remove_site(const int index) {
-  sites_.erase(sites_.begin() + index);
-//  if (reference_sites_.size() != 0) {
-//    reference_sites_.erase(sites_.begin() + index);
-//  }
-}
-
-void Particle::increment_site_types(const int increment) {
-  for (Site& site : sites_) {
-    site.set_type(site.type() + increment);
-  }
+  ASSERT(index >= 0 && index < num_sites_,
+    "index: " << index << " num_sites: " << num_sites_);
+  --num_sites_;
 }
 
 bool Particle::is_isotropic() {
   if (num_sites() <= 1) { return true; } else { return false; }
 }
 
-void Particle::replace_position(const Particle& particle) {
-  ASSERT(num_sites() == particle.num_sites(), "size error");
-  for (int site_index = 0; site_index < num_sites(); ++site_index) {
-    sites_[site_index].set_position(particle.site(site_index).position());
-  }
-}
-
-void Particle::replace_position(const int site_index,
-                                const Position& replacement) {
-  sites_[site_index].set_position(replacement);
-}
 
 // void Particle::add_or_set_site_property(const std::string name,
 //                                         const double value) {
@@ -259,21 +233,11 @@ void Particle::erase_bonds() {
   dihedrals_.clear();
 }
 
-int Particle::num_sites_of_type(const int type) const {
-  int num = 0;
-  for (const Site& site : sites_) {
-    if (site.type() == type) {
-      ++num;
-    }
-  }
-  return num;
-}
-
 void Particle::serialize(std::ostream& ostr) const {
   PropertiedEntity::serialize(ostr);
-  feasst_serialize_version(366, ostr);
+  feasst_serialize_version(367, ostr);
   feasst_serialize(type_, ostr);
-  feasst_serialize_fstobj(sites_, ostr);
+  feasst_serialize(num_sites_, ostr);
   feasst_serialize_fstobj(bonds_, ostr);
   feasst_serialize_fstobj(angles_, ostr);
   feasst_serialize_fstobj(dihedrals_, ostr);
@@ -287,22 +251,18 @@ void Particle::serialize(std::ostream& ostr) const {
 
 Particle::Particle(std::istream& istr) : PropertiedEntity(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 365 && version <= 366, "version mismatch: " << version);
+  ASSERT(version == 367, "version mismatch: " << version);
   feasst_deserialize(&type_, istr);
-  feasst_deserialize_fstobj(&sites_, istr);
+  feasst_deserialize(&num_sites_, istr);
   feasst_deserialize_fstobj(&bonds_, istr);
   feasst_deserialize_fstobj(&angles_, istr);
-  if (version >= 336) {
-    feasst_deserialize_fstobj(&dihedrals_, istr);
-  }
+  feasst_deserialize_fstobj(&dihedrals_, istr);
   feasst_deserialize(&bond_list_, istr);
   feasst_deserialize(&bond_neighbors_, istr);
   feasst_deserialize(&angle_list_, istr);
-  if (version >= 336) {
-    feasst_deserialize(&angle_neighbors_, istr);
-    feasst_deserialize(&dihedral_list_, istr);
-    feasst_deserialize(&dihedral_neighbors_, istr);
-  }
+  feasst_deserialize(&angle_neighbors_, istr);
+  feasst_deserialize(&dihedral_list_, istr);
+  feasst_deserialize(&dihedral_neighbors_, istr);
 }
 
 const std::vector<int>& Particle::bond_neighbors(const int site) const {
@@ -334,27 +294,7 @@ const std::vector<std::vector<int> >& Particle::dihedral_neighbors(
   return dihedral_neighbors_[site];
 }
 
-double Particle::max_distance() const {
-  double max_dist = 0.;
-  for (const Site& site : sites_) {
-    const double dist_sq = site.position().squared_distance();
-    if (dist_sq > max_dist) {
-      max_dist = dist_sq;
-    }
-  }
-  return std::sqrt(max_dist);
-}
-
-void Particle::set_site(const int index, const Site& site) {
-  ASSERT(index < num_sites(),
-    "index: " << index << " >= num_sites: " << num_sites());
-  sites_[index] = site;
-}
-
 void Particle::clear_names() {
-  for (Site& site : sites_) {
-    site.set_name("");
-  }
   for (Bond& bond : bonds_) {
     bond.set_name("");
   }
@@ -364,11 +304,6 @@ void Particle::clear_names() {
   for (Dihedral& dihedral : dihedrals_) {
     dihedral.set_name("");
   }
-}
-
-Site * Particle::get_site(const int index) {
-  assert_in_bounds(index, sites_);
-  return &sites_[index];
 }
 
 Bond * Particle::get_bond(const int index) {

@@ -14,7 +14,9 @@ last1 = ' {\n'
 last2 = ',\n'
 first_fac = '  std::shared_ptr<'
 last_fac = '> factory(const std::string name'
-for filename in Path('../plugin/').rglob('*.h'):
+# Sorted so that the output does not depend on the order of the files in the
+# file system.
+for filename in sorted(Path('../plugin/').rglob('*.h')):
     if 'build' and 'dev' and 'feasst_test_env' and 'library' not in str(filename.parent):
         #print(filename)
         with open(filename, 'r') as fl:

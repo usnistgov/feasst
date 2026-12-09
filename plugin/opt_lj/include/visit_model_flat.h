@@ -13,7 +13,6 @@ namespace feasst {
 
 class ModelTwoBody;
 class Table1D;
-class Site;
 class Domain;
 class Particle;
 
@@ -423,11 +422,11 @@ class VisitModelFlat : public VisitModel {
                  const double distance, const Configuration& config);
   void add_cells_(const int cell_begin, const int cell_end);
   template <bool TILTED>
-  double site_rigid_energy_(const Site& site,
+  double site_rigid_energy_(const int part_index, const int site_index,
                                 const Configuration& config,
                                 ModelTwoBody * model,
                                 const ModelParams& model_params);
-  double site_rigid_energy_(const Site& site,
+  double site_rigid_energy_(const int part_index, const int site_index,
                                 const Configuration& config,
                                 ModelTwoBody * model,
                                 const ModelParams& model_params);

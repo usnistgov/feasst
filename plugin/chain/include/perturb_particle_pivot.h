@@ -2,7 +2,6 @@
 #ifndef FEASST_CHAIN_PERTURB_PARTICLE_PIVOT_H_
 #define FEASST_CHAIN_PERTURB_PARTICLE_PIVOT_H_
 
-#include "math/include/matrix.h"
 #include "monte_carlo/include/perturb_rotate.h"
 
 namespace feasst {

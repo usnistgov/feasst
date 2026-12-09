@@ -1,6 +1,5 @@
 #include "utils/test/utils.h"
 #include "configuration/include/domain.h"
-#include "configuration/include/physical_constants.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "aniso/include/tabulate_two_rigid_body_3D.h"
 #include "aniso/include/backmap.h"

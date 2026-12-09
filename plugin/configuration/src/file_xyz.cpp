@@ -8,6 +8,7 @@
 #include "configuration/include/select.h"
 #include "configuration/include/file_vmd.h"
 #include "configuration/include/file_xyz.h"
+#include "configuration/include/configuration.h"
 
 namespace feasst {
 
@@ -152,19 +153,21 @@ PrinterXYZ::PrinterXYZ(std::shared_ptr<std::ofstream> file, const bool euler,
   euler_ = euler;
 }
 
-void PrinterXYZ::work(const Site& site,
-    const Configuration& config,
+void PrinterXYZ::work(const Configuration& config,
     const LoopDescriptor& data) {
-  (*file_.get()) << config.site_type_to_name(site.type()) << " ";
+  (*file_.get()) << config.site_type_to_name(
+    config.select_site_type(data.particle_index, data.site_index)) << " ";
   (*file_.get()) << std::setprecision(num_places_);
   for (int dim = 0; dim < config.dimension(); ++dim) {
-    (*file_.get()) << site.position().coord(dim) << " ";
+    (*file_.get()) << config.select_site_coord(data.particle_index,
+      data.site_index, dim) << " ";
   }
   for (int dim = config.dimension(); dim < 3; ++dim) {
     (*file_.get()) << "0 ";
   }
   if (euler_) {
-    const Euler& euler = site.euler();
+    const Euler euler = config.select_site_euler(data.particle_index,
+                                                 data.site_index);
     (*file_.get()) << euler.phi() << " "
                    << euler.theta() << " "
                    << euler.psi();

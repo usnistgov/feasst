@@ -2,7 +2,6 @@
 #ifndef FEASST_SERVER_LISTEN_H_
 #define FEASST_SERVER_LISTEN_H_
 
-#include <vector>
 #include <memory>
 #include <map>
 #include "monte_carlo/include/action.h"

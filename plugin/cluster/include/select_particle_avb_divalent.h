@@ -2,7 +2,6 @@
 #ifndef FEASST_PARTICLE_AVB_SELECT_PARTICLE_AVB_DIVALENT_H_
 #define FEASST_PARTICLE_AVB_SELECT_PARTICLE_AVB_DIVALENT_H_
 
-#include <vector>
 #include <memory>
 #include "configuration/include/select.h"
 #include "monte_carlo/include/trial_select_particle.h"

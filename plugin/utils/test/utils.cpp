@@ -1,9 +1,45 @@
+#include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <limits>
+#include <sstream>
 #include "utils/test/utils.h"
 #include "utils/include/utils.h"
+#if defined(__has_include)
+#  if __has_include(<valgrind/valgrind.h>)
+#    include <valgrind/valgrind.h>
+#  endif
+#endif
+#ifndef RUNNING_ON_VALGRIND
+#  define RUNNING_ON_VALGRIND 0
+#endif
 
 namespace feasst {
+
+void expect_same_serialization(const std::string& ser1,
+                               const std::string& ser2) {
+  if (!RUNNING_ON_VALGRIND || ser1 == ser2) {
+    EXPECT_EQ(ser1, ser2);
+    return;
+  }
+  std::stringstream ss1(ser1), ss2(ser2);
+  std::string tok1, tok2;
+  while (ss1 >> tok1) {
+    ASSERT_TRUE(static_cast<bool>(ss2 >> tok2)) << "second is shorter";
+    if (tok1 != tok2) {
+      char * end1, * end2;
+      const double val1 = std::strtod(tok1.c_str(), &end1);
+      const double val2 = std::strtod(tok2.c_str(), &end2);
+      ASSERT_TRUE(*end1 == '\0' && *end2 == '\0')
+        << tok1 << " != " << tok2;
+      ASSERT_LE(std::abs(val1 - val2),
+                1e-15*std::max(std::abs(val1), std::abs(val2)))
+        << tok1 << " != " << tok2;
+    }
+  }
+  EXPECT_FALSE(static_cast<bool>(ss2 >> tok2)) << "second is longer";
+}
+
 TEST(Utils, is_equal) {
   EXPECT_TRUE(is_equal(1.1, 1.1));
   std::vector<double> val = {1, 2, 3};

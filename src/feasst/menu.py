@@ -32,7 +32,7 @@ For loops define temporary variables that go away at endFor (allow nesting of st
 For and if can have automatic 2-spacs indenting
 
 See this example for ifs where question marks are needed
-https://pages.nist.gov/feasst/plugin/gibbs/tutorial/tutorial_2_trappe_gibbs.html
+https://feasst.nist.gov/plugin/gibbs/tutorial/tutorial_2_trappe_gibbs.html
 
 Document (do all this together with each header):
 - parameters c++ comments should have default or optional (as implemented in analyze_public_interface) to distinguish
@@ -299,10 +299,10 @@ def gen_data(descript, particles, factory, tutorial):
 - Press the "r" key to redo your last undo.
 - A mouse scroll wheel and swiping up, down, left or right on a touch screen or track pad may also function as arrow key presses.
 
-The feasst-menu helps write the text-based script needed to start a fresh Monte Carlo simulation. You can also ask for things that aren't on the menu by editting a text-based script directly. And you can find a lot of FEASST recipes here: https://pages.nist.gov/feasst/tutorial/README.html , which also include post processing and analysis of the simulations."""),
+The feasst-menu helps write the text-based script needed to start a fresh Monte Carlo simulation. You can also ask for things that aren't on the menu by editting a text-based script directly. And you can find a lot of FEASST recipes here: https://feasst.nist.gov/tutorial/README.html , which also include post processing and analysis of the simulations."""),
         ("[What is FEASST?]", "", """The Free Energy and Advanced Sampling Simulation Toolkit (FEASST) is a free and open-source software to conduct molecular- and particle-based simulations with Monte Carlo methods.
 
-New users can start with the website (https://pages.nist.gov/feasst/ or https://doi.org/10.18434/M3S095>), manuscript (https://doi.org/10.1063/5.0224283), GitHub discussion (https://github.com/usnistgov/feasst/discussions) and a five minute video (https://www.nist.gov/video/how-use-feasst-0255-monte-carlo-molecular-simulation-software).
+New users can start with the website (https://feasst.nist.gov/ or https://doi.org/10.18434/M3S095>), manuscript (https://doi.org/10.1063/5.0224283), GitHub discussion (https://github.com/usnistgov/feasst/discussions) and a five minute video (https://www.nist.gov/video/how-use-feasst-0255-monte-carlo-molecular-simulation-software).
 
 Support FEASST with a GitHub (https://github.com/usnistgov/feasst) star or manuscript (https://doi.org/10.1063/5.0224283) citation!"""),
 #        ("[What is this software?]", "", """This software is used to generate FEASST text scripts that instruct the FEASST executable on how to run the simulation. No simulation is actually run until the text script is given to the executable.
@@ -312,14 +312,14 @@ Support FEASST with a GitHub (https://github.com/usnistgov/feasst) star or manus
 #The major benefit of a UI is that it is easier to get started. While a UI is best for first time users, a text interface is better for intermediate to advanced users. The best of both worlds is to have a UI for new users that demonstrates how to move toward using the more advanced text interface. That is the goal of this UI. This UI describes each available option and builds the text script along the way. It enforces the order of initialization (e.g. Configuration, then Potential, then ThermoParams, etc) and it lists the only available options (e.g., selecting a particle for a move lists only those particles that were previously initialized).
 #
 #The main result of using this UI is a FEASST text script that the FEASST executable reads to run a simulation. After learning more about FEASST, editting text scripts directly instead of using this UI may be a better option. Thus, the ultimate goal of this UI is for the user to no longer need it."""),
-        #("[Speak to a real person]", "", "Please contact the developers (see https://pages.nist.gov/feasst/CONTACT.html)"),
-        #("[Who contributed to FEASST?]", "", "There is a growing community of FEASST users. Some are listed on the Acknowledgement page https://pages.nist.gov/feasst/dev/sphinx/ACKNOWLEDGEMENT.html"),
+        #("[Speak to a real person]", "", "Please contact the developers (see https://feasst.nist.gov/CONTACT.html)"),
+        #("[Who contributed to FEASST?]", "", "There is a growing community of FEASST users. Some are listed on the Acknowledgement page https://feasst.nist.gov/dev/sphinx/ACKNOWLEDGEMENT.html"),
         #("[How can I contribute?]", "", "There are many ways to contribute, including contacting the developers with suggestions, issue or comments. You can also cite FEASST in your manuscripts, presentations, posters and other acknowledgement sections. Or you can contribute directly to the open-source code, share a new tutorial, plugin, model or other work helpful to FEASST users."),
-        #("[How do I cite FEASST?]", "", "Citation of not only FEASST, but also the original papers of the specific methods that you used is recommended. See https://pages.nist.gov/feasst/dev/sphinx/CITATION.html for citing FEASST."),
-        #("[Install FEASST]", "", "See https://pages.nist.gov/feasst for installation instructions."),
+        #("[How do I cite FEASST?]", "", "Citation of not only FEASST, but also the original papers of the specific methods that you used is recommended. See https://feasst.nist.gov/dev/sphinx/CITATION.html for citing FEASST."),
+        #("[Install FEASST]", "", "See https://feasst.nist.gov for installation instructions."),
         (LOAD_SAVE_FILE, "", """Load a save file that was previously created with this program with a json extension. Type the [name] of an existing \"[name].json\" file without typing the json file extension. Type into the box and then press the ENTER key to submit."""),
         (LOAD_SCRIPT_FILE, "", """Load an existing script file. Type the name into the box and then press the ENTER key to submit."""),
-        (OPEN_HTML, "", "Open the local HTML documentation specific to your exact version of FEASST, which is located on your computer in /feasst/data/html/index.html. May require \"sudo apt install xdg-utils\". For WSL users, \"sudo apt install wslu\" to enable xdg-open."),
+        (OPEN_HTML, "", "Open the local HTML documentation specific to your exact version of FEASST, which is located on your computer in /feasst/data/html/index.html (or the online documentation at https://feasst.nist.gov if not installed locally). May require \"sudo apt install xdg-utils\". For WSL users, \"sudo apt install wslu\" to enable xdg-open."),
         settings_,
     ],
     "exit": [],
@@ -337,7 +337,7 @@ This is the typical choice for most FEASST scripts."""),
         class_["Prefetch"],
         ("Server", "server", """Server is not yet documented here.
 
-See https://pages.nist.gov/feasst/plugin/server/README.html"""),
+See https://feasst.nist.gov/plugin/server/README.html"""),
         ("Restart", "Restart", """Restart a simulation from a previously-created Checkpoint file."""),
     ],
 
@@ -994,7 +994,10 @@ Note that the path to the particle file in the resulting script begins with /fea
             user_message("The file:\""+flname+"\" does not exist. Try again.", stdscr)
     elif chc[0] == OPEN_HTML:
         file_path = str(libfiles('feasst').joinpath('data/html/index.html'))
-        webbrowser.open(f"file://{file_path}")
+        if os.path.exists(file_path):
+            webbrowser.open(f"file://{file_path}")
+        else:
+            webbrowser.open("https://feasst.nist.gov/")
     elif chc[0] == SAVE_FILE:
         log.debug("Saving")
         tutorial(data, stdscr, "Saving creates two or three files. The first is the script with a .txt file extension. The second is the current state of the menu with a .json file extension, which can be loaded with the command \"feasst-menu --load file_name.json\". The third and optional file is a FEASST Checkpoint file with a .fst extension. Enter the name that all of these files will use without including the file extension.")

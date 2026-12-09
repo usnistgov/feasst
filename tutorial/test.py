@@ -26,8 +26,8 @@ Metropolis trials_per_cycle=1e4 cycles_to_complete=10
 Run until=complete Stepper=Tune
 Remove name=Log,Movie""")
 
-print('# x-position of first particle/site.', mc.configuration(0).particle(0).site(0).position(0))
-assert mc.configuration(0).particle(0).site(0).position(0) != 0.
+print('# x-position of first particle/site.', mc.configuration(0).site_coord(0, 0, 0))
+assert mc.configuration(0).site_coord(0, 0, 0) != 0.
 
 feasst.parse(mc, f"""Metropolis trials_per_cycle=1e4 cycles_to_complete=1e2
 Log {write}.csv

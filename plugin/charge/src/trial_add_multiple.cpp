@@ -1,6 +1,7 @@
 #include <algorithm>  // is_sorted
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "monte_carlo/include/trial_select_particle.h"
 #include "monte_carlo/include/perturb_add.h"
 #include "charge/include/trial_add_multiple.h"

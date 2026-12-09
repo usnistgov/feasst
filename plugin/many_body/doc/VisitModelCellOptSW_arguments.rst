@@ -5,4 +5,3 @@ VisitModelCellOptSW
    :project: FEASST
    :members:
    :membergroups: Arguments
-   

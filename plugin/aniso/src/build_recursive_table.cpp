@@ -10,7 +10,6 @@
 #include "math/include/constants.h"
 #include "math/include/recursive_table.h"
 #include "math/include/utils_math.h"
-#include "configuration/include/site.h"
 #include "configuration/include/particle.h"
 #include "configuration/include/model_params.h"
 #include "configuration/include/configuration.h"
@@ -127,10 +126,10 @@ void BuildRecursiveTable::build_table_(const std::vector<std::vector<double> >& 
   std::vector<std::vector<double> > coords(2), old_coords(2);
   const Configuration& config = mc->system().configuration();
   coords[0] = {0, 0, 0};
-  old_coords[0] = config.particle(0).site(0).position().coord();
+  old_coords[0] = config.site_position(0, 0).coord();
   coords[1] = {0, 0, 0};
-  old_coords[1] = config.particle(1).site(0).position().coord();
-  ASSERT(config.particle(0).site(0).position().squared_distance() < 1e-8, "Err");
+  old_coords[1] = config.site_position(1, 0).coord();
+  ASSERT(config.site_position(0, 0).squared_distance() < 1e-8, "Err");
   std::vector<std::vector<double> > coords_old = coords;
   System * sys = mc->get_system();
   for (int i = 0; i < tab->num(); ++i) {

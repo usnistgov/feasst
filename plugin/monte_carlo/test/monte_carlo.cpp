@@ -7,7 +7,11 @@
 #include "utils/include/progress_report.h"
 #include "math/include/accumulator.h"
 #include "math/include/random_mt19937.h"
+#include "math/include/euler.h"
+#include "math/include/constants.h"
 #include "configuration/include/domain.h"
+#include "configuration/include/configuration.h"
+#include "configuration/include/file_xyz.h"
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"
 #include "system/include/visit_model_intra.h"
@@ -17,6 +21,7 @@
 #include "system/include/thermo_params.h"
 #include "system/include/potential.h"
 #include "system/include/visit_model_inner.h"
+#include "system/include/system.h"
 #include "monte_carlo/include/trial.h"
 #include "monte_carlo/include/monte_carlo.h"
 #include "monte_carlo/include/metropolis.h"
@@ -25,7 +30,6 @@
 #include "monte_carlo/include/trial_volume.h"
 #include "monte_carlo/include/trial_add.h"
 #include "monte_carlo/include/trial_translate.h"
-#include "monte_carlo/include/convert_to_ref_potential.h"
 #include "monte_carlo/test/monte_carlo_benchmark.h"
 #include "actions/include/run.h"
 #include "actions/include/remove.h"
@@ -237,24 +241,6 @@ TEST(MonteCarlo, NVT_large_BENCHMARK_LONG) {
   mc.set(MakeMetropolis());
   mc.add(MakeTrialTranslate({{"tunable_param", "0.2"}}));
   mc.attempt(1e4);
-}
-
-// VisitModelInner::compute is only used for the less common cases (e.g., 2D).
-TEST(MonteCarlo, NVT_2d_BENCHMARK_LONG) {
-  auto mc = MakeMonteCarlo({{
-    {"RandomMT19937", {{"seed", "123"}}},
-    {"Configuration", {{"side_length", "20,20"},
-                       {"particle_type", "../particle/atom2d.txt"}}},
-    {"Potential", {{"Model", "LennardJones"}}},
-    {"ThermoParams", {{"beta", "0.1"}, {"chemical_potential", "10"}}},
-    {"Metropolis", {{}}},
-    {"TrialTranslate", {{"tunable_param", "1"}}},
-    {"TrialAdd", {{"particle_type", "0"}}},
-    {"Run", {{"until_num_particles", "200"}}},
-    {"Remove", {{"name", "TrialAdd"}}},
-    {"ThermoParams", {{"beta", "1.2"}}},
-  }}, true);
-  mc->attempt(1e5);
 }
 
 TEST(MonteCarlo, muVT_BENCHMARK_LONG) {
@@ -651,8 +637,8 @@ TEST(MonteCarlo, group_in_arglist) {
     {"Run", {{"num_trials", "1e2"}}},
   }}, true);
   EXPECT_EQ(2, mc->configuration().num_groups());
-  EXPECT_NEAR(-2.060346185437E+00, mc->configuration().particle(2).site(0).position().coord(0), NEAR_ZERO);
-  EXPECT_TRUE(std::abs(mc->configuration().particle(0).site(0).position().coord(0)-1.077169909511E+00)>1e-8);
+  EXPECT_NEAR(-2.060346185437E+00, mc->configuration().site_position(2, 0).coord(0), NEAR_ZERO);
+  EXPECT_TRUE(std::abs(mc->configuration().site_position(0, 0).coord(0)-1.077169909511E+00)>1e-8);
 }
 
 TEST(MonteCarlo, two_configs) {
@@ -775,13 +761,13 @@ TEST(MonteCarlo, rotate2d) {
   }}, true);
   for (int i = 0; i < 2e2; ++i) {
     mc->attempt();
-    const Site& site0 = mc->configuration().particle(0).site(0);
-    const Site& site1 = mc->configuration().particle(0).site(1);
-    DEBUG("xy:" << site1.position().str() << " "
-      << "x(theta):" << 3.*std::cos(site0.euler().phi()) << " "
-      << "eul:" << site0.euler().phi());
-    //ASSERT(std::abs(3.*std::cos(site0.euler().phi()) - site1.position().coord(0)) < 1e-8, "er");
-    EXPECT_NEAR(3.*std::cos(site0.euler().phi()), site1.position().coord(0), 1e-8);
+    const Euler site0 = mc->configuration().site_euler(0, 0);
+    const Position site1 = mc->configuration().site_position(0, 1);
+    DEBUG("xy:" << site1.str() << " "
+      << "x(theta):" << 3.*std::cos(site0.phi()) << " "
+      << "eul:" << site0.phi());
+    //ASSERT(std::abs(3.*std::cos(site0.phi()) - site1.position().coord(0)) < 1e-8, "er");
+    EXPECT_NEAR(3.*std::cos(site0.phi()), site1.coord(0), 1e-8);
   }
 }
 

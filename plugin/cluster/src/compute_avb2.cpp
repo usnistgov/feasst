@@ -1,8 +1,10 @@
 #include <cmath>
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "monte_carlo/include/acceptance.h"
 #include "monte_carlo/include/trial_select.h"
+#include "monte_carlo/include/trial_stage.h"
 #include "cluster/include/compute_avb2.h"
 
 namespace feasst {

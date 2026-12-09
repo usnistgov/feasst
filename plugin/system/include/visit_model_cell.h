@@ -56,6 +56,10 @@ class VisitModelCell : public VisitModel {
   /// Same as above, but optimized.
   int cell_id_opt_(const Domain& domain, const Position& position);
 
+  /// Same as above, but for a site by selection index (includes ghosts).
+  int cell_id_opt_(const Configuration& config, const int particle_index,
+                   const int site_index);
+
   /// Same as base class, but also prepare the cells.
   void precompute(Configuration * config, ModelParams * params) override;
 
@@ -100,6 +104,7 @@ class VisitModelCell : public VisitModel {
 
   //@}
  private:
+  Position site_pos_;  // temporary, not serialized
   std::shared_ptr<Cells> cells_;
   std::string min_length_;
   int group_index_;

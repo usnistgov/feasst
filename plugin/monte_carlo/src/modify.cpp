@@ -86,4 +86,6 @@ Modify * Modify::get_modify(const int index) {
   FATAL("not implemented");
 }
 
+void Modify::synchronize_(const Modify& modify) { data_ = modify.data(); }
+
 }  // namespace feasst

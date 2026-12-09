@@ -1,9 +1,9 @@
 #include <cmath>  // pow
-#include "utils/include/serialize_extra.h"
 #include "utils/test/utils.h"
 #include "configuration/include/model_params.h"
 #include "models/include/lennard_jones_cut_shift.h"
 #include "configuration/include/configuration.h"
+#include "math/include/constants.h"
 
 namespace feasst {
 

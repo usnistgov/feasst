@@ -4,8 +4,6 @@
 
 #include <memory>
 #include <string>
-#include <vector>
-#include <cstdint>
 #include "monte_carlo/include/action.h"
 
 namespace feasst {

@@ -1,8 +1,8 @@
 
 .. toctree::
 
+   ComputeBeta
    TrialBeta
    PerturbBeta
-   MacrostateBeta
    SelectNothing
-   ComputeBeta
+   MacrostateBeta

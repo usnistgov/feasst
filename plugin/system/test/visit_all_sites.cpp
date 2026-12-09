@@ -56,11 +56,11 @@ TEST(VisitAllSites, compare_with_pairs) {
       random.position_in_cube(3, 0.3, &disp);
       disp.add(Position({1.5*(part % 6) - 4., 1.66*((part/6) % 6) - 4.5,
                          2.75*(part/36) - 5.}));
-      config.displace_particle(Select(part, config.select_particle(part)), disp);
+      config.displace_particle(Select(part, config.particles()), disp);
     }
     // ghosts, one of which is added again at the end of the selection
     for (const int part : {3, 7, 70, 100}) {
-      config.remove_particle(Select(part, config.select_particle(part)));
+      config.remove_particle(Select(part, config.particles()));
     }
     config.add_particle_of_type(0);
     EXPECT_FALSE(config.selection_of_all().is_sorted());
@@ -71,7 +71,7 @@ TEST(VisitAllSites, compare_with_pairs) {
     double sum = 0.;
     // includes a ghost (7), and the particle with an unphysical site (101)
     for (const int part : {0, 3, 7, 65, 99, 101, 139}) {
-      const Select all(part, config.select_particle(part));
+      const Select all(part, config.particles());
       compare_with_pairs<VisitModel>(all, &config, &sum);
       compare_with_pairs<VisitModelCutoffOuter>(all, &config, &sum);
       if (config.select_particle(part).num_sites() == 3) {

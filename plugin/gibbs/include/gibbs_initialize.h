@@ -2,7 +2,6 @@
 #ifndef FEASST_GIBBS_GIBBS_INITIALIZE_H_
 #define FEASST_GIBBS_GIBBS_INITIALIZE_H_
 
-#include <vector>
 #include <memory>
 #include "monte_carlo/include/modify.h"
 

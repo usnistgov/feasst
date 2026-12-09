@@ -47,9 +47,12 @@ def dependency(args, include_plugin, verbose = False):
     """ Return a list of all header files and their included files """
     depends = list()
     headers = list()
-    for dir_, _, files in os.walk(path):
+    # Walk in sorted order so that feasst.h does not depend on the order of the
+    # files in the file system, and only changes when the headers change.
+    for dir_, dirs, files in os.walk(path):
+        dirs.sort()
         if [d for d in include_plugin if d in dir_]:
-            for file_name in files:
+            for file_name in sorted(files):
                 rel_dir = os.path.relpath(dir_, path)
                 rel_file = os.path.join(rel_dir, file_name)
                 if '/include/' in rel_file and [d for d in include_plugin if d in rel_file]:

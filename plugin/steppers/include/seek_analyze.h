@@ -4,10 +4,10 @@
 
 #include <string>
 #include <vector>
-#include "monte_carlo/include/analyze.h"
 
 namespace feasst {
 
+class Analyze;
 class MonteCarlo;
 
 class AnalyzeData {

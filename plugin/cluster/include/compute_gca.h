@@ -3,12 +3,13 @@
 #define FEASST_CLUSTER_COMPUTE_GCA_H_
 
 #include <vector>
-#include "system/include/system.h"
-#include "monte_carlo/include/criteria.h"
-#include "monte_carlo/include/trial_stage.h"
 #include "monte_carlo/include/trial_compute.h"
 
 namespace feasst {
+class Criteria;
+class System;
+class TrialStage;
+
 /*
   GCA needs a few novel bits
   - Make this Trial, not TrialCompute

@@ -3,11 +3,13 @@
 #define FEASST_MODELS_STILLINGER_WEBER_H_
 
 #include "math/include/table.h"
-#include "configuration/include/model_params.h"
 #include "system/include/model_two_body.h"
 #include "system/include/model_three_body.h"
+#include "configuration/include/model_param.h"
 
 namespace feasst {
+
+class ModelParams;
 
 /**
 \rst
@@ -101,7 +103,7 @@ class StillingerWeber : public ModelThreeBody {
 
   //@}
  private:
-  int gamma_index_;
+  int gamma_index_ = -1;
   double sw_lambda_, cos_sw_theta_;
   int sw_table_size_;
   double sw_table_hs_;
@@ -134,7 +136,7 @@ class StillingerWeberTwoBody : public ModelTwoBody {
   virtual ~StillingerWeberTwoBody() {}
 
  private:
-  int a_sw_index_, b_sw_index_, p_sw_index_, q_sw_index_;
+  int a_sw_index_ = -1, b_sw_index_ = -1, p_sw_index_ = -1, q_sw_index_ = -1;
 };
 
 /**

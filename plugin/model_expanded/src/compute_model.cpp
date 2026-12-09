@@ -1,6 +1,9 @@
 #include "utils/include/serialize.h"
+#include "utils/include/debug.h"
 #include "system/include/thermo_params.h"
+#include "system/include/system.h"
 #include "monte_carlo/include/acceptance.h"
+#include "monte_carlo/include/criteria.h"
 #include "model_expanded/include/compute_model.h"
 
 namespace feasst {
