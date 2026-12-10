@@ -1,22 +1,22 @@
 
 .. toctree::
 
-   FlatHistogram
-   Window
+   Bias
+   LnProbability
    Macrostate
    MacrostateEnergy
+   MacrostatePosition
+   TransitionMatrix
+   TransitionMatrixGuess
+   WangLandau
+   Window
+   WindowCustom
+   WindowExponential
+   WLTM
+   CollectionMatrix
+   Ensemble
    WriteFileAndCheck
    MacrostateNumParticles
-   WindowCustom
-   MacrostatePosition
-   WindowExponential
-   Bias
-   WLTM
-   WangLandau
-   TransitionMatrixGuess
-   TransitionMatrix
-   LnProbability
-   Clones
-   CollectionMatrix
    CollectionMatrixSplice
-   Ensemble
+   FlatHistogram
+   Clones

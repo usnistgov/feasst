@@ -48,6 +48,7 @@ For HTML doc
 
 import copy
 import os
+import sys
 import argparse
 import json
 import curses
@@ -55,6 +56,7 @@ from curses.textpad import Textbox, rectangle
 import logging as log
 import textwrap
 from importlib.resources import files as libfiles
+import shutil
 import subprocess
 import webbrowser
 from pathlib import Path
@@ -76,6 +78,12 @@ LOAD_SAVE_FILE = '[Load save]'
 LOAD_SCRIPT_FILE = '[Load script]'
 LOAD_PARTICLE_FILE = '[Load particle file]'
 OPEN_HTML = '[Open HTML]'
+try:
+    from importlib.metadata import version as _version
+    _ver = _version('feasst')
+    HTML_ARCHIVE = 'https://github.com/usnistgov/feasst/releases/download/v'+_ver+'/feasst-'+_ver+'-html.tar.gz (or .zip)'
+except Exception:
+    HTML_ARCHIVE = 'the documentation archive of your version at https://github.com/usnistgov/feasst/releases'
 SAVE_FILE = '[Save]'
 NO_MORE_ARGUMENTS = '[Finish \"'
 NO_MORE_PARTICLES = '[No more particles]'
@@ -319,7 +327,7 @@ Support FEASST with a GitHub (https://github.com/usnistgov/feasst) star or manus
         #("[Install FEASST]", "", "See https://feasst.nist.gov for installation instructions."),
         (LOAD_SAVE_FILE, "", """Load a save file that was previously created with this program with a json extension. Type the [name] of an existing \"[name].json\" file without typing the json file extension. Type into the box and then press the ENTER key to submit."""),
         (LOAD_SCRIPT_FILE, "", """Load an existing script file. Type the name into the box and then press the ENTER key to submit."""),
-        (OPEN_HTML, "", "Open the local HTML documentation specific to your exact version of FEASST, which is located on your computer in /feasst/data/html/index.html (or the online documentation at https://feasst.nist.gov if not installed locally). May require \"sudo apt install xdg-utils\". For WSL users, \"sudo apt install wslu\" to enable xdg-open."),
+        (OPEN_HTML, "", "Open the HTML documentation in a browser: the local copy if installed (feasst/data/html/index.html), else the latest online documentation at https://feasst.nist.gov. For the documentation of your exact version, download [html archive], unpack it and open index.html. May require \"sudo apt install xdg-utils\". For WSL users, \"sudo apt install wslu\" to enable xdg-open."),
         settings_,
     ],
     "exit": [],
@@ -612,7 +620,7 @@ def display(data, stdscr, choices):
 
     # display description
     stdscr.addstr(print_bar(width=width, label='DESCRIPTION'))
-    text = choices[selected_index][2]
+    text = choices[selected_index][2].replace('[html archive]', HTML_ARCHIVE)  # version known only at run time
     wrapped_lines = wrap_in_width(text=text, width=width, join=False)
     if len(wrapped_lines) <= lines_for_descript:
         stdscr.addstr("\n".join(wrapped_lines))
@@ -1028,7 +1036,8 @@ Note that the path to the particle file in the resulting script begins with /fea
     elif chc[0] == RUN_COMMAND:
         data['script_file'] = input_box(stdscr=stdscr, instruct="Type file name (Press ENTER key to submit)", data=data, default_text=data['script_file'])
         write_files(data)
-        syscode = subprocess.call("feasst < "+data['script_file']+'.txt > '+data['script_file']+'.log 2>&1', shell=True, executable='/bin/bash')
+        with open(data['script_file']+'.txt', 'r') as inp, open(data['script_file']+'.log', 'w') as log_file:
+            syscode = subprocess.run(['feasst'], stdin=inp, stdout=log_file, stderr=subprocess.STDOUT).returncode
         if syscode != 0:
             with open(data['script_file']+'.log', 'r') as file1:
                 lines = file1.readlines()
@@ -1126,7 +1135,7 @@ def run_one(stdscr, data):
             defaults += [(DISABLE_AUTORUN, "", 'Autorun uses feasst to process each line of the script. Autorun is currently enabled. Select this option to disable autorun and instead only run the script manually.')]
         else:
             defaults += [(ENABLE_AUTORUN, "", 'Autorun uses feasst to process each line of the script. Autorun is currently disabled. Select this option to enable autorun instead of only running the script manually.')]
-            defaults += [(RUN_COMMAND, "", "Save the script to file and then immediately run the script using the BASH command \"feasst < [script].txt > [script].log 2>&1\", where feasst is the compiled executable and [script].txt is the text file with the script. If the script has been previously-saved, then that file name will be used automatically. Otherwise, you will be prompted for the value of [script].")]
+            defaults += [(RUN_COMMAND, "", "Save the script to file and then immediately run the script as \"feasst < [script].txt > [script].log 2>&1\", where feasst is the compiled executable and [script].txt is the text file with the script. If the script has been previously-saved, then that file name will be used automatically. Otherwise, you will be prompted for the value of [script].")]
     defaults += [("[Exit]", "exit", "Exit the program (or press ctrl-c).")]
     choices += defaults
 
@@ -1309,60 +1318,116 @@ def main_with_params(tutorial=False, load='', descripts='', particles='', factor
         with open(load, 'w', encoding='utf-8') as file1:
             json.dump(data, file1, indent=2)
 
-def run_test(keys):
+def run_test(steps):
+    """Run the menu with a mock screen, following steps, and return the saved script.
+
+    Each step is the name of the menu choice to select (found by name, not by
+    position, so new menu entries don't break the test), or '=text' to type
+    text into an input box.
+    """
     global MC
     MC = None
+    module = sys.modules[__name__]
+    ctx = {'input': False, 'choices': [], 'data': None}
+    steps = list(steps)
+    typed = []
+    def recording_display(data, stdscr, choices):
+        ctx['choices'] = [c[0] for c in choices]
+        ctx['data'] = data
+        return DISPLAY(data, stdscr, choices)
+    def input_mode(*args, **kwargs):
+        ctx['input'] = True
+        try:
+            return INPUT_BOX(*args, **kwargs)
+        finally:
+            ctx['input'] = False
+    def getch():
+        if typed:
+            return typed.pop(0)
+        if not steps:
+            raise StopIteration
+        step = steps[0]
+        if step.startswith('='):
+            assert ctx['input'], f"expected an input box for {step!r}, got menu {ctx['choices']}"
+            steps.pop(0)
+            typed.extend([ord(c) for c in step[1:]] + [ord('\n')])
+            return typed.pop(0)
+        assert not ctx['input'], f"expected a menu for {step!r}, got an input box"
+        node = ctx['data']['node_key']
+        assert step in ctx['choices'], f"{step!r} not in choices at node {node}: {ctx['choices']}"
+        if ctx['choices'][ctx['data']['selected_index']] == step:
+            steps.pop(0)
+            return ord('\n')
+        return ord('s') # move down one choice (wraps around)
     mock_stdscr = MagicMock()
-    #commands = [ord(char) for char in keys]
-    commands = []
-    for char in keys:
-        if char == 'n':
-            commands.append(ord('\n'))
-        else:
-            commands.append(ord(char))
-    #print('commands', commands)
-    mock_stdscr.getch.side_effect = commands
+    mock_stdscr.getch.side_effect = getch
     with open(str(libfiles('feasst').joinpath('data/menu.json')), 'r') as file1:
         data = json.load(file1)
-    try:
-        run(mock_stdscr, data)
-    except StopIteration:
-        ok = True
+    with patch.object(module, 'display', recording_display), \
+         patch.object(module, 'input_box', input_mode):
+        try:
+            run(mock_stdscr, data)
+        except StopIteration:
+            pass
     with open(data['script_file']+'.txt') as file1:
         return file1.read()
+
+DISPLAY = display
+INPUT_BOX = input_box
 
 class TestCursesApp(unittest.TestCase):
     def __init__(self, methodName='runTest'):
         super().__init__(methodName)
+        # [steps, save name, expected new script text]; each row continues the previous ones
         self.expect=[
-            ['nnnnsn1234n', 'radom', "MonteCarlo\nRandomMT19937 seed=1234\n"],
-            ['nnnsssnspcennn20n', 'cofig', "Configuration particle_type=0:/feasst/particle/atom_new.txt,spce:/feasst/particle/spce_new.txt cubic_side_length=20"],
-            ['sssngamensnsnnn', 'group', " group=game game_site_type=O\n"],
-            ['nsnddnnn', 'potetial', "Potential Model=LennardJones\n"],
-            ['n1nsn1,1nn', 'thermo', "ThermoParams beta=1 chemical_potential=1,1\n"],
-            ['nnn', 'met', "Metropolis\n"],
-            ['ndddddnn', 'tra', "TrialTranslate\n"],
-            ['ssnddnn', 'tue', "Tune\n"],
-            ['sndddssnssssn1e2ndnspce_eq.csvnn', 'log', "Log trials_per_write=1e2 output_file=spce_eq.csv\n"],
-            ['sssnssdnssn125ndsssnsnsnnn', 'ru', "Run until_num_particles=125 Trial=TrialAdd particle_type=spce\n"],
-            ['sssndddwwnsssntruenn', 'wr', "WriteStepper all=true\n"],
+            [["[I'm ready to simulate now]", 'MonteCarlo', 'Random', 'RandomMT19937', 'seed', '=1234'],
+             'random', "MonteCarlo\nRandomMT19937 seed=1234\n"],
+            [['Configuration', 'atom_new.txt', '=', 'spce_new.txt', '=spce', '[No more particles]', 'cubic_side_length', '=20'],
+             'config', "Configuration particle_type=0:/feasst/particle/atom_new.txt,spce:/feasst/particle/spce_new.txt cubic_side_length=20"],
+            [['group', '=game', 'site_type', 'O', '[Finish "Group"]', '[Finish "Configuration"]'],
+             'group', " group=game game_site_type=O\n"],
+            [['Potential', 'Model', 'LennardJones', '[Finish "LennardJones"]', '[Finish "Potential"]'],
+             'potential', "Potential Model=LennardJones\n"],
+            [['ThermoParams', '=1', 'chemical_potential', '=1,1', '[Finish "ThermoParams"]'],
+             'thermo', "ThermoParams beta=1 chemical_potential=1,1\n"],
+            [['Criteria', 'Metropolis', '[Finish "Metropolis"]'],
+             'metropolis', "Metropolis\n"],
+            [['Trial', 'TrialTranslate', '[Finish "TrialTranslate"]'],
+             'translate', "TrialTranslate\n"],
+            [['Modify', 'Tune', '[Finish "Tune"]'],
+             'tune', "Tune\n"],
+            [['Analyze', 'Log', 'trials_per_write', '=1e2', 'output_file', '=spce_eq.csv', '[Finish "Log"]'],
+             'log', "Log trials_per_write=1e2 output_file=spce_eq.csv\n"],
+            [['Action', 'Run', 'until_num_particles', '=125', 'Trial', 'TrialAdd', 'spce', '[Finish "TrialAdd"]', '[Finish "Run"]'],
+             'run', "Run until_num_particles=125 Trial=TrialAdd particle_type=spce\n"],
+            [['Action', 'WriteStepper', 'all', '=true', '[Finish "WriteStepper"]'],
+             'write', "WriteStepper all=true\n"],
         ]
 
     @patch('curses.initscr')  # Patch to prevent opening a real curses screen
     def test_random(self, mock_initscr):
-        keys = ''
+        steps = []
         expect = ''
         for ipair,pair in enumerate(self.expect):
             print('ipair', ipair)
-            keys += pair[0]
+            steps += pair[0]
             name = pair[1]
             expect += pair[2]
-            if 'n' in name:
-                assert False, name
-            result = run_test(keys+'wwwn'+name+'n')
+            result = run_test(steps + [SAVE_FILE, '='+name])
             self.assertEqual(result, expect)
         with open('spce_eq.csv', 'r') as file1:
             lastline = file1.read().splitlines()[-1]
+        self.check_spce_eq(lastline)
+        # [Save and run] runs the same script with the feasst executable
+        if shutil.which('feasst') is None:
+            print('skipping [Save and run]: feasst executable not found')
+            return
+        os.remove('spce_eq.csv')
+        run_test(steps + [DISABLE_AUTORUN, RUN_COMMAND, '=save_and_run'])
+        with open('spce_eq.csv', 'r') as file1:
+            self.check_spce_eq(file1.read().splitlines()[-1])
+
+    def check_spce_eq(self, lastline):
         vals = lastline.split(',')
         self.assertEqual(vals[0], '')
         self.assertEqual(vals[1], '8000')

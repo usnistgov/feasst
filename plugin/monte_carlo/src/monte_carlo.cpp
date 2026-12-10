@@ -388,7 +388,9 @@ void MonteCarlo::add(std::shared_ptr<Trial> trial) {
     if (pot->visit_model().class_name() == "Ewald") {
       ASSERT(trial->class_name() != "TrialModel",
         "TrialModel cannot be used with Ewald.");
-      ASSERT(trial->compute().class_name() != "TrialComputeTranslate" ||
+      // TrialFactory has no compute; its trials are checked when flattened.
+      ASSERT(trial->num_stages() == 0 ||
+             trial->compute().class_name() != "TrialComputeTranslate" ||
              trial->stage(0).num_steps() == 1,
         "TrialGrow translate cannot be used with Ewald and multiple steps. "
         << "Use num_steps=1.");

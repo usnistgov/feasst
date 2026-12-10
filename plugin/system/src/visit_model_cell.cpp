@@ -268,20 +268,34 @@ void VisitModelCell::compute(
     return;
   }
 
+  // A selection of all particles (e.g., TrialVolume) uses the cells for all
+  // pairs, instead of all pairs within the selection.
+  if (!is_old_config && group_index == 0 && !inner->is_energy_map() &&
+      selection.num_particles() > 1 &&
+      selection.is_equal(config->selection_of_all())) {
+    compute(model, model_params, config, group_index);
+    return;
+  }
+
   if (energy_cutoff() == -1 && selection.num_particles() == 1 &&
       use_visit_site_list(*inner, *config)) {
     const VisitSiteList visit(inner, *config, model_params, model);
     const SiteArrays& sites = config->particles().site_arrays();
     const int first_site1 = sites.first_site[selection.particle_index(0)];
-    const Particle& part1 = config->select_particle(selection.particle_index(0));
-    std::vector<int> list;
+    // Reuse the capacity of the list, and the list itself while the sites
+    // remain in the same cell.
+    std::vector<int>& list = neighbor_sites_;
+    int last_cell = -1;
     for (const int site1_index : selection.site_indices(0)) {
-      list.clear();
       const int cell1 = cell_id_opt_(*config, selection.particle_index(0), site1_index);
-      for (const int cell2 : cells_->neighbor()[cell1]) {
-        const std::vector<int>& list2 = cells_->site_list(cell2,
-                                                          sites.first_site);
-        list.insert(list.end(), list2.begin(), list2.end());
+      if (cell1 != last_cell) {
+        list.clear();
+        for (const int cell2 : cells_->neighbor()[cell1]) {
+          const std::vector<int>& list2 = cells_->site_list(cell2,
+                                                            sites.first_site);
+          list.insert(list.end(), list2.begin(), list2.end());
+        }
+        last_cell = cell1;
       }
       visit.compute(first_site1 + site1_index, list.data(),
                     static_cast<int>(list.size()));
@@ -300,7 +314,6 @@ void VisitModelCell::compute(
          select1_index < selection.num_particles();
          ++select1_index) {
       const int part1_index = selection.particle_index(select1_index);
-      const Particle& part1 = config->select_particle(part1_index);
       for (int site1_index : selection.site_indices(select1_index)) {
         pairs.set_site1(part1_index, site1_index);
         const int cell1_index = cell_id_opt_(*config, part1_index, site1_index);
@@ -335,7 +348,6 @@ void VisitModelCell::compute(
          select1_index < selection.num_particles();
          ++select1_index) {
       const int part1_index = selection.particle_index(select1_index);
-      const Particle& part1 = config->select_particle(part1_index);
       for (int site1_index : selection.site_indices(select1_index)) {
         pairs.set_site1(part1_index, site1_index);
         const int cell1_index = cell_id_opt_(*config, part1_index, site1_index);
@@ -485,7 +497,6 @@ void VisitModelCell::compute(
          select1_index < selection.num_particles();
          ++select1_index) {
       const int part1_index = selection.particle_index(select1_index);
-      const Particle& part1 = config->select_particle(part1_index);
       for (int site1_index : selection.site_indices(select1_index)) {
         const int cell1_index = cell_id_opt_(*config, part1_index, site1_index);
         for (int cell2_index : cells_->neighbor()[cell1_index]) {

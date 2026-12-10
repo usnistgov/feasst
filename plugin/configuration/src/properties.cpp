@@ -16,26 +16,35 @@ void Properties::check() const {
   }
 }
 
-void Properties::add(const std::string name, const double value) {
+void Properties::add(const std::string& name, const double value) {
   ASSERT(!find_in_list(name, names_),
     "property(" << name << ") already exists");
   values_.push_back(value);
   names_.push_back(name);
 }
 
-double Properties::value(const std::string name) const {
+double Properties::value(const std::string& name) const {
   double val;
   int index;
   ASSERT(value(name, &val, &index), "property(" << name <<") not found");
   return val;
 }
 
-bool Properties::value(const std::string name, double * val) const {
+double Properties::value(const char * name) const {
+  for (int index = 0; index < static_cast<int>(names_.size()); ++index) {
+    if (names_[index] == name) {
+      return values_[index];
+    }
+  }
+  FATAL("property(" << name << ") not found");
+}
+
+bool Properties::value(const std::string& name, double * val) const {
   int index;
   return value(name, val, &index);
 }
 
-bool Properties::value(const std::string name,
+bool Properties::value(const std::string& name,
     double * val,
     int * index) const {
   TRACE("finding " << name << " in " << feasst_str(names_));
@@ -46,7 +55,7 @@ bool Properties::value(const std::string name,
   return is_found;
 }
 
-void Properties::set(const std::string name, const double value) {
+void Properties::set(const std::string& name, const double value) {
   int index = 0;
   const bool is_found = find_in_list(name, names_, &index);
   ASSERT(is_found, "property(" << name << ") not found");
@@ -54,7 +63,7 @@ void Properties::set(const std::string name, const double value) {
   values_[index] = value;
 }
 
-void Properties::add_or_set(const std::string name, const double value) {
+void Properties::add_or_set(const std::string& name, const double value) {
   int index;
   if (find_in_list(name, names_, &index)) {
     values_[index] = value;

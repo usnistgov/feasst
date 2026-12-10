@@ -17,6 +17,11 @@ class DihedralTraPPE : public BondFourBody {
   DihedralTraPPE() {}
   double energy(const double radians, const Bond& dihedral) const override;
   double minimum_energy(const Dihedral& dihedral) const override;
+
+  /// Same as BondFourBody::random_dihedral_radians, but with the parameters
+  /// read once instead of for each attempt.
+  double random_dihedral_radians(const Dihedral& dihedral, const double beta,
+    const int dimension, Random * random) const override;
   bool is_mirror_symmetric(const Dihedral& dihedral) const override {
     return true; }
   std::shared_ptr<BondFourBody> create(std::istream& istr) const override;

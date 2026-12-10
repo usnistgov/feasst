@@ -17,25 +17,28 @@ class Properties {
   Properties() {}
 
   /// Add a new value/name combination.
-  void add(const std::string name, const double value);
+  void add(const std::string& name, const double value);
 
   /// Add a new value and name, or set its value if name exists.
-  void add_or_set(const std::string name, const double value);
+  void add_or_set(const std::string& name, const double value);
 
   /// Set the value of property name.
-  void set(const std::string name, const double value);
+  void set(const std::string& name, const double value);
 
   /// Return property value by name.
-  double value(const std::string name) const;
+  double value(const std::string& name) const;
+
+  /// Same as above, but without constructing a std::string.
+  double value(const char * name) const;
 
   /// Return true if property name exists, and its value.
-  bool value(const std::string name, double * value) const;
+  bool value(const std::string& name, double * value) const;
 
   /// Return true if property name exists, and its value and index.
-  bool value(const std::string name, double * value, int * index) const;
+  bool value(const std::string& name, double * value, int * index) const;
 
   /// Return true if property name exists.
-  bool has(const std::string name) const {
+  bool has(const std::string& name) const {
     double val;
     return value(name, &val);
   }
@@ -80,26 +83,30 @@ class PropertiedEntity {
   PropertiedEntity() {}
 
   /// Add a new property.
-  virtual void add_property(const std::string name, const double value) {
+  virtual void add_property(const std::string& name, const double value) {
     properties_.add(name, value); }
 
   /// Add a property, or set its value if name already exists.
-  void add_or_set_property(const std::string name, const double value) {
+  void add_or_set_property(const std::string& name, const double value) {
     properties_.add_or_set(name, value); }
 
   /// Set the value of an existing property.
-  void set_property(const std::string name, const double value) {
+  void set_property(const std::string& name, const double value) {
     properties_.set(name, value); }
 
   /// Return properties.
   const Properties& properties() const { return properties_; }
 
   /// Return the property value by name.
-  double property(const std::string name) const {
+  double property(const std::string& name) const {
+    return properties_.value(name); }
+
+  /// Same as above, but without constructing a std::string.
+  double property(const char * name) const {
     return properties_.value(name); }
 
   /// Return true if entity has property of name.
-  bool has_property(const std::string name) const {
+  bool has_property(const std::string& name) const {
     return properties_.has(name); }
 
   /// Set value of property by index.

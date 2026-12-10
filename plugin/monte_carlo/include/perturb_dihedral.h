@@ -66,6 +66,7 @@ class PerturbDihedral : public PerturbDistanceAngle {
   // temporary
   Position rjk_;
   Position rkl_;
+  Position n1_;
   Position origin_;
   RotationMatrix rot_mat_;
   RigidDihedral dihedral_;

@@ -52,7 +52,7 @@ Configuration::Configuration(argtype * args) {
         value = v2[1];
       }
       if (value.substr(0, 7) == "/feasst") {
-        value.replace(0, 7, FEASST_INSTALL_DIR);
+        value.replace(0, 7, install_dir());
       }
       add_particle_type(value, name);
     }

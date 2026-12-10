@@ -342,10 +342,8 @@ void Select::load_position(const int pindex,
 }
 
 void Select::load_positions(const ParticleFactory& particles) {
-  int pindex = 0;
-  for (int particle_index : particle_indices()) {
+  for (int pindex = 0; pindex < num_particles(); ++pindex) {
     load_position(pindex, particles);
-    ++pindex;
   }
 }
 

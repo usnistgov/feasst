@@ -1,4 +1,5 @@
 #include <cmath>
+#include <cstdint>
 #include <fstream>
 #include "utils/include/arguments.h"
 #include "utils/include/debug.h"
@@ -35,9 +36,11 @@ void Accumulator::accumulate(double value) {
 
   // check if its time to make a new block size
   if (max_block_operations_ > 0) {
+    // num_values and block sizes are exact integers.
+    const int64_t num = static_cast<int64_t>(num_values());
     const double new_block_size = block_power_*block_size_.back();
     DEBUG("new_block_size " << new_block_size);
-    if (std::abs(std::fmod(num_values(), new_block_size)) < 0.1) {
+    if (num % static_cast<int64_t>(new_block_size) == 0) {
       long double previous_sum;
       if (num_moments() > 1) {
         previous_sum = sum() - value;
@@ -61,7 +64,7 @@ void Accumulator::accumulate(double value) {
     for (int bop = 0; bop < max_block_operations_; ++bop) {
       DEBUG("bop " << bop << " size " << block_size_[bop]);
       sum_block_[bop] += value;
-      if (std::abs(std::fmod(num_values(), block_size_[bop])) < 0.1) {
+      if (num % static_cast<int64_t>(block_size_[bop]) == 0) {
         ASSERT(block_averages_[bop], "er");
         const double new_av = sum_block_[bop]/block_size_[bop];
         block_averages_[bop]->accumulate(new_av);

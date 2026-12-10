@@ -234,15 +234,17 @@ For Ubuntu 22, I had to comment out lines 713-714 of ~/.pyenv/feasst/lib/python3
 Sphinx bibtex
 ----------------
 
-Add references in header file documentation as \ :footcite:p:`bibtex_name`\endrst or :footcite:t: to include author name.
-and update the bibtex in /feasst/dev/sphinx/refs.bib
+Add references in header file documentation as follows (or :footcite:t: to include author name),
+and update the bibtex in /feasst/dev/sphinx/refs.bib::
 
-References in comment blocks must begin in the \rst environment and end with
+  \rst :footcite:p:`bibtex_name` \endrst
 
-References:
+References in comment blocks must begin in the \rst environment and end with::
 
-.. footbibliography::
-\endrst
+  References:
+
+  .. footbibliography::
+  \endrst
 
 Pip notes
 -------------------------
@@ -322,16 +324,16 @@ File output
 For quick reference
 ================================================================================
 
-* line counts [find . -name '*.cpp' -o -name '*.h' | xargs wc -l | sort -n]
-* tutorial errors [ find . -name 'tutorial_failures.txt' | xargs cat ]
-* tutorial errors [ for fl in `find . -name 'tutorial_failures.txt'`; do echo $fl; cat $fl; done ]
-* launch errors [ for fl in `find . -name 'launch_failures.txt'`; do echo $fl; cat $fl | grep -v "Terminating because Checkpoint"; done ]
-* clear tutorial errors [ for fl in `find . -name 'tutorial_failures.txt'`; do echo $fl; rm $fl; done ]
-* clean docs before running depend.py again [ for dir in `ls --color=never -d *`; do rm $dir/doc/*rst; done ]
-* screen html errors [ make html > tt 2&>1; grep -v "WARNING: document i" tt | grep -v "WARNING: Duplicate" | grep -v "Declaration is" > ttt ]
-* find all headers in the public interface [ find . -name '*.h' | xargs grep "^  \/\*\* \@name Arguments$" ]
-* find difference in serialization string: [ diff -u f1 f2 |colordiff  | perl /usr/share/doc/git/contrib/diff-highlight/diff-highlight | more ]
-* diff a large single line files: [ diff <(fold -w 50 file1) <(fold -w 50 file2) ]
+* line counts ``find . -name '*.cpp' -o -name '*.h' | xargs wc -l | sort -n``
+* tutorial errors ``find . -name 'tutorial_failures.txt' | xargs cat``
+* tutorial errors ``for fl in `find . -name 'tutorial_failures.txt'`; do echo $fl; cat $fl; done``
+* launch errors ``for fl in `find . -name 'launch_failures.txt'`; do echo $fl; cat $fl | grep -v "Terminating because Checkpoint"; done``
+* clear tutorial errors ``for fl in `find . -name 'tutorial_failures.txt'`; do echo $fl; rm $fl; done``
+* clean docs before running depend.py again ``for dir in `ls --color=never -d *`; do rm $dir/doc/*rst; done``
+* screen html errors ``make html > tt 2&>1; grep -v "WARNING: document i" tt | grep -v "WARNING: Duplicate" | grep -v "Declaration is" > ttt``
+* find all headers in the public interface ``find . -name '*.h' | xargs grep "^  \/\*\* \@name Arguments$"``
+* find difference in serialization string: ``diff -u f1 f2 |colordiff  | perl /usr/share/doc/git/contrib/diff-highlight/diff-highlight | more``
+* diff a large single line files: ``diff <(fold -w 50 file1) <(fold -w 50 file2)``
 
 To Do List
 ================================================================================

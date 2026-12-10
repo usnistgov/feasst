@@ -44,7 +44,6 @@ void RadiusOfGyration::update(const MonteCarlo& mc) {
        select_index < selection.num_particles();
        ++select_index) {
     const int part_index = selection.particle_index(select_index);
-    const Particle& part = system.configuration().select_particle(part_index);
     Position r_cm(system.configuration().dimension());
     for (int site_index : selection.site_indices(select_index)) {
       r_cm.add(system.configuration().select_site_position(part_index,

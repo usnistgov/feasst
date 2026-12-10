@@ -154,6 +154,40 @@ TEST(MayerSampling, square_well_LONG) {
   EXPECT_NEAR(b2_reduced_analytical, mayer.second_virial_ratio(), 10*mayer.second_virial_ratio_block_stdev());
 }
 
+// Mayer sampling of a square well, as in plugin/mayer/tutorial/launch_0_square_well.py
+TEST(MayerSampling, square_well_BENCHMARK_LONG) {
+  const double beta = 0.5, cutoff = 3;
+  const std::string tpc = "1e4";
+  auto mc = MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "123"}}},
+    {"Configuration", {{"cubic_side_length", "1e10"}, {"periodic", "false,false,false"},
+      {"particle_type", "fluid:../particle/lj_new.txt"}, {"add_num_fluid_particles", "2"},
+      {"group", "first"}, {"first_particle_index", "0"}, {"cutoff", str(cutoff)}}},
+    {"Potential", {{"Model", "SquareWell"}}},
+    {"RefPotential", {{"ref", "hs"}, {"Model", "HardSphere"}, {"sigma", "0"},
+      {"sigmaLJ", "1"}, {"cutoff", "0"}, {"cutoffLJ", "1"}}},
+    {"ThermoParams", {{"beta", str(beta)}}},
+    {"MayerSampling", {{"trials_per_cycle", tpc}, {"cycles_to_complete", "10"}}},
+    {"TrialTranslate", {{"new_only", "true"}, {"ref", "hs"}, {"tunable_param", "1"}, {"group", "first"}}},
+    {"Checkpoint", {{"checkpoint_file", "tmp/sqw_checkpoint.fst"}, {"num_hours", "1"}, {"num_hours_terminate", "1"}}},
+    {"CheckEnergy", {{"trials_per_update", tpc}, {"decimal_places", "4"}}},
+    {"Log", {{"trials_per_write", tpc}, {"output_file", "tmp/sqw_eq.csv"}}},
+    {"Movie", {{"trials_per_write", tpc}, {"output_file", "tmp/sqw_eq.xyz"}}},
+    {"CriteriaWriter", {{"trials_per_write", tpc}, {"output_file", "tmp/sqw_b2_eq.csv"}}},
+    {"Tune", {{}}},
+    {"Run", {{"until", "complete"}}},
+    {"Remove", {{"name", "Tune,CriteriaWriter,Log,Movie"}}},
+    {"Log", {{"trials_per_write", tpc}, {"output_file", "tmp/sqw.csv"}}},
+    {"Movie", {{"trials_per_write", tpc}, {"output_file", "tmp/sqw.xyz"}}},
+    {"CriteriaWriter", {{"trials_per_write", tpc}, {"output_file", "tmp/sqw_b2.csv"}}},
+    {"MayerSampling", {{"trials_per_cycle", tpc}, {"cycles_to_complete", "100"}}},
+    {"Run", {{"until", "complete"}}},
+  }}, true);
+  const auto& mayer = static_cast<const MayerSampling&>(mc->criteria());
+  const double expected = 1 - (std::pow(cutoff, 3) - 1)*(std::exp(beta) - 1);
+  EXPECT_NEAR(expected, mayer.second_virial_ratio(), 10*mayer.second_virial_ratio_block_stdev());
+}
+
 TEST(MayerSampling, cg4_rigid_LONG) {
   MonteCarlo mc;
   auto config = MakeConfiguration({{"cubic_side_length", "1000"},

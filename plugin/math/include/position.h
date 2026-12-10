@@ -134,6 +134,9 @@ class Position {
   /// Return the cross product of position with self.
   Position cross_product(const Position& position) const;
 
+  /// Same as above, but stored in result, which must not be self or position.
+  void cross_product(const Position& position, Position * result) const;
+
   /// Return the squared distance of self from the origin.
   double squared_distance() const;
 

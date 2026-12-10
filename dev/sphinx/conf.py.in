@@ -50,7 +50,7 @@ breathe_projects = {
     "FEASST":"../xml"
     }
 
-breathe_domain_by_extension = {"h" : "cc"}
+breathe_domain_by_extension = {"h" : "cpp"}
 
 bibtex_bibfiles = ['refs.bib']
 #bibtex_bibfiles = ['dev/sphinx/refs.bib']
@@ -102,8 +102,8 @@ language = 'en'
 # directories to ignore when looking for source files.
 # This patterns also effect to html_static_path and html_extra_path
 # use to exclude tutorial but... exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'tutorial', 'test',
-exclude_patterns = ['_build', 'html', 'Thumbs.db', '.DS_Store', 'test',
-  'extern', 'googletest-src', 'googletest-build', 'googletest-download',
+exclude_patterns = ['_build', 'html', '.benchmark', 'build', 'build-*', '_skbuild', 'Thumbs.db', '.DS_Store', 'test',
+  'extern',
   '**.ipynb_checkpoints']
   #'**.ipynb_checkpoints', 'build/_doctrees/nbsphinx']
 

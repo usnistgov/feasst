@@ -196,9 +196,9 @@ class ModelParams : public PropertiedEntity {
   uint64_t revision() const;
 
   // The following hide those of PropertiedEntity to update the revision.
-  void add_property(const std::string name, const double value) override;
-  void add_or_set_property(const std::string name, const double value);
-  void set_property(const std::string name, const double value);
+  void add_property(const std::string& name, const double value) override;
+  void add_or_set_property(const std::string& name, const double value);
+  void set_property(const std::string& name, const double value);
   void set_property(const int index, const double value);
   void set_properties(const Properties& properties);
 

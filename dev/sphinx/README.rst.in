@@ -1,5 +1,3 @@
-.. Edit /feasst/dev/sphinx/README.rst.in (CMake template) and not /feasst/README.rst
-
 *************************
 README
 *************************
@@ -13,11 +11,15 @@ Quickstart
 
 .. code-block:: bash
 
-    sudo apt install g++ cmake python3-dev python3-venv   # C++, CMake and Python3
-    python3 -m venv feasst; source ~/feasst/bin/activate  # or use existing env/conda
-    CMAKE_BUILD_PARALLEL_LEVEL=8 pip3 install feasst      # install
-    feasst-menu                                           # interactive tutorial
+    python3 -m venv ~/feasst; source ~/feasst/bin/activate  # or use existing env/conda
+    pip3 install feasst                                     # install
+    feasst-menu                                             # interactive tutorial
 
+Or, with `pipx <https://pipx.pypa.io>`_ or `uv <https://docs.astral.sh/uv/>`_, which create the environment and put feasst and feasst-menu on your PATH: ``pipx install feasst`` or ``uv tool install feasst``.
+
+On Linux (x86_64) with Python 3.9 to 3.14, pip installs a prebuilt FEASST.
+Elsewhere (e.g., macOS), pip builds FEASST from source, which needs a C++ compiler, CMake and the Python headers (e.g., ``sudo apt install g++ cmake python3-dev python3-venv``) and takes a few minutes (``CMAKE_BUILD_PARALLEL_LEVEL=8 pip3 install feasst`` is faster).
+To build from source for your own processor, which may be faster: ``CMAKE_ARGS="-DFEASST_ARCH=native" pip3 install --no-binary feasst feasst``.
 For Mac/Linux use apt, yum, dnf, brew(homebrew), etc.
 For Windows, use WSL.
 For HPC, use "module avail/load."
@@ -52,10 +54,10 @@ Run in Python:
 Documentation
 =======================
 
-See https://feasst.nist.gov. View documentation for your specific version using feasst-menu, or by `downloading FEASST <https://github.com/usnistgov/feasst/tags>`_ and opening the html/index.html file as shown by the following Bash commands.
+See https://feasst.nist.gov. View documentation for your specific version using feasst-menu, or by `downloading the documentation <https://github.com/usnistgov/feasst/releases>`_ and opening its index.html file as shown by the following Bash commands.
 
 .. code-block:: bash
 
-    curl -OL https://github.com/usnistgov/feasst/archive/refs/tags/v@FEASST_VERSION@.tar.gz
-    tar -xf v@FEASST_VERSION@.tar.gz
-    open feasst-@FEASST_VERSION@/html/index.html
+    curl -OL https://github.com/usnistgov/feasst/releases/download/v@FEASST_VERSION@/feasst-@FEASST_VERSION@-html.tar.gz
+    tar -xf feasst-@FEASST_VERSION@-html.tar.gz
+    xdg-open feasst-@FEASST_VERSION@-html/index.html # macOS: open, WSL: wslview

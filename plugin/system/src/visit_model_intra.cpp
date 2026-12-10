@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <vector>
 #include "utils/include/arguments.h"
@@ -21,6 +22,22 @@ VisitModelIntra::VisitModelIntra(argtype * args) : VisitModel(args) {
 }
 VisitModelIntra::VisitModelIntra(argtype args) : VisitModelIntra(&args) {
   feasst_check_all_used(args);
+}
+
+// Remove the excluded sites of the particle, as Select::remove.
+void VisitModelIntra::remove_excluded_(const Select& selection,
+    const int particle_index, std::vector<int> * sites) {
+  const Select * excluded = selection.excluded().get();
+  if (!excluded) return;
+  for (int index = 0; index < excluded->num_particles(); ++index) {
+    if (excluded->particle_index(index) == particle_index) {
+      const std::vector<int>& remove = excluded->site_indices(index);
+      difference_.resize(sites->size());
+      difference_.resize(std::set_difference(sites->begin(), sites->end(),
+        remove.begin(), remove.end(), difference_.begin()) - difference_.begin());
+      sites->swap(difference_);
+    }
+  }
 }
 
 void VisitModelIntra::compute(
@@ -49,24 +66,13 @@ void VisitModelIntra::compute(
     // here we use excluded to account for chain regrowth, etc.
     // exclude the particles which haven't been grown yet.
     // or exclude particles which will form new bonds (reptate).
-    Select sites1;
-    sites1.add_sites(selection.particle_index(sp1index),
-                     selection.site_indices(sp1index));
-    if (selection.excluded()) {
-      sites1.remove(*(selection.excluded()));
-      TRACE("excluded " << selection.excluded()->str());
-    }
-    TRACE("sites1: " << sites1.str());
-    const std::vector<int>& site1_indices = sites1.site_indices(0);
-
-    Select sites2;
-    sites2.add_particle(part1, part1_index);
-    if (selection.excluded()) {
-      sites2.remove(*(selection.excluded()));
-      TRACE("excluded " << selection.excluded()->str());
-    }
-    TRACE("sites2: " << sites2.str());
-    const std::vector<int>& site2_indices = sites2.site_indices(0);
+    sites1_ = selection.site_indices(sp1index);
+    remove_excluded_(selection, part1_index, &sites1_);
+    const std::vector<int>& site1_indices = sites1_;
+    sites2_.resize(part1.num_sites());
+    for (int site = 0; site < part1.num_sites(); ++site) sites2_[site] = site;
+    remove_excluded_(selection, part1_index, &sites2_);
+    const std::vector<int>& site2_indices = sites2_;
     for (const int site1_index : site1_indices) {
       for (const int site2_index : site2_indices) {
         // if sites in particle selection > 1, attempt the following check.

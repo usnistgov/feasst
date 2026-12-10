@@ -9,6 +9,7 @@ import sys
 import random
 import json
 #import socket
+import shlex
 import subprocess
 from multiprocessing import Pool
 import multiprocessing
@@ -16,6 +17,29 @@ from itertools import repeat
 import numpy as np
 from pathlib import Path
 import itertools
+
+def run_feasst(exe, out_file=None, in_file=None, text=None):
+    """
+    Run the feasst executable without a shell and return its exit code.
+    exe may include arguments (e.g., 'mpirun -n 4 feasst').
+    Input is the file in_file or the string text; stdout goes to out_file (default: the terminal).
+    """
+    inp = open(in_file, 'r') if in_file else None
+    out = open(out_file, 'w') if out_file else None
+    try:
+        return subprocess.run(shlex.split(exe), stdin=inp, input=text, stdout=out, text=True).returncode
+    except FileNotFoundError:
+        print('feasst executable not found:', exe)
+        return 127  # same as the shell
+    finally:
+        for f in (inp, out):
+            if f:
+                f.close()
+
+def submit(queue_command):
+    """Submit queue_command (e.g., sbatch ...) without a shell and return the job id, the last word it prints."""
+    output = subprocess.run(shlex.split(queue_command), check=True, capture_output=True, text=True).stdout
+    return output.strip().splitlines()[-1].split()[-1]
 
 def dict_to_argparse(dictionary):
     """
@@ -122,7 +146,6 @@ def slurm_single_job(params):
     if not 'max_restarts' in params:
         params['max_restarts'] = '0'
     params['queue_command'] = "sbatch --array={queue_task}-{max_restarts}%1 {prefix}_slurm.txt".format(**params)
-    params['command_to_queue_id'] = " | tail -1 | awk '{print $4}'"
     deprecate_warning(params, old_key='procs_per_node', new_key='procs_per_job')
     deprecate_warning(params, old_key='node', new_key='job')
     if params['scratch'] == None or params['scratch'] == 'None':
@@ -178,9 +201,9 @@ def server(params, args, sim_job_dependent_params, write_feasst_script):
     #print('starting server localhost:', params['port'])
     params['server_port'] = params['port'] + params['sim']
     if write_feasst_script == None:
-        syscode = subprocess.call(
-                """echo "Server port {server_port} buffer_size {buffer_size}" | {feasst_exe} > {prefix}{sim:03d}_fstout.txt""".format(**params),
-            shell=True, executable='/bin/bash')
+        syscode = run_feasst(params['feasst_exe'],
+            text="Server port {server_port} buffer_size {buffer_size}\n".format(**params),
+            out_file="{prefix}{sim:03d}_fstout.txt".format(**params))
     else:
         syscode = seed_param_write_run(params['sim'], params, args, sim_job_dependent_params, write_feasst_script)
     return syscode
@@ -198,9 +221,7 @@ def seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feas
         sim_job_dependent_params(params)
     file_name = "{}{:03d}".format(params['prefix'],sim)
     write_feasst_script(params, script_file=file_name+'_fstin.txt')
-    syscode = subprocess.call(
-        params['feasst_exe'] + ' < '+file_name+'_fstin.txt  > '+file_name+'_fstout.txt',
-        shell=True, executable='/bin/bash')
+    syscode = run_feasst(params['feasst_exe'], in_file=file_name+'_fstin.txt', out_file=file_name+'_fstout.txt')
     return syscode
 
 def run_single(sim, params, args, sim_job_dependent_params, write_feasst_script, post_process):
@@ -209,7 +230,7 @@ def run_single(sim, params, args, sim_job_dependent_params, write_feasst_script,
         params['sim'] = sim
         syscode = seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feasst_script)
     else: # if queue_task < 1, restart from checkpoint
-        syscode = subprocess.call("echo \"Restart checkpoint_file={}{:03d}_checkpoint.fst\" | {}".format(params['prefix'], sim, params['feasst_exe']), shell=True, executable='/bin/bash')
+        syscode = run_feasst(params['feasst_exe'], text="Restart checkpoint_file={}{:03d}_checkpoint.fst\n".format(params['prefix'], sim))
     if syscode == 0: # if simulation finishes with no errors, write to sim id file
         with open(params['sim_id_file'], 'a', encoding='utf-8') as file1:
             file1.write(str(sim)+'\n')
@@ -363,9 +384,9 @@ def run_simulations(params, queue_function, args, write_feasst_script=None, clie
             with open(params['sim_id_file'], 'w') as file1:
                 file1.close() # clear file, then append sim id when complete
             queue_function(params)
-            subprocess.check_call(params['queue_command'] + params['command_to_queue_id'] + " >> " + queue_id_file, shell=True, executable='/bin/bash')
-            with open(queue_id_file, 'r') as file1:
-                queue_id = file1.read().splitlines()[-1]
+            queue_id = submit(params['queue_command'])
+            with open(queue_id_file, 'a') as file1:
+                file1.write(queue_id+'\n')
             with open(params['prefix']+'_params'+queue_id+'.json', 'w') as file1:
                 file1.write(json.dumps(params, indent=2))
     elif args.run_type == 2: # post process
@@ -427,7 +448,7 @@ def run_multiple_simulations(params, queue_function, args, write_feasst_script=N
             with open(params['sim_id_file'], 'w') as file1:
                 file1.close() # clear file, then append sim id when complete
             queue_function(params)
-            subprocess.check_call(params['queue_command'], shell=True, executable='/bin/bash')
+            subprocess.run(shlex.split(params['queue_command']), check=True)
         # wait for jobs to complete, then run post process just once
         complete = False
         while not complete and post_process is not None:
@@ -774,9 +795,8 @@ class cd:
 
     >>> import os
     >>> from pathlib import Path
-    >>> import subprocess
     >>> from feasst import cd
-    >>> code = subprocess.call("mkdir -p tmp", shell=True, executable='/bin/bash')
+    >>> os.makedirs("tmp", exist_ok=True)
     >>> with cd.cd("tmp"): print(Path(os.getcwd()).name)
     tmp
     """

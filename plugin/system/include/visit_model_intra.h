@@ -5,6 +5,7 @@
 #include <map>
 #include <string>
 #include <memory>
+#include <vector>
 #include "system/include/visit_model.h"
 
 namespace feasst {
@@ -56,6 +57,11 @@ class VisitModelIntra : public VisitModel {
   //@}
  private:
   int intra_cut_;
+
+  // temporary, not serialized
+  std::vector<int> sites1_, sites2_, difference_;
+  void remove_excluded_(const Select& selection, const int particle_index,
+                        std::vector<int> * sites);
 };
 
 inline std::shared_ptr<VisitModelIntra> MakeVisitModelIntra(

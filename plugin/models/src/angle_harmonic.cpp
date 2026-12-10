@@ -32,15 +32,50 @@ void AngleHarmonic::serialize(std::ostream& ostr) const {
   serialize_angle_harmonic_(ostr);
 }
 
+namespace {
+
+double harmonic_energy(const double radians, const double equil_radians,
+                       const double k) {
+  const double delta_rad = radians - equil_radians;
+  return k*delta_rad*delta_rad;
+}
+
+}  // namespace
+
 double AngleHarmonic::energy(const double radians, const Bond& angle) const {
-  DEBUG("radians " << radians);
+  return harmonic_energy(radians,
+    degrees_to_radians(angle.property("equilibrium_degrees")),
+    angle.property("k_energy_per_radian_sq"));
+}
+
+double AngleHarmonic::random_angle_radians(const Angle& angle,
+    const double beta, const int dimension, Random * random) const {
+  ASSERT(dimension == 2 || dimension == 3,
+    "unrecognized dimension: " << dimension);
+  double min_rad = 0.;
+  if (angle.has_property("minimum_degrees")) {
+    min_rad = degrees_to_radians(angle.property("minimum_degrees"));
+  }
   const double equil_radians =
     degrees_to_radians(angle.property("equilibrium_degrees"));
   const double k = angle.property("k_energy_per_radian_sq");
-  double delta_rad = radians - equil_radians;
-  DEBUG("delta_rad " << delta_rad);
-  return k*delta_rad*delta_rad;
+  int attempt = 0;
+  while (attempt < 1e6) {
+    const double radians = min_rad + (PI - min_rad)*random->uniform();
+    const double en = harmonic_energy(radians, equil_radians, k);
+    double jacobian = 1.;
+    if (dimension == 3) jacobian = std::sin(radians);
+    if (random->uniform() < jacobian*std::exp(-beta*en)) {
+      return radians;
+    }
+    ++attempt;
+  }
+  FATAL("max attempts reached");
 }
+
+// HWH tests on propane revealed this to slow down the simulation.
+// Note: the width below, std::sqrt(beta*k*0.5), is not the Boltzmann width
+// 1/std::sqrt(2*beta*k).
 
 //double AngleHarmonic::random_angle_radians(const Angle& angle, const double beta,
 //    const int dimension, Random * random) const {

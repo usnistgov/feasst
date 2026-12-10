@@ -58,6 +58,8 @@
 #include "chain/include/trial_grow_linear.h"
 #include "chain/include/analyze_bonds.h"
 #include "chain/test/system_chain.h"
+#include "flat_histogram/include/flat_histogram.h"
+#include "steppers/include/criteria_updater.h"
 #include "mayer/include/mayer_sampling.h"
 
 namespace feasst {
@@ -1104,6 +1106,120 @@ TEST(MonteCarlo, chain_npt_ideal_gas) {
   const Accumulator& vol = mc->analyzers().back()->accumulator();
   DEBUG("vol:" << vol.str());
   EXPECT_NEAR(5e4, vol.average(), 5*vol.block_stdev());
+}
+
+// NPT of TraPPE n-butane, as in plugin/chain/tutorial/launch_8_trappe_npt.py
+std::vector<argtype> trappe_c4_grow(const std::string& type, const bool reverse) {
+  const std::string s0 = reverse ? "3" : "0", s1 = reverse ? "2" : "1",
+                    s2 = reverse ? "1" : "2", s3 = reverse ? "0" : "3";
+  return {{{"particle_type", "0"}, {"weight", "2"}, {type, "true"}, {"site", s0},
+           {"default_ref", "noixn"}},
+          {{"bond", "true"}, {"mobile_site", s1}, {"anchor_site", s0}},
+          {{"angle", "true"}, {"mobile_site", s2}, {"anchor_site", s1}, {"anchor_site2", s0}},
+          {{"dihedral", "true"}, {"mobile_site", s3}, {"anchor_site", s2},
+           {"anchor_site2", s1}, {"anchor_site3", s0}}};
+}
+
+TEST(MonteCarlo, trappe_npt_BENCHMARK_LONG) {
+  const double na = 6.02214076e23, temperature = 354, pressure = 1.1976e6;
+  const double density = 32.35, molecular_weight = 58.12;
+  const int num = 512;
+  const double length = std::pow(num/density*molecular_weight/na*1e27, 1./3.);
+  const std::string tpc = "1e4";
+  auto mc = MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "123"}}},
+    {"Configuration", {{"cubic_side_length", str(length)},
+      {"particle_type", "../particle/n-butane.txt"}, {"cutoff", "14"}}},
+    {"Potential", {{"Model", "LennardJones"}, {"VisitModel", "VisitModelCell"}, {"min_length", "max_cutoff"}}},
+    {"Potential", {{"Model", "LennardJones"}, {"VisitModel", "VisitModelIntra"}, {"intra_cut", "3"}}},
+    {"Potential", {{"VisitModel", "LongRangeCorrections"}}},
+    {"RefPotential", {{"ref", "noixn"}, {"VisitModel", "DontVisitModel"}}},
+    {"ThermoParams", {{"beta", str(1./(temperature*8.31446261815324/1e3))},
+      {"chemical_potential", "10"}, {"pressure", str(pressure*na/1e33)}}},
+    {"Metropolis", {{}}},
+    {"TrialTranslate", {{"weight", "0.5"}, {"tunable_param", "1"}}},
+    {"TrialParticlePivot", {{"weight", "0.25"}, {"particle_type", "0"}, {"tunable_param", "0.4"}, {"pivot_site", "0"}}},
+    {"TrialParticlePivot", {{"weight", "0.25"}, {"particle_type", "0"}, {"tunable_param", "0.4"}, {"pivot_site", "1"}}},
+    {"TrialParticlePivot", {{"weight", "0.25"}, {"particle_type", "0"}, {"tunable_param", "0.4"}, {"pivot_site", "2"}}},
+    {"TrialParticlePivot", {{"weight", "0.25"}, {"particle_type", "0"}, {"tunable_param", "0.4"}, {"pivot_site", "3"}}},
+  }}, true);
+  mc->add(MakeTrialGrow(trappe_c4_grow("regrow", true)));
+  mc->add(MakeTrialGrow(trappe_c4_grow("regrow", false)));
+  mc->add(MakeTrialGrow(trappe_c4_grow("add", true)));
+  mc->add(MakeTrialGrow(trappe_c4_grow("add", false)));
+  arglist args = {{
+    {"CheckEnergy", {{"trials_per_update", tpc}, {"decimal_places", "4"}}},
+    {"Tune", {{}}},
+    {"Run", {{"until_num_particles", str(num)}}},
+    {"Remove", {{"name_contains", "add"}}},
+    {"Remove", {{"name", "Tune"}}},
+    {"TrialVolume", {{"weight", "0.005"}, {"tunable_param", "0.2"}, {"tunable_target_acceptance", "0.5"}}},
+    {"Tune", {{"trials_per_tune", "20"}}},
+    {"Run", {{"num_trials", "4e4"}}},
+  }};
+  mc->begin(args, true);
+  EXPECT_EQ(num, mc->configuration().num_particles());
+}
+
+// Flat histogram of TraPPE n-octane, as in plugin/flat_histogram/tutorial/launch_11_trappe_alkane.py
+// The liquid configuration, trappe_c8_liquid.xyz, was generated with the same system at
+// chemical_potential=10 until 300 particles, followed by 1e6 canonical trials.
+// The liquid uses TransitionMatrix because the large initial Wang-Landau bias of WLTM
+// forces insertions that raise the energy of the dense liquid.
+void trappe_c8_fh(const std::string& xyz_file, const int min_offset, const int max_offset,
+                  const double num_trials, const bool wang_landau) {
+  const double length = 45;
+  argtype config = {{"cubic_side_length", str(length)},
+    {"particle_type", "../particle/n-octane.txt"}, {"cutoff", "12"}};
+  if (!xyz_file.empty()) config["xyz_file"] = xyz_file;
+  const std::string dccb_cut = str(length/static_cast<int>(length/4.));
+  const double beta = 1./(350*8.31446261815324/1e3);
+  auto mc = MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "123"}}},
+    {"Configuration", config},
+    {"Potential", {{"Model", "LennardJones"}}},
+    {"Potential", {{"Model", "LennardJones"}, {"VisitModel", "VisitModelIntra"}, {"intra_cut", "3"}}},
+    {"Potential", {{"VisitModel", "LongRangeCorrections"}}},
+    {"RefPotential", {{"Model", "LennardJones"}, {"VisitModel", "VisitModelCell"}, {"min_length", dccb_cut}, {"ref", "dccb"}}},
+    {"RefPotential", {{"Model", "LennardJones"}, {"VisitModel", "VisitModelIntra"}, {"intra_cut", "3"}, {"ref", "dccb"}}},
+    {"ThermoParams", {{"beta", str(beta)}, {"chemical_potential", str(-6./beta)}}},
+  }}, true);
+  const int num = mc->configuration().num_particles();
+  arglist args = {{
+    {"FlatHistogram", {{"Macrostate", "MacrostateNumParticles"}, {"width", "1"},
+      {"min", str(num + min_offset)}, {"max", str(num + max_offset)},
+      {"Bias", "TransitionMatrix"}, {"min_sweeps", "2"}}},
+    {"TrialTranslate", {{"weight", "1"}, {"tunable_param", "0.2"}}},
+  }};
+  if (wang_landau) {
+    args[0].second["Bias"] = "WLTM";
+    args[0].second.insert({{"min_flatness", "22"}, {"collect_flatness", "18"},
+                           {"min_collect_sweeps", "1"}});
+  }
+  for (int site = 0; site < 8; ++site) {
+    args.push_back({"TrialParticlePivot", {{"weight", "0.25"}, {"particle_type", "0"},
+      {"tunable_param", "0.2"}, {"pivot_site", str(site)}}});
+  }
+  const std::string tpc = "1e4";
+  args.insert(args.end(), {
+    {"TrialGrowFile", {{"grow_file", "../plugin/chain/test/data/trappe_c8_dccb_grow_canonical.txt"}}},
+    {"TrialGrowFile", {{"grow_file", "../plugin/chain/test/data/trappe_c8_dccb_grow_grand_canonical.txt"}}},
+    {"CheckEnergy", {{"trials_per_update", tpc}, {"decimal_places", "4"}}},
+    {"CriteriaUpdater", {{"trials_per_update", tpc}}},
+    {"Tune", {{}}},
+    {"Run", {{"num_trials", str(num_trials)}}},
+  });
+  mc->begin(args, true);
+  EXPECT_GE(mc->configuration().num_particles(), num + min_offset);
+  EXPECT_LE(mc->configuration().num_particles(), num + max_offset);
+}
+
+TEST(MonteCarlo, trappe_fh_liquid_BENCHMARK_LONG) {
+  trappe_c8_fh("../plugin/chain/test/data/trappe_c8_liquid.xyz", 0, 4, 1e4, false);
+}
+
+TEST(MonteCarlo, trappe_fh_vapor_BENCHMARK_LONG) {
+  trappe_c8_fh("", 0, 5, 2e4, true);
 }
 
 TEST(MonteCarlo, gibbs_trappe_ideal_gas_LONG) {

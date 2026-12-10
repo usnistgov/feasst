@@ -2,8 +2,8 @@
 .. toctree::
 
    ConstrainModelIndex
-   ComputeModel
-   PerturbModel
-   TrialModel
-   ModelExpanded
    MacrostateModel
+   PerturbModel
+   ComputeModel
+   ModelExpanded
+   TrialModel

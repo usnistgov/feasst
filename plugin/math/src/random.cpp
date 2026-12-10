@@ -71,6 +71,9 @@ double Random::uniform() {
   if (!is_seeded_) {
     seed_by_time();
   }
+  if (!cache_->is_unloading() && !cache_->is_loading()) {
+    return gen_uniform_();
+  }
   double ran;
   if (!cache_->is_unloading(&ran)) {
     ran = gen_uniform_();

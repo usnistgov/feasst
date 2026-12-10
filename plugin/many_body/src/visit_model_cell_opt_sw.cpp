@@ -250,7 +250,6 @@ void VisitModelCellOptSW::compute(
     return;
   }
   const int type = config->select_site_type(part1_index, site1_index);
-  const Domain& domain = config->domain();
   const Cells& cells = this->cells();
 
   // use the sums over the neighbors of each site, if available.

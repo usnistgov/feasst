@@ -41,9 +41,10 @@ class AngleHarmonic : public BondThreeBody {
  public:
   AngleHarmonic() {}
   double energy(const double radians, const Bond& angle) const override;
-// HWH tests on propane revealed this to slow down the simulation.
-//  double random_angle_radians(const Angle& angle, const double beta,
-//    const int dimension, Random * random) const override;
+  /// Same as BondThreeBody::random_angle_radians, but with the parameters
+  /// read once instead of for each attempt.
+  double random_angle_radians(const Angle& angle, const double beta,
+    const int dimension, Random * random) const override;
   void random_branch(
     const Angle& a2a1m1,
     const Angle& a2a1m2,

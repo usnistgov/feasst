@@ -233,7 +233,7 @@ void parse_restart(std::string line) {
   "set_variable name value" will replace any use of name in subsequent values.
 
   Any value beginning with "/feasst" will have that beginning replaced with
-  feasst::FEASST_INSTALL_DIR.
+  feasst::install_dir().
  */
 int main() {
   std::cout << "# Usage: feasst < file.txt" << std::endl

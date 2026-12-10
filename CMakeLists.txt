@@ -1,8 +1,8 @@
-cmake_minimum_required (VERSION 3.13)
+cmake_minimum_required (VERSION 3.15)
 project (FEASST)
 set (CMAKE_CXX_STANDARD 14)
 cmake_policy(SET CMP0042 NEW) # removes warning about macosx_rpath
-set(FEASST_VERSION 0.26.0)
+set(FEASST_VERSION 0.25.22)
 
 # set path to XDR if using xtc plugin
 set(XDRFILE_DIR "$ENV{HOME}/software/xdrfile-1.1b/build")
@@ -242,11 +242,18 @@ if (USE_LTO)
   check_cxx_compiler_flag("-flto=auto" HAS_FLTO_AUTO)
   unset(CMAKE_REQUIRED_FLAGS)
 endif()
+# Without pip, USE_LTO links all plugins into one shared library, feasstlib,
+# so that other projects (e.g., tutorial/CMakeLists.txt) can link FEASST.
+set(FEASST_LTO_LIB OFF)
+if (USE_LTO AND NOT USE_PIP)
+  set(FEASST_LTO_LIB ON)
+endif()
 set(FEASST_LIB_TYPE SHARED)
 if (USE_LTO)
   set(FEASST_LIB_TYPE OBJECT)
-elseif (UNIX AND NOT APPLE)
-  # Within a plugin, call functions directly instead of allowing other
+endif()
+if (UNIX AND NOT APPLE AND (NOT USE_LTO OR FEASST_LTO_LIB))
+  # Within a library, call functions directly instead of allowing other
   # libraries to replace them.
   check_cxx_compiler_flag("-fno-semantic-interposition" HAS_NO_SEMANTIC_INTERPOSITION)
   if (HAS_NO_SEMANTIC_INTERPOSITION)
@@ -257,9 +264,9 @@ endif()
 
 # Precompiled headers need CMake 3.16
 set(FEASST_USE_PCH OFF)
-if (USE_PCH AND NOT CMAKE_VERSION VERSION_LESS 3.16)
+set(FEASST_PCH_HEADER "${CMAKE_SOURCE_DIR}/dev/cmake/pch_std.h")
+if (USE_PCH AND NOT CMAKE_VERSION VERSION_LESS 3.16 AND EXISTS "${FEASST_PCH_HEADER}")
   set(FEASST_USE_PCH ON)
-  set(FEASST_PCH_HEADER "${CMAKE_SOURCE_DIR}/dev/cmake/pch_std.h")
 endif()
 
 # FEASST plugins
@@ -273,8 +280,8 @@ foreach (PLUGIN ${FEASST_PLUGINS})
   add_library (feasst${PLUGIN} ${FEASST_LIB_TYPE} ${src_cpp})
   if (USE_LTO)
     set_property(TARGET feasst${PLUGIN} PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
-    if (USE_PIP AND USE_PYBIND11)
-      # the objects are also linked into the python module
+    if (FEASST_LTO_LIB OR (USE_PIP AND USE_PYBIND11))
+      # the objects are also linked into a shared library or python module
       set_target_properties(feasst${PLUGIN} PROPERTIES POSITION_INDEPENDENT_CODE ON)
     endif()
   endif()
@@ -300,7 +307,7 @@ endforeach (PLUGIN)
 # utils
 list (FIND FEASST_PLUGINS "utils" _index)
 if (${_index} GREATER -1)
-  target_link_libraries(feasstutils feasstthreads)
+  target_link_libraries(feasstutils feasstthreads ${CMAKE_DL_LIBS})
 endif()
 
 # math
@@ -562,6 +569,12 @@ if (USE_SPHINX)
     "${CMAKE_SOURCE_DIR}/README.rst"
     @ONLY)
 
+  # PyPI description: Markdown, because PyPI showed the reST README as raw text
+  configure_file(
+    "${CMAKE_SOURCE_DIR}/dev/sphinx/README_pypi.md.in"
+    "${CMAKE_SOURCE_DIR}/README_pypi.md"
+    @ONLY)
+
   configure_file(
     "${CMAKE_SOURCE_DIR}/dev/sphinx/README_html.rst.in"
     "${CMAKE_SOURCE_DIR}/README_html.rst"
@@ -593,7 +606,7 @@ if (USE_SPHINX)
 
   add_custom_target(html ALL
     ${SPHINX_EXECUTABLE}
-        -q -b html
+        -q -E -j auto -b html  # -E: reread all files so every warning is reported
         -c "${BINARY_BUILD_DIR}"
         -d "${SPHINX_CACHE_DIR}"
         "../"
@@ -604,7 +617,7 @@ if (USE_SPHINX)
 
   add_custom_target(latex ALL
     ${SPHINX_EXECUTABLE}
-        -q -b latex
+        -q -j auto -b latex
         -c "${BINARY_BUILD_DIR}"
         -d "${SPHINX_CACHE_DIR}"
         "../"
@@ -626,38 +639,17 @@ if (USE_GTEST)
   message("USING GTEST")
   enable_testing()
   file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/tmp")
-  file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/build-gtest")
-  # Download and unpack googletest at configure time
-  configure_file(${CMAKE_SOURCE_DIR}/dev/cmake/gtest.cmake ${CMAKE_SOURCE_DIR}/build-gtest/googletest-download/CMakeLists.txt)
-  execute_process(COMMAND ${CMAKE_COMMAND} -G "${CMAKE_GENERATOR}" .
-    RESULT_VARIABLE result
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/build-gtest/googletest-download )
-  if(result)
-    message(FATAL_ERROR "CMake step for googletest failed: ${result}")
+  # Exact googletest release (1.17+ needs C++17). Never track main: it breaks often.
+  include(FetchContent)
+  if (POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW) # extracted files get the extraction time
   endif()
-  execute_process(COMMAND ${CMAKE_COMMAND} --build .
-    RESULT_VARIABLE result
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/build-gtest/googletest-download )
-  if(result)
-    message("Build step for googletest failed: ${result}")
-  endif()
-
-  # Prevent overriding the parent project's compiler/linker
-  # settings on Windows
-  set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-
-  # Add googletest directly to our build. This defines
-  # the gtest and gtest_main targets.
-  add_subdirectory(${CMAKE_SOURCE_DIR}/build-gtest/googletest-src
-                   ${CMAKE_SOURCE_DIR}/build-gtest/googletest-build
-                   EXCLUDE_FROM_ALL)
-
-  # The gtest/gtest_main targets carry header search path
-  # dependencies automatically when using CMake 2.8.11 or
-  # later. Otherwise we have to add them here ourselves.
-  if (CMAKE_VERSION VERSION_LESS 2.8.11)
-    include_directories("${gtest_SOURCE_DIR}/include")
-  endif()
+  FetchContent_Declare(googletest
+    URL https://github.com/google/googletest/archive/refs/tags/v1.16.0.tar.gz
+    URL_HASH SHA256=78c676fc63881529bf97bf9d45948d905a66833fbfa5318ea2cd7478cb98f399)
+  set(gtest_force_shared_crt ON CACHE BOOL "" FORCE) # keep parent's runtime on Windows
+  set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+  FetchContent_MakeAvailable(googletest)
 
   # Add test source files from each lib
   foreach (PLUGIN ${FEASST_PLUGINS})
@@ -694,11 +686,27 @@ if (USE_GTEST)
 endif(USE_GTEST)
 
 # build feasst library
-add_library (feasstlib INTERFACE)
-foreach (PLUGIN ${FEASST_PLUGINS})
-  target_link_libraries(feasstlib INTERFACE feasst${PLUGIN})
-endforeach (PLUGIN)
-target_link_libraries(feasstlib INTERFACE ${EXTRA_LIBS})
+if (FEASST_LTO_LIB)
+  # One shared library of all plugin objects, optimized across plugins.
+  add_library (feasstlib SHARED)
+  foreach (PLUGIN ${FEASST_PLUGINS})
+    target_link_libraries(feasstlib PRIVATE feasst${PLUGIN})
+  endforeach (PLUGIN)
+  target_link_libraries(feasstlib PUBLIC ${EXTRA_LIBS})
+  target_include_directories(feasstlib INTERFACE
+      $<BUILD_INTERFACE:${FEASST_PLUGIN_DIR}>
+      $<INSTALL_INTERFACE:include>)
+  set_property(TARGET feasstlib PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
+  if (HAS_FLTO_AUTO)
+    target_link_options(feasstlib PRIVATE -flto=auto)
+  endif()
+else()
+  add_library (feasstlib INTERFACE)
+  foreach (PLUGIN ${FEASST_PLUGINS})
+    target_link_libraries(feasstlib INTERFACE feasst${PLUGIN})
+  endforeach (PLUGIN)
+  target_link_libraries(feasstlib INTERFACE ${EXTRA_LIBS})
+endif()
 #list (FIND FEASST_PLUGINS "mpi" _index)
 #if (${_index} GREATER -1)
 #  message("linking mpi")
@@ -720,8 +728,9 @@ foreach (PLUGIN ${FEASST_PLUGINS})
       $<BUILD_INTERFACE:${FEASST_PLUGIN_DIR}/${PLUGIN}/include>
       $<INSTALL_INTERFACE:include/${PLUGIN}/include>)
   file(GLOB feasst_headers "${FEASST_PLUGIN_DIR}/${PLUGIN}/include/*.h")
-  #message("feasst_headers ${feasst_headers}")
-  install(FILES ${feasst_headers} DESTINATION include/${PLUGIN}/include)
+  if (NOT USE_PIP)
+    install(FILES ${feasst_headers} DESTINATION include/${PLUGIN}/include)
+  endif()
   file(GLOB feasst_headers RELATIVE "${FEASST_PLUGIN_DIR}" "${FEASST_PLUGIN_DIR}/${PLUGIN}/include/*.h")
   # generate header feasst.h
 #  foreach (HEADER ${feasst_headers})
@@ -740,15 +749,18 @@ if (USE_PIP)
   set(BINDIR ${CMAKE_INSTALL_BINDIR})
 endif (USE_PIP)
 
-# With USE_LTO, there are no plugin libraries for other projects to link.
-if (NOT USE_LTO)
-  foreach (PLUGIN ${FEASST_PLUGINS})
-    install(TARGETS feasst${PLUGIN}
-        EXPORT feasst-targets
-        ARCHIVE DESTINATION ${LIBDIR}
-        LIBRARY DESTINATION ${LIBDIR}
-        RUNTIME DESTINATION ${BINDIR})
-  endforeach (PLUGIN)
+# With USE_LTO, other projects link the single feasstlib, without plugin
+# libraries. The pip install has neither.
+if (NOT USE_LTO OR FEASST_LTO_LIB)
+  if (NOT USE_LTO)
+    foreach (PLUGIN ${FEASST_PLUGINS})
+      install(TARGETS feasst${PLUGIN}
+          EXPORT feasst-targets
+          ARCHIVE DESTINATION ${LIBDIR}
+          LIBRARY DESTINATION ${LIBDIR}
+          RUNTIME DESTINATION ${BINDIR})
+    endforeach (PLUGIN)
+  endif()
   install(TARGETS feasstlib
       EXPORT feasst-targets
       ARCHIVE DESTINATION ${LIBDIR}
@@ -758,15 +770,16 @@ if (NOT USE_LTO)
       FILE feasst-config.cmake
       DESTINATION lib/cmake/feasst)
 endif()
-install(FILES ${CMAKE_BINARY_DIR}/feasst.h
-    DESTINATION include)
+if (NOT USE_PIP)
+  install(FILES ${CMAKE_BINARY_DIR}/feasst.h DESTINATION include)
+endif()
 
 # make feasst text interpreter
 list (FIND FEASST_PLUGINS "monte_carlo" _index)
 if (${_index} GREATER -1)
   add_executable (feasst ${CMAKE_SOURCE_DIR}/plugin/feasst/src/feasst.cpp)
   target_link_libraries (feasst LINK_PUBLIC feasstlib)
-  if (USE_LTO)
+  if (USE_LTO AND NOT FEASST_LTO_LIB)
     # objects are only linked by direct dependencies
     foreach (PLUGIN ${FEASST_PLUGINS})
       target_link_libraries (feasst LINK_PUBLIC feasst${PLUGIN})
@@ -787,88 +800,68 @@ if (${_index} GREATER -1)
 endif()
 if (USE_PIP)
   install(TARGETS feasst DESTINATION ${SKBUILD_SCRIPTS_DIR})
-else (USE_PIP)
-  #install(TARGETS feasst DESTINATION bin)
 endif (USE_PIP)
 
 message("FEASST_VERBOSE_LEVEL ${FEASST_VERBOSE_LEVEL}")
 add_definitions("-DFEASST_VERBOSE_LEVEL_=${FEASST_VERBOSE_LEVEL}")
 add_definitions("-DFEASST_VERSION_=\"${FEASST_VERSION}\"")
 
-# avoid having to set LD_LIBRARY_PATH using RPATH
 if (USE_PIP)
-    find_package(PythonExtensions REQUIRED)
-
-    # get absolute path to site_packages to give to exectuable so it can find particle files
-    execute_process(
-        COMMAND ${Python_EXECUTABLE} -c "import sysconfig; print(sysconfig.get_path('platlib'))"
-        OUTPUT_VARIABLE PYTHON_SITE_PACKAGES
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-    message("SITE_PACKAGES ${PYTHON_SITE_PACKAGES}")
-
-    add_definitions("-DFEASST_DIR_=\"${PYTHON_SITE_PACKAGES}/feasst/data\"")
-    set(lib_path "${PYTHON_PREFIX}/${CMAKE_INSTALL_LIBDIR}")
-    message("lib_path ${lib_path}")
+  find_package(Python 3.8 REQUIRED COMPONENTS Interpreter Development.Module)
+  # absolute path to site-packages, so the executable can find particle files
+  execute_process(
+    COMMAND ${Python_EXECUTABLE} -c "import sysconfig; print(sysconfig.get_path('platlib'))"
+    OUTPUT_VARIABLE PYTHON_SITE_PACKAGES
+    OUTPUT_STRIP_TRAILING_WHITESPACE)
+  # find the data of a moved install (e.g., a wheel)
+  set_property(SOURCE "${FEASST_PLUGIN_DIR}/utils/src/definitions.cpp" APPEND PROPERTY
+    COMPILE_DEFINITIONS "FEASST_DIR_=\"${PYTHON_SITE_PACKAGES}/feasst/data\"" FEASST_PIP_)
 else (USE_PIP)
-    add_definitions("-DFEASST_DIR_=\"${CMAKE_SOURCE_DIR}\"")
-    set(lib_path "${CMAKE_BINARY_DIR}")
-    message("lib_path ${lib_path}")
-endif (USE_PIP)
-list(FIND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES "${lib_path}" is_system)
-if ("${is_system}" STREQUAL "-1")
-    set_target_properties(feasst PROPERTIES
-        INSTALL_RPATH_USE_LINK_PATH TRUE
-        INSTALL_RPATH "${lib_path}")
-    set_target_properties(feasstlib PROPERTIES
-        INSTALL_RPATH_USE_LINK_PATH TRUE
-        INSTALL_RPATH "${lib_path}")
+  set_property(SOURCE "${FEASST_PLUGIN_DIR}/utils/src/definitions.cpp" APPEND PROPERTY
+    COMPILE_DEFINITIONS "FEASST_DIR_=\"${CMAKE_SOURCE_DIR}\"")
+  # avoid having to set LD_LIBRARY_PATH using RPATH
+  # (pip links the plugins into the executable and python module)
+  set(lib_path "${CMAKE_BINARY_DIR}")
+  list(FIND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES "${lib_path}" is_system)
+  if ("${is_system}" STREQUAL "-1")
+    set_target_properties(feasst feasstlib PROPERTIES
+      INSTALL_RPATH_USE_LINK_PATH TRUE
+      INSTALL_RPATH "${lib_path}")
     foreach (PLUGIN ${FEASST_PLUGINS})
-        set_target_properties(feasst${PLUGIN} PROPERTIES
-            INSTALL_RPATH_USE_LINK_PATH TRUE
-            INSTALL_RPATH "${lib_path}")
+      set_target_properties(feasst${PLUGIN} PROPERTIES
+        INSTALL_RPATH_USE_LINK_PATH TRUE
+        INSTALL_RPATH "${lib_path}")
     endforeach (PLUGIN)
-endif()
+  endif()
+endif (USE_PIP)
 if (USE_PIP)
     # install menu.json and particles
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/feasst/data/menu.json"
-            DESTINATION "${PYTHON_RELATIVE_SITE_PACKAGES_DIR}/feasst/data")
+            DESTINATION "feasst/data")
     file (GLOB PARTICLE_FILES "${CMAKE_CURRENT_SOURCE_DIR}/particle/*.txt")
     #message ("PARTICLE_FILES ${PARTICLE_FILES}")
     install(FILES ${PARTICLE_FILES}
-            DESTINATION "${PYTHON_RELATIVE_SITE_PACKAGES_DIR}/feasst/data/particle")
+            DESTINATION "feasst/data/particle")
     if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/html/index.html")
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/html
-              DESTINATION "${PYTHON_RELATIVE_SITE_PACKAGES_DIR}/feasst/data/")
+              DESTINATION "feasst/data/")
     endif ()
     foreach (PLUGIN ${FEASST_PLUGINS})
       file (GLOB PARTICLE_FILES "${CMAKE_CURRENT_SOURCE_DIR}/plugin/${PLUGIN}/particle/*.txt")
       #message ("PARTICLE_FILES ${PARTICLE_FILES}")
       install(FILES ${PARTICLE_FILES}
-              DESTINATION "${PYTHON_RELATIVE_SITE_PACKAGES_DIR}/feasst/data/plugin/${PLUGIN}/particle")
+              DESTINATION "feasst/data/plugin/${PLUGIN}/particle")
     endforeach (PLUGIN)
 endif (USE_PIP)
 
 # PYBIND11
 if (USE_PYBIND11)
-#$  execute_process(
-#$    COMMAND "${PYTHON_EXECUTABLE}" -c "import os, sys, skbuild; print(os.path.dirname(skbuild.__file__))"
-#$    OUTPUT_VARIABLE SKBUILD_DIR
-#$    OUTPUT_STRIP_TRAILING_WHITESPACE
-#$  )
-#$  list(APPEND CMAKE_MODULE_PATH "${SKBUILD_DIR}/resources/cmake")
-  execute_process(
-      COMMAND ${PYTHON_EXECUTABLE} -c
-          "import pybind11; print(pybind11.get_cmake_dir())"
-      OUTPUT_VARIABLE pybind11_DIR
-      OUTPUT_STRIP_TRAILING_WHITESPACE
-  )
-  find_package(pybind11 REQUIRED)
-  add_library(_core MODULE ${CMAKE_SOURCE_DIR}/src/feasst/feasst.cpp)
-  python_extension_module(_core)
-  target_link_libraries(_core pybind11::module feasstlib)
+  set(PYBIND11_FINDPYTHON ON)
+  find_package(pybind11 CONFIG REQUIRED)
+  pybind11_add_module(_core MODULE ${CMAKE_SOURCE_DIR}/src/feasst/feasst.cpp)
+  target_link_libraries(_core PRIVATE feasstlib)
   foreach (PLUGIN ${FEASST_PLUGINS})
-    target_link_libraries(_core pybind11::module feasst${PLUGIN})
+    target_link_libraries(_core PRIVATE feasst${PLUGIN})
   endforeach (PLUGIN)
   if (USE_LTO)
     set_property(TARGET _core PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
@@ -876,28 +869,5 @@ if (USE_PYBIND11)
       target_link_options(_core PRIVATE -flto=auto)
     endif()
   endif()
-
-  install(TARGETS _core DESTINATION
-          ${PYTHON_RELATIVE_SITE_PACKAGES_DIR}/feasst)
-  #set(lib_path "${PYTHON_PREFIX}/${CMAKE_INSTALL_LIBDIR}")
-  list(FIND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES "${lib_path}" is_system)
-  if ("${is_system}" STREQUAL "-1")
-      set_target_properties(feasst PROPERTIES
-          INSTALL_RPATH_USE_LINK_PATH TRUE
-          INSTALL_RPATH "${lib_path}")
-      # The following is necessary for installation in a virtual
-      # environment `python -m pip venv env`
-      set_target_properties(_core PROPERTIES
-          INSTALL_RPATH_USE_LINK_PATH TRUE
-          INSTALL_RPATH "${lib_path}")
-  endif()
-
-#  find_package(Python3 REQUIRED COMPONENTS Interpreter Development.Module)
-#  find_package(pybind11 CONFIG REQUIRED)
-#  python3_add_library(_core MODULE ${CMAKE_SOURCE_DIR}/python/feasst.cpp WITH_SOABI)
-#  target_link_libraries(_core PRIVATE pybind11::headers)
-#  target_link_libraries (_core LINK_PUBLIC feasstlib)
-#  target_compile_definitions(_core PRIVATE VERSION_INFO=${PROJECT_VERSION})
-#  install(TARGETS _core DESTINATION feasst)
-#  install(TARGETS fst DESTINATION ${SKBUILD_SCRIPTS_DIR})
+  install(TARGETS _core DESTINATION feasst)
 endif (USE_PYBIND11)

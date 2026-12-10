@@ -112,6 +112,7 @@ class VisitModelCell : public VisitModel {
 
   // temporary and not serialized
   std::shared_ptr<Select> one_site_select_;
+  std::vector<int> neighbor_sites_;  // sites in the cells neighboring a site
 
   void position_tracker_(const Select& select, Configuration * config);
   double min_len_(const Configuration& config) const;

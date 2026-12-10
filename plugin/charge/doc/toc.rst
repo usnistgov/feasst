@@ -1,18 +1,18 @@
 
 .. toctree::
 
-   TrialRemoveMultiple
-   SlabCorrection
-   TrialTransferMultiple
-   ChargeScreenedIntra
+   utils
    ComputeRemoveMultiple
-   DebyeHuckel
-   ChargeScreened
    ComputeAddMultiple
-   TrialAddMultiple
+   ElectricField
+   ChargeSelf
+   DebyeHuckel
    Coulomb
+   ChargeScreenedIntra
+   ChargeScreened
+   TrialRemoveMultiple
+   TrialAddMultiple
+   TrialTransferMultiple
    Ewald
    CheckNetCharge
-   ElectricField
-   utils
-   ChargeSelf
+   SlabCorrection

@@ -13826,7 +13826,7 @@
     [
       "[Open HTML]",
       "",
-      "Open the local HTML documentation specific to your exact version of FEASST, which is located on your computer in /feasst/data/html/index.html (or the online documentation at https://feasst.nist.gov if not installed locally). May require \"sudo apt install xdg-utils\". For WSL users, \"sudo apt install wslu\" to enable xdg-open."
+      "Open the HTML documentation in a browser: the local copy if installed (feasst/data/html/index.html), else the latest online documentation at https://feasst.nist.gov. For the documentation of your exact version, download [html archive], unpack it and open index.html. May require \"sudo apt install xdg-utils\". For WSL users, \"sudo apt install wslu\" to enable xdg-open."
     ],
     [
       "[Settings]",

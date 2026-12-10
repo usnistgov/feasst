@@ -12,11 +12,12 @@ def val2map(values, cmname="viridis"):
     """
     Given list of values, return scalar_map for colors.
 
-    Usage:
-    color=fstplot.val2map(range)
-    for i in range:
-        plt.plot(..., color=color.to_rgba(range[i]))
-    fstplot.display(range, label='label')
+    Usage::
+
+        color=fstplot.val2map(range)
+        for i in range:
+            plt.plot(..., color=color.to_rgba(range[i]))
+        fstplot.display(range, label='label')
     """
     jet = plt.get_cmap(cmname)
     mn=values[0]

@@ -1,7 +1,0 @@
-include CMakeLists.txt
-recursive-include plugin *cpp *h particle/*.txt
-recursive-include src/feasst *
-prune src/feasst/tests
-recursive-include html *
-recursive-include particle *
-recursive-exclude plugin test/*cpp test/*h

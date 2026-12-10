@@ -1,12 +1,12 @@
 
 .. toctree::
 
-   TwoParticleContactObjective
    FileVMDPatch
-   MoviePatch
    FileVMDSpherocylinder
    MovieSpherocylinder
-   SolidOfRevolutionTable
+   MoviePatch
    PatchAngle
-   Spherocylinder
    VisitModelInnerPatch
+   Spherocylinder
+   SolidOfRevolutionTable
+   TwoParticleContactObjective

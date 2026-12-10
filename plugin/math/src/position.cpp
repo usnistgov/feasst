@@ -184,6 +184,17 @@ Position Position::cross_product(const Position& position) const {
     coord(0) * position.coord(1) - coord(1) * position.coord(0)});
 }
 
+void Position::cross_product(const Position& position,
+                             Position * result) const {
+  ASSERT(dimension() == 3 && position.dimension() == 3,
+    "implemented for 3D only.");
+  ASSERT(result != this && result != &position, "result must be distinct");
+  result->coord_.resize(3);
+  result->coord_[0] = coord(1) * position.coord(2) - coord(2) * position.coord(1);
+  result->coord_[1] = coord(2) * position.coord(0) - coord(0) * position.coord(2);
+  result->coord_[2] = coord(0) * position.coord(1) - coord(1) * position.coord(0);
+}
+
 double Position::nearest_distance_to_axis(const Position& point1,
                                           const Position& point2) const {
   ASSERT(dimension() == 3 && point1.dimension() == 3 && point2.dimension() == 3,

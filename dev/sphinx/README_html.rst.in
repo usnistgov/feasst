@@ -94,16 +94,16 @@ FEASST requires C++14 and `CMake <https://cmake.org/>`_, and is compiled with th
 
     # [apt/yum/dnf/brew] install g++ cmake curl tar. On HPC, try "module avail/load"
     cd $HOME # replace this with your preference throughout
-    curl -OL https://github.com/usnistgov/feasst/archive/refs/tags/v@FEASST_VERSION@.tar.gz # download
-    tar -xf v@FEASST_VERSION@.tar.gz           # uncompress
+    curl -OL https://github.com/usnistgov/feasst/releases/download/v@FEASST_VERSION@/feasst-@FEASST_VERSION@.tar.gz # download
+    tar -xf feasst-@FEASST_VERSION@.tar.gz           # uncompress
     mkdir feasst-@FEASST_VERSION@/build; cd $_ # out-of-source build
     cmake -DUSE_PIP=OFF ..            # find prerequisites
     make install -j 4                 # compile on 4 threads
     # Optional Python packages used in tutorials. Virtual environment recommended:
     # https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments
     pip install jupyter matplotlib pandas scipy ..
-    # Because online documentation changes with verison, open local version documentation.
-    open ../html/index.html
+    # Because online documentation changes with version, open local version documentation.
+    xdg-open ../html/index.html # macOS: open, WSL: wslview
 
 Input a text file to the compiled executable.
 

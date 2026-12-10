@@ -116,7 +116,6 @@ std::string Backmap::write(const MonteCarlo& mc) {
        select_index < all.num_particles();
        ++select_index) {
     const int part_index = all.particle_index(select_index);
-    const Particle& part = orig_config.select_particle(part_index);
     //const int part_type = part.type();
     for (int site_index : all.site_indices(select_index)) {
       const int site_type = orig_config.select_site_type(part_index,

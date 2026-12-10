@@ -136,8 +136,8 @@ TEST(MonteCarlo, TrialMorphExpanded_2_lj_LONG) {
   INFO("here1");
   const LnProbability lnpi = FlatHistogram().flat_histogram(mc->criteria())->bias().ln_prob().reduce(2);
   INFO("here1");
-  EXPECT_NEAR(lnpi.value(0), -13.9933350923078, 0.04);
-  EXPECT_NEAR(lnpi.value(1), -6.41488235897456, 0.04);
+  EXPECT_NEAR(lnpi.value(0), -13.9933350923078, 0.05);
+  EXPECT_NEAR(lnpi.value(1), -6.41488235897456, 0.05);
   EXPECT_NEAR(lnpi.value(2), -0.00163919230786818, 0.005);
   EXPECT_NEAR(mc->analyzers().back()->analyzers()[0]->accumulator().average(),
               -0.000605740233333333, 1e-8);

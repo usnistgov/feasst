@@ -11,9 +11,8 @@ class cd:
 
     >>> import os
     >>> from pathlib import Path
-    >>> import subprocess
     >>> from feasst import cd
-    >>> code = subprocess.call("mkdir -p tmp", shell=True, executable='/bin/bash')
+    >>> os.makedirs("tmp", exist_ok=True)
     >>> with cd.cd("tmp"): print(Path(os.getcwd()).name)
     tmp
     """

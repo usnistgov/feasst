@@ -205,8 +205,12 @@ def write_docs(plugin_dir, deps, include_plugin, args, verbose):
                             if arguments:
                                 extra = '_arguments'
                             with open(plugin_dir+doc+extra+'.rst', 'w') as fle:
+                                # The _arguments page repeats the full page's declarations.
+                                # Declare them in a separate scope to avoid duplicates.
+                                no_link = ''
                                 if arguments:
                                     extra = ':membergroups: Arguments'
+                                    no_link = '   :no-link:\n'
                                 if verbose:
                                     print('doc', doc)
                                 if cls:
@@ -214,6 +218,9 @@ def write_docs(plugin_dir, deps, include_plugin, args, verbose):
                                 else:
                                     fle.write(funcfile + '\n')
                                 fle.write('=====================================================\n')
+                                if arguments:
+                                    fle.write('\n.. cpp:namespace-push:: arguments\n')
+                                    fle.write('\n.. c:namespace-push:: arguments\n')
                                 if cls:
                                     for clas in cls:
                                         fle.write('\n')
@@ -221,9 +228,14 @@ def write_docs(plugin_dir, deps, include_plugin, args, verbose):
                                         fle.write('   :project: FEASST\n')
                                         fle.write('   :members:\n')
                                         fle.write('   '+extra+'\n')
+                                        fle.write(no_link)
                                 else:
                                     fle.write('\n')
                                     fle.write('.. doxygenfile:: ' + funcfile + '.h\n   :project: FEASST\n')
+                                    fle.write(no_link)
+                                if arguments:
+                                    fle.write('\n.. c:namespace-pop::\n')
+                                    fle.write('\n.. cpp:namespace-pop::\n')
 
 def read_plugins(filename):
     """ Read plugins.txt written by CMakeLists.txt """

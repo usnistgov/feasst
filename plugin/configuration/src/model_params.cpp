@@ -255,18 +255,18 @@ uint64_t ModelParams::revision() const {
   return revision;
 }
 
-void ModelParams::add_property(const std::string name, const double value) {
+void ModelParams::add_property(const std::string& name, const double value) {
   PropertiedEntity::add_property(name, value);
   revision_ = new_revision();
 }
 
-void ModelParams::add_or_set_property(const std::string name,
+void ModelParams::add_or_set_property(const std::string& name,
                                       const double value) {
   PropertiedEntity::add_or_set_property(name, value);
   revision_ = new_revision();
 }
 
-void ModelParams::set_property(const std::string name, const double value) {
+void ModelParams::set_property(const std::string& name, const double value) {
   PropertiedEntity::set_property(name, value);
   revision_ = new_revision();
 }

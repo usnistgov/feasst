@@ -4,7 +4,8 @@ syntax: glob
 build
 .benchmark
 .benchmark.lock
-build-gtest
+.containers
+.release*
 trash
 
 py/__pycache__
@@ -41,3 +42,4 @@ dev/v0*
 
 # sphinx html lives on nist-pages; populated untracked for sdist
 /html/
+/README_html.rst

@@ -1,31 +1,42 @@
 # Edit /feasst/dev/sphinx/pyproject.toml.in (CMake template) and not /feasst/pyproject.toml
 
 [build-system]
-requires = ["pybind11>=2.6.1",
-            "cmake>=3.14",
-            "scikit-build>=0.12.0",
-            "setuptools>=40.8.0",
-            "wheel",
-            "pycurses",
-            "numpy",
-            "matplotlib",
-            "pandas",
-            "argparse",
-            ]
-build-backend = "setuptools.build_meta"
+requires = ["scikit-build-core>=0.10", "pybind11>=2.10"]
+build-backend = "scikit_build_core.build"
 
 [project]
 name = "feasst"
 version = "@FEASST_VERSION@"
 description="https://feasst.nist.gov"
-readme = "README.rst"
+readme = {file = "README_pypi.md", content-type = "text/markdown"}
 authors = [
   { name = "Harold Hatch", email = "harold.hatch@nist.gov" },
 ]
-requires-python = ">=3.7"
+requires-python = ">=3.8"
+dependencies = ["numpy", "matplotlib", "pandas"]
 
 [project.scripts]
 feasst-menu = "feasst.menu:main_function"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.version = ">=3.15"
+wheel.packages = ["src/feasst"]
+# The sdist holds the files .gitignore does not exclude, and .gitignore excludes
+# *.txt, *.json, *.in, ..., so list what the build and the package need.
+# Patterns are as in .gitignore: a leading / anchors at the top of the repo.
+sdist.include = ["/CMakeLists.txt", "/dev/cmake/*", "/dev/sphinx/*.in", "/particle/**",
+                 "/plugin/*/particle/**", "/src/feasst/data/**"]
+sdist.exclude = ["/plugin/*/test/**", "/src/feasst/tests/**", "/build*/", "/_skbuild/",
+                 "/.benchmark*/", "/.release*/", "/.containers/", "/dist/"]
+
+# Wheels: dev/release.sh runs cibuildwheel (podman) for manylinux x86_64.
+# Generic x86-64, as the sdist builds by default (FEASST_ARCH empty).
+[tool.cibuildwheel]
+build = "cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*"
+skip = "*-musllinux_* *_i686"
+manylinux-x86_64-image = "manylinux_2_28"
+environment-pass = ["CMAKE_BUILD_PARALLEL_LEVEL"]
+# ccache: the plugins are compiled once for all python versions
+before-all = "dnf install -y epel-release && dnf install -y ccache"
+test-command = "bash {project}/dev/tools/test_install.sh"

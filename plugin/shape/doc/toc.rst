@@ -1,19 +1,19 @@
 
 .. toctree::
 
-   ShapedEntity
    FormulaSineWave
+   ShapedEntity
    Shape
-   HalfSpaceTilted
-   ShapeUnion
-   Cuboid
-   ShapeIntersect
-   SlabSine
-   FiniteCylinder
-   Slab
-   ShapeFile
    Supertoroid
    Sphere
+   ShapeUnion
+   ShapeIntersect
+   SlabSine
+   Slab
+   FiniteCylinder
+   ShapeFile
+   Cuboid
+   Cylinder
    HalfSpace
    HalfSpaceSine
-   Cylinder
+   HalfSpaceTilted

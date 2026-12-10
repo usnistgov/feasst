@@ -132,9 +132,9 @@ void PerturbDihedral::place_dihedral(const double distance,
   site->multiply(distance);
   rkl_ = rk;
   rkl_.subtract(rl);
-  const Position n1 = rkl_.cross_product(rjk_);
-  DEBUG("n1 " << n1.str());
-  rot_mat_.axis_angle(n1, radians_to_degrees(PI - angle));
+  rkl_.cross_product(rjk_, &n1_);
+  DEBUG("n1 " << n1_.str());
+  rot_mat_.axis_angle(n1_, radians_to_degrees(PI - angle));
   rot_mat_.rotate(origin_, site);
   rot_mat_.axis_angle(rjk_, radians_to_degrees(dihedral));
   rot_mat_.rotate(origin_, site);
