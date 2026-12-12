@@ -14,8 +14,7 @@ class VisitModelInner;
 
 /**
   Return true if VisitSiteList gives the same energy as VisitPairs, which
-  requires three dimensions and the VisitModelInner base class without an
-  EnergyMap.
+  requires three dimensions and the VisitModelInner base class.
  */
 bool use_visit_site_list(const VisitModelInner& inner,
   const Configuration& config);
@@ -43,6 +42,8 @@ class VisitAllSites {
  public:
   VisitAllSites(VisitModelInner * inner, const Configuration& config,
     const ModelParams& model_params, ModelTwoBody * model,
+    /// If true, do not add the interactions to the EnergyMap.
+    const bool is_old_config,
     /// If true, skip particles as described in VisitModelCutoffOuter.
     const bool skip = false);
 
@@ -56,6 +57,7 @@ class VisitAllSites {
   const Configuration& config_;
   const ModelParams& params_;
   ModelTwoBody * model_;
+  const bool is_mapped_;
   const bool skip_;
 };
 
@@ -68,7 +70,9 @@ class VisitAllSites {
 class VisitSiteList {
  public:
   VisitSiteList(VisitModelInner * inner, const Configuration& config,
-    const ModelParams& model_params, ModelTwoBody * model);
+    const ModelParams& model_params, ModelTwoBody * model,
+    /// If true, do not add the interactions to the EnergyMap.
+    const bool is_old_config);
 
   /// Skip the sites in the list that are in the same particle as index1.
   void compute(const int index1, const int * list, const int num_list) const;
@@ -78,6 +82,7 @@ class VisitSiteList {
   const Configuration& config_;
   const ModelParams& params_;
   ModelTwoBody * model_;
+  const bool is_mapped_;
 };
 
 }  // namespace feasst

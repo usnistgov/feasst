@@ -175,15 +175,6 @@ Position::Position(std::istream& sstr) {
   feasst_deserialize(&coord_, sstr);
 }
 
-Position Position::cross_product(const Position& position) const {
-  ASSERT(dimension() == 3 && position.dimension() == 3,
-    "implemented for 3D only.");
-  return Position().set_vector({
-    coord(1) * position.coord(2) - coord(2) * position.coord(1),
-    coord(2) * position.coord(0) - coord(0) * position.coord(2),
-    coord(0) * position.coord(1) - coord(1) * position.coord(0)});
-}
-
 void Position::cross_product(const Position& position,
                              Position * result) const {
   ASSERT(dimension() == 3 && position.dimension() == 3,
@@ -229,7 +220,9 @@ double Position::nearest_distance_to_axis(const Position& point1,
 //  p01.subtract(point1);
 //  p02.subtract(point2);
 //  p21.subtract(point1);
-//  return ((p01.cross_product(p02)).distance())/p21.distance();
+//  Position cross;
+//  p01.cross_product(p02, &cross);
+//  return cross.distance()/p21.distance();
 }
 
 Position::Position(argtype * args) {
@@ -360,13 +353,15 @@ double Position::torsion_angle_radians(const Position& rj, const Position& rk,
   rjk.subtract(rk);
   Position rkl = rk;
   rkl.subtract(rl);
-  Position n1 = rkl.cross_product(rjk);
+  Position n1;
+  rkl.cross_product(rjk, &n1);
   const double n1_mag = n1.distance();
   ASSERT(std::abs(n1_mag) > NEAR_ZERO,
     "n1: " << n1.str() << " is too small. " << str() << " " << rj.str() <<
     " " << rk.str() << " " << rl.str());
   DEBUG("n1 " << n1.str());
-  Position n2 = rjk.cross_product(rij);
+  Position n2;
+  rjk.cross_product(rij, &n2);
   const double n2_mag = n2.distance();
   ASSERT(std::abs(n2_mag) > NEAR_ZERO, "n2 is too small");
   DEBUG("n2 " << n2.str());

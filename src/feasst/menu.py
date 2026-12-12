@@ -388,6 +388,10 @@ See https://feasst.nist.gov/plugin/server/README.html"""),
         class_['ThermoParams'],
     ] + every_mc,
 }
+    # for --doc and --search: the classes with a web page of their arguments
+    data['classes'] = {descript[cl]['page']: {
+        'arguments': cl, 'descript': descript[cl]['descript'], 'plugin': descript[cl]['plugin']}
+        for cl in sorted(descript) if cl != "" and descript[cl]['page'] != ""}
     # alphabetize data keys so that changes on different computers are less likely to bloat revision control
     data = dict(sorted(data.items()))
     return data
@@ -1255,11 +1259,24 @@ def main_function():
     parser.add_argument('--factory', '-f', type=str, default='', help='For developers only.')
     parser.add_argument("--test", type=int, default=0, help="Enable tests if set to 1.")
     #parser.add_argument("--test_reproduction", type=str, default='', help='For developers only.')
+    parser.add_argument('--doc', type=str, metavar='CLASS', default='', help='Print the description and arguments of a class of the text interface (e.g., TrialTranslate), without the interactive menu.')
+    parser.add_argument('--search', type=str, metavar='WORDS', default='', help='Print the classes, arguments and particle files that contain all of the words (e.g., "cell list"), without the interactive menu.')
     parser.set_defaults(tutorial=True)
     args, unknown_args = parser.parse_known_args()
     assert len(unknown_args) == 0, 'An unknown argument was included: '+str(unknown_args)
     params = vars(args)
-    if params['test']:
+    name, words = params.pop('doc'), params.pop('search')
+    if name or words:
+        from feasst import lookup  # not needed to generate menu.json, possibly with an older installed feasst
+        data = lookup.load_data()
+        try:
+            if name:
+                print(lookup.doc(data, name))
+            if words:
+                print(lookup.search(data, words))
+        except KeyError as err:
+            sys.exit(err.args[0])
+    elif params['test']:
         unittest.main(argv=['first-arg-is-ignored'])
     else:
         main_with_params(**params)

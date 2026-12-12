@@ -66,6 +66,9 @@ class VisitModelInner {
   int sigma_index() const { return sigma_index_; }
 
   void set_energy(const double energy) { energy_ = energy; }
+
+  /// Add an interaction. A pair of sites may have more than one interaction
+  /// between calls to set_interacted(0), which are summed in the EnergyMap.
   void update_ixn(
     const double energy,
     const int part1_index,
@@ -75,15 +78,8 @@ class VisitModelInner {
     const int site2_index,
     const int site2_type,
     const double squared_distance,
-    const Position * pbc,
     const bool is_old_config,
     const Configuration& config);
-
-  void clear_ixn(
-      const int part1_index,
-      const int site1_index,
-      const int part2_index,
-      const int site2_index);
 
   void query_ixn(const Select& select);
 
@@ -101,7 +97,8 @@ class VisitModelInner {
 
   bool is_energy_map_queryable() const;
 
-  EnergyMap * get_energy_map_() { return energy_map_.get(); }
+  // Remove the EnergyMap and return it, to be given back by set_energy_map.
+  std::shared_ptr<EnergyMap> release_energy_map_();
 
   void check(const Configuration& config) const;
 
@@ -130,6 +127,19 @@ class VisitModelInner {
 
   // Add to the energy without an EnergyMap.
   void add_energy_(const double energy) { energy_ += energy; }
+
+  // Add the only interaction of a pair of sites to the EnergyMap, which must
+  // exist, without adding to the energy.
+  void update_energy_map_(
+    const double energy,
+    const int part1_index,
+    const int site1_index,
+    const int site1_type,
+    const int part2_index,
+    const int site2_index,
+    const int site2_type,
+    const double squared_distance,
+    const Configuration& config);
 
   /// Return true if update_interaction was called after compute
   int interacted() const { return interacted_; }
@@ -162,12 +172,13 @@ class VisitModelInner {
   int cutoff_index_ = -1;
   int cutoff_outer_index_ = -1;
   std::shared_ptr<EnergyMap> energy_map_;
-  int interacted_;
+  int interacted_ = 0;
   int epsilon_index_ = -1;
   int sigma_index_ = -1;
 
   // temporariy and not serialized
   bool skip_particle_ = false;
+  double pair_energy_ = 0.;
 };
 
 inline std::shared_ptr<VisitModelInner> MakeVisitModelInner() {

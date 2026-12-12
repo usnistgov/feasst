@@ -285,6 +285,9 @@ class VisitModelFlat : public VisitModel {
   virtual ~VisitModelFlat() {}
 
   //@}
+ protected:
+  bool is_all_pairs_() const override { return true; }
+
  private:
   std::string rigid_particle_type_name_;
   int rigid_particle_type_ = -1;

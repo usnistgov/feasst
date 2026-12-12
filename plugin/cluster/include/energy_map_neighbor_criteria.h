@@ -2,7 +2,9 @@
 #ifndef FEASST_CLUSTER_ENERGY_MAP_NEIGHBOR_CRITERIA_H_
 #define FEASST_CLUSTER_ENERGY_MAP_NEIGHBOR_CRITERIA_H_
 
-#include "configuration/include/neighbor_criteria.h"
+#include <map>
+#include <memory>
+#include <string>
 #include "cluster/include/energy_map_neighbor.h"
 
 namespace feasst {
@@ -10,7 +12,11 @@ namespace feasst {
 typedef std::map<std::string, std::string> argtype;
 
 /**
-  Same as EnergyMapNeighbor, except subject update to NeighborCriteria.
+  Same as EnergyMapNeighbor, except only store the interactions that satisfy a
+  NeighborCriteria.
+
+  EnergyMapAllCriteria is a previous name that may still be used as an argument
+  to create EnergyMapNeighborCriteria.
  */
 class EnergyMapNeighborCriteria : public EnergyMapNeighbor {
  public:
@@ -26,7 +32,7 @@ class EnergyMapNeighborCriteria : public EnergyMapNeighbor {
    */
   //@{
 
-  double update(
+  void update(
       const double energy,
       const int part1_index,
       const int site1_index,
@@ -35,12 +41,10 @@ class EnergyMapNeighborCriteria : public EnergyMapNeighbor {
       const int site2_index,
       const int site2_type,
       const double squared_distance,
-      const Position * pbc,
       const Configuration& config) override;
   bool is_queryable() const override { return false; }
 
   // serialization
-  std::string class_name() const override { return class_name_; }
   std::shared_ptr<EnergyMap> create(std::istream& istr) const override {
     return std::make_shared<EnergyMapNeighborCriteria>(istr); }
   std::shared_ptr<EnergyMap> create(argtype * args) const override {

@@ -10,7 +10,6 @@ import matplotlib.pyplot as plt
 import time
 import argparse
 import random
-import socket
 from feasst import fstio
 import launch_2_model_server
 
@@ -88,8 +87,7 @@ def en_lj(r2):
     return 4*(1./r2**6 -1./r2**3)
 
 def client(params):
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    sock.connect(("localhost", params['port']+params['sim']))
+    sock = fstio.connect_to_port(params)
     terminate = False
     while not terminate:
         message = sock.recv(1000)

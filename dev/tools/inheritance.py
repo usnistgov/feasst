@@ -43,7 +43,8 @@ for filename in sorted(Path('../plugin/').rglob('*.h')):
                         depend[derived]=[base1,base2]
                     else:
                         assert False, 'unrecognized:'+lines[iline+1]
-            # find factories
+            # find factories, which may be static
+            line = line.replace('  static ', '  ', 1)
             if line[:len(first_fac)] == first_fac and last_fac in line:
                 factories.append(string_between_strings(line, first_fac, last_fac))
                 #print(factories[-1])

@@ -11,6 +11,7 @@ import subprocess
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import physical_constants
 from feasst import macrostate_distribution
@@ -29,14 +30,14 @@ def parse():
     parser.add_argument('--beta_init', type=float, default=0.1, help='initial beta to fill adsorbent')
     parser.add_argument('--max_particles', type=int, default=150, help='maximum number of particles')
     parser.add_argument('--min_particles', type=int, default=0, help='minimum number of particles')
-    parser.add_argument('--min_sweeps', type=int, default=1,
+    parser.add_argument('--min_sweeps', type=int, default=5,
                         help='Minimum number of sweeps defined in https://dx.doi.org/10.1063/1.4918557')
     parser.add_argument('--cubic_side_length', type=float, default=34.023240,
                         help='cubic periodic boundary length')
     parser.add_argument('--tpc', type=int, default=int(1e5), help='trials per cycle')
     parser.add_argument('--equilibration', type=int, default=1e0, help='number of cycles for equilibration')
-    parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
-    parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
+    parser.add_argument('--hours_checkpoint', type=float, default=0.25, help='hours per checkpoint')
+    parser.add_argument('--hours_terminate', type=float, default=2, help='hours until termination')
     parser.add_argument('--num_jobs', type=int, default=16, help='Number of jobs in queue')
     parser.add_argument('--procs_per_job', type=int, default=1, help='number of processors')
     parser.add_argument('--run_type', '-r', type=int, default=0,
@@ -130,7 +131,7 @@ Run until_file_exists={prefix}j{job:03d}_terminate.txt trials_per_file_check={tp
 """.format(**params))
 
 def post_process(params):
-    assert True # placeholder
+    compare.assert_sampled(prefix=params['prefix']+'j')
     print('launching after_2_co2_bulk.py')
     subprocess.check_call("""python after_2_co2_bulk.py --run_type {run_type}""".format(**params), shell=True, executable='/bin/bash')
 

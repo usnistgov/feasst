@@ -25,4 +25,19 @@ CheckEnergy trials_per_update=1e3 decimal_places=8
 Run until_num_particles=20 particle_type=lj Trial=TrialAdd
 Run num_trials=1e4
 EOF
+# command line options do not start a simulation or wait for input
+feasst --help | grep -q '^Usage' || { echo "feasst --help failed" >&2; exit 1; }
+[[ -z $version ]] || [[ $(feasst --version) == "$version" ]] || { echo "feasst --version is not $version" >&2; exit 1; }
+! feasst script.txt 2> /dev/null || { echo "feasst accepted an unknown argument" >&2; exit 1; }
+feasst-menu --doc TrialTranslate | grep -q '^  tunable_param:'
+feasst-menu --search "cell list" | grep -q '^  VisitModelCell'
+! feasst-menu --doc TrialTranslat 2> menu_doc.log || { echo "feasst-menu --doc accepted an unknown class" >&2; exit 1; }
+grep -q 'Did you mean: TrialTranslate' menu_doc.log
+# run the examples of the skill for agents (~10 s), which compare with reference values
+skill=$(python -c "from importlib.resources import files; print(files('feasst').joinpath('.agents/skills/feasst/SKILL.md'))")
+for lang in bash python; do
+  awk -v begin='```'$lang '$0 == begin {p=1; next} /^```/ {p=0} p' "$skill" > skill.$lang; test -s skill.$lang
+done
+bash -e skill.bash
+python skill.python
 echo "install OK"

@@ -1,4 +1,15 @@
 #!/bin/bash
+# Build, submit every tutorial to the queue (slurm), wait for all jobs and report. On the HPC head node:
+#
+#   c=COMMIT
+#   git clone REPOSITORY ~/nightly/$c
+#   cd ~/nightly/$c && git checkout $c
+#   nohup bash dev/tools/build_and_launch.sh > launch.log 2>&1 &
+#
+# Use a new directory for each commit. Do not remove or update it while its jobs are in the queue,
+# because they continue to write there and their results would be lost or mixed with those of another commit.
+# When finished, the last line of build/summary_long.log is "N results, M failures".
+
 mkdir -p build
 cd build
 

@@ -27,9 +27,9 @@ TEST(PerturbDistanceAngle, initially_collinear) {
   RandomMT19937 random(argtype({{"seed", "123"}}));
   ASSERT_TRUE(select.sel(&system, &random));
   perturb.place_in_circle(1., 2.*PI/3., &system, &select, &random);
-  const Configuration& config = system.configuration();
-  EXPECT_NEAR(2.*PI/3., config.site_position(0, 1).vertex_angle_radians(
-    config.site_position(0, 0), config.site_position(0, 2)), 1e-10);
+  std::vector<Position> pos;
+  system.configuration().particles().site_positions(0, &pos);
+  EXPECT_NEAR(2.*PI/3., pos[1].vertex_angle_radians(pos[0], pos[2]), 1e-10);
 }
 
 }  // namespace feasst

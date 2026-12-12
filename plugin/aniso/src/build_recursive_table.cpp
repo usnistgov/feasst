@@ -126,10 +126,13 @@ void BuildRecursiveTable::build_table_(const std::vector<std::vector<double> >& 
   std::vector<std::vector<double> > coords(2), old_coords(2);
   const Configuration& config = mc->system().configuration();
   coords[0] = {0, 0, 0};
-  old_coords[0] = config.site_position(0, 0).coord();
+  Position site_pos;
+  config.site_position(0, 0, &site_pos);
+  ASSERT(site_pos.squared_distance() < 1e-8, "Err");
+  old_coords[0] = site_pos.coord();
   coords[1] = {0, 0, 0};
-  old_coords[1] = config.site_position(1, 0).coord();
-  ASSERT(config.site_position(0, 0).squared_distance() < 1e-8, "Err");
+  config.site_position(1, 0, &site_pos);
+  old_coords[1] = site_pos.coord();
   std::vector<std::vector<double> > coords_old = coords;
   System * sys = mc->get_system();
   for (int i = 0; i < tab->num(); ++i) {

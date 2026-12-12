@@ -20,10 +20,9 @@ TEST(PerturbPointReflect, serialize) {
 }
 
 double dihedral_radians(const System& system) {
-  const Configuration& config = system.configuration();
-  return config.site_position(0, 0).torsion_angle_radians(
-    config.site_position(0, 1), config.site_position(0, 2),
-    config.site_position(0, 3));
+  std::vector<Position> pos;
+  system.configuration().particles().site_positions(0, &pos);
+  return pos[0].torsion_angle_radians(pos[1], pos[2], pos[3]);
 }
 
 // Return the dihedral angle before and after the reflection.

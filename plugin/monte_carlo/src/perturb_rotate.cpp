@@ -78,8 +78,8 @@ void PerturbRotate::update_eulers(const RotationMatrix& rotation,
       DEBUG("type " << type);
       DEBUG("aniso? " << config.is_site_type_anisotropic(type));
       if (config.is_site_type_anisotropic(type)) {
-        const Euler euler = config.select_site_euler(part_index, site_index);
-        euler.compute_rotation_matrix(&rot_mat3_);
+        config.select_site_euler(part_index, site_index, &euler_);
+        euler_.compute_rotation_matrix(&rot_mat3_);
         DEBUG("rot mat3 " << rot_mat3_.str());
         DEBUG("rotation " << rotation.str());
         rotation.multiply(rot_mat3_, &rot_mat2_, &axis_tmp_, &vec1_);

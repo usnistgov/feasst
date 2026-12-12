@@ -225,18 +225,8 @@ const EnergyMap& TrialSelect::map_(const System& system,
     << neighbor_index << " is out of range.");
   const NeighborCriteria& neighbor_criteria =
     system.neighbor_criteria(neighbor_index, iconf);
-  int iref = neighbor_criteria.reference_potential();
-  // HWH optimize by adding to NeighborCriteria.name_to_index given config names or other precompute
-  if (!neighbor_criteria.ref().empty()) {
-    iref = system.reference_index(iconf, neighbor_criteria.ref());
-  }
-  const int ipot = neighbor_criteria.potential_index();
-  DEBUG("iref:" << iref);
-  if (iref == -1) {
-    return system.potentials().potential(ipot).visit_model().inner().energy_map();
-  }
-  const Potential& ref = system.reference(iref, ipot);
-  return ref.visit_model().inner().energy_map();
+  return system.potentials().potential(neighbor_criteria.potential_index())
+    .visit_model().inner().energy_map();
 }
 
 void TrialSelect::before_select() {
@@ -267,6 +257,7 @@ void TrialSelect::set_mobile_original(const System * system) {
   DEBUG("is system isotropic? " << is_isotropic(system));
   if (!is_isotropic(system)) {
     const Configuration& config = configuration(*system);
+    Euler euler;
     for (int select_index = 0;
          select_index < mobile_original_->num_particles();
          ++select_index) {
@@ -275,7 +266,7 @@ void TrialSelect::set_mobile_original(const System * system) {
            select_site < static_cast<int>(mobile_original_->site_indices(select_index).size());
            ++select_site) {
         const int site_index = mobile_original_->site_index(select_index, select_site);
-        const Euler euler = config.select_site_euler(part_index, site_index);
+        config.select_site_euler(part_index, site_index, &euler);
         mobile_original_->set_euler(select_index, select_site, euler);
         DEBUG("original Euler(" << part_index << "," << site_index << ") " << euler.str());
       }

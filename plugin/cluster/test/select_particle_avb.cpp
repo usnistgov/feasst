@@ -12,7 +12,7 @@
 #include "system/include/lennard_jones.h"
 #include "monte_carlo/include/perturb_translate.h"
 #include "cluster/include/select_particle_avb.h"
-#include "cluster/include/energy_map_all.h"
+#include "cluster/include/energy_map_neighbor.h"
 #include "cluster/include/perturb_rotate_com.h"
 
 namespace feasst {
@@ -32,10 +32,9 @@ TEST(SelectParticleAVB, serialize) {
       system.add(config);
     }
     system.add(MakePotential(MakeLennardJones(),
-      MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
+      MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
     system.add(MakeNeighborCriteria({{"maximum_distance", str(max_dist)}}));
     system.energy();
-    system.finalize();
 
     auto ran = MakeRandomMT19937();
   //ran = MakeRandomMT19937({{"seed", "1580154124"}});

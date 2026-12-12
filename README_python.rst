@@ -7,6 +7,7 @@ Python Interface
 
    docs/source/accumulator
    docs/source/cd
+   docs/source/compare
    docs/source/fstio
    docs/source/fstplot
    docs/source/macrostate_distribution

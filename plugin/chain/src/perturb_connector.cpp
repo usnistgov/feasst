@@ -60,8 +60,9 @@ void PerturbConnector::move(const bool is_position_held,
   DEBUG("mobile " << mobile->str());
 
   // rotate mobile by current eulers in anchor
-  const Euler euler = config.select_site_euler(
-    select->anchor().particle_index(0), select->anchor().site_index(0, 0));
+  Euler euler;
+  config.select_site_euler(select->anchor().particle_index(0),
+                           select->anchor().site_index(0, 0), &euler);
   DEBUG("euler " << euler.str());
   euler.compute_rotation_matrix(&rot_mat_);
   DEBUG("rot mat " << rot_mat_.str());

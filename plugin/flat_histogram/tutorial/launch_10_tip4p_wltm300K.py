@@ -3,6 +3,7 @@ This tutorial is similar to tutorial 10 spce, but for tip4p.
 """
 
 import argparse
+from feasst import compare
 from feasst import fstio
 from feasst import physical_constants
 from feasst import macrostate_distribution
@@ -18,7 +19,8 @@ def parse(temperature=300):
           mu_init=-7,
           min_sweeps=5,
           cubic_side_length=20,
-          max_particles=296,
+          tpc=int(5e5),
+          max_particles=285,
           window_alpha=1.5,
           hours_checkpoint=1,
           hours_terminate=5*24,
@@ -31,10 +33,10 @@ def parse(temperature=300):
     params['ewald_alpha'] = 5.6/params['cubic_side_length']
     params['num_particles_first_half'] = 180
     params['windows'] = macrostate_distribution.window_exponential(
-        alpha=2, minimums=[0], maximum=params['num_particles_first_half'],
+        alpha=1.5, minimums=[0], maximum=params['num_particles_first_half'],
         number=int(params['num_jobs']/2), overlap=1, min_size=5) + \
         macrostate_distribution.window_exponential(
-        alpha=1, minimums=[params['num_particles_first_half']], maximum=params['max_particles'],
+        alpha=1.5, minimums=[params['num_particles_first_half']], maximum=params['max_particles'],
         number=int(params['num_jobs']/2), overlap=1, min_size=3)
 
     # write TrialGrowFile
@@ -49,6 +51,7 @@ branch=true mobile_site2=H1 mobile_site=H2 anchor_site=O1 anchor_site2=M1 ref=dc
     return params, args
 
 def post_process(params):
+    compare.assert_sampled(prefix=params['prefix']+'j')
     import numpy as np
     lnpi = macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False)
     #lnpi.plot(show=True)

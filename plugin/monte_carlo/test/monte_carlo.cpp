@@ -42,7 +42,6 @@
 #include "steppers/include/profile_trials.h"
 #include "steppers/include/volume.h"
 //#include "cluster/include/energy_map_neighbor.h"
-//#include "cluster/include/energy_map_all.h"
 
 namespace feasst {
 
@@ -637,8 +636,8 @@ TEST(MonteCarlo, group_in_arglist) {
     {"Run", {{"num_trials", "1e2"}}},
   }}, true);
   EXPECT_EQ(2, mc->configuration().num_groups());
-  EXPECT_NEAR(-2.060346185437E+00, mc->configuration().site_position(2, 0).coord(0), NEAR_ZERO);
-  EXPECT_TRUE(std::abs(mc->configuration().site_position(0, 0).coord(0)-1.077169909511E+00)>1e-8);
+  EXPECT_NEAR(-2.060346185437E+00, mc->configuration().site_coord(2, 0, 0), NEAR_ZERO);
+  EXPECT_TRUE(std::abs(mc->configuration().site_coord(0, 0, 0)-1.077169909511E+00)>1e-8);
 }
 
 TEST(MonteCarlo, two_configs) {
@@ -761,8 +760,10 @@ TEST(MonteCarlo, rotate2d) {
   }}, true);
   for (int i = 0; i < 2e2; ++i) {
     mc->attempt();
-    const Euler site0 = mc->configuration().site_euler(0, 0);
-    const Position site1 = mc->configuration().site_position(0, 1);
+    Euler site0;
+    mc->configuration().site_euler(0, 0, &site0);
+    Position site1;
+    mc->configuration().site_position(0, 1, &site1);
     DEBUG("xy:" << site1.str() << " "
       << "x(theta):" << 3.*std::cos(site0.phi()) << " "
       << "eul:" << site0.phi());

@@ -6,6 +6,7 @@
    AngleSquareWell
    BondTwoBody
    BondSquareWell
+   EnergyMap
    Model
    ModelOneBody
    ModelEmpty
@@ -22,7 +23,6 @@
    RigidBond
    RigidDihedral
    SynchronizeData
-   EnergyMap
    System
    ThermoParams
    CutoffOuter
@@ -32,8 +32,8 @@
    VisitModelIntraMap
    VisitModelIntra
    VisitModelCell
-   VisitModelBond
-   DontVisitModel
-   VisitModelCutoffOuter
    LongRangeCorrections
+   DontVisitModel
+   VisitModelBond
+   VisitModelCutoffOuter
    Cells

@@ -36,7 +36,7 @@ TEST(TrialPivot, chain10) {
     factory.attempt(criteria.get(), &system, &random);
     file.write("tmp/after", system.configuration());
   }
-  EXPECT_NE(0, system.configuration().site_position(0, 0).coord(0));
+  EXPECT_NE(0, system.configuration().site_coord(0, 0, 0));
 
   test_serialize(*pivot);
 }

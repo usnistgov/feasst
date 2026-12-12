@@ -39,8 +39,9 @@ TEST(Record, save_load) {
   }}, true);
   for (int part = 0; part < 2; ++part) {
     for (int site = 0; site < 2; ++site) {
-      const Euler s1 =  mc->configuration().site_euler(part, site);
-      const Euler s2 = mc2->configuration().site_euler(part, site);
+      Euler s1, s2;
+      mc->configuration().site_euler(part, site, &s1);
+      mc2->configuration().site_euler(part, site, &s2);
       for (int dim = 0; dim < mc->configuration().dimension(); ++dim) {
         EXPECT_NEAR(mc->configuration().site_coord(part, site, dim),
                     mc2->configuration().site_coord(part, site, dim), 1e-4);

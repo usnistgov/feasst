@@ -9,6 +9,7 @@ import subprocess
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 
@@ -129,6 +130,7 @@ Run until_file_exists={prefix}j{job:03d}_terminate.txt trials_per_file_check={tp
 """.format(**params))
 
 def post_process(params):
+    compare.assert_sampled(prefix=params['prefix']+'j')
     import pandas as pd
     df=macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False).dataframe()
     #print(df['delta_ln_prob'])

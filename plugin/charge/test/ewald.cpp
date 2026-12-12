@@ -174,14 +174,14 @@ TEST(Ewald, synchronize) {
 //  std::stringstream ss2;
 
 
-  EXPECT_NEAR(s1.configuration().site_position(0, 0).coord(0), 0.5, NEAR_ZERO);
+  EXPECT_NEAR(s1.configuration().site_coord(0, 0, 0), 0.5, NEAR_ZERO);
 //  INFO(ewald1.eik().size());
   EXPECT_NEAR(ewald1.eik()[0][0][2], 0.95105651629515364, NEAR_ZERO);
   EXPECT_NEAR(s1.potential(0).visit_model().manual_data().dble_3D()[0][0][2], 0.95105651629515364, NEAR_ZERO);
-  EXPECT_NEAR(s2.configuration().site_position(0, 0).coord(0), 0., NEAR_ZERO);
+  EXPECT_NEAR(s2.configuration().site_coord(0, 0, 0), 0., NEAR_ZERO);
   EXPECT_NEAR(s2.potential(0).visit_model().manual_data().dble_3D()[0][0][2], 1, NEAR_ZERO);
   s2.synchronize_(s1, {part});
-  EXPECT_NEAR(s2.configuration().site_position(0, 0).coord(0), 0.5, NEAR_ZERO);
+  EXPECT_NEAR(s2.configuration().site_coord(0, 0, 0), 0.5, NEAR_ZERO);
   EXPECT_NEAR(s1.potential(0).visit_model().manual_data().dble_3D()[0][0][2], 0.95105651629515364, NEAR_ZERO);
   EXPECT_NEAR(s2.potential(0).visit_model().manual_data().dble_3D()[0][0][2], 0.95105651629515364, NEAR_ZERO);
 }

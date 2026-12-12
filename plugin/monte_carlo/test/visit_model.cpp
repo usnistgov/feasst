@@ -49,7 +49,7 @@ TEST(VisitModel, spce_reference_config) {
 //  config.check();
 //  visit.compute(model, new_part, &config);
 //  EXPECT_NEAR(pe_previous, visit.energy(), NEAR_ZERO);
-//  const double x2_previous = config.select_site_position(new_part.particle_index(0), 0).coord(1);
+//  const double x2_previous = config.select_site_coord(new_part.particle_index(0), 0, 1);
 //  EXPECT_EQ(x1_previous, x2_previous);
 //  visit.check_energy(model, &config);
 

@@ -8,6 +8,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import physical_constants
 
@@ -136,21 +137,15 @@ EndFor
 Run until=complete
 """.format(**params))
 
-def compare(label, average, stdev, params, z_factor=5):
+def compare_file(label, average, stdev, params, z_factor=5):
     df = pd.read_csv(params['prefix']+"000_"+label+".csv")
-    df['diff'] = np.abs(df['average']-average)
-    df['tol'] = np.sqrt(df['block_stdev']**2+stdev**2)
-    print(label, df)
-    diverged = df[df['diff'] > z_factor*df['tol']]
-    if len(diverged) > 0:
-        print(diverged)
-    assert len(diverged) == 0
+    compare.assert_close(label, df['average'], average, df['block_stdev'], stdev, z_factor=z_factor)
 
 def post_process(params):
     z_factor = 12
     rhov_rhol = [[0.00294, 0.0131], [0.0005, 0.005]] # [[avs], [stdevs]]
-    compare("vapor_dens", rhov_rhol[0][0], rhov_rhol[1][0], params)
-    compare("liquid_dens", rhov_rhol[0][1], rhov_rhol[1][1], params)
+    compare_file("vapor_dens", rhov_rhol[0][0], rhov_rhol[1][0], params)
+    compare_file("liquid_dens", rhov_rhol[0][1], rhov_rhol[1][1], params)
     numvapn0 = pd.read_csv(params['prefix']+'000_vapor_n1.csv')['average'][0]
     numvapn1 = pd.read_csv(params['prefix']+'000_vapor_n2.csv')['average'][0]
     numliqn0 = pd.read_csv(params['prefix']+'000_liquid_n1.csv')['average'][0]

@@ -20,7 +20,6 @@ inline void test_revert(System * system) {
   EXPECT_NEAR(pe_original, system->energy(), NEAR_ZERO);
 
   const VisitModelInner& inner = system->potential(0).visit_model().inner();
-  system->finalize();
   if (inner.is_energy_map_queryable()) {
     EXPECT_NEAR(pe_original, inner.energy_map().total_energy(), 10*NEAR_ZERO);
   }

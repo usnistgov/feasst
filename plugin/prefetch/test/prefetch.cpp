@@ -25,7 +25,6 @@
 #include "flat_histogram/include/transition_matrix.h"
 #include "flat_histogram/include/flat_histogram.h"
 #include "charge/test/charge_utils.h"
-#include "cluster/include/energy_map_all.h"
 #include "cluster/include/energy_map_neighbor.h"
 #include "cluster/include/trial_avb2.h"
 #include "cluster/include/trial_avb4.h"
@@ -171,7 +170,7 @@ TEST(Prefetch, AVB) {
   monte_carlo->add(MakeConfiguration({{"cubic_side_length", "6"},
                                       {"particle_type", "../particle/lj.txt"}}));
   monte_carlo->add(MakePotential(MakeLennardJones(),
-    MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
+    MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
   //monte_carlo->add(MakePotential(MakeLennardJones()));
   monte_carlo->set(MakeThermoParams({{"beta", "0.00001"}, {"chemical_potential", "50."}}));
   monte_carlo->set(MakeMetropolis());

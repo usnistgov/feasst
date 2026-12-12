@@ -8,6 +8,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 import launch_04_lj_tm_parallel
@@ -40,6 +41,7 @@ TrialRotate weight=1 tunable_param=0.2"""
     return params, args
 
 def post_process(params):
+    compare.assert_sampled(prefix=params['prefix']+'j')
     lnpi=macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False)
     lnpi=lnpi.dataframe()
     #lnpi = lnpi[:6] # cut down to six rows

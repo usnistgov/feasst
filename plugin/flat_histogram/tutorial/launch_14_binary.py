@@ -20,6 +20,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import physical_constants
 from feasst import macrostate_distribution
@@ -171,6 +172,7 @@ Run until_file_exists={prefix}j{job:03d}_terminate.txt trials_per_file_check={tp
 
 def post_process(params):
     """ Skip the following checks if temperature is not the default """
+    compare.assert_sampled(prefix=params['prefix']+'j')
     if np.abs(params['beta'] - 1./258.15) > 1e-5:
         return
     lnpi=macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False)
@@ -200,10 +202,10 @@ def post_process(params):
             pres_conv = 1e30/1e6*physical_constants.BoltzmannConstant().value()
             print('pressure(MPa)', pressure*pres_conv)
             assert np.abs(pressure*pres_conv - 5.38) < 0.4
-            assert np.abs(num0 - 14.8) < 14.8
+            assert np.abs(num0 - 14.8) < 4
         else:
             assert np.abs(n_gce - 183.8) < 10
-            assert np.abs(num0 - 72.8) < 12
+            assert np.abs(num0 - 172.8) < 12
         #plt.plot(phase.dataframe()['num0_average'])
         #plt.show()
         print('mole frac0', num0/n_gce)

@@ -72,7 +72,8 @@ double reference_energy(const Configuration& config, const int type1,
 }
 
 double reference_lrc(const Configuration& config, const int group_index) {
-  const std::vector<int> num = config.num_sites_of_type(group_index);
+  std::vector<int> num;
+  config.num_sites_of_type(group_index, &num);
   double en = 0;
   for (int type1 = 0; type1 < config.num_site_types(); ++type1) {
     for (int type2 = 0; type2 < config.num_site_types(); ++type2) {
@@ -85,8 +86,10 @@ double reference_lrc(const Configuration& config, const int group_index) {
 
 double reference_lrc(const Configuration& config, const Select& selection,
                      const int group_index) {
-  const std::vector<int> num = config.num_sites_of_type(group_index);
-  const std::vector<int> sel = config.num_sites_of_type(selection);
+  std::vector<int> num;
+  config.num_sites_of_type(group_index, &num);
+  std::vector<int> sel;
+  config.num_sites_of_type(selection, &sel);
   double en = 0.;
   double factor = -1;
   if (selection.trial_state() == 3) {

@@ -138,7 +138,8 @@ TEST(Configuration, coordinates_and_wrapping) {
 
   Configuration config2 = test_serialize(*config);
 
-  { const Position& site_position = config2.select_site_position(0, 0);
+  { Position site_position;
+    config2.select_site_position(0, 0, &site_position);
     EXPECT_NEAR(2.,       site_position.coord(0), 10*NEAR_ZERO);
     EXPECT_NEAR(-1.66,    site_position.coord(1), 10*NEAR_ZERO);
     EXPECT_NEAR(0.005783, site_position.coord(2), 10*NEAR_ZERO);
@@ -149,7 +150,8 @@ TEST(Configuration, coordinates_and_wrapping) {
   config2.displace_particles(select, pos);
   config2.wrap_particle(0);
   Configuration config3 = test_serialize(config2);
-  { const Position& site_position = config3.select_site_position(0, 0);
+  { Position site_position;
+    config3.select_site_position(0, 0, &site_position);
     EXPECT_NEAR(2 - 583,       site_position.coord(0), 10*NEAR_ZERO);
     EXPECT_NEAR(-1.66 + 83.34,    site_position.coord(1), 10*NEAR_ZERO);
     EXPECT_NEAR(0.005783 + 0.005783, site_position.coord(2), 10*NEAR_ZERO);
@@ -344,7 +346,7 @@ TEST(Configuration, copy_particles) {
   );
   config1.copy_particles(config2, true);
   EXPECT_EQ(100, config1.num_particles());
-  EXPECT_NEAR(config1.site_position(99, 1).coord(1),
+  EXPECT_NEAR(config1.site_coord(99, 1, 1),
     6.158403915960, NEAR_ZERO);
 }
 
@@ -356,14 +358,14 @@ TEST(Configuration, change_volume) {
   Select second;
   second.add_particle(config->particle(1), 1);
   config->displace_particle(second, Position({1, 1, 1}));
-  EXPECT_NEAR(config->site_position(0, 0).coord(0), 0, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(0, 1).coord(0), 1.0, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(0, 2).coord(0), -0.333313247568237, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(0, 2).coord(1), 0.942816142731718, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 0).coord(0), 1, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 1).coord(0), 2.0, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 2).coord(0), 0.666686752431763, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 2).coord(1), 1.942816142731718, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 0, 0), 0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 1, 0), 1.0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 2, 0), -0.333313247568237, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 2, 1), 0.942816142731718, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 0, 0), 1, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 1, 0), 2.0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 2, 0), 0.666686752431763, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 2, 1), 1.942816142731718, NEAR_ZERO);
   EXPECT_EQ(config->domain().volume(), 1000);
   EXPECT_EQ(config->domain().side_length(0), 10);
   EXPECT_EQ(config->domain().side_length(1), 10);
@@ -373,27 +375,27 @@ TEST(Configuration, change_volume) {
   EXPECT_EQ(config->domain().side_length(0), 9.9);
   EXPECT_EQ(config->domain().side_length(1), 10);
   EXPECT_EQ(config->domain().side_length(2), 10);
-  EXPECT_NEAR(config->site_position(0, 0).coord(0), 0, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(0, 1).coord(0), 1.0, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(0, 2).coord(0), -0.333313247568237, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(0, 2).coord(1), 0.942816142731718, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 0).coord(0), 0.99, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 1).coord(0), 1.99, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 2).coord(0), 0.656686752431763, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 2).coord(1), 1.942816142731718, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 0, 0), 0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 1, 0), 1.0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 2, 0), -0.333313247568237, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 2, 1), 0.942816142731718, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 0, 0), 0.99, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 1, 0), 1.99, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 2, 0), 0.656686752431763, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 2, 1), 1.942816142731718, NEAR_ZERO);
   config->change_volume(-10, {{"dimension", "-1"}});
   EXPECT_NEAR(config->domain().volume(), 980, 1e-12);
   EXPECT_NEAR(config->domain().side_length(0), 9.86655379913093, 1e-12);
   EXPECT_NEAR(config->domain().side_length(1), 9.96621595871811, 1e-12);
   EXPECT_NEAR(config->domain().side_length(2), 9.96621595871811, 1e-12);
-  EXPECT_NEAR(config->site_position(0, 0).coord(0), 0, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(0, 1).coord(0), 1.0, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(0, 2).coord(0), -0.333313247568237, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(0, 2).coord(1), 0.942816142731718, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 0).coord(0), 0.986655379913093, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 1).coord(0), 1.986655379913093, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 2).coord(0), 0.653342132344856, NEAR_ZERO);
-  EXPECT_NEAR(config->site_position(1, 2).coord(1), 1.93943773860353, 2e-15);
+  EXPECT_NEAR(config->site_coord(0, 0, 0), 0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 1, 0), 1.0, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 2, 0), -0.333313247568237, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(0, 2, 1), 0.942816142731718, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 0, 0), 0.986655379913093, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 1, 0), 1.986655379913093, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 2, 0), 0.653342132344856, NEAR_ZERO);
+  EXPECT_NEAR(config->site_coord(1, 2, 1), 1.93943773860353, 2e-15);
 }
 
 TEST(Configuration, add_particles_of_type) {
@@ -454,8 +456,10 @@ TEST(Configuration, xyz_euler_file) {
     {"particle_type", "euler:../particle/euler.txt"},
     {"xyz_euler_file", "../plugin/configuration/test/data/euler.xyze"}});
   EXPECT_NEAR(200, config->domain().side_length(0), 1e-6);
-  EXPECT_NEAR(35.652456, config->site_position(0, 0).coord(0), 1e-6);
-  EXPECT_NEAR(-2.7106179, config->site_euler(0, 0).phi(), 1e-6);
+  EXPECT_NEAR(35.652456, config->site_coord(0, 0, 0), 1e-6);
+  Euler euler;
+  config->site_euler(0, 0, &euler);
+  EXPECT_NEAR(-2.7106179, euler.phi(), 1e-6);
 }
 
 TEST(Configuration, 2dfstprt_with_xyz) {

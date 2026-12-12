@@ -37,11 +37,6 @@ ncrit::ncrit(std::istream& istr) {
 }
 
 NeighborCriteria::NeighborCriteria(argtype * args) {
-  if (used("reference_potential", *args)) {
-    FATAL("Deprecated NeighborCriteria::reference_potential->ref.");
-  }
-  reference_potential_ = integer("reference_potential", args, -1);
-  ref_ = str("ref", args, "");
   potential_index_ = integer("potential_index", args, 0);
 
   // set default values, which are not used if multiple site_types but need
@@ -263,9 +258,7 @@ bool NeighborCriteria::is_accepted(const double energy,
 }
 
 void NeighborCriteria::serialize(std::ostream& ostr) const {
-  feasst_serialize_version(907, ostr);
-  feasst_serialize(reference_potential_, ostr);
-  feasst_serialize(ref_, ostr);
+  feasst_serialize_version(908, ostr);
   feasst_serialize(potential_index_, ostr);
   feasst_serialize(energy_maximum_, ostr);
   feasst_serialize(minimum_distance_sq_, ostr);
@@ -283,10 +276,16 @@ void NeighborCriteria::serialize(std::ostream& ostr) const {
 
 NeighborCriteria::NeighborCriteria(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 903 && version <= 907, "version: " << version);
-  feasst_deserialize(&reference_potential_, istr);
-  if (version >= 906) {
-    feasst_deserialize(&ref_, istr);
+  ASSERT(version >= 903 && version <= 908, "version: " << version);
+  if (version <= 907) {
+    int reference_potential;
+    std::string ref;
+    feasst_deserialize(&reference_potential, istr);
+    if (version >= 906) {
+      feasst_deserialize(&ref, istr);
+    }
+    ASSERT(reference_potential == -1 && ref.empty(), "NeighborCriteria no "
+      << "longer uses a RefPotential.");
   }
   feasst_deserialize(&potential_index_, istr);
   feasst_deserialize(&energy_maximum_, istr);
@@ -309,9 +308,6 @@ NeighborCriteria::NeighborCriteria(std::istream& istr) {
   }
 }
 
-int NeighborCriteria::reference_potential() const {
-  return reference_potential_;
-}
 
 double NeighborCriteria::energy_maximum() const {
   ASSERT(static_cast<int>(criterion_.size()) == 0, "Err.");

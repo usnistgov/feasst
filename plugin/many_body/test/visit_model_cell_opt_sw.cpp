@@ -76,6 +76,14 @@ void compare_sw_visitors(const bool tilted, argtype sw_args) {
   opt.compute(model.get(), config.model_params(), &config, 0);
   EXPECT_NE(0., cell.energy());
   EXPECT_EQ(cell.energy(), opt.energy());
+  opt.check_unoptimized(model.get(), config.model_params(), &config, 0,
+                        opt.energy(), 0., 11);
+  EXPECT_EQ(cell.energy(), opt.energy());
+  TRY(
+    opt.check_unoptimized(model.get(), config.model_params(), &config, 0,
+                          opt.energy()*(1. + 1e-6), 0., 11);
+    CATCH_PHRASE("VisitModelCellOptSW");
+  );
 
   // a serialized copy
   std::shared_ptr<VisitModel> opt2 =
@@ -138,8 +146,8 @@ void compare_central_sums(const bool tilted, argtype sw_args) {
     if (trial % 2 == 0) {
       displacement.multiply(0.02);
     }
-    const std::vector<Position> old_particle =
-      config.particles().site_positions(part);
+    std::vector<Position> old_particle;
+    config.particles().site_positions(part, &old_particle);
     config.displace_particle(select, displacement);
     config.wrap_particle(part);
 
@@ -267,8 +275,9 @@ void compare_sw_changes(const bool tilted, argtype sw_args,
   // place particle a at the position of particle b plus a displacement.
   auto place = [&](const int part_a, const int part_b,
                    const Position& displacement) {
-    std::vector<Position> moved = config.particles().site_positions(part_a);
-    moved[0] = config.select_site_position(part_b, 0);
+    std::vector<Position> moved;
+    config.particles().site_positions(part_a, &moved);
+    config.select_site_position(part_b, 0, &moved[0]);
     moved[0].add(displacement);
     config.replace_position(one(part_a), moved);
   };

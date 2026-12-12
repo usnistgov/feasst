@@ -10,6 +10,8 @@
 #include "configuration/include/configuration.h"
 #include "system/include/bond_visitor.h"
 #include "system/include/thermo_params.h"
+#include "system/include/visit_model.h"
+#include "system/include/visit_model_inner.h"
 #include "system/include/system.h"
 
 namespace feasst {
@@ -106,6 +108,9 @@ int System::reference_index_(const int config, const std::string& name) const {
 void System::add_to_reference(std::shared_ptr<Potential> ref, int index,
     std::string name) {
   DEBUG("adding ref with index:"<< index << " and name:" << name);
+  ASSERT(!ref->visit_model().inner().is_energy_map(), "RefPotential cannot "
+    << "have an EnergyMap, because it is not computed by every trial. "
+    << "Use EnergyMap in Potential instead.");
   if (!ref->config().empty()) {
     ref->set_configuration_index(configuration_index(ref->config()));
   }
@@ -181,7 +186,7 @@ PotentialFactory * System::potentials_(const int config) {
 double System::energy(const int config) {
   Configuration * configuration = configurations_[config].get();
   const double en = potentials_(config)->energy(configuration);
-  finalize(config);
+  finalize(configuration->selection_of_all(), config);
   ref_used_last_ = -1;
   DEBUG("ref_used_last_ " << ref_used_last_);
   //BondVisitor * bonds = bonds_[config].get();
@@ -478,10 +483,6 @@ int System::num_configurations() const {
 void System::add(std::shared_ptr<NeighborCriteria> neighbor_criteria,
     const int config) {
   configurations_[config]->add(neighbor_criteria);
-}
-
-void System::finalize(const int config) {
-  finalize(configurations_[config]->selection_of_all(), config);
 }
 
 double System::initialize(const int config) {

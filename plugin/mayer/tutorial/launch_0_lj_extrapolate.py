@@ -28,8 +28,8 @@ def parse():
                         help='number of cycles for equilibration')
     parser.add_argument('--production_cycles', type=int, default=int(1e2),
                         help='number of cycles for production')
-    parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
-    parser.add_argument('--hours_terminate', type=float, default=0.1, help='hours until termination')
+    parser.add_argument('--hours_checkpoint', type=float, default=0.25, help='hours per checkpoint')
+    parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
     parser.add_argument('--num_jobs', type=int, default=3, help='Number of jobs in queue')
     parser.add_argument('--procs_per_job', type=int, default=1, help='number of processors')
     parser.add_argument('--run_type', '-r', type=int, default=0,

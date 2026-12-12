@@ -7,6 +7,8 @@
 #include "system/include/lennard_jones.h"
 #include "system/include/long_range_corrections.h"
 #include "system/include/visit_model.h"
+#include "system/include/visit_model_cell.h"
+#include "system/include/visit_model_cutoff_outer.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/model_empty.h"
 #include "system/include/model_two_body_factory.h"
@@ -20,8 +22,8 @@ double en_lj(const double pos) {
 TEST(VisitModel, energy) {
   Configuration config = two_particle_configuration();
   const double pos = 1.25;
-  EXPECT_EQ(config.site_position(0, 0).coord(0), 0);
-  EXPECT_EQ(config.site_position(1, 0).coord(0), pos);
+  EXPECT_EQ(config.site_coord(0, 0, 0), 0);
+  EXPECT_EQ(config.site_coord(1, 0, 0), pos);
   LennardJones model;
   ModelParams * params = config.get_model_params();
   model.precompute(&config, params);
@@ -31,17 +33,20 @@ TEST(VisitModel, energy) {
   EXPECT_NEAR(en_lj(pos), visit.energy(), NEAR_ZERO);
 
   // check PBCs
-  Position position = config.site_position(1, 0);
+  Position position;
+  config.site_position(1, 0, &position);
   position.set_coord(0, 4);
 
-  std::vector<Position> particle = config.particles().site_positions(1);
+  std::vector<Position> particle;
+  config.particles().site_positions(1, &particle);
   particle[0] = position;
   Select select;
   select.add_particle(config.select_particle(1), 1);
   config.replace_position(select, particle);
-  EXPECT_EQ(3, config.site_position(0, 0).size());
-  EXPECT_EQ(0, config.site_position(0, 0).coord(0));
-  EXPECT_EQ(4, config.site_position(1, 0).coord(0));
+  config.site_position(0, 0, &position);
+  EXPECT_EQ(3, position.size());
+  EXPECT_EQ(0, config.site_coord(0, 0, 0));
+  EXPECT_EQ(4, config.site_coord(1, 0, 0));
   model.compute(select, &config, &visit);
   EXPECT_NEAR(en_lj(2.), visit.energy(), NEAR_ZERO);
   Select select2;
@@ -86,6 +91,60 @@ TEST(VisitModel, reference_config) {
   one.add_particle(config.particle(0), 0);
   visit.compute(&model, one, &config);
   EXPECT_NEAR(-3.2639025245521616, visit.energy(), NEAR_ZERO);
+}
+
+// Each visitor agrees with the unoptimized loop, with and without a group.
+TEST(VisitModel, check_unoptimized) {
+  for (const std::string tilt : {"0", "2"}) {
+    auto config = MakeConfiguration({{"cubic_side_length", "14"},
+      {"xy", tilt}, {"xz", tilt}, {"yz", tilt}, {"cutoff", "3"},
+      {"particle_type", "spce:../particle/spce_new.txt"},
+      {"add_num_spce_particles", "40"}});
+    config->add(MakeGroup({{"site_type", "O"}}));
+    RandomMT19937 random(argtype({{"seed", "123"}}));
+    for (int part = 0; part < config->num_particles(); ++part) {
+      Select select;
+      select.add_particle(config->particle(part), part);
+      config->displace_particle(select,
+        config->domain().random_position(&random));
+    }
+    ModelParams * params = config->get_model_params();
+    LennardJones model;
+    model.precompute(config.get(), params);
+    for (const int group : {0, 1}) {
+      std::vector<std::shared_ptr<VisitModel> > visitors = {
+        std::make_shared<VisitModel>(),
+        std::make_shared<VisitModelCutoffOuter>(),
+        MakeVisitModelCell({{"min_length", "max_cutoff"},
+                            {"cell_group_index", str(group)}})};
+      for (std::shared_ptr<VisitModel> visit : visitors) {
+        visit->precompute(config.get(), params);
+        visit->compute(&model, *params, config.get(), group);
+        const double energy = visit->energy();
+        EXPECT_NE(0., energy);
+        visit->check_unoptimized(&model, *params, config.get(), group, energy,
+                                 1e-10, 12);
+        visit->check_unoptimized(&model, *params, config.get(), group, energy,
+                                 1e-12*std::abs(energy), -1);
+        EXPECT_EQ(energy, visit->energy());
+        EXPECT_EQ(energy, visit->inner().energy());
+        TRY(
+          visit->check_unoptimized(&model, *params, config.get(), group,
+                                   energy*(1. + 1e-6), 1e-10, 8);
+          CATCH_PHRASE("number of decimal places(8)");
+        );
+        TRY(
+          visit->check_unoptimized(&model, *params, config.get(), group,
+                                   energy*(1. + 1e-6), 1e-10, -1);
+          CATCH_PHRASE("Unoptimized energy check failure");
+        );
+        EXPECT_EQ(energy, visit->energy());
+      }
+    }
+    // visitors that do not compute all pairs are not tested.
+    LongRangeCorrections lrc;
+    lrc.check_unoptimized(&model, *params, config.get(), 0, 1e5, 1e-10, 8);
+  }
 }
 
 // VisitPairs only optimizes the VisitModelInner base class.

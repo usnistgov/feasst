@@ -41,7 +41,7 @@ TEST(VisitModelCell, cells) {
   visit->finalize(select, config.get());
   EXPECT_EQ(0, config->select_site_cell(0, 0, 0));
 //  EXPECT_EQ(0, site.cell(1));
-  DEBUG("pos " << config->site_position(0, 2).coord(0));
+  DEBUG("pos " << config->site_coord(0, 2, 0));
   //EXPECT_EQ(1, config->particle(0).site(1).cell(0));
   //EXPECT_EQ(6, config->particle(0).site(2).cell(0));
   EXPECT_GE(config->select_site_cell(0, 0, 0), 0);
@@ -72,8 +72,8 @@ TEST(VisitModelCell, simple_lj) {
   feasst::Position pos;
   pos.set_vector({2, 0, 0});
   config->displace_particle(select, pos);
-  EXPECT_EQ(0, config->site_position(0, 0).coord(0));
-  EXPECT_EQ(2, config->site_position(1, 0).coord(0));
+  EXPECT_EQ(0, config->site_coord(0, 0, 0));
+  EXPECT_EQ(2, config->site_coord(1, 0, 0));
   LennardJones model;
   ModelParams * params = config->get_model_params();
   model.precompute(config.get(), params);
@@ -132,6 +132,24 @@ TEST(VisitModelCell, simple_lj) {
 
   visit.check_energy(&model, config.get());
   cell_visit->check_energy(&model, config.get());
+}
+
+// The cells are not updated until finalize. Thus, they cannot be used for the
+// perturbed particles, even if those are all of the particles.
+TEST(VisitModelCell, move_all_particles) {
+  auto config = MakeConfiguration({{"cubic_side_length", "15"},
+    {"particle_type", "../particle/lj.txt"}, {"add_num_0_particles", "2"}});
+  config->update_positions({{0, 0, 0}, {6, 0, 0}});
+  LennardJones model;
+  model.precompute(config.get(), config->get_model_params());
+  auto cell = MakeVisitModelCell({{"min_length", "3"}});
+  cell->precompute(config.get(), config->get_model_params());
+  Select select = config->selection_of_all();
+  select.set_trial_state(1);
+  config->update_positions({{0, 0, 0}, {1.2, 0, 0}});
+  model.compute(select, config.get(), cell.get());
+  EXPECT_NEAR(4.*(std::pow(1.2, -12) - std::pow(1.2, -6)), cell->energy(),
+              1e-12);
 }
 
 }  // namespace feasst

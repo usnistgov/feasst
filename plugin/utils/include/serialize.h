@@ -462,6 +462,14 @@ static Map##class_name mapper_##class_name = Map##class_name()
 # define STRINGIFY(class_name) #class_name
 # define FEASST_MAPPER(class_name, args) FEASST_MAPPER_RENAME(class_name, class_name, args)
 
+/// Allow another name (e.g., a previous one) to create the class by argument.
+# define FEASST_MAPPER_ALIAS(class_name, alias) \
+static const bool is_alias_##alias = []() { \
+  auto obj = std::make_shared<class_name>(); \
+  obj->deserialize_map()[STRINGIFY(alias)] = obj; \
+  return true; \
+}()
+
 }  // namespace feasst
 
 #endif  // FEASST_UTILS_SERIALIZE_H_

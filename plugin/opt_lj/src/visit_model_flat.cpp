@@ -345,7 +345,9 @@ void VisitModelFlat::build_cache_(const Configuration& config,
   mobile_site_types_.clear();
   for (int ptype = 0; ptype < config.num_particle_types(); ++ptype) {
     if (ptype != rigid_particle_type_) {
-      for (const int type : config.particle_types().site_types(ptype)) {
+      const ParticleFactory& types = config.particle_types();
+      for (int site = 0; site < types.particle(ptype).num_sites(); ++site) {
+        const int type = types.site_type(ptype, site);
         if (!find_in_list(type, mobile_site_types_)) {
           mobile_site_types_.push_back(type);
         }
@@ -733,10 +735,10 @@ void VisitModelFlat::build_mobile_(const Configuration& config) {
   // the largest number of sites of each type in a mobile particle type or
   // mobile particle
   std::vector<int> block(num_types, 0), count(num_types);
-  auto count_sites = [&](const std::vector<int>& site_types) {
+  auto count_sites = [&](const ParticleFactory& particles, const int part) {
     std::fill(count.begin(), count.end(), 0);
-    for (const int type : site_types) {
-      ++count[type];
+    for (int site = 0; site < particles.particle(part).num_sites(); ++site) {
+      ++count[particles.site_type(part, site)];
     }
     for (int type = 0; type < num_types; ++type) {
       block[type] = std::max(block[type], count[type]);
@@ -744,13 +746,13 @@ void VisitModelFlat::build_mobile_(const Configuration& config) {
   };
   for (int ptype = 0; ptype < config.num_particle_types(); ++ptype) {
     if (ptype != rigid_particle_type_) {
-      count_sites(config.particle_types().site_types(ptype));
+      count_sites(config.particle_types(), ptype);
     }
   }
   for (const int part : config.selection_of_all().particle_indices()) {
     const Particle& particle = config.select_particle(part);
     if (particle.type() != rigid_particle_type_) {
-      count_sites(config.particles().site_types(part));
+      count_sites(config.particles(), part);
     }
   }
   // Entries for all particles, including ghosts and the rigid particles, so
@@ -1764,12 +1766,14 @@ void VisitModelFlat::check(const Configuration& config) const {
     "configuration: " << num << " is not the same as the number that were " <<
     "cached: " << num_cached_sites() << ", but the rigid particles have " <<
     "the same revisions.");
+  Position site_pos;
   for (int i = 0; i < num_cached_sites(); ++i) {
     const Particle& part = config.select_particle(cache_part_index_[i]);
     ASSERT(part.type() == rigid_particle_type_, "The particle type: " <<
       part.type() << " of a cached site changed.");
-    const std::vector<double> coord = config.select_site_position(
-      cache_part_index_[i], cache_site_index_[i]).coord();
+    config.select_site_position(cache_part_index_[i], cache_site_index_[i],
+                                &site_pos);
+    const std::vector<double>& coord = site_pos.coord();
     const int part_index = cache_part_index_[i];
     const int site_index = cache_site_index_[i];
     ASSERT(config.select_site_is_physical(part_index, site_index) &&

@@ -98,8 +98,9 @@ void PrinterXYZPatch::work(const Configuration& config,
       (*file_.get()) << config.select_site_coord(data.particle_index, data.site_index, dim) << " ";
     }
   } else {
-    Position center = config.select_site_position(data.particle_index, center_index);
-    Position diff = config.select_site_position(data.particle_index, data.site_index);
+    Position center, diff;
+    config.select_site_position(data.particle_index, center_index, &center);
+    config.select_site_position(data.particle_index, data.site_index, &diff);
     diff.subtract(center);
     diff.normalize();
     diff.multiply(distance);

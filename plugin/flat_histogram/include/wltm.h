@@ -36,6 +36,14 @@ TransitionMatrix for production convergence, see the Appendix of :footcite:t:`sh
      Writh CriteriaWriter, the TransitionMatrix LnProbability appears as
      ln_prob, while the WangLandau bias appears as ln_prob_wl.
 
+  The number of cycles is the number of CollectionMatrix sweeps, which begin in
+  stage 2.
+  Thus, Stepper::start_after_cycle=1 includes samples from stage 2.
+  This is reasonable when collect_flatness is large enough that changes in the
+  WangLandau bias are negligible, because averages for a given macrostate do not
+  depend upon a bias that is only a function of the macrostate.
+  To begin a Stepper only in stage 3, use Stepper::start_after_phase=0.
+
 \rst
 References:
 
@@ -75,6 +83,7 @@ class WLTM : public Bias {
   /// Updates min_sweeps, but neither flatness.
   int cycles_to_complete() const override;
   void set_cycles_to_complete(const int sweeps) override;
+  /// Return the number of CollectionMatrix sweeps, including those in stage 2.
   int num_cycles(const int state, const Macrostate& macro) const override;
   const TransitionMatrix& transition_matrix() const;
   const LnProbability& ln_prob() const override;

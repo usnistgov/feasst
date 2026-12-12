@@ -44,7 +44,7 @@ TEST(ModelTableCart3DIntegr, SineSlabTable_LONG) {
 TEST(ModelTableCart3DIntegr, SineSlabTable_TXT_LONG) {
 //  MakeDomain({{"cubic_side_length", "20"}}).get(),
   auto hamaker = MakeModelTableCart3DIntegr({
-    {"table_file", "tmp/table3d_out.txt"},
+    {"table_file", "tmp/table3d_txt_out.txt"},
     {"cubic_side_length", "20"},
     {"num0", "11"},
     {"num1", "11"},
@@ -66,10 +66,10 @@ TEST(ModelTableCart3DIntegr, SineSlabTable_TXT_LONG) {
     {"points_per_shell", "10"}});
   auto config = MakeConfiguration({{"cubic_side_length", "20"}});
   hamaker->precompute(config.get());
-  MakeCheckpoint({{"checkpoint_file", "tmp/sine_slab_table"}})->write(hamaker->table());
+  MakeCheckpoint({{"checkpoint_file", "tmp/sine_slab_table_txt"}})->write(hamaker->table());
   ModelTableCart3DIntegr hamaker2 = test_serialize(*hamaker);
-  hamaker2.write("tmp/table3d_out.txt");
-  auto hamaker3 = MakeModelTableCart3DIntegr({{"table_file", "tmp/table3d_out.txt"}});
+  hamaker2.write("tmp/table3d_txt_out.txt");
+  auto hamaker3 = MakeModelTableCart3DIntegr({{"table_file", "tmp/table3d_txt_out.txt"}});
 }
 
 TEST(ModelTableCard1DHard, compute_table) {

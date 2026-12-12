@@ -51,9 +51,11 @@ inline uint64_t trajectory_hash(const MonteCarlo& mc) {
         for (int dim = 0; dim < config.dimension(); ++dim) {
           hash_bits(config.select_site_coord(ip, is, dim), &hash);
         }
-        hash_bits(config.select_site_euler(ip, is).phi(), &hash);
-        hash_bits(config.select_site_euler(ip, is).theta(), &hash);
-        hash_bits(config.select_site_euler(ip, is).psi(), &hash);
+        Euler euler;
+        config.select_site_euler(ip, is, &euler);
+        hash_bits(euler.phi(), &hash);
+        hash_bits(euler.theta(), &hash);
+        hash_bits(euler.psi(), &hash);
       }
     }
   }

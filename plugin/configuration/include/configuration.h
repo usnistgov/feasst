@@ -304,15 +304,21 @@ class Configuration {
   /// filters out ghost particles.
   const Particle& particle(const int index) const;
 
-  /// Return the position of a site in a particle, indexed as particle(index).
-  Position site_position(const int index, const int site_index) const;
+  /// Set position to that of a site in a particle, indexed as particle(index),
+  /// without allocation if already sized.
+  void site_position(const int index, const int site_index,
+                     Position * position) const;
+
+  /// Return the position of a site in a particle, indexed as particle(index),
+  /// in human readable format (e.g., for DEBUG).
+  std::string site_position_str(const int index, const int site_index) const;
 
   /// Return the type of a site in a particle, indexed as particle(index).
   int site_type(const int index, const int site_index) const;
 
-  /// Return the orientation of a site in a particle, indexed as
+  /// Set euler to the orientation of a site in a particle, indexed as
   /// particle(index).
-  Euler site_euler(const int index, const int site_index) const;
+  void site_euler(const int index, const int site_index, Euler * euler) const;
 
   /// Return the coordinate of a site in a particle, indexed as particle(index).
   double site_coord(const int index, const int site_index,
@@ -349,17 +355,10 @@ class Configuration {
   const Particle& newest_particle() const {
     return select_particle(newest_particle_index_); }
 
-  /// Return the number of sites of each type in selection.
-  std::vector<int> num_sites_of_type(const Select& selection) const;
-
-  /// Same as above, but optimized to use existing data structure.
+  /// Set num to the number of sites of each type in selection.
   void num_sites_of_type(const Select& selection, std::vector<int> * num) const;
 
-  /// Return the number of sites of each type in group.
-  std::vector<int> num_sites_of_type(const int group_index = 0.) const {
-    return num_sites_of_type(*group_selects()[group_index]); }
-
-  /// Same as above, but optimized to use existing data structure.
+  /// Set num to the number of sites of each type in group.
   void num_sites_of_type(const int group_index, std::vector<int> * num) const {
     num_sites_of_type(*group_selects()[group_index], num); }
 
@@ -479,11 +478,8 @@ class Configuration {
   /// Warning: typically not for users because it may include ghost particles.
   const Particle& select_particle(const int index) const;
 
-  /// Return the position of a site by selection index (includes ghosts).
-  Position select_site_position(const int index, const int site_index) const;
-
-  /// Set position to that of a site by selection index, without allocation
-  /// if already sized.
+  /// Set position to that of a site by selection index (includes ghosts),
+  /// without allocation if already sized.
   void select_site_position(const int index, const int site_index,
                             Position * position) const {
     particles_->site_position(index, site_index, position); }
@@ -503,9 +499,11 @@ class Configuration {
                                            const int site_index) const {
     return particles_->site_properties(index, site_index); }
 
-  /// Return the orientation of a site by selection index (includes ghosts).
-  Euler select_site_euler(const int index, const int site_index) const {
-    return particles_->site_euler(index, site_index); }
+  /// Set euler to the orientation of a site by selection index (includes
+  /// ghosts).
+  void select_site_euler(const int index, const int site_index,
+                         Euler * euler) const {
+    particles_->site_euler(index, site_index, euler); }
 
   /// Return true if the site, by selection index (includes ghosts), is
   /// anisotropic.

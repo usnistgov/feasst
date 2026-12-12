@@ -166,8 +166,8 @@ void PrinterXYZ::work(const Configuration& config,
     (*file_.get()) << "0 ";
   }
   if (euler_) {
-    const Euler euler = config.select_site_euler(data.particle_index,
-                                                 data.site_index);
+    Euler euler;
+    config.select_site_euler(data.particle_index, data.site_index, &euler);
     (*file_.get()) << euler.phi() << " "
                    << euler.theta() << " "
                    << euler.psi();

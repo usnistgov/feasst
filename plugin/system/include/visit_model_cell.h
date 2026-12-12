@@ -103,6 +103,9 @@ class VisitModelCell : public VisitModel {
   virtual ~VisitModelCell() {}
 
   //@}
+ protected:
+  bool is_all_pairs_() const override { return true; }
+
  private:
   Position site_pos_;  // temporary, not serialized
   std::shared_ptr<Cells> cells_;

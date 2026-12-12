@@ -6,6 +6,23 @@ The Free Energy and Advanced Sampling Simulation Toolkit (FEASST) is a free and 
 New users can start with the `website <https://feasst.nist.gov/>`_ (`DOI <https://doi.org/10.18434/M3S095>`_), `manuscript <https://doi.org/10.1063/5.0224283>`_, `GitHub discussion <https://github.com/usnistgov/feasst/discussions>`_ and a `five minute video <https://www.nist.gov/video/how-use-feasst-0255-monte-carlo-molecular-simulation-software>`_.
 Support FEASST with a `GitHub <https://github.com/usnistgov/feasst>`_ star or `manuscript <https://doi.org/10.1063/5.0224283>`_ citation!
 
+What FEASST is for
+==================
+
+* Thermodynamic ensembles: `canonical <https://feasst.nist.gov/tutorial/tutorial.html>`__, `isothermal-isobaric <https://feasst.nist.gov/plugin/monte_carlo/tutorial/tutorial_1_lj_npt.html>`__, `grand canonical <https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_01_lj_gcmc.html>`__, `Gibbs <https://feasst.nist.gov/plugin/gibbs/tutorial/tutorial_1_lj_gibbs.html>`__
+* Free energies and vapor-liquid equilibria with flat histogram methods (Wang-Landau, transition matrix): `Lennard-Jones <https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_04_lj_tm_parallel.html>`__, `SPC/E water <https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_05_spce_tm_parallel.html>`__, `TraPPE alkanes <https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_11_trappe_alkane.html>`__
+* Adsorption and confinement: `CO2 in ZIF-8 <https://feasst.nist.gov/plugin/confinement/tutorial/tutorial_2_co2_zif8.html>`__, `porous networks <https://feasst.nist.gov/plugin/confinement/tutorial/tutorial_1_wca_pore.html>`__
+* Second virial coefficients: `square well <https://feasst.nist.gov/plugin/mayer/tutorial/tutorial_0_square_well.html>`__, `proteins <https://feasst.nist.gov/plugin/mayer/tutorial/tutorial_8_b2_pdb.html>`__
+* Colloids and coarse-grained proteins: `patchy particles <https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_09_kf_tm_parallel.html>`__, `antibodies <https://feasst.nist.gov/plugin/mayer/tutorial/tutorial_4_cgmab.html>`__
+
+Many tutorials check their results against published values or the `NIST Standard Reference Simulation Website <https://www.nist.gov/programs-projects/nist-standard-reference-simulation-website>`_, including those for Lennard-Jones, SPC/E water, TraPPE alkanes and the square well.
+
+Maintenance and license
+=======================
+
+* Developed and maintained at the National Institute of Standards and Technology (NIST), a US federal agency, with public releases since 2017.
+* The `NIST license <https://feasst.nist.gov/LICENSE.html>`__ has no copyleft: FEASST may be used, modified and redistributed, including in commercial and closed-source software, free of charge. As a work of NIST employees it is considered to be in the public domain in the United States, and royalty-free rights are granted worldwide. It asks for acknowledgment of NIST and a notice on modified versions.
+
 Quickstart
 ===========
 
@@ -81,6 +98,15 @@ Run with script.txt and BASH/etc:
 
     feasst < script.txt
 
+To find a class, argument or particle file without the interactive menu:
+
+.. code-block:: bash
+
+    feasst-menu --search "cell list"
+    feasst-menu --doc TrialTranslate
+
+AI agents can start from the `FEASST skill <https://feasst.nist.gov/SKILL.md>`__, which is also installed in ``feasst/.agents/skills/feasst/SKILL.md``.
+
 Python Module
 ===============================
 
@@ -139,6 +165,6 @@ See https://feasst.nist.gov. View documentation for your specific version using 
 
 .. code-block:: bash
 
-    curl -OL https://github.com/usnistgov/feasst/releases/download/v0.25.22/feasst-0.25.22-html.tar.gz
-    tar -xf feasst-0.25.22-html.tar.gz
-    xdg-open feasst-0.25.22-html/index.html # macOS: open, WSL: wslview
+    curl -OL https://github.com/usnistgov/feasst/releases/download/v0.26.0/feasst-0.26.0-html.tar.gz
+    tar -xf feasst-0.26.0-html.tar.gz
+    xdg-open feasst-0.26.0-html/index.html # macOS: open, WSL: wslview

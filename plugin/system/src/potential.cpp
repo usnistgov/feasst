@@ -173,6 +173,12 @@ double Potential::energy(Configuration * config) {
   return stored_energy_;
 }
 
+void Potential::check_unoptimized(Configuration * config,
+    const double tolerance, const int decimal_places) {
+  visit_model_->check_unoptimized(model_.get(), model_params(*config), config,
+    group_index_, stored_energy_, tolerance, decimal_places);
+}
+
 double Potential::select_energy(const Select& select, Configuration * config) {
   ASSERT(visit_model_, "visitor must be set.");
   if (prevent_cache_ || !cache_->is_unloading(&stored_energy_)) {

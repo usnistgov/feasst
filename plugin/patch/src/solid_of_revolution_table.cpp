@@ -218,8 +218,8 @@ void SolidOfRevolutionTable::compute(
   set_interacted(0);
   const Particle& part1 = config->select_particle(part1_index);
   const Particle& part2 = config->select_particle(part2_index);
-  TRACE("site1.pos " << config->select_site_position(part1_index, site1_index).str());
-  TRACE("site2.pos " << config->select_site_position(part2_index, site2_index).str());
+  TRACE("site1.pos " << config->particles().site_position_str(part1_index, site1_index));
+  TRACE("site2.pos " << config->particles().site_position_str(part2_index, site2_index));
 
   // check if either site is physical
   if (!config->select_site_is_physical(part1_index, site1_index) ||
@@ -227,7 +227,6 @@ void SolidOfRevolutionTable::compute(
     return;
   }
 
-  clear_ixn(part1_index, site1_index, part2_index, site2_index);
   TRACE("director_index_ " << director_index_);
   const ModelParam& director = model_params.select(director_index_);
   int type1 = config->select_site_type(part1_index, site1_index);
@@ -247,7 +246,7 @@ void SolidOfRevolutionTable::compute(
     if (config->select_site_is_physical(part1_index, dir1_index)) {
       const int dir1_type = config->select_site_type(part1_index, dir1_index);
       if (director.value(dir1_type) > 0.5) {
-        TRACE("dir1 pos " << config->select_site_position(part1_index, dir1_index).str());
+        TRACE("dir1 pos " << config->particles().site_position_str(part1_index, dir1_index));
         // loop through bonds on center2
         const int part2_type = part2.type();
         for (const int dir2_index : config->particle_type(part2_type).bond_neighbors(site2_index)) {
@@ -256,7 +255,7 @@ void SolidOfRevolutionTable::compute(
             const int dir2_type = config->select_site_type(part2_index, dir2_index);
             TRACE("dir2_type " << dir2_type);
             if (director.value(dir2_type) > 0.5) {
-              TRACE("dir2 pos " << config->select_site_position(part2_index, dir2_index).str());
+              TRACE("dir2 pos " << config->particles().site_position_str(part2_index, dir2_index));
 
               // convert director site type to table type
               int tabtype1 = t2index_[dir1_type];
@@ -446,7 +445,7 @@ void SolidOfRevolutionTable::compute(
                   en *= weight;
                   TRACE("en " << en);
                   update_ixn(en, part1_indextmp, site1_indextmp, type1tmp, part2_indextmp,
-                             site2_indextmp, type2tmp, squared_distance, pbc, is_old_config, *config);
+                             site2_indextmp, type2tmp, squared_distance, is_old_config, *config);
                 }
               }
             }

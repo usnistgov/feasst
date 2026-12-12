@@ -259,8 +259,10 @@ class System {
   void revert(const Select& select, const int config = 0);
 
   /// Finalize changes due to energy computation of perturbations.
+  /// This must follow an energy computation, and only once, because only the
+  /// new interactions of the selection are kept (see EnergyMap).
+  /// The energy of an entire configuration is already finalized.
   void finalize(const Select& select, const int config = 0);
-  void finalize(const int config = 0);
 
   /// Set cache to load energy calculations.
   void load_cache(const bool load);

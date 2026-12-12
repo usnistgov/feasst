@@ -35,8 +35,10 @@ TEST(BondHarmonic, perturb_distance_potential_acceptance) {
     select.zero_exclude_energy();
     perturb.move(false, &system, &select, &random, &acceptance);
     const Configuration& config = system.configuration();
-    const double distance =
-      config.site_position(0, 0).distance(config.site_position(0, 1));
+    Position pos0, pos1;
+    config.site_position(0, 0, &pos0);
+    config.site_position(0, 1, &pos1);
+    const double distance = pos0.distance(pos1);
     EXPECT_GE(distance, 1.);
     EXPECT_NEAR(5.*std::pow(distance - 1., 2), select.exclude_energy(), 1e-10);
   }

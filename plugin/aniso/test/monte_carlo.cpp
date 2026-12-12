@@ -49,8 +49,8 @@ TEST(MonteCarlo, VisitModelInnerTable) {
   EXPECT_FALSE(mc->configuration().particle_types().is_site_anisotropic(0, 0));
   EXPECT_TRUE(mc->configuration().select_site_is_anisotropic(
     mc->configuration().selection_of_all().particle_index(0), 0));
-//  EXPECT_NEAR(-2.060346185437E+00, mc->configuration().site_position(0, 0).coord(0), NEAR_ZERO);
-//  EXPECT_TRUE(std::abs(mc->configuration().site_position(0, 0).coord(0)-1.077169909511E+00)>1e-8);
+//  EXPECT_NEAR(-2.060346185437E+00, mc->configuration().site_coord(0, 0, 0), NEAR_ZERO);
+//  EXPECT_TRUE(std::abs(mc->configuration().site_coord(0, 0, 0)-1.077169909511E+00)>1e-8);
 }
 
 TEST(MonteCarlo, rigid_body_connector) {

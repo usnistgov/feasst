@@ -3,12 +3,11 @@
 #include "math/include/constants.h"
 #include "math/include/random_mt19937.h"
 #include "configuration/test/config_utils.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "configuration/include/select.h"
 #include "system/include/visit_model.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/lennard_jones.h"
-#include "cluster/include/energy_map_all.h"
-#include "cluster/include/energy_map_all_criteria.h"
 #include "cluster/include/energy_map_neighbor.h"
 #include "cluster/include/energy_map_neighbor_criteria.h"
 
@@ -17,23 +16,16 @@ namespace feasst {
 TEST(EnergyMap, energy_map) {
   const double rcut = 2.;
   auto neighbor_criteria = MakeNeighborCriteria({{"maximum_distance", str(rcut)}});
-  //for (std::string mapstr : {"all"}) {
-  //for (std::string mapstr : {"all_criteria"}) {
-  //for (std::string mapstr : {"neighbor"}) {
-  //for (std::string mapstr : {"all", "all_criteria"}) {
-  //for (std::string mapstr : {"all", "all_criteria", "neighbor"}) {
-  for (std::string mapstr : {"all", "all_criteria", "neighbor", "neighbor_criteria"}) {
-    std::shared_ptr<EnergyMap> map;
-    if (mapstr == "all") {
-      map = MakeEnergyMapAll();
-    } else if (mapstr == "all_criteria") {
-      map = MakeEnergyMapAllCriteria();
-    } else if (mapstr == "neighbor") {
-      map = MakeEnergyMapNeighbor();
-    } else if (mapstr == "neighbor_criteria") {
-      map = MakeEnergyMapNeighborCriteria();
-    } else {
-      FATAL("unrecognized mapstr");
+  for (const std::string name : {"EnergyMapNeighbor",
+      "EnergyMapNeighborCriteria", "EnergyMapAll", "EnergyMapAllCriteria"}) {
+    argtype args;
+    std::shared_ptr<EnergyMap> map = EnergyMap::factory(name, &args);
+    const bool is_all = map->is_queryable();
+    // previous names
+    if (name == "EnergyMapAll") {
+      EXPECT_EQ("EnergyMapNeighbor", map->class_name());
+    } else if (name == "EnergyMapAllCriteria") {
+      EXPECT_EQ("EnergyMapNeighborCriteria", map->class_name());
     }
     Configuration config = lj_sample4();
     config.add(neighbor_criteria);
@@ -46,11 +38,11 @@ TEST(EnergyMap, energy_map) {
     const double en_lj_all = -16.790321304625856;
     EXPECT_NEAR(en_lj_all, visit.energy(), NEAR_ZERO);
     //INFO(visit.inner().energy_map().total_energy());
-    if (mapstr == "all" || mapstr == "neighbor") {
+    if (is_all) {
       EXPECT_NEAR(en_lj_all,
                   visit.inner().energy_map().total_energy(),
                   1e-13);
-    } else if (mapstr == "all_criteria" || mapstr == "neighbor_criteria") {
+    } else {
       EXPECT_NEAR(-15.076312312129398,
                   visit.inner().energy_map().total_energy(),
                   1e-13);
@@ -60,8 +52,10 @@ TEST(EnergyMap, energy_map) {
     std::vector<int> neighs, neighs_rcut = {1, 5, 8, 11, 14, 25};
     // {1, 4, 5, 8, 9, 11, 13, 14, 15, 21, 25, 27, 28}; // rcut 3
     for (int ipart = 1; ipart < config.num_particles(); ++ipart) {
-      Position pos = config.site_position(ipart, 0);
-      pos.subtract(config.site_position(0, 0));
+      Position pos, pos0;
+      config.site_position(ipart, 0, &pos);
+      config.site_position(0, 0, &pos0);
+      pos.subtract(pos0);
       if (pos.distance() < rcut) {
         neighs.push_back(ipart);
       }

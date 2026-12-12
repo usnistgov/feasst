@@ -225,6 +225,30 @@ void parse_restart(std::string line) {
 //  mc->begin(list);
 }
 
+void print_usage(std::ostream& out) {
+  out << "Usage: feasst < script.txt\n"
+    "Run the Monte Carlo simulation described by a script, where each line is the\n"
+    "name of a class followed by its arguments. For example:\n\n"
+    "MonteCarlo\n"
+    "RandomMT19937 seed=123\n"
+    "Configuration cubic_side_length=8 particle_type=lj:/feasst/particle/lj_new.txt\n"
+    "Potential Model=LennardJones\n"
+    "ThermoParams beta=1 chemical_potential=-1\n"
+    "Metropolis\n"
+    "TrialTranslate tunable_param=1\n"
+    "Run until_num_particles=20 particle_type=lj Trial=TrialAdd\n"
+    "Energy trials_per_write=1e4 output_file=en.csv\n"
+    "Run num_trials=1e5\n\n"
+    "/feasst in a file name is replaced by the directory of this installation:\n"
+    << install_dir() << "\n\n"
+    "  feasst --help            print this message\n"
+    "  feasst --version         print the version\n"
+    "  feasst-menu              write a script with an interactive menu\n"
+    "  feasst-menu --search \"cell list\"     find classes, arguments and particle files\n"
+    "  feasst-menu --doc TrialTranslate     print the arguments of a class\n\n"
+    "Documentation and tutorials: https://feasst.nist.gov\n";
+}
+
 /**
   Usage: ./fst < file.txt
 
@@ -235,7 +259,20 @@ void parse_restart(std::string line) {
   Any value beginning with "/feasst" will have that beginning replaced with
   feasst::install_dir().
  */
-int main() {
+int main(int argc, char ** argv) {
+  if (argc > 1) {
+    const std::string arg(argv[1]);
+    if (argc == 2 && (arg == "--help" || arg == "-h")) {
+      print_usage(std::cout);
+      return 0;
+    } else if (argc == 2 && arg == "--version") {
+      std::cout << FEASST_VERSION << std::endl;
+      return 0;
+    }
+    std::cerr << "Unrecognized command line argument: " << arg << "\n\n";
+    print_usage(std::cerr);
+    return 1;
+  }
   std::cout << "# Usage: feasst < file.txt" << std::endl
             << "# For more information, use the command \"feasst-menu\"" << std::endl
             << "FEASST version " << FEASST_VERSION << std::endl;

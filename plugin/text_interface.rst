@@ -9,6 +9,13 @@ Minor version changes support the same text files, but major version changes do 
 For example, all text files for version v0.23.0 should also work with v0.23.1, but may not work with v0.24.0.
 For updating to a newer version, see the change log below.
 
+The classes, arguments and particle files may also be searched from the command line:
+
+.. code-block:: bash
+
+    feasst-menu --search "cell list"
+    feasst-menu --doc TrialTranslate
+
 .. toctree::
    :maxdepth: 1
 
@@ -121,8 +128,6 @@ These classes store neighbors and their interaction energies.
    configuration/doc/NeighborCriteria_arguments
    system/doc/VisitModelInner_arguments
    system/doc/EnergyMap_arguments
-   cluster/doc/EnergyMapAll_arguments
-   cluster/doc/EnergyMapAllCriteria_arguments
    cluster/doc/EnergyMapNeighbor_arguments
    cluster/doc/EnergyMapNeighborCriteria_arguments
 
@@ -347,6 +352,19 @@ Change Log
 Below is a list text interface changes that may affect older scripts.
 Backwards incompatibility should remain for deprecated interface on minor version changes.
 Renamed arguments are shown as Class::old_argument->new_argument.
+
+v0.25.21 to v0.26.0
+------------------------
+
+* WLTM now counts cycles (sweeps) as soon as collect_flatness is reached, instead of only after the bias switches to TransitionMatrix.
+  Scripts still run, but Steppers with start_after_cycle begin, and those with stop_after_cycle (e.g., Tune) end, earlier than before.
+  Previously, macrostates could have few or no samples when min_sweeps was reached before min_flatness.
+  To begin a Stepper only after the bias switches, as before, add start_after_phase=0.
+* Added feasst --help and --version. Other command line arguments are now an error instead of ignored.
+* GhostTrialVolume delta_volume is deprecated, and the default is now delta_volume_fraction=1e-4 instead of delta_volume=1e-4.
+  The previous default, which did not depend on the volume, was often so small that truncated potentials had large errors because pairs rarely crossed the cutoff.
+  The block_stdev now uses at least 10 blocks instead of 3. Checkpoints with GhostTrialVolume cannot be restarted.
+* Added feasst-menu --doc CLASS and --search WORDS, to print arguments without the interactive menu.
 
 v0.25.19 to v0.25.20
 ------------------------

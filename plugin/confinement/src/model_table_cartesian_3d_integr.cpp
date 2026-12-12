@@ -305,7 +305,7 @@ void ModelTableCart3DIntegr::compute_table(
         // HWH configuration_index_
         const double energy = system->perturbed_energy(*select, 0);
         DEBUG("energy:" << energy);
-        TRACE(system->configuration().select_site_position(0, 0).str() << " " << energy);
+        TRACE(system->configuration().particles().site_position_str(0, 0) << " " << energy);
         table->set_data(bin0, bin1, bin2, minimum(energy, std::numeric_limits<float>::max()/1e10));
         perturb.finalize(system);
         system->finalize(*select);
@@ -360,7 +360,7 @@ void ModelTableCart3DIntegr::compute_table_omp(
         // HWH configuration_index_
         double energy = system_t.perturbed_energy(select_t, 0);
         TRACE("energy:" << energy);
-        TRACE(system_t.configuration().select_site_position(0, 0).str() << " " << energy);
+        TRACE(system_t.configuration().particles().site_position_str(0, 0) << " " << energy);
         table->set_data(bin0, bin1, bin2, minimum(energy, std::numeric_limits<float>::max()/1e10));
         TRACE("dat:" << table->data()[bin0][bin1][bin2]);
         perturb.finalize(&system_t);

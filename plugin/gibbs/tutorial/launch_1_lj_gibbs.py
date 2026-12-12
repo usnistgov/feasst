@@ -6,6 +6,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 
 def parse():
@@ -110,24 +111,18 @@ GhostTrialVolume [write]_pressure.csv trials_per_update=1e3
 Run until=complete
 """.format(**params))
 
-def compare(label, average, stdev, params, z_factor=5):
+def compare_file(label, average, stdev, params, z_factor=5):
     df = pd.read_csv(params['prefix']+"000_"+label+".csv")
-    df['diff'] = np.abs(df['average']-average)
-    df['tol'] = np.sqrt(df['block_stdev']**2+stdev**2)
-    print(label, df)
-    diverged = df[df['diff'] > z_factor*df['tol']]
-    if len(diverged) > 0:
-        print(diverged)
-    assert len(diverged) == 0
+    compare.assert_close(label, df['average'], average, df['block_stdev'], stdev, z_factor=z_factor)
 
 def post_process(params):
     z_factor = 3
     #fh rhov_rhol_p = [[0.1003, 0.56329, 0.07721], [9.41E-06, 4.51E-05, 5.7E-06]] # T=1.2 srsw fh
     rhov_rhol_p = [[2.9556E-02, 7.0094E-01, 2.4950E-02], [3.45E-06, 6.31E-05, 1.67E-06]] # T=1 srsw fh
     #fh rhov_rhol_p = [[6.1007E-03, 0.79981, 0.0046465], [5.63E-07, 0.000013, 3.74e-7]] #T=0.8 srsw fh
-    compare("vapor_dens", rhov_rhol_p[0][0], rhov_rhol_p[1][0], params)
-    compare("liquid_dens", rhov_rhol_p[0][1], rhov_rhol_p[1][1], params)
-    compare("pressure", rhov_rhol_p[0][2], rhov_rhol_p[1][2], params)
+    compare_file("vapor_dens", rhov_rhol_p[0][0], rhov_rhol_p[1][0], params)
+    compare_file("liquid_dens", rhov_rhol_p[0][1], rhov_rhol_p[1][1], params)
+    compare_file("pressure", rhov_rhol_p[0][2], rhov_rhol_p[1][2], params)
     #if True: # to plot, set true
     if False: # otherwise, set false
         df = pd.read_csv('lj000_eq.csv')

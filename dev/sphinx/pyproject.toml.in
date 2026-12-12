@@ -7,13 +7,35 @@ build-backend = "scikit_build_core.build"
 [project]
 name = "feasst"
 version = "@FEASST_VERSION@"
-description="https://feasst.nist.gov"
+description = "Monte Carlo simulation of molecules and particles: canonical, isothermal-isobaric, grand canonical and Gibbs ensembles, flat histogram free energies, phase equilibria, adsorption and virial coefficients"
 readme = {file = "README_pypi.md", content-type = "text/markdown"}
 authors = [
   { name = "Harold Hatch", email = "harold.hatch@nist.gov" },
 ]
 requires-python = ">=3.8"
-dependencies = ["numpy", "matplotlib", "pandas"]
+keywords = ["Monte Carlo", "molecular simulation", "statistical mechanics", "thermodynamics",
+            "grand canonical", "GCMC", "Gibbs ensemble", "flat histogram", "transition matrix",
+            "Wang-Landau", "free energy", "vapor-liquid equilibrium", "adsorption",
+            "virial coefficient", "Lennard-Jones", "Ewald", "coarse-grained", "patchy particles"]
+classifiers = [
+  "Intended Audience :: Science/Research",
+  "License :: Public Domain",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Chemistry",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["numpy", "matplotlib", "pandas", "scipy"]
+
+[project.urls]
+Homepage = "https://feasst.nist.gov"
+Documentation = "https://feasst.nist.gov"
+Tutorials = "https://feasst.nist.gov/tutorial/README.html"
+Source = "https://github.com/usnistgov/feasst"
+Discussions = "https://github.com/usnistgov/feasst/discussions"
+Manuscript = "https://doi.org/10.1063/5.0224283"
 
 [project.scripts]
 feasst-menu = "feasst.menu:main_function"
@@ -30,7 +52,7 @@ sdist.include = ["/CMakeLists.txt", "/dev/cmake/*", "/dev/sphinx/*.in", "/partic
 sdist.exclude = ["/plugin/*/test/**", "/src/feasst/tests/**", "/build*/", "/_skbuild/",
                  "/.benchmark*/", "/.release*/", "/.containers/", "/dist/"]
 
-# Wheels: dev/release.sh runs cibuildwheel (podman) for manylinux x86_64.
+# Wheels: dev/tools/release.sh runs cibuildwheel (podman) for manylinux x86_64.
 # Generic x86-64, as the sdist builds by default (FEASST_ARCH empty).
 [tool.cibuildwheel]
 build = "cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*"

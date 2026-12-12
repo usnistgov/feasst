@@ -112,6 +112,8 @@ std::string Backmap::write(const MonteCarlo& mc) {
   System sys;
   sys.add(all_atom_);
   Configuration * new_config = sys.get_configuration();
+  Position center;
+  Euler euler;
   for (int select_index = 0;
        select_index < all.num_particles();
        ++select_index) {
@@ -123,10 +125,8 @@ std::string Backmap::write(const MonteCarlo& mc) {
       int findex;
       if (find_in_list(site_type, site_types_, &findex)) {
         std::shared_ptr<TrialSelectParticle> sel = sels[findex];
-        const Position center = orig_config.select_site_position(part_index,
-                                                                site_index);
-        const Euler euler = orig_config.select_site_euler(part_index,
-                                                          site_index);
+        orig_config.select_site_position(part_index, site_index, &center);
+        orig_config.select_site_euler(part_index, site_index, &euler);
         new_config->add_particle_of_type(findex);
         DEBUG("euler: " << euler.str());
         euler.compute_rotation_matrix(&rot_mat);

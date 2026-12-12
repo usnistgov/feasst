@@ -8,6 +8,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import physical_constants
 from feasst import macrostate_distribution
@@ -62,6 +63,7 @@ TrialGrowFile grow_file {prefix}_grow_canonical.txt""".format(**params)
     return params, args
 
 def post_process(params):
+    compare.assert_sampled(prefix=params['prefix']+'j')
     #lnp = macrostate_distribution.splice_collection_matrix(prefix=params['prefix']+'n0s', suffix='_crit.txt', use_soft=True)
     lnp = macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False)
     print(lnp.ln_prob()[1] - lnp.ln_prob()[0])

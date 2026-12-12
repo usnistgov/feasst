@@ -10,6 +10,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import physical_constants
 from feasst import macrostate_distribution
@@ -42,6 +43,7 @@ TrialParticlePivot weight=0.5 particle_type=spce tunable_param=0.5"""
 
 def post_process(params):
     """ Skip the following checks if temperature is not 525 K """
+    compare.assert_sampled(prefix=params['prefix']+'j')
     if np.abs(params['beta'] - 0.22909020008138298) > 1e-5:
         return
     #lnpi = pd.read_csv(params['prefix']+'n0_lnpi.txt')

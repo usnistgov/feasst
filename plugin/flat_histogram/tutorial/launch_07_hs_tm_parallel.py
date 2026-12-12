@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import copy
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 import launch_04_lj_tm_parallel
@@ -32,6 +33,7 @@ Potential Model=HardSphere VisitModel=VisitModelCell min_length=1""".format(**pa
     return params, args
 
 def post_process(params):
+    compare.assert_sampled(prefix=params['prefix']+'j')
     # compare to EOS in SRSW: https://www.nist.gov/mml/csd/chemical-informatics-research-group/hard-sphere-thermodynamic-and-transport-properties
     lnpi=macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False)
     #lnpi = macrostate_distribution.MacrostateDistribution(file_name=params['prefix']+'n0_lnpi.txt')
@@ -45,7 +47,7 @@ def post_process(params):
         pressure.append(-lnpi_rw.ln_prob().values[0]/volume)
     srsw['P_FST'] = pressure
     print(srsw[['dens', 'P_MC', 'P_FST', '+/-']])
-    assert np.any(abs(srsw['P_MC'] - srsw['P_FST']) < 1e-3)
+    compare.assert_close('pressure', srsw['P_FST'], srsw['P_MC'], tolerance=2e-4)
 
     # Use chemical potential from Carnahan-Starling to compare expected average density
     # http://www.sklogwiki.org/SklogWiki/index.php/Carnahan-Starling_equation_of_state

@@ -25,7 +25,8 @@
 
 namespace feasst {
 
-std::unique_ptr<MonteCarlo> monte_carlo(const int thread, const int min, const int max) {
+std::unique_ptr<MonteCarlo> monte_carlo(const int thread, const int min, const int max,
+    const std::string& prefix) {
   const int trials_per = 1e2;
   auto mc = std::make_unique<MonteCarlo>();
   //mc->set(MakeRandomMT19937({{"seed", "1635444301"}}));
@@ -51,11 +52,11 @@ std::unique_ptr<MonteCarlo> monte_carlo(const int thread, const int min, const i
   mc->add(MakeCriteriaUpdater({{"trials_per_update", str(trials_per)}}));
   mc->add(MakeCriteriaWriter({
     {"trials_per_write", str(100*trials_per)},
-    {"output_file", "tmp/clones" + str(thread) + "_crit.txt"}}));
+    {"output_file", prefix + "s" + str(thread) + "_crit.txt"}}));
   mc->set(MakeCheckpoint({{"num_hours", "0.0001"},
-    {"checkpoint_file", "tmp/clone" + str(thread) + ".fst"}}));
+    {"checkpoint_file", prefix + str(thread) + ".fst"}}));
   mc->add(MakeEnergy({
-    {"output_file", "tmp/clone_energy" + str(thread)},
+    {"output_file", prefix + "_energy" + str(thread)},
     {"trials_per_update", "1"},
     {"trials_per_write", str(trials_per)},
     {"multistate", "true"}}));
@@ -78,7 +79,8 @@ std::unique_ptr<MonteCarlo> monte_carlo(const int thread, const int min, const i
 // 0 1 2 3 4 5 6                : 8 total
 //           5 6 7 8 9          : 7 total
 //                 8 9 10 11 12 : 6 total
-Clones make_clones(const int max, const int min = 0, const int overlap = 4) {
+Clones make_clones(const int max, const int min = 0, const int overlap = 4,
+    const std::string& prefix = "tmp/clone") {
   Clones clones;
   std::vector<std::vector<int> > bounds = WindowExponential({
     {"maximum", str(max)},
@@ -89,7 +91,8 @@ Clones make_clones(const int max, const int min = 0, const int overlap = 4) {
   for (int index = 0; index < static_cast<int>(bounds.size()); ++index) {
     const std::vector<int> bound = bounds[index];
     DEBUG(bound[0] << " " << bound[1]);
-    std::unique_ptr<MonteCarlo> mcu = monte_carlo(index, bound[0], bound[1]);
+    std::unique_ptr<MonteCarlo> mcu = monte_carlo(index, bound[0], bound[1],
+                                                  prefix);
     std::shared_ptr<MonteCarlo> mcs = std::move(mcu);
 //    clone->set(MakeRandomMT19937({{"seed", "123"}}));
     clones.add(mcs);
@@ -136,20 +139,22 @@ double energy_av4(const int macro, const MonteCarlo& mc) {
 }
 
 TEST(Clones, lj_fh_LONG) {
-  Clones clones = make_clones(5, 1, 1);
+  // The checkpoints are read, so do not share their names with other tests.
+  const std::string prefix = "tmp/clone_long";
+  Clones clones = make_clones(5, 1, 1, prefix);
   Clones clones2 = test_serialize(clones);
   clones2.initialize_and_run_until_complete(
     {{"omp_batch", str(1e5)}, {"ln_prob_file", "tmp/clones_fh.txt"}});
   for (int sweeps = 20; sweeps <= 1000; sweeps+=10) {
   //for (int sweeps = 20; sweeps <= 100; sweeps+=10) {
     DEBUG("sweeps: " << sweeps);
-    auto clones3 = MakeClones("tmp/clone", 2, 0, ".fst");
+    auto clones3 = MakeClones(prefix, 2, 0, ".fst");
     clones3->set_cycles_to_complete(sweeps);
     clones3->initialize_and_run_until_complete(
       {{"omp_batch", str(1e5)}, {"ln_prob_file", "tmp/clones_fh.txt"}});
   }
 
-  auto clones4 = MakeClones("tmp/clone", 2, 0, ".fst");
+  auto clones4 = MakeClones(prefix, 2, 0, ".fst");
   const LnProbability lnpi = clones4->ln_prob();
   EXPECT_NEAR(lnpi.value(0), -14.037373358321800000, 0.04);
   EXPECT_NEAR(lnpi.value(1), -10.050312091655200000, 0.04);

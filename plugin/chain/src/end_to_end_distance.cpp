@@ -36,13 +36,14 @@ std::string EndToEndDistance::header(const MonteCarlo& mc) const {
 void EndToEndDistance::update(const MonteCarlo& mc) {
   const Configuration& config = configuration(mc.system());
   const Select& selection = config.group_select(group_index_);
+  Position site0pos, sitenpos;
   for (int select_index = 0;
        select_index < selection.num_particles();
        ++select_index) {
     const int part_index = selection.particle_index(select_index);
     const Particle& part = config.select_particle(part_index);
-    const Position& site0pos = config.select_site_position(part_index, 0);
-    const Position& sitenpos = config.select_site_position(part_index, part.num_sites() - 1);
+    config.select_site_position(part_index, 0, &site0pos);
+    config.select_site_position(part_index, part.num_sites() - 1, &sitenpos);
     const double distance = site0pos.distance(sitenpos);
     get_accumulator()->accumulate(distance);
   }

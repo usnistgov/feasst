@@ -6,6 +6,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 from feasst import multistate_accumulator
@@ -57,6 +58,7 @@ def sim_job_dependent_params(params):
         params['min_sweeps'] = 20
 
 def post_process(params):
+    compare.assert_sampled(prefix=params['prefix']+'j')
     import copy
     lnpis = list()
     V = params['cubic_side_length']**3
@@ -124,10 +126,8 @@ def post_process(params):
         plt.legend(fontsize=16)
         plt.show()
     for phase in ['vap', 'liq']:
-        diverged = equil[np.abs(equil['rho_'+phase] - equil['rho_'+phase+'_srsw']) > 0.02*equil['rho_'+phase+'_srsw']]
-        if len(diverged) != 0:
-            print('diverged', diverged)
-            assert False
+        compare.assert_close('rho_'+phase, equil['rho_'+phase], equil['rho_'+phase+'_srsw'],
+                             tolerance=0.02*equil['rho_'+phase+'_srsw'])
 
 if __name__ == '__main__':
     parameters, arguments = parse()

@@ -173,7 +173,8 @@ void LongRangeCorrections::check(const Configuration& config) const {
     "not the sums of the stored numbers.");
   // If the Configuration did not change, the totals are those of the group.
   if (totals_revision_ == config.revision()) {
-    ASSERT(totals_ == config.num_sites_of_type(group), "The total numbers " <<
+    config.num_sites_of_type(group, &totals);
+    ASSERT(totals_ == totals, "The total numbers " <<
       "of sites of each type are not those of group: " << counts_group_ <<
       ", but the Configuration has the same revision.");
   }

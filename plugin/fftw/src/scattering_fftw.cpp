@@ -96,7 +96,7 @@ void ScatteringFFTW::fill_grid_(const Configuration& config, const bool centers)
           ASSERT((*cen < num_bin) && (*cen >= 0),
             "Not wrapped: " << *cen << " num_bin:" << num_bin);
         }
-        DEBUG("pos " << config.select_site_position(part_index, site_index).str());
+        DEBUG("pos " << config.particles().site_position_str(part_index, site_index));
         DEBUG("center " << feasst_str(center));
         if (centers) {
           const int bin = center[2] + nz*(center[1] + ny*center[0]);

@@ -21,16 +21,20 @@ TEST(ReadConfigFromFile, test) {
     {"ReadConfigFromFile", {{"input_file", "../plugin/steppers/test/data/nvt0.xyze"}, {"euler", "true"}}},
   }}, true);
   const Configuration& config = mc->configuration();
-  EXPECT_NEAR(-101.14905, config.site_position(0, 0).coord(0), NEAR_ZERO);
-  EXPECT_NEAR(0.96721814, config.site_euler(0, 0).phi(), NEAR_ZERO);
+  Euler euler;
+  EXPECT_NEAR(-101.14905, config.site_coord(0, 0, 0), NEAR_ZERO);
+  config.site_euler(0, 0, &euler);
+  EXPECT_NEAR(0.96721814, euler.phi(), NEAR_ZERO);
   mc->attempt(1);
   EXPECT_FALSE(mc->criteria().is_complete());
-  EXPECT_NEAR(-9.6221562, config.site_position(0, 0).coord(0), NEAR_ZERO);
-  EXPECT_NEAR(1.2059475, config.site_euler(0, 0).theta(), NEAR_ZERO);
+  EXPECT_NEAR(-9.6221562, config.site_coord(0, 0, 0), NEAR_ZERO);
+  config.site_euler(0, 0, &euler);
+  EXPECT_NEAR(1.2059475, euler.theta(), NEAR_ZERO);
   mc->attempt(1);
   EXPECT_FALSE(mc->criteria().is_complete());
-  EXPECT_NEAR(215.82084, config.site_position(0, 0).coord(0), NEAR_ZERO);
-  EXPECT_NEAR(2.6758224, config.site_euler(0, 4).psi(), NEAR_ZERO);
+  EXPECT_NEAR(215.82084, config.site_coord(0, 0, 0), NEAR_ZERO);
+  config.site_euler(0, 4, &euler);
+  EXPECT_NEAR(2.6758224, euler.psi(), NEAR_ZERO);
   mc->attempt(1);
   EXPECT_TRUE(mc->criteria().is_complete());
 }

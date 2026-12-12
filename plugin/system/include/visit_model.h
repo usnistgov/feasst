@@ -152,6 +152,30 @@ class VisitModel {
       Configuration * config,
       const int group_index = 0);
 
+  /**
+    Test that the given energy of the entire Configuration (or group), as
+    previously computed by this visitor, is the same as from a simple,
+    unoptimized loop over all pairs of sites.
+    The order of summation may be different, so the energies are compared
+    within decimal_places if > 0, and otherwise within the absolute tolerance
+    (see CheckEnergy).
+    This scales with the square of the number of sites.
+
+    Only test the visitors that compute all interactions between different
+    particles (VisitModel, VisitModelCell, VisitModelCutoffOuter and those
+    optimized for specific models), with two- or three-body models.
+    Otherwise, do nothing.
+    The energy and EnergyMap of this visitor do not change.
+   */
+  void check_unoptimized(
+      Model * model,
+      const ModelParams& model_params,
+      Configuration * config,
+      const int group_index,
+      const double energy,
+      const double tolerance,
+      const int decimal_places);
+
   virtual void revert(const Select& select);
   virtual void finalize(const Select& select, Configuration * config);
 
@@ -228,6 +252,11 @@ class VisitModel {
     const Select * sel);
   bool find_in_pair3body(const int ipart, const int isite, const int num_pair);
   bool is_old_config_(const Select& selection) const;
+
+  // Return true if the energy of the entire configuration is the sum over all
+  // pairs (or triplets) of different particles in the group.
+  // Derived classes must override this to be tested by check_unoptimized.
+  virtual bool is_all_pairs_() const { return class_name_ == "VisitModel"; }
 
   // If possible, query energy map of old configuration instead of pair loop
   bool is_queryable_(const Select& selection, const bool is_old_config, VisitModelInner * inner);

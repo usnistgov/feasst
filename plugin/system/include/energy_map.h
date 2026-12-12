@@ -2,52 +2,41 @@
 #ifndef FEASST_SYSTEM_ENERGY_MAP_H_
 #define FEASST_SYSTEM_ENERGY_MAP_H_
 
-#include <string>
-#include <vector>
-#include <memory>
 #include <map>
-#include "system/include/synchronize_data.h"
+#include <memory>
+#include <string>
 
 namespace feasst {
 
-class Random;
-class Position;
 class Configuration;
-class Select;
-class ModelParams;
 class NeighborCriteria;
+class Position;
+class Select;
 
 typedef std::map<std::string, std::string> argtype;
 
 /**
-  Define a generic interface for derived classes to track interaction energy.
+  Define a generic interface for derived classes to store the interactions
+  between pairs of sites in different particles.
+
+  Derived classes contain the interactions of the last accepted configuration,
+  and the new interactions of the current trial.
+  The latter replace the former upon finalize, or are discarded upon revert.
+
+  An EnergyMap cannot be in a reference potential, which is not computed by
+  every trial.
  */
 class EnergyMap {
  public:
-  //@{
-  /** @name Arguments
-    - default_value: set initial or cleared values to this (default: 0).
-   */
-  explicit EnergyMap(argtype args = argtype());
-  explicit EnergyMap(argtype * args);
+  EnergyMap() {}
 
-  //@}
   /** @name Public Functions
    */
   //@{
 
-  /// Return the default value.
-  double default_value() const { return default_value_; }
-
-  /// Clear the interaction.
-  virtual void clear(
-      const int part1_index,
-      const int site1_index,
-      const int part2_index,
-      const int site2_index);
-
-  /// Update the interaction
-  virtual double update(
+  /// Add a new interaction of the current trial.
+  /// If the same pair was already added, then it is replaced.
+  virtual void update(
       const double energy,
       const int part1_index,
       const int site1_index,
@@ -56,119 +45,87 @@ class EnergyMap {
       const int site2_index,
       const int site2_type,
       const double squared_distance,
-      const Position * pbc,
-      const Configuration& config);
+      const Configuration& config) = 0;
 
-  /// Return true if the total interaction energy is stored (e.g., no criteria
-  /// for inclusion.
+  /// Return true if the energy of all interactions is stored (e.g., there are
+  /// no criteria for inclusion).
   virtual bool is_queryable() const { return true; }
 
-  /// Return the interaction energy of given site.
-  virtual double energy(const int part1_index, const int site1_index) const;
+  /// Return the accepted interaction energy of a site.
+  virtual double energy(const int part_index, const int site_index) const = 0;
 
-  /// Precompute
-  void precompute(Configuration * config, ModelParams * params);
+  /// Return the total accepted energy.
+  virtual double total_energy() const = 0;
 
-  /// Revert any changes from perturbation of selection.
-  virtual void revert(const Select& select) {}
+  /// Discard the new interactions.
+  virtual void revert(const Select& select) = 0;
 
-  /// Finalize any changes from perturbation of selection.
-  virtual void finalize(const Select& select) {}
-
-  /// Return the total energy.
-  virtual double total_energy() const;
+  /// Replace the interactions of the selection with the new interactions.
+  virtual void finalize(const Select& select) = 0;
 
   /**
-    Add neighboring particles to selection which interact with node
-    based on an energy less than or equal to the tolerance.
-    The cluster also has positions taking into account periodic boundary
-    conditions, which is why frame of reference is used recurisvely.
+    Add particles to the cluster that are neighbors of the given particle,
+    and the neighbors of those neighbors, and so on.
+
+    The positions of the cluster are unwrapped, so that a cluster that spans a
+    periodic boundary is connected (e.g., in order to rotate it).
+    The frame of reference is the sum of the periodic shifts from the first
+    particle in the cluster to the given particle.
+
+    The positions in config must be those of the accepted interactions. Thus,
+    this cannot be used after a trial has perturbed the positions.
    */
-  virtual void select_cluster(const NeighborCriteria& cluster_criteria,
+  virtual void select_cluster(const NeighborCriteria& criteria,
                               const Configuration& config,
                               const int particle_node,
                               Select * cluster,
-                              const Position& frame_of_reference) const;
+                              const Position& frame_of_reference) const = 0;
 
-  /// Compare old and new maps to see if cluster has changed.
+  /// Return true if the particles that neighbor each particle in the selection
+  /// are different in the new and accepted interactions.
   /// This is useful for detailed balance with rigid cluster moves.
-  virtual bool is_cluster_changed(const NeighborCriteria& cluster_criteria,
+  virtual bool is_cluster_changed(const NeighborCriteria& criteria,
     const Select& select,
-    const Configuration& config) const;
+    const Configuration& config) const = 0;
 
-  /// Return the NeighborCriteria.
-  virtual const NeighborCriteria& neighbor_criteria() const;
-
-  /// Return the neighbors of target particle and site that are of given
-  /// site index.
+  /// Obtain the neighbors of the target site that have the given site index.
   virtual void neighbors(
-    const NeighborCriteria& neighbor_criteria,
+    const NeighborCriteria& criteria,
     const Configuration& config,
     const int target_particle,
     const int target_site,
     const int given_site_index,
     /// Return of the neighbors
     Select * neighbors,
-    /// If 1, use newly computed map.
-    const int new_map = 0) const;
+    /// If true, use only the new interactions of the current trial.
+    const bool is_new = false) const = 0;
 
-  virtual void check(const Configuration& config) const {}
-  virtual void is_equal(const EnergyMap& map) const {}
-  virtual void clear() { data_.clear(); }
+  /// Check internal consistency.
+  virtual void check(const Configuration& config) const = 0;
 
-  // virtual const std::vector<double>& map(const int part1, const int part2,
-  //   const int site1, const int site2) const;
+  /// Throw an exception if the accepted interactions are not the same.
+  virtual void is_equal(const EnergyMap& map) const = 0;
 
   // Synchronize with another object of the same type.
   // Typically used with prefetch.
-  virtual void synchronize_(const EnergyMap& map, const Select& perturbed);
-  const SynchronizeData& data() const { return data_; }
+  virtual void synchronize_(const EnergyMap& map, const Select& perturbed) = 0;
 
   // serialization
-  virtual std::string class_name() const { return class_name_; }
-  virtual void serialize(std::ostream& ostr) const {
-    serialize_energy_map_(ostr); }
+  std::string class_name() const { return class_name_; }
+  virtual void serialize(std::ostream& ostr) const = 0;
   explicit EnergyMap(std::istream& istr);
-  virtual std::shared_ptr<EnergyMap> create(std::istream& istr) const;
-  virtual std::shared_ptr<EnergyMap> create(argtype * args) const;
+  virtual std::shared_ptr<EnergyMap> create(std::istream& istr) const = 0;
+  virtual std::shared_ptr<EnergyMap> create(argtype * args) const = 0;
   static std::map<std::string, std::shared_ptr<EnergyMap> >& deserialize_map();
   static std::shared_ptr<EnergyMap> deserialize(std::istream& istr);
-  std::shared_ptr<EnergyMap> factory(const std::string name, argtype * args);
+  static std::shared_ptr<EnergyMap> factory(const std::string name,
+                                            argtype * args);
   virtual ~EnergyMap() {}
 
   //@}
  protected:
   std::string class_name_ = "EnergyMap";
-  SynchronizeData data_;
   void serialize_energy_map_(std::ostream& ostr) const;
-
-  virtual void resize_(const int part1_index,
-                       const int site1_index,
-                       const int part2_index,
-                       const int site2_index);
-
-  virtual std::vector<double> * smap_(const int part1_index,
-                                      const int site1_index,
-                                      const int part2_index,
-                                      const int site2_index);
-  virtual std::vector<double> * smap_new_(const int part1_index,
-                                          const int site1_index,
-                                          const int part2_index,
-                                          const int site2_index);
-
-  virtual const std::vector<std::vector<std::vector<std::vector<std::vector<
-    double> > > > >& map() const;
-  int dimen() const { return dimen_; }
-  int site_max() const { return site_max_; }
-
-  // temporary and non-serialized
-  std::vector<int> stored_neighbors_;
-
- private:
-  double default_value_;
-  // HWH optimization, could make variation in size but hard to initialize
-  int site_max_;  // largest number of sites in a particle.
-  int dimen_ = -1;  // record dimension of pbc wrap
 };
 
 }  // namespace feasst

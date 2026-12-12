@@ -94,9 +94,10 @@ double TabulateTwoRigidBody3D::max_cubic_side_length(const int particle_type,
     const Configuration& config) const {
   double length = 0.;
   const Particle& part = config.particle_type(particle_type);
+  Position site_pos;
   for (int site = 0; site < part.num_sites(); ++site) {
-    const double dist_sq = config.particle_types().site_position(
-      particle_type, site).squared_distance();
+    config.particle_types().site_position(particle_type, site, &site_pos);
+    const double dist_sq = site_pos.squared_distance();
     if (dist_sq > length*length) {
       length = std::sqrt(dist_sq);
     }

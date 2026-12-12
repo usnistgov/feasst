@@ -64,6 +64,7 @@ void Scattering::update(const MonteCarlo& mc) {
   std::vector<double> fq(2*num_vectors());
   const Configuration& config = configuration(mc.system());
   const Select& selection = config.group_select(0);
+  Position pos;
   for (int select_index = 0;
        select_index < selection.num_particles();
        ++select_index) {
@@ -71,8 +72,7 @@ void Scattering::update(const MonteCarlo& mc) {
     for (int site_index : selection.site_indices(select_index)) {
       if (config.select_site_is_physical(part_index, site_index)) {
         const int site_type = config.select_site_type(part_index, site_index);
-        const Position pos = config.select_site_position(part_index,
-                                                         site_index);
+        config.select_site_position(part_index, site_index, &pos);
         for (int k = 0; k < num_vectors(); ++k) {
           const double kr = pos.dot_product(kvecs_[k]);
           const double ff = site_ff_[k][site_type];

@@ -24,18 +24,36 @@ GhostTrialVolume::~GhostTrialVolume() {}
 
 void GhostTrialVolume::serialize(std::ostream& ostr) const {
   Stepper::serialize(ostr);
-  feasst_serialize_version(8947, ostr);
+  feasst_serialize_version(8948, ostr);
+  feasst_serialize(delta_volume_fraction_, ostr);
   feasst_serialize(delta_volume_, ostr);
 }
 
 GhostTrialVolume::GhostTrialVolume(std::istream& istr) : Modify(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(8947 == version, version);
+  ASSERT(version == 8948, "version: " << version << ". GhostTrialVolume has " <<
+    "changed, and old checkpoints cannot be restarted.");
+  feasst_deserialize(&delta_volume_fraction_, istr);
   feasst_deserialize(&delta_volume_, istr);
 }
 
 GhostTrialVolume::GhostTrialVolume(argtype * args) : Modify(args) {
-  delta_volume_ = dble("delta_volume", args, 1e-4);
+  if (used("delta_volume", *args)) {
+    WARN("GhostTrialVolume::delta_volume is deprecated. " <<
+      "Use delta_volume_fraction instead.");
+    ASSERT(!used("delta_volume_fraction", *args),
+      "delta_volume and delta_volume_fraction cannot both be given.");
+    delta_volume_ = dble("delta_volume", args);
+    ASSERT(delta_volume_ != 0., "delta_volume cannot be zero.");
+  }
+  delta_volume_fraction_ = dble("delta_volume_fraction", args, 1e-4);
+  const double size = std::abs(delta_volume_fraction_);
+  ASSERT(size > 0. && delta_volume_fraction_ > -1., "delta_volume_fraction: " <<
+    delta_volume_fraction_ << " must be nonzero and greater than -1.");
+  if (size > 0.001 || size < 1e-6) {
+    WARN("delta_volume_fraction: " << delta_volume_fraction_ << " is too " <<
+      (size > 0.001 ? "large" : "small") << " for an accurate pressure.");
+  }
 }
 GhostTrialVolume::GhostTrialVolume(argtype args) : GhostTrialVolume(&args) {
   feasst_check_all_used(args);
@@ -50,6 +68,10 @@ void GhostTrialVolume::update(MonteCarlo * mc) {
   DEBUG("updating");
   const int config_id = configuration_index();
   const double en_old = mc->criteria().current_energy(config_id);
+  if (delta_volume_ == 0.) {
+    delta_volume_ = delta_volume_fraction_*
+      configuration(*system).domain().volume();
+  }
   argtype args;
   args.insert({"configuration", str(config_id)});
   system->change_volume(delta_volume_, args);
@@ -81,15 +103,24 @@ class LogEnsAv : public Formula {
 };
 
 
+double GhostTrialVolume::pressure_(const double ens_av,
+    const double beta) const {
+  if (delta_volume_ == 0.) {
+    return 0.;  // there are no ghost volume changes yet
+  }
+  return std::log(ens_av + 1.)/beta/delta_volume_;
+}
+
 std::string GhostTrialVolume::write(MonteCarlo * mc) {
   std::stringstream ss;
   ss << header(*mc);
   const double beta = mc->system().thermo_params().beta();
   LogEnsAv les;
-  ss << std::log(accumulator().average()+1.)/beta/delta_volume_ << ","
-     << accumulator().block_stdev(les)/beta/delta_volume_ << ",";
+  const double block_stdev = (delta_volume_ == 0.) ? 0. :
+    accumulator().block_stdev(les, 10)/beta/std::abs(delta_volume_);
+  ss << pressure_(accumulator().average(), beta) << "," << block_stdev << ",";
   for (double val : accumulator().largest_blocks()) {
-    ss << std::log(val+1.)/beta/delta_volume_ << ",";
+    ss << pressure_(val, beta) << ",";
   }
   return ss.str();
 }

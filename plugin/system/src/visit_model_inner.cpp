@@ -26,7 +26,7 @@ std::map<std::string, std::shared_ptr<VisitModelInner> >&
 
 VisitModelInner::VisitModelInner(argtype * args) {
   if (used("EnergyMap", *args)) {
-    set_energy_map(EnergyMap().factory(str("EnergyMap", args), args));
+    set_energy_map(EnergyMap::factory(str("EnergyMap", args), args));
   }
 }
 VisitModelInner::VisitModelInner(argtype args) : VisitModelInner(&args) {
@@ -47,12 +47,6 @@ void VisitModelInner::compute(
     const double weight) {
   TRACE("VisitModelInner");
   interacted_ = 0;
-//  if (is_old_config && is_energy_map_queryable()) {
-//    TRACE("using old map");
-//    query_ixn(part1_index, site1_index, part2_index, site2_index);
-//    return;
-//  }
-  if (!is_old_config) clear_ixn(part1_index, site1_index, part2_index, site2_index);
   if (config->select_site_is_physical(part1_index, site1_index)) {
     if (config->select_site_is_physical(part2_index, site2_index)) {
       config->select_site_position(part1_index, site1_index, &pos1_);
@@ -71,7 +65,7 @@ void VisitModelInner::compute(
         const double energy = weight*model->energy(squared_distance_, type1,
           type2, model_params);
         update_ixn(energy, part1_index, site1_index, type1, part2_index,
-                   site2_index, type2, squared_distance_, pbc, is_old_config,
+                   site2_index, type2, squared_distance_, is_old_config,
                    *config);
         TRACE("energy " << energy_ << " " << energy << " interacted " << interacted_);
       } else {
@@ -88,12 +82,7 @@ void VisitModelInner::compute(
 }
 
 bool VisitModelInner::is_energy_map_queryable() const {
-  if (energy_map_) {
-    if (energy_map_->is_queryable()) {
-      return true;
-    }
-  }
-  return false;
+  return energy_map_ && energy_map_->is_queryable();
 }
 
 std::shared_ptr<VisitModelInner> VisitModelInner::deserialize(
@@ -149,9 +138,6 @@ void VisitModelInner::serialize(std::ostream& ostr) const {
 }
 
 void VisitModelInner::precompute(Configuration * config, ModelParams * params) {
-  if (energy_map_) {
-    energy_map_->precompute(config, params);
-  }
   cutoff_index_ = params->index("cutoff");
   cutoff_outer_index_ = params->index("cutoff_outer");
   epsilon_index_ = params->index("epsilon");
@@ -166,7 +152,7 @@ std::shared_ptr<VisitModelInner> VisitModelInner::factory(const std::string name
 
 const EnergyMap& VisitModelInner::energy_map() const {
   ASSERT(energy_map_, "VisitModelInner contains no EnergyMap");
-  return const_cast<EnergyMap&>(*energy_map_);
+  return *energy_map_;
 }
 
 void VisitModelInner::update_ixn(
@@ -178,32 +164,34 @@ void VisitModelInner::update_ixn(
     const int site2_index,
     const int site2_type,
     const double squared_distance,
-    const Position * pbc,
     const bool is_old_config,
     const Configuration& config) {
   energy_ += energy;
-  DEBUG("is_old_config " << is_old_config);
   if (energy_map_ && !is_old_config) {
-    energy_map_->update(energy, part1_index, site1_index, site1_type,
-      part2_index, site2_index, site2_type, squared_distance, pbc, config);
+    // The pair may have multiple interactions (e.g., patches).
+    if (!interacted_) pair_energy_ = 0.;
+    pair_energy_ += energy;
+    energy_map_->update(pair_energy_, part1_index, site1_index, site1_type,
+      part2_index, site2_index, site2_type, squared_distance, config);
   }
   interacted_ = 1;
 }
 
-void VisitModelInner::clear_ixn(
+void VisitModelInner::update_energy_map_(
+    const double energy,
     const int part1_index,
     const int site1_index,
+    const int site1_type,
     const int part2_index,
-    const int site2_index) {
-  if (energy_map_) {
-    energy_map_->clear(part1_index, site1_index, part2_index, site2_index);
-  }
+    const int site2_index,
+    const int site2_type,
+    const double squared_distance,
+    const Configuration& config) {
+  energy_map_->update(energy, part1_index, site1_index, site1_type,
+    part2_index, site2_index, site2_type, squared_distance, config);
 }
 
 void VisitModelInner::revert(const Select& select) {
-  // HWH optimize, maybe map_new doens't have to be same
-  // or have to revert, but how to calc new clusters
-  // before finalize to check cluster constraint?
   if (energy_map_) {
     energy_map_->revert(select);
   }
@@ -219,8 +207,14 @@ void VisitModelInner::set_energy_map(std::shared_ptr<EnergyMap> map) {
   energy_map_ = map;
 }
 
+std::shared_ptr<EnergyMap> VisitModelInner::release_energy_map_() {
+  std::shared_ptr<EnergyMap> map;
+  map.swap(energy_map_);
+  return map;
+}
+
 bool VisitModelInner::is_energy_map() const {
-  if (energy_map_) { return true; } else { return false; }
+  return energy_map_ != nullptr;
 }
 
 void VisitModelInner::check(const Configuration& config) const {

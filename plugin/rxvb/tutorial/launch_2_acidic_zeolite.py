@@ -27,6 +27,7 @@ import subprocess
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 from feasst import physical_constants
@@ -38,23 +39,24 @@ def parse():
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('--feasst_exe', type=str, default='feasst', help='FEASST executable')
     parser.add_argument('--temperature', type=float, default=373, help='temperature (K)')
-    parser.add_argument('--mu', type=float, default=-1000, help='chemical potential of fixed site HS (adsorbed)')
+    parser.add_argument('--mu', type=float, default=-480,
+                        help='chemical potential of H3O (kJ/mol). With one H2O, the site is reacted half of the time at about -480.')
     parser.add_argument('--mu_init', type=float, default=10, help='initial chemical potential')
     parser.add_argument('--num_particles', type=int, default=1, help='minimum number of particles')
     #parser.add_argument('--num_particles', type=int, default=250, help='minimum number of particles')
     parser.add_argument('--weight', type=float, default=0.01, help='weight for rxn trials')
     parser.add_argument('--tpc', type=int, default=int(1e6), help='trials per cycle')
-    parser.add_argument('--equilibration', type=int, default=1e4, help='number of cycles for equilibration')
-    parser.add_argument('--production', type=int, default=1e6, help='number of cycles for production')
-    parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
+    parser.add_argument('--equilibration', type=int, default=20, help='number of cycles for equilibration')
+    parser.add_argument('--production', type=int, default=80, help='number of cycles for production')
+    parser.add_argument('--hours_checkpoint', type=float, default=0.25, help='hours per checkpoint')
     parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
     parser.add_argument('--procs_per_job', type=int, default=1, help='number of processors')
     parser.add_argument('--run_type', '-r', type=int, default=0,
                         help='0: run, 1: submit to queue, 2: post-process')
     parser.add_argument('--seed', type=int, default=-1,
                         help='Random number generator seed. If -1, assign random seed to each sim.')
-    parser.add_argument('--max_restarts', type=int, default=0, help='Number of restarts in queue')
-    parser.add_argument('--num_jobs', type=int, default=1, help='Number of jobs in queue')
+    parser.add_argument('--max_restarts', type=int, default=10, help='Number of restarts in queue')
+    parser.add_argument('--num_jobs', type=int, default=2, help='Number of jobs in queue. Even sims use TrialRxVB and odd sims use TrialMorph.')
     parser.add_argument('--scratch', type=str, default=None,
                         help='Optionally write scheduled job to scratch/logname/jobid.')
     parser.add_argument('--job', type=int, default=0, help='job ID')
@@ -99,8 +101,8 @@ def parse():
 
 def sim_job_dependent_params(params):
     """ Define parameters that are dependent on the sim or job. """
-    params['sim_start'] = 0
-    params['sim_end'] = params['num_sims'] - 1
+    params['sim_start'] = params['procs_per_job']*params['job']
+    params['sim_end'] = params['sim_start'] + params['procs_per_job'] - 1
     params['morph'] = params['sim'] % 2
     if params['morph'] == 1:
         params['rxn']="""TrialMorph weight={weight} particle_type=OH,H2O particle_type_morph=O,H3O print_num_accepted=true reference_index=0""".format(**params)
@@ -182,7 +184,27 @@ Run until_file_exists={prefix}n{job}_terminate.txt trials_per_file_check={tpc}
 """.format(**params))
 
 def post_process(params):
-    assert True # placeholder
+    """
+    Compare the fraction of H3O, theta, between TrialRxVB (even sims) and TrialMorph (odd sims).
+    With one H2O at 373 K, also compare the chemical potential where theta=0.5 with -480 kJ/mol from
+    https://doi.org/10.48550/arXiv.2608.28516
+    """
+    thetas, stdevs = list(), list()
+    for morph in range(min(2, params['num_sims'])):
+        last = list()
+        for sim in range(morph, params['num_sims'], 2):
+            job = sim//params['procs_per_job']
+            last.append(pd.read_csv("{}n{}s{}_num3.csv".format(params['prefix'], job, sim)).iloc[-1])
+        thetas.append(np.mean([row['average'] for row in last])/params['num_particles'])
+        stdevs.append(np.sqrt(np.sum([row['block_stdev']**2 for row in last]))/len(last)/params['num_particles'])
+    print('theta', thetas, '+/-', stdevs)
+    if len(thetas) == 2:
+        compare.assert_close('theta with RxVB vs Morph', thetas[0], thetas[1], stdevs=stdevs[0], ref_stdevs=stdevs[1])
+    if params['num_particles'] == 1 and params['temperature'] == 373:
+        for theta in thetas:
+            assert 0 < theta < 1, 'The reaction was not sampled: theta=' + str(theta)
+            midpoint = params['mu'] - np.log(theta/(1 - theta))/params['beta']
+            compare.assert_close('mu(theta=0.5) in kJ/mol', midpoint, -480, tolerance=3)
 
 if __name__ == '__main__':
     parameters, arguments = parse()

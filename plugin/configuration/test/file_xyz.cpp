@@ -11,7 +11,7 @@ TEST(FileXYZ, load) {
   config.check();
   EXPECT_NEAR(config.domain().volume(), 512., NEAR_ZERO);
   EXPECT_EQ(30, config.num_particles());
-  EXPECT_NEAR(config.site_position(29, 0).coord(1), 3.786335083587E+00, NEAR_ZERO);
+  EXPECT_NEAR(config.site_coord(29, 0, 1), 3.786335083587E+00, NEAR_ZERO);
   FileXYZ().write("tmp/print.xyz", config);
 }
 
@@ -32,17 +32,17 @@ TEST(FileXYZ, load_frame) {
   std::ifstream xyz("../plugin/configuration/test/data/dimer4.xyz");
   FileXYZ fxyz;
   fxyz.load_frame(xyz, config.get());
-  EXPECT_EQ(config->site_position(0, 0).coord(0), 0);
-  EXPECT_EQ(config->site_position(0, 1).coord(0), 0);
+  EXPECT_EQ(config->site_coord(0, 0, 0), 0);
+  EXPECT_EQ(config->site_coord(0, 1, 0), 0);
   fxyz.load_frame(xyz, config.get());
-  EXPECT_EQ(config->site_position(0, 0).coord(0), 0);
-  EXPECT_EQ(config->site_position(0, 1).coord(0), 1);
+  EXPECT_EQ(config->site_coord(0, 0, 0), 0);
+  EXPECT_EQ(config->site_coord(0, 1, 0), 1);
   fxyz.load_frame(xyz, config.get());
-  EXPECT_EQ(config->site_position(0, 0).coord(0), 0);
-  EXPECT_EQ(config->site_position(0, 1).coord(1), 1);
+  EXPECT_EQ(config->site_coord(0, 0, 0), 0);
+  EXPECT_EQ(config->site_coord(0, 1, 1), 1);
   fxyz.load_frame(xyz, config.get());
-  EXPECT_EQ(config->site_position(0, 0).coord(0), 0);
-  EXPECT_EQ(config->site_position(0, 1).coord(2), 1);
+  EXPECT_EQ(config->site_coord(0, 0, 0), 0);
+  EXPECT_EQ(config->site_coord(0, 1, 2), 1);
 }
 
 TEST(FileXYZ, multicomponent) {

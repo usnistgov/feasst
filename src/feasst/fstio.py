@@ -2,13 +2,14 @@
 This module provides some utility input / output functions for use with the FEASST simulation program.
 """
 
+import contextlib
 import copy
 import os
 import time
 import sys
 import random
 import json
-#import socket
+import socket
 import shlex
 import subprocess
 from multiprocessing import Pool
@@ -91,9 +92,9 @@ def read_checkpoint(filename):
     assert(len(checkpoint) == 1)  # checkpoint files should have only one line
     return checkpoint[0]
 
-def all_sims_complete(filename, procs_per_job):
+def all_sims_complete(filename, num_sims):
     """
-    See if each job has a sim_id_file with as many lines as procs for ecah job.
+    See if the sim_id_file of a job has as many different simulations as given.
     If no file is present, also consider the simulation incomplete.
 
     >>> from feasst import fstio
@@ -111,9 +112,19 @@ def all_sims_complete(filename, procs_per_job):
             lines = file1.read().splitlines()
     except FileNotFoundError:
         return False
-    if len(lines) == procs_per_job:
+    if len(set(lines)) == num_sims: # a restart may repeat a simulation
         return True
     return False
+
+def sims_in_job(params):
+    """
+    Return the indices of the simulations in the current job.
+
+    >>> from feasst import fstio
+    >>> fstio.sims_in_job({'num_sims': 4, 'num_jobs': 2, 'job': 1})
+    range(2, 4)
+    """
+    return list(split(range(params['num_sims']), params['num_jobs']))[params['job']]
 
 def deprecate_warning(params, old_key, new_key):
     if old_key in params:
@@ -138,7 +149,12 @@ def slurm_single_job(params):
         job: job index.
         Optional keys:
         scratch: location of local scratch space on HPC node (disabled by default),
-        scratch_hours_per_sync: hours between synching scratch to destination (default: 5).
+        scratch_hours_per_sync: hours between synching scratch to destination
+        (default: hours_checkpoint if given, but no more than 5).
+
+    With scratch, only the files written by this job are copied back to the original directory.
+    The status of the jobs and the post_process are always in the original directory.
+    Links in scratch to the three directories above the original preserve relative paths (e.g., ../../../particle).
 
     This function also adds the key 'queue_command' to the params dictionary,
     which is assumed to output the job id.
@@ -153,17 +169,33 @@ def slurm_single_job(params):
         params['scratch_slurm_postamble'] = ''
     else:
         if 'scratch_hours_per_sync' not in params:
-            params['scratch_seconds_per_sync'] = 5*60*60
+            params['scratch_seconds_per_sync'] = int(60*60*min(5, float(params.get('hours_checkpoint', 5))))
         else:
-            params['scratch_seconds_per_sync'] = 60*60*params['scratch_hours_per_sync']
-        params['scratch_slurm_preamble'] = """original_dir=$PWD; echo $original_dir
-scratch={scratch}/$LOGNAME/${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}/; mkdir -p $scratch; cd $scratch; echo "scratch:$scratch"
-rsync -au $original_dir/* .
-echo "while [ 1 -le 2 ]; do sleep {scratch_seconds_per_sync}; rsync -au * $original_dir/; done" > {prefix}_sync.sh
-chmod a+x {prefix}_sync.sh
-./{prefix}_sync.sh &
-ls""".format(**params)
-        params['scratch_slurm_postamble'] = 'rsync -au . $original_dir/'
+            params['scratch_seconds_per_sync'] = int(60*60*params['scratch_hours_per_sync'])
+        params['scratch_seconds_per_sync'] = max(60, params['scratch_seconds_per_sync'])
+        params['scratch_slurm_preamble'] = """export FEASST_ORIGINAL_DIR="$PWD"; echo "original:$FEASST_ORIGINAL_DIR"
+top="$FEASST_ORIGINAL_DIR"; rel=""
+for level in 1 2 3; do
+  if [ "$top" != "/" ]; then rel="/$(basename "$top")$rel"; top="$(dirname "$top")"; fi
+done
+scratch_top="{scratch}/$LOGNAME/${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}"
+scratch="$scratch_top$rel"
+mkdir -p "$scratch" && cd "$scratch" || exit 1
+echo "scratch:$scratch"
+from="$FEASST_ORIGINAL_DIR"; to="$scratch"
+while [ "$to" != "$scratch_top" ]; do
+  from="$(dirname "$from")"; to="$(dirname "$to")"
+  for path in "$from"/*; do
+    if [ ! -e "$to/$(basename "$path")" ]; then ln -s "$path" "$to/"; fi
+  done
+done
+rsync -a "$FEASST_ORIGINAL_DIR"/ . || exit 1
+touch .feasst_scratch_start
+while true; do sleep {scratch_seconds_per_sync}; python -c "from feasst import fstio; fstio.sync_scratch()"; done &
+sync_pid=$!""".format(**params)
+        params['scratch_slurm_postamble'] = """kill $sync_pid
+python -c "from feasst import fstio; fstio.sync_scratch()" || status=1
+cd "$FEASST_ORIGINAL_DIR\""""
     if not 'queue_flags' in params:
         params['queue_flags'] = ''
     with open(params['prefix'] + '_slurm.txt', 'w', encoding='utf-8') as myfile:
@@ -179,15 +211,73 @@ cd $PWD
 {scratch_slurm_preamble}
 export OMP_NUM_THREADS={procs_per_sim}
 python {script} --run_type 0 --job {job} --queue_id $SLURM_ARRAY_JOB_ID --queue_task $SLURM_ARRAY_TASK_ID
+status=$?
 {scratch_slurm_postamble}
-if [ $? == 0 ] && [ ! -f {sim_id_file} ]; then
+if [ ! -f {sim_id_file} ]; then
   echo "Simulation complete. Cancelling restarts."
+  if [ $status != 0 ]; then echo "Error: post_process or the copy from scratch FAILED"; fi
   scancel $SLURM_ARRAY_JOB_ID
 else
   echo "Job is terminating, to be restarted again"
 fi
 echo "Time is $(date)"
 """.format(**params))
+
+def sync_scratch(original_dir=None):
+    """
+    Copy the files that were written in the current (scratch) directory to the original directory.
+    Files that were copied to scratch at the start are older than .feasst_scratch_start and are skipped,
+    because other jobs may have since replaced or removed them.
+
+    :param str original_dir: If None, use the environment variable FEASST_ORIGINAL_DIR.
+
+    >>> import os, tempfile, time
+    >>> from pathlib import Path
+    >>> from feasst import fstio
+    >>> original, scratch = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())
+    >>> cwd = os.getcwd()
+    >>> os.chdir(scratch)
+    >>> _ = Path('from_other_job.csv').write_text('old')
+    >>> time.sleep(0.02)
+    >>> Path('.feasst_scratch_start').touch()
+    >>> time.sleep(0.02)
+    >>> _ = Path('mine.csv').write_text('new')
+    >>> fstio.sync_scratch(original)
+    >>> os.chdir(cwd)
+    >>> sorted(path.name for path in original.iterdir())
+    ['mine.csv']
+    """
+    if original_dir is None:
+        original_dir = os.environ['FEASST_ORIGINAL_DIR']
+    start = os.stat('.feasst_scratch_start').st_mtime_ns
+    names = list()
+    for path in Path('.').rglob('*'):
+        try:
+            if path.is_file() and path.stat().st_mtime_ns > start:
+                names.append(str(path))
+        except FileNotFoundError: # e.g., temporary checkpoint files
+            pass
+    proc = subprocess.run(['rsync', '-a', '--from0', '--files-from=-', '.', str(original_dir)+'/'],
+                          input='\0'.join(names), text=True, check=False)
+    if proc.returncode not in (0, 24): # 24: a file vanished
+        raise RuntimeError('rsync from scratch failed with code '+str(proc.returncode))
+
+@contextlib.contextmanager
+def original_directory():
+    """If running in scratch, copy the files to the original directory and work there until exit."""
+    original_dir = os.environ.get('FEASST_ORIGINAL_DIR')
+    if original_dir is None:
+        yield
+        return
+    sync_scratch(original_dir)
+    scratch = os.getcwd()
+    os.chdir(original_dir)
+    del os.environ['FEASST_ORIGINAL_DIR'] # do not export to jobs submitted by post_process
+    try:
+        yield
+    finally:
+        os.chdir(scratch)
+        os.environ['FEASST_ORIGINAL_DIR'] = original_dir
 
 def slurm_single_node(params):
     print('feasst.fstio.slurm_single_node is deprecated. Use feasst.fstio.slurm_single_job.')
@@ -224,27 +314,124 @@ def seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feas
     syscode = run_feasst(params['feasst_exe'], in_file=file_name+'_fstin.txt', out_file=file_name+'_fstout.txt')
     return syscode
 
+def result_file(prefix):
+    """Return the name of the file with the result of post_process."""
+    return str(prefix) + '_result.json'
+
+def write_result(params, status, message='', seconds=0.):
+    """Write the status (PASS, FAIL or NO TEST) of the simulations for dev/tools/lnch_tutorials.py."""
+    with open(result_file(params['prefix']), 'w', encoding='utf-8') as file1:
+        file1.write(json.dumps({'status': status, 'message': message, 'seconds': round(seconds, 3),
+                                'script': params.get('script', '')}, indent=2))
+
+def run_post_process(post_process, params):
+    """
+    Run post_process, if given, and write whether it raised an exception to [prefix]_result.json.
+
+    >>> import json, os, tempfile
+    >>> from feasst import fstio
+    >>> params = {'prefix': os.path.join(tempfile.mkdtemp(), 'lj')}
+    >>> def status():
+    ...     with open(fstio.result_file(params['prefix'])) as file1:
+    ...         result = json.load(file1)
+    ...     return result['status'], result['message']
+    >>> fstio.run_post_process(lambda params: None, params)
+    >>> status()
+    ('PASS', '')
+    >>> fstio.run_post_process(None, params)
+    >>> status()
+    ('NO TEST', '')
+    >>> fstio.run_post_process(lambda params: 1/0, params)
+    Traceback (most recent call last):
+    ...
+    ZeroDivisionError: division by zero
+    >>> status()
+    ('FAIL', 'ZeroDivisionError: division by zero')
+    """
+    if post_process is None:
+        write_result(params, 'NO TEST')
+        return
+    start = time.time()
+    try:
+        post_process(params)
+    except BaseException as err:
+        write_result(params, 'FAIL', (type(err).__name__+': '+str(err)).strip(), time.time() - start)
+        raise
+    write_result(params, 'PASS', '', time.time() - start)
+
+def restart_status(file_name, params, args):
+    """
+    Return what to do when the queue restarts a simulation:
+    'restart' from its checkpoint, 'start' if it never started (e.g., the node was too slow),
+    or 'fail' if it started but did not write a checkpoint.
+    Files older than the submission (e.g., params file) are from a previous run and are ignored,
+    unless the submission was itself a restart (e.g., --queue_task 1).
+
+    >>> import os, tempfile
+    >>> from argparse import Namespace
+    >>> from pathlib import Path
+    >>> from feasst import fstio
+    >>> prefix = os.path.join(tempfile.mkdtemp(), 'lj')
+    >>> def touch(name, seconds):
+    ...     Path(prefix+name).touch()
+    ...     os.utime(prefix+name, (seconds, seconds))
+    >>> def status(queue_task=0):
+    ...     return fstio.restart_status(prefix+'000', {'prefix': prefix, 'queue_task': queue_task}, Namespace(queue_id=7))
+    >>> touch('000_checkpoint.fst', 50)
+    >>> touch('000_fstout.txt', 50)
+    >>> touch('_params7.json', 100)
+    >>> status()
+    'start'
+    >>> status(queue_task=1)
+    'restart'
+    >>> touch('000_fstout.txt', 200)
+    >>> status()
+    'fail'
+    >>> touch('000_checkpoint.fst', 300)
+    >>> status()
+    'restart'
+    """
+    submitted = 0
+    params_file = Path(params['prefix']+'_params'+str(args.queue_id)+'.json')
+    if int(params.get('queue_task', 0)) == 0 and params_file.is_file():
+        submitted = params_file.stat().st_mtime
+    def is_current(name):
+        path = Path(file_name+name)
+        return path.is_file() and path.stat().st_mtime >= submitted
+    if is_current('_checkpoint.fst') or is_current('_checkpoint.fst.bak'):
+        return 'restart'
+    if is_current('_fstout.txt'):
+        return 'fail'
+    return 'start'
+
+def complete_job(params, post_process):
+    """Remove the sim_id_file of the job. If there are none left from any job, then post process."""
+    Path(prefix_job_to_sim_id_file(params['prefix'], params['job'])).unlink(missing_ok=True)
+    if not any(Path(prefix_job_to_sim_id_file(params['prefix'], job)).is_file()
+               for job in range(params['num_jobs'])):
+        run_post_process(post_process, params)
+
 def run_single(sim, params, args, sim_job_dependent_params, write_feasst_script, post_process):
     """ Run a single simulation. If all simulations are complete, run PostProcess. """
-    if args.queue_task == 0:
+    file_name = "{}{:03d}".format(params['prefix'], sim)
+    status = 'start'
+    if args.queue_task > 0:
+        status = restart_status(file_name, params, args)
+        print(file_name, 'restart status:', status, flush=True)
+    if status == 'start':
         params['sim'] = sim
         syscode = seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feasst_script)
-    else: # if queue_task < 1, restart from checkpoint
-        syscode = run_feasst(params['feasst_exe'], text="Restart checkpoint_file={}{:03d}_checkpoint.fst\n".format(params['prefix'], sim))
+    elif status == 'restart':
+        syscode = run_feasst(params['feasst_exe'], text="Restart checkpoint_file={}_checkpoint.fst\n".format(file_name))
+    else:
+        print('Error:', file_name, 'stopped before writing a checkpoint.', flush=True)
+        syscode = 1
     if syscode == 0: # if simulation finishes with no errors, write to sim id file
-        with open(params['sim_id_file'], 'a', encoding='utf-8') as file1:
-            file1.write(str(sim)+'\n')
-        # if all sims are complete in job, then remove sim_id_file
-        sim_id_file = prefix_job_to_sim_id_file(params['prefix'], params['job'])
-        if all_sims_complete(sim_id_file, params['procs_per_job']):
-            os.remove(sim_id_file)
-            # if all sim_id_files are removed, then post process
-            all_complete = True
-            for job in range(params['num_jobs']):
-                if Path(prefix_job_to_sim_id_file(params['prefix'], job)).is_file():
-                    all_complete = False
-            if all_complete and post_process is not None:
-                post_process(params)
+        with original_directory():
+            with open(params['sim_id_file'], 'a', encoding='utf-8') as file1:
+                file1.write(str(sim)+'\n')
+            if all_sims_complete(prefix_job_to_sim_id_file(params['prefix'], params['job']), len(sims_in_job(params))):
+                complete_job(params, post_process)
 
 #        # if all sims are complete, post process or test once (by removing sim id file)
 #        if all_sims_complete(prefix_job_to_sim_id_file(params['prefix'], params['job']), params['procs_per_job']):
@@ -274,8 +461,9 @@ def read_write_params(args, params):
     #print('queue id', args.queue_id)
     if args.queue_id != -1: # if run from queue
         #print('args.queue_task', args.queue_task)
-        if args.queue_task == 0: # read param file if not checkpoint
-            with open(params['prefix']+'_params'+str(args.queue_id)+'.json', 'r') as file1:
+        params_file = params['prefix']+'_params'+str(args.queue_id)+'.json'
+        if args.queue_task == 0 or Path(params_file).is_file():
+            with open(params_file, 'r') as file1:
                 params = json.load(file1)
             #print('params', params)
     else:
@@ -335,7 +523,7 @@ def run_simulations(params, queue_function, args, write_feasst_script=None, clie
         if client is None:
             #print('Run text interface')
             with Pool(params['procs_per_job']) as pool:
-                sims = list(split(range(params['num_sims']), params['num_jobs']))[params['job']]
+                sims = sims_in_job(params)
                 codes = pool.starmap(run_single, zip(sims, repeat(params), repeat(args),
                                                      repeat(sim_job_dependent_params),
                                                      repeat(write_feasst_script),
@@ -344,7 +532,7 @@ def run_simulations(params, queue_function, args, write_feasst_script=None, clie
                     sys.exit(1)
         else:
             #print('Run in server client mode')
-            sims = list(split(range(params['num_sims']), params['num_jobs']))[params['job']]
+            sims = sims_in_job(params)
             #procs = list()
             seed = 0
             #print('beta', params['beta'])
@@ -371,13 +559,18 @@ def run_simulations(params, queue_function, args, write_feasst_script=None, clie
                 proc.join()
             for proc in server_procs:
                 proc.terminate()
-            if post_process is not None:
-                post_process(params)
+            if any(proc.exitcode != 0 for proc in client_procs):
+                with original_directory():
+                    write_result(params, 'FAIL', 'a client exited with an error')
+                sys.exit(1)
+            with original_directory():
+                complete_job(params, post_process)
 
     elif args.run_type == 1: # queue
         queue_id_file = params['prefix']+ '_queue_ids.txt'
         with open(queue_id_file, 'w') as file1:
             file1.close() # empty file contents
+        Path(result_file(params['prefix'])).unlink(missing_ok=True) # from a previous run
         for job in range(params['num_jobs']):
             params['job'] = job
             params['sim_id_file'] = """{prefix}j{job}_sim_ids.txt""".format(**params)
@@ -390,7 +583,7 @@ def run_simulations(params, queue_function, args, write_feasst_script=None, clie
             with open(params['prefix']+'_params'+queue_id+'.json', 'w') as file1:
                 file1.write(json.dumps(params, indent=2))
     elif args.run_type == 2: # post process
-        post_process(params)
+        run_post_process(post_process, params)
     else:
         assert False  # unrecognized run_type
 
@@ -431,7 +624,7 @@ def run_multiple_simulations(params, queue_function, args, write_feasst_script=N
         if client:
             assert False, 'not implemented'
         with Pool(params['procs_per_job']) as pool:
-            sims = list(split(range(params['num_sims']), params['num_jobs']))[params['job']]
+            sims = sims_in_job(params)
             codes = pool.starmap(run_multiple, zip(sims, repeat(params), repeat(args),
                                                repeat(sim_job_dependent_params),
                                                repeat(write_feasst_script),
@@ -456,7 +649,7 @@ def run_multiple_simulations(params, queue_function, args, write_feasst_script=N
             all_complete = True
             for job in range(params['num_jobs']):
                 sim_id_file = prefix_job_to_sim_id_file(params['prefix'], job)
-                if not all_sims_complete(sim_id_file, params['procs_per_job']):
+                if not all_sims_complete(sim_id_file, len(sims_in_job(dict(params, job=job)))):
                     all_complete = False
             if all_complete:
                 post_process(params)
@@ -494,23 +687,37 @@ def combine_tables_two_rigid_body(prefix, suffix, num_procs, num_header_lines=6)
                 line += 1
             assert itr < 1e50
 
-#def connect_to_port(params, max_attempts=5):
-#    """Attempt to connect to port for server-client interface."""
-#    port = params['port']+params['sim']
-#    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-#    connected = False
-#    attempts = 0
-#    max_attempts = 5
-#    while not connected:
-#        try:
-#            sock.connect(("localhost", port))
-#            connected = True
-#        except:
-#            time.sleep(1)
-#            print('sim', params['sim'], 'failed to connect to port', port)
-#            attempts += 1
-#            assert attempts < max_attempts, "Could not connect to port."
-#    return sock
+def connect_to_port(params, timeout=60):
+    """
+    Return a socket connected to the server on localhost at params['port'] + params['sim'].
+    Retry for up to timeout seconds, because the server may not be listening yet.
+    For example, ModelServer and VisitModelInnerServer listen only once an energy is computed.
+
+    >>> import socket, threading
+    >>> from feasst import fstio
+    >>> server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    >>> server.bind(('127.0.0.1', 0)) # refuses connections until listen
+    >>> timer = threading.Timer(0.3, server.listen)
+    >>> timer.start()
+    >>> sock = fstio.connect_to_port({'port': server.getsockname()[1], 'sim': 0})
+    >>> sock.getpeername() == server.getsockname()
+    True
+    >>> sock.close()
+    >>> server.close()
+    """
+    port = params['port'] + params['sim']
+    start = time.time()
+    while True:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            sock.connect(('localhost', port))
+            return sock
+        except ConnectionRefusedError as err:
+            sock.close() # a socket cannot be reliably reused after a failed connect
+            if time.time() - start > timeout:
+                raise ConnectionRefusedError('No server on localhost:'+str(port)+' after '+
+                    str(timeout)+' seconds. Check the feasst output file for errors.') from err
+            time.sleep(0.2)
 
 def num_sites_in_fstprt(fstprt_file, feasst_install=""):
     """
@@ -523,11 +730,11 @@ def num_sites_in_fstprt(fstprt_file, feasst_install=""):
         fstprt_file which begins with the characters '/feasst' to the feasst directory.
 
     >>> from feasst import fstio
-    >>> fstio.num_sites_in_fstprt('../particle/lj.txt')
+    >>> fstio.num_sites_in_fstprt('../../particle/lj.txt')
     1
-    >>> fstio.num_sites_in_fstprt('../particle/n-butane.txt')
+    >>> fstio.num_sites_in_fstprt('../../particle/n-butane.txt')
     4
-    >>> fstio.num_sites_in_fstprt('/feasst/particle/n-butane.txt', './')
+    >>> fstio.num_sites_in_fstprt('/feasst/particle/n-butane.txt', '../')
     4
     """
     if fstprt_file[:7] == '/feasst':
@@ -628,7 +835,7 @@ def write_linear_grow_file(filename, num_sites=None, gce=0, ref="", num_steps=4,
     '\\n'
     >>> lines[2]
     'particle_type=0 weight=1 transfer=true site=2 num_steps=4 ref=noixn\\n'
-    >>> fstio.write_linear_grow_file("grow_grand_canonical.txt", gce=1, ref="dccb", num_steps=4, particle_file='../particle/spce_new.txt')
+    >>> fstio.write_linear_grow_file("grow_grand_canonical.txt", gce=1, ref="dccb", num_steps=4, particle_file='../../particle/spce_new.txt')
     >>> with open('grow_grand_canonical.txt') as file1:
     ...     lines = file1.readlines()
     >>> lines[2]

@@ -5,6 +5,7 @@
 #include "utils/include/utils.h"
 #include "utils/include/serialize_extra.h"
 #include "math/include/position.h"
+#include "math/include/utils_math.h"
 #include "configuration/include/particle_factory.h"
 #include "configuration/include/group.h"
 #include "configuration/include/select.h"
@@ -19,6 +20,7 @@
 #include "system/include/visit_model.h"
 #include "system/src/visit_all_sites.h"
 #include "system/src/visit_pairs.h"
+#include "system/src/visit_unoptimized.h"
 
 namespace feasst {
 
@@ -138,7 +140,7 @@ void VisitModel::compute(
   init_relative_(domain);
   if (energy_cutoff_ == -1 &&
       use_visit_all_sites(*inner, *config, group_index)) {
-    VisitAllSites visit(inner, *config, model_params, model);
+    VisitAllSites visit(inner, *config, model_params, model, false);
     const Select& all = config->group_select(group_index);
     for (int index = 0; index < all.num_particles(); ++index) {
       const int part_index = all.particle_index(index);
@@ -209,7 +211,8 @@ void VisitModel::compute_selection_(
 
   if (energy_cutoff == -1 && selection.num_particles() == 1 &&
       use_visit_all_sites(*inner, *config, group_index)) {
-    VisitAllSites(inner, *config, model_params, model, skip).compute(
+    VisitAllSites(inner, *config, model_params, model, is_old_config,
+                  skip).compute(
       selection.particle_index(0), selection.site_indices(0));
     set_energy(inner->energy());
     return;
@@ -386,6 +389,76 @@ void VisitModel::check_energy(
     "is not consistent with half the sum of the energies of the selected " <<
     "particles: " << en_select << ". The difference is: " <<
     en_group - en_select << " with tolerance: " << num*num*1e-15);
+}
+
+namespace {
+
+// Remove the EnergyMap, and restore it and the energy when out of scope.
+class InnerRestorer {
+ public:
+  explicit InnerRestorer(VisitModelInner * inner) : inner_(inner),
+    energy_(inner->energy()), map_(inner->release_energy_map_()) {}
+  ~InnerRestorer() {
+    inner_->set_energy(energy_);
+    inner_->set_energy_map(map_);
+  }
+  InnerRestorer(const InnerRestorer&) = delete;
+  InnerRestorer& operator=(const InnerRestorer&) = delete;
+
+ private:
+  VisitModelInner * inner_;
+  const double energy_;
+  std::shared_ptr<EnergyMap> map_;
+};
+
+}  // namespace
+
+void VisitModel::check_unoptimized(
+    Model * model,
+    const ModelParams& model_params,
+    Configuration * config,
+    const int group_index,
+    const double energy,
+    const double tolerance,
+    const int decimal_places) {
+  if (!is_all_pairs_()) return;
+  double unoptimized;
+  {
+    VisitModelInner * inner = get_inner_();
+    InnerRestorer restorer(inner);
+    if (ModelTwoBody * two = dynamic_cast<ModelTwoBody *>(model)) {
+      unoptimized = unoptimized_energy(inner, two, model_params, *config,
+                                       group_index);
+    } else if (ModelThreeBody * three = dynamic_cast<ModelThreeBody *>(model)) {
+      // Do not use the override of a derived class.
+      const double previous = energy_;
+      VisitModel::compute(three, model_params, config, group_index);
+      unoptimized = energy_;
+      energy_ = previous;
+    } else {
+      return;
+    }
+  }
+  // The loop may end early if above the energy_cutoff.
+  if (energy_cutoff_ != -1 && energy > energy_cutoff_ &&
+      unoptimized > energy_cutoff_) {
+    return;
+  }
+  bool is_equal;
+  if (decimal_places > 0) {
+    is_equal = is_equal_within_decimal_places(energy, unoptimized,
+                                              decimal_places);
+  } else {
+    is_equal = std::abs(energy - unoptimized) <= tolerance;
+  }
+  ASSERT(is_equal, MAX_PRECISION << "Unoptimized energy check failure. " <<
+    "There is a problem with the optimization of " << class_name() <<
+    " with " << model->class_name() << ". The energy was computed as " <<
+    energy << " but the unoptimized energy is " << unoptimized <<
+    ". The difference(" << std::abs(energy - unoptimized) << ") is greater " <<
+    "than the " << (decimal_places > 0 ?
+      "number of decimal places(" + str(decimal_places) + ")" :
+      "tolerance(" + str(tolerance) + ")"));
 }
 
 FEASST_MAPPER(VisitModel,);

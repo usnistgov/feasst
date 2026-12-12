@@ -102,7 +102,7 @@ language = 'en'
 # directories to ignore when looking for source files.
 # This patterns also effect to html_static_path and html_extra_path
 # use to exclude tutorial but... exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'tutorial', 'test',
-exclude_patterns = ['_build', 'html', '.benchmark', 'build', 'build-*', '_skbuild', 'Thumbs.db', '.DS_Store', 'test',
+exclude_patterns = ['.*', '_build', 'html', 'build', 'build-*', '_skbuild', 'Thumbs.db', 'test',
   'extern',
   '**.ipynb_checkpoints']
   #'**.ipynb_checkpoints', 'build/_doctrees/nbsphinx']
@@ -137,11 +137,6 @@ todo_include_todos = True
 #Custom Java/CSS stuff
 def setup(app):
     # header and footer
-    app.add_js_file('https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js')
-    app.add_js_file('https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js')
-    app.add_css_file('https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css')
-    #app.add_js_file('https://pages.nist.gov/nist-header-footer/js/nist-header-footer.js')
-    #app.add_css_file('https://pages.nist.gov/nist-header-footer/css/nist-combined.css')
     app.add_js_file('leave_notice.js')
     app.add_js_file('redirect_alert.js')
     return
@@ -185,7 +180,14 @@ html_static_path = ['_static']
 # Add any extra paths that contain custom files (such as robots.txt or
 # .htaccess) here, relative to this directory. These files are copied
 # directly to the root of the documentation.
-#html_extra_path = []
+html_extra_path = ['_extra'] # llms.txt and SKILL.md
+
+# Use the MathJax downloaded by CMake, so that equations are also shown offline
+if (pathlib.Path(__file__).parent/'_static'/'mathjax'/'tex-svg.js').is_file():
+    mathjax_path = 'mathjax/tex-svg.js'
+
+# The canonical URL of each page, wherever it is served
+html_baseurl = 'https://feasst.nist.gov/'
 
 # If not None, a 'Last updated on:' timestamp is inserted at every page
 # bottom, using the given strftime format.

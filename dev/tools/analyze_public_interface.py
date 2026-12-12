@@ -30,7 +30,9 @@ def analyze_header_file(filename):
     targs = list()
     targdes = list()
     classname = ""
+    page = ""  # the first class of the header that has documentation of its arguments
     descript = ""
+    brief = ""  # /// comment directly above the class
     is_arg_des_found = False
     for line in lines:
         if num == 1:
@@ -85,6 +87,11 @@ def analyze_header_file(filename):
                 ln = ln[:ln.index(" ")]
                 #print('ln', ln)
                 classname = ln
+                if page == "" and (filename.parent.parent/'doc'/(classname+'_arguments.rst')).is_file():
+                    page = classname
+                if descript == "":
+                    descript = brief
+        brief = brief + line[4:] if line[:4] == "/// " else ""
         if num > 1:
             print("Multiple public interface arguments in the same header file:", filename)
             exit()
@@ -126,7 +133,7 @@ def analyze_header_file(filename):
         tad = href_to_http(tad, filename.parent)
         #tad = tad.replace('<a href=', '(https://feasst.nist.gov/').replace('</a>', ')')
         targdes[it] = tad.replace('\n', ' ').replace('  ', ' ').replace('  ', ' ').replace('  ', ' ').replace('  ', ' ')
-    return classname, targs, descript, targdes
+    return classname, targs, descript, targdes, page
 
 # obtain the public interface as a dictionary of headers and arguments
 public = {}
@@ -141,7 +148,7 @@ for filename in sorted_files('../plugin/', '*.h'):
     excluded = ['html', 'build', 'dev', 'feasst_test_env', 'library', '_sources', '_skbuild']
     if not any(word in str(filename.parent) for word in excluded):
         #print(filename)
-        classname, targs, descript, targdes = analyze_header_file(filename)
+        classname, targs, descript, targdes, page = analyze_header_file(filename)
         if len(targs) > 0:
             print(classname, filename)
             public[classname] = targs
@@ -154,7 +161,8 @@ for filename in sorted_files('../plugin/', '*.h'):
                 required_args.append([targs[idx], targdes[idx]])
             else:
                 optional_args.append([targs[idx], targdes[idx]])
-        doc[classname] = {'descript': descript, 'required': required_args, 'optional': optional_args}
+        doc[classname] = {'descript': descript, 'required': required_args, 'optional': optional_args,
+                          'page': page, 'plugin': filename.parent.parent.name}
 #print(public)
 with open(args.output_interface, 'w') as fl:
     fl.write(json.dumps(public))

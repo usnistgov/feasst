@@ -86,13 +86,14 @@ void PrinterXYZSpherocylinder::work(const Configuration& config,
   vmd_.get_params(config, config.select_site_type(data.particle_index, data.site_index), &radius, &length, &center_index);
   DEBUG("center index " << center_index);
   if (center_index >= 0) {
-    Position center = config.select_site_position(data.particle_index, center_index);
+    Position center, end1;
+    config.select_site_position(data.particle_index, center_index, &center);
     //Position end2 = end1;
     const double dz = 1./(expand_factor_-1);
     for (int iz = 0; iz < expand_factor_; ++iz) {
       const double z = -0.5+iz*dz;
       //for (double z = -0.5; z <= 0.5-1e-8; z += dz) {
-      Position end1 = config.select_site_position(data.particle_index, data.site_index);
+      config.select_site_position(data.particle_index, data.site_index, &end1);
       end1.subtract(center);
       end1.normalize();
       end1.multiply(z*length);

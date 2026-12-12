@@ -9,6 +9,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 sys.path.insert(0, '../../patch/tutorial/')
 from make_spherocylinder import hard_spherocylinder
@@ -24,14 +25,14 @@ def parse():
     parser.add_argument('--large_cylinder_diameter', type=float, default=3, help='large cylinder diameter')
     parser.add_argument('--displacement', type=float, default=0.1, help='displacement steps of large cylinder')
     parser.add_argument('--mu_init', type=float, default=10, help='initial chemical potential')
-    parser.add_argument('--min_sweeps', type=int, default=1,
+    parser.add_argument('--min_sweeps', type=int, default=5,
                         help='Minimum number of sweeps defined in https://dx.doi.org/10.1063/1.4918557')
     parser.add_argument('--cubic_side_length', type=float, default=10,
                         help='cubic periodic boundary length')
     parser.add_argument('--tpc', type=int, default=int(1e6), help='trials per cycle')
     parser.add_argument('--equilibration', type=int, default=0, help='number of cycles for equilibration')
-    parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
-    parser.add_argument('--hours_terminate', type=float, default=0.2, help='hours until termination')
+    parser.add_argument('--hours_checkpoint', type=float, default=0.25, help='hours per checkpoint')
+    parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
     parser.add_argument('--num_jobs', type=int, default=1, help='Number of jobs in queue')
     parser.add_argument('--procs_per_job', type=int, default=1, help='number of processors')
     parser.add_argument('--run_type', '-r', type=int, default=0,
@@ -118,7 +119,7 @@ Run until=complete
 """.format(**params))
 
 def post_process(params):
-    assert True
+    compare.assert_sampled(prefix=params['prefix']+'n', suffix='_en.txt')
 
 if __name__ == '__main__':
     parameters, arguments = parse()

@@ -14,6 +14,7 @@
 #include "configuration/include/domain.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/neighbor_criteria.h"
+#include "configuration/include/select.h"
 #include "monte_carlo/include/trial_transfer.h"
 #include "monte_carlo/include/trial_translate.h"
 #include "monte_carlo/include/trial_add.h"
@@ -30,7 +31,6 @@
 #include "steppers/include/energy.h"
 #include "steppers/include/check_energy.h"
 #include "steppers/include/tune.h"
-#include "cluster/include/energy_map_all.h"
 #include "cluster/include/energy_map_neighbor.h"
 #include "cluster/include/trial_avb2.h"
 #include "cluster/include/trial_avb4.h"
@@ -42,111 +42,79 @@
 
 namespace feasst {
 
-///// This test was decommissioned on 12/3/2024 - energy errors upon deserialization or CheckEnergy updates > 1
-///// Without single particle translations, rigid cluster moves should reject
-///// cluster coalescence and breakup to satisfy detailed balance.
-//TEST(MonteCarlo, cluster_LONG) {
-//  //for (auto single_particle_translate : {false}) {
-//  //for (auto single_particle_translate : {true}) {
-//  for (auto single_particle_translate : {true, false}) {
-//    MonteCarlo mc;
-//    //mc.set(MakeRandomMT19937({{"seed", "1613161559"}}));
-//    mc.add(MakeConfiguration({{"cubic_side_length", "8"},
-//      {"particle_type0", "../particle/lj.txt"},
-//      {"add_particles_of_type0", "3"}}));
-//    mc.get_system()->get_configuration()->update_positions({{0, 0, 0}, {2, 0, 0}, {4, 0, 0}});
-//    mc.add(MakePotential({{"Model", "LennardJones"}, {"EnergyMap", "EnergyMapNeighbor"}}));
-//    //mc.add(MakePotential({{"Model", "LennardJones"}, {"VisitModel", "VisitModel"}, {"VisitModelInner", "VisitModelInner"}, {"EnergyMap", "EnergyMapNeighbor"}}));
-//    //mc.add(MakePotential(MakeLennardJones(),
-//    //  MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
-//      //MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
-//    mc.set(MakeThermoParams({{"beta", "40"}, {"chemical_potential", "1."}}));
-//    mc.set(MakeMetropolis());
-//    if (single_particle_translate) mc.add(MakeTrialTranslate());
-//    mc.add(MakeNeighborCriteria({{"energy_maximum", "-0.5"}}));
-//    auto scluster = MakeSelectCluster({{"neighbor_index", "0"}});
-//    scluster->select_cluster(0, mc.system());
-//    const int cluster_size = scluster->mobile().num_particles();
-//    mc.add(MakeTrialRigidCluster({
-//      {"particle_type", "0"},
-//      {"neighbor_index", "0"},
-//      {"rotate_param", "50"},
-//      {"translate_param", "1"}}));
-//    const int trials_per = 1e2;
-////    mc.add(MakeLogAndMovie({{"trials_per_write", str(trials_per)}, {"output_file", "tmp/lj"}}));
-//    mc.add(MakeCheckEnergy({{"trials_per_update", "1e1"}}));
-//    mc.add(MakeTune({{"trials_per_write", str(trials_per)}, {"output_file", "tmp/tune.txt"}}));
-//    // conduct the trials
-//    const VisitModelInner& inner = mc.system().potential(0).visit_model().inner();
-//    for (int trial = 0; trial < 1e5; ++trial) {
-//      //INFO("trial " << trial);
-//      mc.attempt(1);
-//      EXPECT_NEAR(inner.energy_map().total_energy(),
-//                  mc.system().stored_energy(),
-//                  NEAR_ZERO);
-//    }
-//    scluster->select_cluster(0, mc.system());
-//    if (single_particle_translate) {
-//      EXPECT_EQ(scluster->mobile().num_particles(),
-//                mc.configuration().num_particles());
-//    } else {
-//      EXPECT_EQ(scluster->mobile().num_particles(), cluster_size);
-//    }
-//    auto mc2 = test_serialize_unique(mc);
-////    mc2->attempt(1e1);
-////    // ensure TrialFactory still tunes
-////    if (single_particle_translate) {
-////      int rigid_index = 1;
-////      EXPECT_NE(mc.trial(rigid_index).stage(0).perturb().tunable().value(), 1.);
-////      EXPECT_NE(mc.trial(rigid_index+1).stage(0).perturb().tunable().value(), 50.);
-////    }
-//  }
-//}
-
-  //  // test rotation through PBCs
-  //  mc.get_system()->get_configuration()->update_positions({
-  //    {4.0, 0.769800358919501000, 0},
-  //    { 4.666666666666666666, -0.384900179459751000, 0},
-  //    { 3.333333333333333334, -0.384900179459751000, 0}});
-//    mc.get_system()->energy();
-//    mc.add(MakeMetropolis({{"beta", "40"}, {"chemical_potential", "1."}}));
-
-TEST(MonteCarlo, GCMCmap) {
-  //for (std::string mapstr : {"neighbor"}) {
-  for (std::string mapstr : {"all", "neighbor"}) {
-    INFO(mapstr);
+// Without single particle translations, rigid cluster moves should reject
+// cluster coalescence and breakup to satisfy detailed balance.
+TEST(MonteCarlo, cluster) {
+  for (const bool single_particle_translate : {true, false}) {
     MonteCarlo mc;
     mc.set(MakeRandomMT19937({{"seed", "123"}}));
-    mc.add(MakeConfiguration({{"cubic_side_length", "8"}, {"particle_type", "../particle/lj_new.txt"}}));
-    mc.add(MakePotential(MakeLennardJones()));
-    mc.set(MakeThermoParams({{"beta", "1.2"}, {"chemical_potential", "1."}}));
+    mc.add(MakeConfiguration({{"cubic_side_length", "8"},
+      {"particle_type0", "../particle/lj.txt"},
+      {"add_particles_of_type0", "3"}}));
+    mc.get_system()->get_configuration()->update_positions(
+      {{0, 0, 0}, {1.2, 0, 0}, {4, 0, 0}});
+    mc.add(MakePotential({{"Model", "LennardJones"},
+                          {"EnergyMap", "EnergyMapNeighbor"}}));
+    mc.set(MakeThermoParams({{"beta", "4"}, {"chemical_potential", "1."}}));
     mc.set(MakeMetropolis());
-    mc.add(MakeTrialTranslate({{"weight", "1."}, {"tunable_param", "1."}}));
-    const std::string trials_per = str(1e4);
-//    mc.add(MakeLogAndMovie({{"trials_per_write", trials_per}, {"output_file", "tmp/lj"}}));
-    mc.add(MakeCheckEnergy({{"trials_per_update", trials_per}, {"decimal_places", "6"}}));
-    mc.add(MakeTune());
-    std::shared_ptr<EnergyMap> map;
-    if (mapstr == "all") {
-      map = MakeEnergyMapAll();
-    } else if (mapstr == "neighbor") {
-      map = MakeEnergyMapNeighbor();
-    } else {
-      FATAL("unrecognized mapstr");
-    }
-    mc.set(0, MakePotential(MakeLennardJones(),
-      MakeVisitModel(MakeVisitModelInner(map))));
-    mc.set(MakeThermoParams({{"beta", "1.2"}, {"chemical_potential", "-4"}}));
-    mc.add(MakeTrialTransfer({{"particle_type", "0"}}));
-    mc.add(MakeNumParticles({{"trials_per_write", trials_per},
-                             {"output_file", "tmp/ljnum.txt"}}));
-    for (int i = 0; i < 1e4; ++i) {
-      mc.attempt(1);
-      const double en = mc.criteria().current_energy();
-      const double en_map = mc.system().potential(0).visit_model().inner().energy_map().total_energy();
-      if (std::abs(en - en_map) > 1e-8) {
-        FATAL(MAX_PRECISION << "not the same: " << en << " " << en_map);
+    if (single_particle_translate) mc.add(MakeTrialTranslate());
+    mc.add(MakeNeighborCriteria({{"energy_maximum", "-0.5"}}));
+    auto scluster = MakeSelectCluster({{"neighbor_index", "0"}});
+    mc.add(MakeTrialRigidCluster({{"particle_type", "0"},
+      {"neighbor_index", "0"}, {"rotate_param", "50"},
+      {"translate_param", "1"}}));
+    mc.add(MakeCheckEnergy({{"trials_per_update", "10"},
+                            {"decimal_places", "8"}}));
+    auto num_clusters = [&scluster](const MonteCarlo& mc) {
+      return static_cast<int>(scluster->select_clusters(mc.system()).size()); };
+    EXPECT_EQ(2, num_clusters(mc));
+    auto attempt = [&](MonteCarlo * mc) {
+      int min = 3, max = 0;
+      for (int trial = 0; trial < 500; ++trial) {
+        mc->attempt(1);
+        const int num = num_clusters(*mc);
+        min = std::min(min, num);
+        max = std::max(max, num);
+        ASSERT(std::abs(mc->criteria().current_energy() - mc->system()
+          .potential(0).visit_model().inner().energy_map().total_energy())
+          < 1e-8, "energy of map is not the same.");
       }
+      if (single_particle_translate) {
+        EXPECT_LT(min, max);
+      } else {
+        EXPECT_EQ(2, min);
+        EXPECT_EQ(2, max);
+      }
+    };
+    attempt(&mc);
+    attempt(test_serialize_unique(mc).get());
+  }
+}
+
+TEST(MonteCarlo, GCMCmap) {
+  MonteCarlo mc;
+  mc.set(MakeRandomMT19937({{"seed", "123"}}));
+  mc.add(MakeConfiguration({{"cubic_side_length", "8"}, {"particle_type", "../particle/lj_new.txt"}}));
+  mc.add(MakePotential(MakeLennardJones()));
+  mc.set(MakeThermoParams({{"beta", "1.2"}, {"chemical_potential", "1."}}));
+  mc.set(MakeMetropolis());
+  mc.add(MakeTrialTranslate({{"weight", "1."}, {"tunable_param", "1."}}));
+  const std::string trials_per = str(1e4);
+//    mc.add(MakeLogAndMovie({{"trials_per_write", trials_per}, {"output_file", "tmp/lj"}}));
+  mc.add(MakeCheckEnergy({{"trials_per_update", trials_per}, {"decimal_places", "6"}}));
+  mc.add(MakeTune());
+  mc.set(0, MakePotential(MakeLennardJones(),
+    MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
+  mc.set(MakeThermoParams({{"beta", "1.2"}, {"chemical_potential", "-4"}}));
+  mc.add(MakeTrialTransfer({{"particle_type", "0"}}));
+  mc.add(MakeNumParticles({{"trials_per_write", trials_per},
+                           {"output_file", "tmp/ljnum.txt"}}));
+  for (int i = 0; i < 1e4; ++i) {
+    mc.attempt(1);
+    const double en = mc.criteria().current_energy();
+    const double en_map = mc.system().potential(0).visit_model().inner().energy_map().total_energy();
+    if (std::abs(en - en_map) > 1e-8) {
+      FATAL(MAX_PRECISION << "not the same: " << en << " " << en_map);
     }
   }
 }
@@ -161,10 +129,7 @@ std::unique_ptr<MonteCarlo> mc_avb_test(
   monte_carlo->add(MakeConfiguration({{"cubic_side_length", "6"},
                                      {"particle_type", "../particle/lj.txt"}}));
   if (avb) {
-    monte_carlo->add(MakePotential({{"Model", "LennardJones"}, {"EnergyMap", "EnergyMapAll"}}));
-    //monte_carlo->add(MakePotential(MakeLennardJones(),
-    //  MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
-      //MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
+    monte_carlo->add(MakePotential({{"Model", "LennardJones"}, {"EnergyMap", "EnergyMapNeighbor"}}));
   } else {
     monte_carlo->add(MakePotential(MakeLennardJones()));
   }
@@ -366,6 +331,27 @@ TEST(MonteCarlo, dimer_transfer_energy_map_neighbor) {
   // The map should not change the simulation.
   EXPECT_EQ(num_particles[0], num_particles[1]);
   EXPECT_NEAR(energy[0], energy[1], 1e-8);
+}
+
+// LJ liquid with translations, transfers and AVB.
+TEST(MonteCarlo, energy_map_neighbor_BENCHMARK_LONG) {
+  MonteCarlo mc;
+  mc.set(MakeRandomMT19937({{"seed", "123"}}));
+  mc.add(MakeConfiguration({{"cubic_side_length", "9"},
+    {"particle_type", "../particle/lj.txt"}}));
+  mc.add(MakePotential({{"Model", "LennardJones"},
+                        {"EnergyMap", "EnergyMapNeighbor"}}));
+  mc.set(MakeThermoParams({{"beta", "0.8"}, {"chemical_potential", "0"}}));
+  mc.set(MakeMetropolis());
+  mc.add(MakeTrialAdd({{"particle_type", "0"}}));
+  mc.run(MakeRun({{"until_num_particles", "400"}}));
+  mc.run(MakeRemove({{"name", "TrialAdd"}}));
+  mc.add(MakeNeighborCriteria({{"maximum_distance", "1.5"},
+                               {"minimum_distance", "0.9"}}));
+  mc.add(MakeTrialTranslate({{"tunable_param", "0.3"}}));
+  mc.add(MakeTrialAVB2({{"neighbor_index", "0"}, {"particle_type", "0"}}));
+  mc.add(MakeTrialTransfer({{"particle_type", "0"}}));
+  mc.attempt(3e4);
 }
 
 }  // namespace feasst

@@ -35,10 +35,12 @@ void PerturbDistanceAngleConnector::move_once(const bool is_position_held,
   // find this vector for both internal (fstprt) and external frame of reference (mobile)
   const Configuration& config = select->configuration(*system);
   const Particle& part = config.select_particle(select->mobile().particle_index(0));
-  Position internal = config.particle_types().site_position(part.type(),
-    select->anchor().site_index(0, 0));
-  internal.subtract(config.particle_types().site_position(part.type(),
-    select->mobile().site_index(0, 0)));
+  Position internal;
+  config.particle_types().site_position(part.type(),
+    select->anchor().site_index(0, 0), &internal);
+  config.particle_types().site_position(part.type(),
+    select->mobile().site_index(0, 0), &tmp_pos_);
+  internal.subtract(tmp_pos_);
   DEBUG("internal " << internal.str());
   Position external = select->anchor_position(0, 0, *system);
   external.subtract(select->mobile().site_positions()[0][0]);

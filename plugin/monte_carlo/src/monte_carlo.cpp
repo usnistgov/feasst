@@ -13,6 +13,7 @@
 #include "configuration/include/domain.h"
 #include "system/include/system.h"
 #include "system/include/visit_model.h"
+#include "system/include/visit_model_inner.h"
 #include "system/include/potential.h"
 #include "system/include/system.h"
 #include "system/include/thermo_params.h"
@@ -394,6 +395,20 @@ void MonteCarlo::add(std::shared_ptr<Trial> trial) {
              trial->stage(0).num_steps() == 1,
         "TrialGrow translate cannot be used with Ewald and multiple steps. "
         << "Use num_steps=1.");
+    }
+  }
+
+  // Error check EnergyMap, which would contain the steps that are not chosen.
+  for (int conf = 0; conf < system_->num_configurations(); ++conf) {
+    for (const std::shared_ptr<Potential>& pot :
+         system_->potentials(conf).potentials()) {
+      if (!pot->visit_model().inner().is_energy_map()) continue;
+      for (int stage = 0; stage < trial->num_stages(); ++stage) {
+        const TrialStage& ts = trial->stage(stage);
+        ASSERT(ts.select().configuration_index() != conf ||
+          ts.num_steps() == 1 || ts.reference() != -1 || !ts.ref().empty(),
+          "EnergyMap requires a reference potential if multiple steps.");
+      }
     }
   }
 

@@ -34,7 +34,7 @@ TEST(SiteArrays, each_change) {
   Select site;
   site.add_site(3, 1);
   config.displace(site, Position({0., 0., 0.5}));
-  EXPECT_EQ(config.select_site_position(3, 1).coord(2), arrays.z[6]);
+  EXPECT_EQ(config.select_site_coord(3, 1, 2), arrays.z[6]);
   config.check();
 
   // update positions with a selection that is wrapped

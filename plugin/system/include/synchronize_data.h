@@ -3,21 +3,12 @@
 #define FEASST_SYSTEM_SYNCHRONIZE_DATA_H_
 
 #include <cstdint>
-#include <utility>
 #include <vector>
 #include <ostream>
 
 namespace feasst {
 
 typedef std::vector<std::vector<std::vector<std::vector<double> > > > vec4;
-typedef std::vector<vec4> vec5;
-typedef std::vector<vec5> vec6;
-typedef std::vector<std::pair<int, std::vector<double> > > vpv;
-typedef std::vector<std::pair<int, vpv> > vpvpv;
-typedef std::vector<std::pair<int, vpvpv> > vpvpvpv;
-typedef std::vector<std::pair<int, vpvpvpv> > vpvpvpvpv;
-typedef std::vector<vpvpv> vvpvpv;
-typedef std::vector<vvpvpv> vvvpvpv;
 
 /**
   This is a generic data container used to synchronized derived classes from
@@ -76,30 +67,6 @@ class SynchronizeData {
   /// Get 4D data.
   vec4 * get_dble_4D() { return &dble_4D_; }
 
-  /// Return 5D data.
-  const vec5& dble_5D() const { return dble_5D_; }
-
-  /// Get 5D data.
-  vec5 * get_dble_5D() { return &dble_5D_; }
-
-  /// Return 6D data.
-  const vec6& dble_6D() const { return dble_6D_; }
-
-  /// Get 6D data.
-  vec6 * get_dble_6D() { return &dble_6D_; }
-
-  /// Return vpvpvpvpv data.
-  const vpvpvpvpv& get_const_vpvpvpvpv() const { return vpvpvpvpv_; }
-
-  /// Get vpvpvpvpv data.
-  vpvpvpvpv * get_vpvpvpvpv() { return &vpvpvpvpv_; }
-
-  /// Return vvvpvpv data.
-  const vvvpvpv& get_const_vvvpvpv() const { return vvvpvpv_; }
-
-  /// Get vvvpvpv data.
-  vvvpvpv * get_vvvpvpv() { return &vvvpvpv_; }
-
   /// Clear all data
   void clear();
 
@@ -114,10 +81,6 @@ class SynchronizeData {
   std::vector<std::vector<double> > dble_2D_;
   std::vector<std::vector<std::vector<double> > > dble_3D_;
   vec4 dble_4D_;
-  vec5 dble_5D_;
-  vec6 dble_6D_;
-  vpvpvpvpv vpvpvpvpv_;
-  vvvpvpv vvvpvpv_;
 };
 
 }  // namespace feasst

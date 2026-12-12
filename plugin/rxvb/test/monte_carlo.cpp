@@ -57,11 +57,11 @@ TEST(MonteCarlo, rxvb_ideal) {
                       }},
     {"NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "1"}, {"site_type0_alt", "2"}, {"site_type1_alt", "3"},
                           {"maximum_distance", "1.5"}, {"minimum_distance", "1"}}},
-    //{"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapAllCriteria"}}},
+    //{"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
     //{"Potential", {{"Model", "SquareWell"}}},
     //{"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
     {"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}, {"VisitModel", "VisitModelCell"}, {"min_length", "max_cutoff"}}},
-    //{"Potential", {{"Model", "IdealGas"}, {"EnergyMap", "EnergyMapAllCriteria"}}},
+    //{"Potential", {{"Model", "IdealGas"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
     //{"Potential", {{"Model", "IdealGas"}}},
     //{"Potential", {{"Model", "IdealGas"}, {"EnergyMap", "EnergyMapNeighbor"}}},
     //{"Potential", {{"Model", "IdealGas"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
@@ -249,28 +249,33 @@ TEST(MonteCarlo, rxvb2_dimer) {
   std::shared_ptr<MonteCarlo> mc = make_mc_dimer("../plugin/rxvb/test/data/chem2_dimer.xyz", -1);
   mc->get_random()->seed(1234567);
   const Configuration& config = mc->configuration();
-  Position p0s0 = config.site_position(0, 0);
-  Position p0s1 = config.site_position(0, 1);
-  Position p1s0 = config.site_position(1, 0);
-  Position p1s1 = config.site_position(1, 1);
-  DEBUG(config.site_position(0, 0).str());
-  DEBUG(config.site_position(0, 1).str());
-  DEBUG(config.site_position(1, 0).str());
-  DEBUG(config.site_position(1, 1).str());
+  Position p0s0, p0s1, p1s0, p1s1, pos;
+  config.site_position(0, 0, &p0s0);
+  config.site_position(0, 1, &p0s1);
+  config.site_position(1, 0, &p1s0);
+  config.site_position(1, 1, &p1s1);
+  DEBUG(config.site_position_str(0, 0));
+  DEBUG(config.site_position_str(0, 1));
+  DEBUG(config.site_position_str(1, 0));
+  DEBUG(config.site_position_str(1, 1));
   EXPECT_EQ(config.num_particles_of_type(0), 1);
   EXPECT_EQ(config.num_particles_of_type(1), 1);
   EXPECT_EQ(config.num_particles_of_type(2), 0);
   EXPECT_EQ(config.num_particles_of_type(3), 0);
   mc->run_num_trials(1);
   // by seed, the first reaction is AVB and accepted
-  DEBUG(config.site_position(0, 0).str());
-  DEBUG(config.site_position(0, 1).str());
-  DEBUG(config.site_position(1, 0).str());
-  DEBUG(config.site_position(1, 1).str());
-  EXPECT_TRUE(config.site_position(0, 0).is_equal(p0s0));
-  EXPECT_FALSE(config.site_position(0, 1).is_equal(p0s1));
-  EXPECT_TRUE(config.site_position(1, 0).is_equal(p1s0));
-  EXPECT_FALSE(config.site_position(1, 1).is_equal(p1s1));
+  DEBUG(config.site_position_str(0, 0));
+  DEBUG(config.site_position_str(0, 1));
+  DEBUG(config.site_position_str(1, 0));
+  DEBUG(config.site_position_str(1, 1));
+  config.site_position(0, 0, &pos);
+  EXPECT_TRUE(pos.is_equal(p0s0));
+  config.site_position(0, 1, &pos);
+  EXPECT_FALSE(pos.is_equal(p0s1));
+  config.site_position(1, 0, &pos);
+  EXPECT_TRUE(pos.is_equal(p1s0));
+  config.site_position(1, 1, &pos);
+  EXPECT_FALSE(pos.is_equal(p1s1));
   EXPECT_EQ(config.num_particles_of_type(0), 0);
   EXPECT_EQ(config.num_particles_of_type(1), 0);
   EXPECT_EQ(config.num_particles_of_type(2), 1);

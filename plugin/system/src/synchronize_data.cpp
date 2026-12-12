@@ -12,14 +12,10 @@ void SynchronizeData::clear() {
   dble_2D_.clear();
   dble_3D_.clear();
   dble_4D_.clear();
-  dble_5D_.clear();
-  dble_6D_.clear();
-  vpvpvpvpv_.clear();
-  vvvpvpv_.clear();
 }
 
 void SynchronizeData::serialize(std::ostream& ostr) const {
-  feasst_serialize_version(2464, ostr);
+  feasst_serialize_version(2465, ostr);
   feasst_serialize(dble_1D_, ostr);
   feasst_serialize(int_1D_, ostr);
   feasst_serialize(int_2D_, ostr);
@@ -27,15 +23,11 @@ void SynchronizeData::serialize(std::ostream& ostr) const {
   feasst_serialize(dble_2D_, ostr);
   feasst_serialize(dble_3D_, ostr);
   feasst_serialize(dble_4D_, ostr);
-  feasst_serialize(dble_5D_, ostr);
-  feasst_serialize(dble_6D_, ostr);
-  feasst_serialize(vpvpvpvpv_, ostr);
-  feasst_serialize(vvvpvpv_, ostr);
 }
 
 SynchronizeData::SynchronizeData(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 2462 && version <= 2464, "mismatch version: " << version);
+  ASSERT(version >= 2462 && version <= 2465, "mismatch version: " << version);
   feasst_deserialize(&dble_1D_, istr);
   feasst_deserialize(&int_1D_, istr);
   if (version >= 2463) {
@@ -47,10 +39,15 @@ SynchronizeData::SynchronizeData(std::istream& istr) {
   if (version >= 2464) {
     feasst_deserialize(&dble_4D_, istr);
   }
-  feasst_deserialize(&dble_5D_, istr);
-  feasst_deserialize(&dble_6D_, istr);
-  feasst_deserialize(&vpvpvpvpv_, istr);
-  feasst_deserialize(&vvvpvpv_, istr);
+  if (version < 2465) {
+    // Removed 5D and 6D data and neighbor lists, only used by EnergyMap.
+    for (int data = 0; data < 4; ++data) {
+      int size;
+      feasst_deserialize(&size, istr);
+      ASSERT(size == 0, "Checkpoints with an EnergyMap from a previous version "
+        << "of FEASST are not supported.");
+    }
+  }
 }
 
 SynchronizeData::SynchronizeData(const SynchronizeData&) = default;

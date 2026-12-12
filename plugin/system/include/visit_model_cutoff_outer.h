@@ -50,6 +50,9 @@ class VisitModelCutoffOuter : public VisitModel {
   explicit VisitModelCutoffOuter(std::istream& istr);
   virtual ~VisitModelCutoffOuter() {}
 
+ protected:
+  bool is_all_pairs_() const override { return true; }
+
  private:
   double energy_cutoff_;
 };

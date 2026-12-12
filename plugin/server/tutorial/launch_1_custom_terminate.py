@@ -8,7 +8,6 @@ import multiprocessing
 import time
 import argparse
 import random
-import socket
 from feasst import fstio
 
 def parse():
@@ -46,8 +45,7 @@ def parse():
 
 def client(params):
     start_time = time.time()
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    sock.connect(("localhost", params['port']+params['sim']))
+    sock = fstio.connect_to_port(params)
     feasst_commands = """MonteCarlo
 RandomMT19937 seed={seed}
 Configuration cubic_side_length=8 particle_type=fluid:/feasst/particle/lj_new.txt

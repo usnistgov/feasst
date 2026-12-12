@@ -10,6 +10,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import physical_constants
 from feasst import macrostate_distribution
@@ -25,6 +26,7 @@ def parse(temperature=300):
           mu_init=-7,
           min_sweeps=5,
           cubic_side_length=20,
+          tpc=int(5e5),
           max_particles=296,
           window_alpha=1.5,
           hours_checkpoint=1,
@@ -71,10 +73,7 @@ def sim_job_dependent_params(params):
     else:
         params["muvt_trials"]="""TrialGrowFile grow_file={prefix}_grow.txt""".format(**params)
         params["ref_potential"]="""RefPotential Model=HardSphere group=oxygen cutoff={dccb_cut} VisitModel=VisitModelCell min_length={dccb_cut} cell_group=oxygen ref=dccb""".format(**params)
-        if params['job'] < params['num_jobs'] - 3:
-            params['min_sweeps'] = 4
-        else:
-            params['min_sweeps'] = 2
+        params['min_sweeps'] = 4
     params['system'] = """Configuration cubic_side_length={cubic_side_length} particle_type=water:{fstprt} group=oxygen oxygen_site_type=O
 Potential VisitModel=Ewald alpha={ewald_alpha} kmax_squared=38
 Potential Model=ModelTwoBodyFactory models=LennardJones,ChargeScreened erfc_table_size=2e4 VisitModel=VisitModelCutoffOuter
@@ -92,6 +91,7 @@ TrialParticlePivot weight=0.5 particle_type=water tunable_param=0.5"""
 
 def post_process(params):
     """ Compare the lnpi with the SRSW. """
+    compare.assert_sampled(prefix=params['prefix']+'j')
     num_block = 32
     beta_mu_eq = list()
     rho_vapor = list()
@@ -150,10 +150,13 @@ def post_process(params):
 
     # check equilibrium properties from https://www.nist.gov/mml/csd/chemical-informatics-group/sat-tmmc-liquid-vapor-coexistence-properties-long-range
     z_factor = 6
-    assert np.abs(data['rho_vapor'][0] - 7.373E-03), z_factor*np.sqrt((data['rho_vapor'][1:].std()/np.sqrt(num_block))**2 + 3.253E-05**2)
-    assert np.abs(data['rho_liquid'][0] - 9.981E+02), z_factor*np.sqrt((data['rho_liquid'][1:].std()/np.sqrt(num_block))**2 + 2.928E+00**2)
-    assert np.abs(data['pressure'][0] - 1.017E-02), z_factor*np.sqrt((data['pressure'][1:].std()/np.sqrt(num_block))**2 + 4.516E-05**2)
-    assert np.abs(data['beta_mu_eq'][0] - -1.524E+01), z_factor*np.sqrt((data['beta_mu_eq'][1:].std()/np.sqrt(num_block))**2 + 5.724E-02**2)
+    for label, ref, ref_stdev in [
+            ['rho_vapor', 7.373E-03, 3.253E-05],
+            ['rho_liquid', 9.981E+02, 2.928E+00],
+            ['pressure', 1.017E-02, 4.516E-05],
+            ['beta_mu_eq', -1.524E+01, 5.724E-02]]:
+        compare.assert_close(label, data[label][0], ref, data[label][1:].std()/np.sqrt(num_block),
+                             ref_stdev, z_factor=z_factor)
 
     # check lnpi
     z_factor = 15

@@ -6,6 +6,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 
@@ -141,6 +142,7 @@ Run until_file_exists={prefix}j{job:03d}_terminate.txt trials_per_file_check={tp
 
 def post_process(params):
     """ Skip the following checks if temperature is not the default 1.5 """
+    compare.assert_sampled(prefix=params['prefix']+'j')
     if np.abs(params['beta'] - 1./1.5) > 1e-5:
         return
     lnpi=macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False)

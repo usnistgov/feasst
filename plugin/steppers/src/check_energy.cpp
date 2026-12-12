@@ -1,12 +1,18 @@
 #include <cmath>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <vector>
 #include "utils/include/io.h"
 #include "utils/include/arguments.h"
 #include "utils/include/serialize.h"
 #include "utils/include/serialize_extra.h"
+#include "math/include/constants.h"
 #include "math/include/utils_math.h"
 #include "math/include/accumulator.h"
 #include "configuration/include/configuration.h"
 #include "system/include/system.h"
+#include "system/include/potential.h"
 #include "system/include/visit_model.h"
 #include "system/include/visit_model_inner.h"
 #include "system/include/energy_map.h"
@@ -57,39 +63,20 @@ void CheckEnergy::update(MonteCarlo * mc) {
   check_->update(*mc);
   DEBUG("computing unoptimized energy for check");
 
-  DEBUG("Check EnergyMap. Expensive due to deep_copy, so check if skipping.");
-  bool skip_map = true; //, clear_map = false;
-  std::unique_ptr<MonteCarlo> copy;
+  // Copy each EnergyMap before it is computed again from the positions.
+  std::vector<std::vector<std::shared_ptr<EnergyMap> > > maps(
+    system->num_configurations());
   for (int config = 0; config < system->num_configurations(); ++config) {
-    for (int pot = 0; pot < system->unoptimized().num(); ++pot) {
-      const VisitModelInner inner = system->potential(pot, config).visit_model().inner();
+    maps[config].resize(system->unoptimized(config).num());
+    for (int pot = 0; pot < system->unoptimized(config).num(); ++pot) {
+      const VisitModelInner& inner =
+        system->potential(pot, config).visit_model().inner();
       if (inner.is_energy_map()) {
-        skip_map = false;
-        if (inner.energy_map().class_name() == "EnergyMapNeighborCriteria") {
-//          clear_map = true;
-        }
+        std::stringstream ss;
+        inner.energy_map().serialize(ss);
+        maps[config][pot] = EnergyMap::deserialize(ss);
       }
     }
-  }
-  if (!skip_map) {
-    std::stringstream ss;
-    mc->serialize(ss);
-    copy = std::make_unique<MonteCarlo>(ss);
-    //deep_copy(*mc);
-//    if (clear_map) {
-//      for (int config = 0; config < system->num_configurations(); ++config) {
-//        for (int pot = 0; pot < system->unoptimized().num(); ++pot) {
-//          VisitModelInner * inner = system->get_potential(pot, config)->get_visit_model_()->get_inner_();
-//          if (inner->is_energy_map()) {
-//            inner->get_energy_map_()->clear();
-////            ss.str("");
-////            inner->energy_map().serialize(ss);
-////            EnergyMapNeighbor mp(ss);
-////            DEBUG(mp.map_str());
-//          }
-//        }
-//      }
-//    }
   }
 
   for (int config = 0; config < system->num_configurations(); ++config) {
@@ -136,21 +123,23 @@ void CheckEnergy::update(MonteCarlo * mc) {
       "greater than the " << err_msg_() << " "
       << system->unoptimized().str());
     criteria->set_current_energy(energy, config);
+
+    // compare the energy of each potential with an unoptimized computation
+    double sum = 0.;
+    for (int pot = 0; pot < system->unoptimized(config).num(); ++pot) {
+      system->get_potential(pot, config)->check_unoptimized(
+        system->get_configuration(config), tolerance_, decimal_places_);
+      // PotentialFactory::energy does not compute the rest if there is overlap
+      sum += energy_profile[pot];
+      if (sum >= NEAR_INFINITY/10.) break;
+    }
   }
 
-  if (!skip_map) {
-    for (int config = 0; config < system->num_configurations(); ++config) {
-      for (int pot = 0; pot < system->unoptimized().num(); ++pot) {
-        const VisitModelInner& inner = copy->system().potential(pot, config).visit_model().inner();
-        if (inner.is_energy_map()) {
-//          try {
-            const EnergyMap& new_map = system->potential(pot, config).visit_model().inner().energy_map();
-            new_map.is_equal(inner.energy_map());
-//          } catch (...) {
-//            FATAL("CheckEnergy found a problem with the neighbor list in config:"
-//              << config << " potential:" << pot);
-//          }
-        }
+  for (int config = 0; config < system->num_configurations(); ++config) {
+    for (int pot = 0; pot < static_cast<int>(maps[config].size()); ++pot) {
+      if (maps[config][pot]) {
+        maps[config][pot]->is_equal(system->potential(pot, config).visit_model()
+          .inner().energy_map());
       }
     }
   }

@@ -88,9 +88,9 @@ void PerturbMoveAVB::move(const bool is_position_held,
   DEBUG("mobile_pos " << mobile_pos.str());
   displace_.subtract(mobile_pos);
   DEBUG("displace + anchor - mobile" << displace_.str());
-  DEBUG("old pos " << config.select_site_position(select->mobile().particle_index(0), 0).str());
+  DEBUG("old pos " << config.particles().site_position_str(select->mobile().particle_index(0), 0));
   translate_.move(displace_, system, select);
-  DEBUG("new pos " << config.select_site_position(select->mobile().particle_index(0), 0).str());
+  DEBUG("new pos " << config.particles().site_position_str(select->mobile().particle_index(0), 0));
 }
 
 PerturbMoveAVB::PerturbMoveAVB(std::istream& istr)

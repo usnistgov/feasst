@@ -132,9 +132,7 @@ std::shared_ptr<Bias> WLTM::create(std::istream& istr) const {
 }
 
 int WLTM::num_cycles(const int state, const Macrostate& macro) const {
-  if (is_wl_bias_(macro)) {
-    return 0;
-  }
+  // zero until collect_flatness, because there are no visits or sweeps yet.
   return transition_matrix_->num_cycles(state, macro);
 }
 

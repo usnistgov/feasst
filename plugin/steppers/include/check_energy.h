@@ -45,6 +45,15 @@ namespace feasst {
   Otherwise, the differences about zero to numerical precision would almost
   always fail the test.
 
+  In addition, the energy of each Potential for the entire configuration is
+  compared, within the same tolerance or decimal places, to that of a simple
+  loop over all pairs of sites without optimizations (e.g., cell lists).
+  This applies to potentials that use VisitModel, VisitModelCell,
+  VisitModelCutoffOuter, VisitModelCellOptSW or VisitModelFlat, and not to others
+  (e.g., Ewald, LongRangeCorrections and intramolecular interactions).
+  Because the expense of this loop scales with the square of the number of
+  sites, trials_per_update of 1e5 or 1e6 is recommended for production.
+
   Although this class does not change the System beyond the specified tolerance,
   the energy is recomputed and therefore the class is a Modify, not an Analyze.
  */

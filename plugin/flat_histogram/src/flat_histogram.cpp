@@ -321,8 +321,11 @@ void FlatHistogram::adjust_bounds(const bool left_most, const bool right_most,
   DEBUG("left_most " << left_most);
   DEBUG("right_most " << right_most);
   check_left_and_right_most_(left_most, right_most, all_min_size, min_size, system, upper_sys, criteria);
-  if (upper_sys) {
-    *adjusted_up = false; // prevent hot potato adjustment. Only up, or only down, per adjust.
+  *adjusted_up = false; // prevent hot potato adjustment. Only up, or only down, per adjust.
+  // Do not exchange macrostates with a window that still uses a WangLandau bias,
+  // even if its CollectionMatrix already has cycles (see WLTM::num_cycles).
+  if (upper_sys && bias_->is_adjust_allowed(*macrostate_) &&
+      criteria->bias().is_adjust_allowed(criteria->macrostate())) {
     bool not_reject = true;
     while (not_reject) {
       not_reject = false;

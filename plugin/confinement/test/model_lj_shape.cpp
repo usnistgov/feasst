@@ -23,27 +23,34 @@ TEST(ModelLJShape, half_space) {
   std::shared_ptr<Model> model2 = test_serialize<ModelLJShape, Model>(model);
 
   const int site_type = config->site_type(0, 0);
-  EXPECT_LT(1e100, model.energy(config->site_position(0, 0), site_type, *config, model_params));
+  Position site_pos;
+  config->site_position(0, 0, &site_pos);
+  EXPECT_LT(1e100, model.energy(site_pos, site_type, *config, model_params));
   Position pos;
   pos.set_vector({-24.23, 35.45, 1.5000001});
   config->displace_particles(config->selection_of_all(), pos);
   double u_theory = std::pow(1./0.5000001, 3) - std::pow(1./3., 3);
-  EXPECT_NEAR(u_theory, model.energy(config->site_position(0, 0), site_type, *config, model_params), 2e-14);
+  config->site_position(0, 0, &site_pos);
+  EXPECT_NEAR(u_theory, model.energy(site_pos, site_type, *config, model_params), 2e-14);
   pos.set_vector({0, 0, 2.5});
   config->displace_particle(config->selection_of_all(), pos);
-  EXPECT_NEAR(0, model.energy(config->site_position(0, 0), site_type, *config, model_params), 1e-15);
+  config->site_position(0, 0, &site_pos);
+  EXPECT_NEAR(0, model.energy(site_pos, site_type, *config, model_params), 1e-15);
   pos.set_vector({0, 0, -0.00001});
   config->displace_particle(config->selection_of_all(), pos);
-  EXPECT_NEAR(3.66669086690474E-07, model.energy(config->site_position(0, 0), site_type, *config, model_params), 1e-15);
+  config->site_position(0, 0, &site_pos);
+  EXPECT_NEAR(3.66669086690474E-07, model.energy(site_pos, site_type, *config, model_params), 1e-15);
 
   // Without shift
   ModelLJShape model3(std::make_shared<HalfSpace>(half_space), {{"disable_shift", "true"}});
   model3.precompute(config.get(), &model_params);
-  EXPECT_NEAR(0.037037403706123712, model3.energy(config->site_position(0, 0), site_type, *config, model_params), 1e-15);
+  config->site_position(0, 0, &site_pos);
+  EXPECT_NEAR(0.037037403706123712, model3.energy(site_pos, site_type, *config, model_params), 1e-15);
 
   pos.set_vector({0, 0, -3.});
   config->displace_particle(config->selection_of_all(), pos);
-  EXPECT_LT(1e100, model.energy(config->site_position(0, 0), site_type, *config, model_params));
+  config->site_position(0, 0, &site_pos);
+  EXPECT_LT(1e100, model.energy(site_pos, site_type, *config, model_params));
 }
 
 TEST(ModelLJShape, wall_sigma) {
@@ -62,11 +69,13 @@ TEST(ModelLJShape, wall_sigma) {
   std::shared_ptr<Model> model2 = test_serialize<ModelLJShape, Model>(model);
 
   const int site_type = config->site_type(0, 0);
+  Position site_pos;
   Position pos;
   pos.set_vector({-24.23, 35.45, 1.5000001});
   config->displace_particles(config->selection_of_all(), pos);
   double u_theory = std::sqrt(6)*(std::pow(3./0.5000001, 3) - std::pow(3./3., 3));
-  EXPECT_NEAR(u_theory, model.energy(config->site_position(0, 0), site_type, *config, model_params), 2e-12);
+  config->site_position(0, 0, &site_pos);
+  EXPECT_NEAR(u_theory, model.energy(site_pos, site_type, *config, model_params), 2e-12);
 }
 
 TEST(ModelLJShape, mie) {
@@ -85,11 +94,13 @@ TEST(ModelLJShape, mie) {
   std::shared_ptr<Model> model2 = test_serialize<ModelLJShape, Model>(model);
 
   const int site_type = config->site_type(0, 0);
+  Position site_pos;
   Position pos;
   pos.set_vector({-24.23, 35.45, 1.5000001});
   config->displace_particles(config->selection_of_all(), pos);
   double u_theory = std::sqrt(1)*(std::pow(1./0.5000001, 8) - std::pow(1./3., 8));
-  EXPECT_NEAR(u_theory, model.energy(config->site_position(0, 0), site_type, *config, model_params), 2e-12);
+  config->site_position(0, 0, &site_pos);
+  EXPECT_NEAR(u_theory, model.energy(site_pos, site_type, *config, model_params), 2e-12);
 }
 
 }  // namespace feasst

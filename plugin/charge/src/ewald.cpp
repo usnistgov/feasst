@@ -1076,7 +1076,8 @@ double Ewald::sum_squared_charge_(const Configuration& config, const int num_sit
     const double charge = config.model_params().select(charge_index()).value(0);
     sum_sq_q += charge*charge*num_sites;
   } else {
-    const std::vector<int> num_sites_of_type = config.num_sites_of_type();
+    std::vector<int> num_sites_of_type;
+    config.num_sites_of_type(0, &num_sites_of_type);
     for (int type = 0;
          type < static_cast<int>(num_sites_of_type.size());
          ++type) {

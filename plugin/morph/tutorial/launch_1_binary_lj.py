@@ -6,6 +6,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 
@@ -29,8 +30,8 @@ def parse():
     parser.add_argument('--tpc', type=int, default=int(1e6), help='trials per cycle')
     parser.add_argument('--equilibration', type=int, default=0,
                         help='number of cycles for equilibration')
-    parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
-    parser.add_argument('--hours_terminate', type=float, default=0.2, help='hours until termination')
+    parser.add_argument('--hours_checkpoint', type=float, default=0.25, help='hours per checkpoint')
+    parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
     parser.add_argument('--num_jobs', type=int, default=2, help='Number of jobs in queue')
     parser.add_argument('--procs_per_job', type=int, default=1, help='number of processors')
     parser.add_argument('--run_type', '-r', type=int, default=0,
@@ -87,7 +88,10 @@ Let [write]=trials_per_write={tpc} output_file={prefix}j{job:03d}s{sim:03d}
 Log [write]_eq.csv
 Tune
 Run until_num_particles={min_particles} Trial=TrialAdd particle_type=pt1
-Run until_num_particles={num_particles} Trial=TrialAdd particle_type=pt2
+# without particle_type, Run counts both types so that all windows have the same total number of particles
+TrialAdd particle_type=pt2
+Run until_num_particles={num_particles}
+Remove name=TrialAdd
 ThermoParams beta={beta} chemical_potential={mu1},{mu2}
 Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration}
 Run until=complete
@@ -112,10 +116,10 @@ Run until_file_exists={prefix}j{job:03d}_terminate.txt trials_per_file_check={tp
 """.format(**params))
 
 def post_process(params):
+    compare.assert_sampled(prefix=params['prefix']+'j')
     lnpi=macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False)
     #lnpi.plot(show=True)
-    if np.abs(9.327631384282558 - lnpi.average_macrostate()) > 3.5:
-        assert False, lnpi.average_macrostate()
+    compare.assert_close('average number of pt1', lnpi.average_macrostate(), 9.327631384282558, tolerance=0.5)
 
 if __name__ == '__main__':
     parameters, arguments = parse()

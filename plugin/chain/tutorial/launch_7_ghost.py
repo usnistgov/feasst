@@ -6,6 +6,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 
@@ -26,8 +27,8 @@ def parse():
     parser.add_argument('--tpc', type=int, default=int(1e6), help='trials per cycle')
     parser.add_argument('--equilibration', type=int, default=0,
                         help='number of cycles for equilibration')
-    parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
-    parser.add_argument('--hours_terminate', type=float, default=0.15, help='hours until termination')
+    parser.add_argument('--hours_checkpoint', type=float, default=0.25, help='hours per checkpoint')
+    parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
     parser.add_argument('--num_jobs', type=int, default=1, help='Number of jobs in queue')
     parser.add_argument('--procs_per_job', type=int, default=1, help='number of processors')
     parser.add_argument('--run_type', '-r', type=int, default=0,
@@ -114,8 +115,7 @@ Run until_file_exists={prefix}n{job}_terminate.txt trials_per_file_check={tpc}
 """.format(**params))
 
 def post_process(params):
-    """ An analysis is not yet implemented """
-    assert True
+    compare.assert_sampled(prefix=params['prefix']+'n')
 
 if __name__ == '__main__':
     parameters, arguments = parse()

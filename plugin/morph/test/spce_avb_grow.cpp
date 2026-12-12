@@ -3,6 +3,7 @@
 #include "math/include/random_mt19937.h"
 #include "math/include/histogram.h"
 #include "math/include/accumulator.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "configuration/include/configuration.h"
 #include "configuration/include/domain.h"
 #include "system/include/lennard_jones.h"
@@ -27,8 +28,7 @@
 #include "charge/include/utils.h"
 #include "charge/test/charge_utils.h"
 #include "charge/include/charge_screened.h"
-#include "cluster/include/energy_map_all.h"
-#include "cluster/include/energy_map_all_criteria.h"
+#include "cluster/include/energy_map_neighbor.h"
 #include "cluster/include/energy_map_neighbor_criteria.h"
 #include "chain/include/trial_grow.h"
 
@@ -71,9 +71,8 @@ std::unique_ptr<MonteCarlo> test_spce_avb_grow_fh(std::shared_ptr<Bias> bias,
     auto pot = MakePotential(
       MakeLennardJones(),
       //MakeModelTwoBodyFactory({MakeLennardJones(), MakeChargeScreened({{"table_size", "0"}})}),
-      //MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))//,
+      //MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))//,
       MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighborCriteria()))//,
-      //MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAllCriteria(ncrit)))//,
       //{{"table_size", "1e6"}}
     );
     mc->set(1, pot);
@@ -196,7 +195,6 @@ TEST(TrialGrow, transfer_avb_spce) {
   system.add_to_reference(MakePotential(MakeDontVisitModel()));
   const Configuration& config = system.configuration();
   system.energy();
-  system.finalize();
   auto ran = MakeRandomMT19937();
   //ran = MakeRandomMT19937({{"seed", "123"}});
   //ran = MakeRandomMT19937({{"seed", "1591972002"}});
@@ -236,12 +234,12 @@ TEST(TrialGrow, transfer_avb_spce) {
   ASSERT(accepted, "er");
   EXPECT_EQ(config.particle(0).type(), 0);
   EXPECT_EQ(config.particle(1).type(), 0);
-  DEBUG(config.site_position(0, 0).str());
-  DEBUG(config.site_position(0, 1).str());
-  DEBUG(config.site_position(0, 2).str());
-  DEBUG(config.site_position(1, 0).str());
-  DEBUG(config.site_position(1, 1).str());
-  DEBUG(config.site_position(1, 2).str());
+  DEBUG(config.site_position_str(0, 0));
+  DEBUG(config.site_position_str(0, 1));
+  DEBUG(config.site_position_str(0, 2));
+  DEBUG(config.site_position_str(1, 0));
+  DEBUG(config.site_position_str(1, 1));
+  DEBUG(config.site_position_str(1, 2));
   double delta = grow->trials()[0]->accept().energy_new() - en_old;
   DEBUG("deltaU " << delta);
   DEBUG(grow->trials()[0]->accept().ln_metropolis_prob());
@@ -252,7 +250,6 @@ TEST(TrialGrow, transfer_avb_spce) {
     1e-14);
 
 //  system.energy();
-//  system.finalize();
   DEBUG("en: " << system.stored_energy());
   DEBUG("en: " << metropolis->current_energy());
   en_old = metropolis->current_energy();

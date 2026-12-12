@@ -34,28 +34,28 @@ void ParticleFactory::set_coords_(const int index, const Position& position) {
   arrays_.z[index] = dimension > 2 ? position.coord(2) : 0.;
 }
 
-Position ParticleFactory::site_position(const int particle_index,
+std::string ParticleFactory::site_position_str(const int particle_index,
     const int site_index) const {
   Position position;
   site_position(particle_index, site_index, &position);
-  return position;
+  return position.str();
 }
 
-std::vector<Position> ParticleFactory::site_positions(
-    const int particle_index) const {
+void ParticleFactory::site_positions(const int particle_index,
+    std::vector<Position> * positions) const {
   const int num_sites = particles_[particle_index].num_sites();
-  std::vector<Position> positions(num_sites);
+  positions->resize(num_sites);
   for (int site_index = 0; site_index < num_sites; ++site_index) {
-    site_position(particle_index, site_index, &positions[site_index]);
+    site_position(particle_index, site_index, &(*positions)[site_index]);
   }
-  return positions;
 }
 
-std::vector<int> ParticleFactory::site_types(const int particle_index) const {
+void ParticleFactory::site_types(const int particle_index,
+    std::vector<int> * types) const {
   const int first = arrays_.first_site[particle_index];
   const int num_sites = particles_[particle_index].num_sites();
-  return std::vector<int>(arrays_.type.begin() + first,
-                          arrays_.type.begin() + first + num_sites);
+  types->assign(arrays_.type.begin() + first,
+                arrays_.type.begin() + first + num_sites);
 }
 
 bool ParticleFactory::is_site_type_anisotropic(const int site_type) const {
@@ -65,12 +65,12 @@ bool ParticleFactory::is_site_type_anisotropic(const int site_type) const {
   return arrays_.is_anisotropic[site_type] != 0;
 }
 
-std::vector<std::string> ParticleFactory::site_names(
-    const int particle_index) const {
+void ParticleFactory::site_names(const int particle_index,
+    std::vector<std::string> * names) const {
   const int first = arrays_.first_site[particle_index];
   const int num_sites = particles_[particle_index].num_sites();
-  return std::vector<std::string>(arrays_.name.begin() + first,
-                                  arrays_.name.begin() + first + num_sites);
+  names->assign(arrays_.name.begin() + first,
+                arrays_.name.begin() + first + num_sites);
 }
 
 int ParticleFactory::num_sites_of_type(const int particle_index,
@@ -86,12 +86,12 @@ int ParticleFactory::num_sites_of_type(const int particle_index,
   return num;
 }
 
-std::vector<Properties> ParticleFactory::site_properties(
-    const int particle_index) const {
+void ParticleFactory::site_properties(const int particle_index,
+    std::vector<Properties> * properties) const {
   const int first = arrays_.first_site[particle_index];
   const int num_sites = particles_[particle_index].num_sites();
-  return std::vector<Properties>(arrays_.properties.begin() + first,
-                                 arrays_.properties.begin() + first + num_sites);
+  properties->assign(arrays_.properties.begin() + first,
+                     arrays_.properties.begin() + first + num_sites);
 }
 
 void ParticleFactory::append_to_arrays_(const int particle_index,
@@ -250,17 +250,23 @@ void ParticleFactory::add(const Particle& particle,
 
 void ParticleFactory::add(const ParticleFactory& particles,
     const int particle_index, const std::string name) {
-  add(particles.particle(particle_index),
-      particles.site_positions(particle_index),
-      particles.site_types(particle_index),
-      particles.site_names(particle_index),
-      particles.site_properties(particle_index), name);
+  std::vector<Position> positions;
+  std::vector<int> types;
+  std::vector<std::string> names;
+  std::vector<Properties> properties;
+  particles.site_positions(particle_index, &positions);
+  particles.site_types(particle_index, &types);
+  particles.site_names(particle_index, &names);
+  particles.site_properties(particle_index, &properties);
+  add(particles.particle(particle_index), positions, types, names, properties,
+      name);
   if (!unique_types_) {
+    Euler euler;
     for (int site = 0; site < particle(num() - 1).num_sites(); ++site) {
       set_site_physical(num() - 1, site,
                         particles.is_site_physical(particle_index, site));
       const int index = arrays_.first_site[num() - 1] + site;
-      const Euler euler = particles.site_euler(particle_index, site);
+      particles.site_euler(particle_index, site, &euler);
       arrays_.phi[index] = euler.phi();
       arrays_.theta[index] = euler.theta();
       arrays_.psi[index] = euler.psi();
@@ -408,10 +414,14 @@ void ParticleFactory::add(const std::string file_name, const std::string name) {
     "only add particles by file for defining allowed types");
   const ParticleFactory file_particles = FileParticle().read(file_name);
   Particle particle = file_particles.particle(0);
-  std::vector<Position> positions = file_particles.site_positions(0);
-  std::vector<int> types = file_particles.site_types(0);
-  std::vector<std::string> site_names = file_particles.site_names(0);
-  std::vector<Properties> properties = file_particles.site_properties(0);
+  std::vector<Position> positions;
+  std::vector<int> types;
+  std::vector<std::string> site_names;
+  std::vector<Properties> properties;
+  file_particles.site_positions(0, &positions);
+  file_particles.site_types(0, &types);
+  file_particles.site_names(0, &site_names);
+  file_particles.site_properties(0, &properties);
 
   DEBUG("Assign per-site properties from the data file:" << file_name);
   if (unique_types_) {
@@ -475,7 +485,8 @@ void ParticleFactory::add(const std::string file_name, const std::string name) {
 
   DEBUG("Update model parameters only after the particle has been filtered.");
   if (unique_types_) {
-    model_params_->add(site_properties(num() - 1));
+    site_properties(num() - 1, &properties);
+    model_params_->add(properties);
   }
 }
 

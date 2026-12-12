@@ -8,6 +8,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import physical_constants
 from feasst import macrostate_distribution
@@ -20,7 +21,8 @@ def parse(temperature=500):
           fstprt='/feasst/plugin/many_body/particle/mw.txt',
           beta=1./(temperature*physical_constants.MolarGasConstant().value()/1e3), # mol/kJ
           beta_mu=-8.14,
-          min_sweeps=5,
+          min_sweeps=10,
+          tpc=int(5e5),
           hours_checkpoint=1,
           hours_terminate=5*24,
           cubic_side_length=20,
@@ -33,12 +35,13 @@ def parse(temperature=500):
     params['system'] = """Configuration cubic_side_length={cubic_side_length} particle_type=lj:{fstprt}
 Let [SW]=Potential Model=StillingerWeber sw_lambda=23.15 sw_theta_degrees=109.47
 [SW]
-Opt[SW] VisitModel=VisitModelCell sw_table_size=1e4""".format(**params)
+Opt[SW] VisitModel=VisitModelCell sw_table_size=1e5""".format(**params)
     params['nvt_trials'] = """TrialTranslate weight=1 tunable_param=0.2"""
     return params, args
 
 def post_process(params):
     """ Skip the following checks if temperature is not 400 K """
+    compare.assert_sampled(prefix=params['prefix']+'j')
     if np.abs(params['beta'] - 0.24054471008545208) > 1e-5:
         return
     #lnpi = pd.read_csv(params['prefix']+'n0_lnpi.txt')

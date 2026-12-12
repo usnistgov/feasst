@@ -35,7 +35,6 @@
 #include "charge/include/check_net_charge.h"
 #include "charge/test/charge_utils.h"
 #include "charge/include/charge_screened.h"
-#include "cluster/include/energy_map_all.h"
 #include "cluster/include/energy_map_neighbor.h"
 #include "cluster/include/energy_map_neighbor_criteria.h"
 #include "cluster/include/trial_transfer_avb.h"
@@ -45,6 +44,7 @@
 #include "morph/include/trial_morph_expanded.h"
 #include "egce/include/a_equal_b.h"
 #include "egce/include/a_half_b.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "configuration/include/configuration.h"
 
 namespace feasst {
@@ -168,7 +168,7 @@ TEST(MonteCarlo, rpm_egce_avb_fh_LONG) {
                                {"potential_index", "1"}}));
   mc->set(1, MakePotential(MakeModelTwoBodyFactory(MakeHardSphere(),
                                                   MakeChargeScreened()),
-                      MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
+                      MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
   mc->get_system()->energy();
   mc->add(MakeTrialTransferAVB({
     {"neighbor_index", "0"},
@@ -337,7 +337,7 @@ TEST(MonteCarlo, rpm_egce_avb_divalent_LONG) {
   mc->add(MakeTrialTranslate({{"weight", "0.25"}, {"tunable_param", "0.1"}}));
   mc->set(1, MakePotential(MakeModelTwoBodyFactory(MakeHardSphere(),
                                                   MakeChargeScreened()),
-                          MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
+                          MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
   mc->set(MakeFlatHistogram(
     MakeMacrostateNumParticles(
       Histogram({{"width", "1"}, {"max", "15"}, {"min", str(min)}})),
@@ -368,7 +368,7 @@ TEST(MonteCarlo, rpm_egce_divalent_avb_and_not) {
   mc->add(MakeTrialTranslate({{"weight", "0.25"}, {"tunable_param", "0.1"}}));
   mc->set(1, MakePotential(MakeModelTwoBodyFactory(MakeHardSphere(),
                                                   MakeChargeScreened()),
-                          MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
+                          MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
   mc->add(MakeNeighborCriteria({{"maximum_distance", "7.5"},
                                {"minimum_distance", "1"},
                                {"site_type0", "0"},
@@ -396,7 +396,7 @@ TEST(MonteCarlo, rpm_divalent_avb_VERY_LONG) {
   mc->add(MakeTrialTranslate({{"weight", "0.25"}, {"tunable_param", "0.1"}}));
   mc->set(1, MakePotential(MakeModelTwoBodyFactory(MakeHardSphere(),
                                                   MakeChargeScreened()),
-                          MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
+                          MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
   mc->add_to_reference(MakePotential(MakeDontVisitModel()));
   auto criteria = MakeFlatHistogram(
     MakeMacrostateNumParticles(

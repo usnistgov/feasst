@@ -2,11 +2,13 @@
 #include "utils/include/serialize.h"
 #include "utils/include/debug.h"
 #include "configuration/include/configuration.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "cluster/include/energy_map_neighbor_criteria.h"
 
 namespace feasst {
 
 FEASST_MAPPER(EnergyMapNeighborCriteria,);
+FEASST_MAPPER_ALIAS(EnergyMapNeighborCriteria, EnergyMapAllCriteria);
 
 EnergyMapNeighborCriteria::EnergyMapNeighborCriteria(argtype * args)
   : EnergyMapNeighbor(args) {
@@ -31,7 +33,7 @@ void EnergyMapNeighborCriteria::serialize(std::ostream& ostr) const {
   feasst_serialize(neighbor_index_, ostr);
 }
 
-double EnergyMapNeighborCriteria::update(
+void EnergyMapNeighborCriteria::update(
     const double energy,
     const int part1_index,
     const int site1_index,
@@ -40,16 +42,16 @@ double EnergyMapNeighborCriteria::update(
     const int site2_index,
     const int site2_type,
     const double squared_distance,
-    const Position * pbc,
     const Configuration& config) {
-  TRACE("updating neighbor_index:" << neighbor_index_);
-  if (config.neighbor_criteria(neighbor_index_).is_accepted(energy, squared_distance,
-                                      site1_type, site2_type)) {
-    return EnergyMapNeighbor::update(energy, part1_index, site1_index, site1_type,
-      part2_index, site2_index, site2_type, squared_distance, pbc, config);
+  if (config.neighbor_criteria(neighbor_index_).is_accepted(energy,
+      squared_distance, site1_type, site2_type)) {
+    EnergyMapNeighbor::update(energy, part1_index, site1_index, site1_type,
+      part2_index, site2_index, site2_type, squared_distance, config);
+  } else {
+    // A pair with multiple interactions (e.g., patches) is updated with the sum
+    // of energies after each, which may no longer be accepted.
+    remove_last_new_pair_(part1_index, site1_index, part2_index, site2_index);
   }
-  finalizable_ = true;
-  return energy;
 }
 
 }  // namespace feasst

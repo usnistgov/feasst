@@ -230,12 +230,14 @@ void Rotator::init(System * system, const std::string xyz_file,
     ofs.close();
   }
   if (!xyz_file.empty() || !contact_xyz_file.empty()) {
-    //DEBUG("first site " << config.site_position(0, 0).str());
+    //DEBUG("first site " << config.site_position_str(0, 0));
     xyz_fixed_.write(xyz_file+"_fixed.xyz", config);
   }
   if (config.num_particle_types() == 1) {
-    const double sqdist = config.site_position(0, 0).squared_distance(
-                          config.site_position(1, 0));
+    Position pos0, pos1;
+    config.site_position(0, 0, &pos0);
+    config.site_position(1, 0, &pos1);
+    const double sqdist = pos0.squared_distance(pos1);
     ASSERT(sqdist < 1e-8, "The first site of each particle should be on top of "
       << "each other, but their squared distance is " << sqdist);
   }
@@ -249,14 +251,13 @@ void Rotator::set_last_three_sites(const int ior, System * system) {
   if (part.num_sites() >= 3) {
     const int num_sites = part.num_sites();
     for (int site = 0; site < 3; ++site) {
-      const Position site_pos = system->configuration().site_position(1,
-        num_sites - 1 - site);
       for (int dim = 0; dim < 3; ++dim) {
         TRACE("ior " << ior << " site " << site << " dim " << dim);
         TRACE(last_three_sites_.size());
         TRACE(last_three_sites_[0].size());
         TRACE(last_three_sites_[0][0].dimension());
-        last_three_sites_[ior][site].set_coord(dim, site_pos.coord(dim));
+        last_three_sites_[ior][site].set_coord(dim,
+          system->configuration().site_coord(1, num_sites - 1 - site, dim));
       }
     }
   } else if (part.num_sites() == 1) {
@@ -372,15 +373,15 @@ void Rotator::update_xyz(const int ior, const double displacement, System * syst
     rotate_->move(*origin_, rot_mat_, system, select_.get());
   }
   translate_->move(com1_, system, select_.get());
-  DEBUG("first atom " << system->configuration().site_position(1, 0).str());
-  DEBUG("first atom fixed " << system->configuration().site_position(0, 0).str());
+  DEBUG("first atom " << system->configuration().site_position_str(1, 0));
+  DEBUG("first atom fixed " << system->configuration().site_position_str(0, 0));
 }
 
 void Rotator::revert(System * system) {
-  DEBUG("position of first site of mobile before revert " << system->configuration().site_position(1, 0).str());
+  DEBUG("position of first site of mobile before revert " << system->configuration().site_position_str(1, 0));
   system->revert(select_->mobile());
   rotate_->revert(system);
-  DEBUG("position of first site of mobile after revert " << system->configuration().site_position(1, 0).str());
+  DEBUG("position of first site of mobile after revert " << system->configuration().site_position_str(1, 0));
 }
 
 int Rotator::num_unique() const {
@@ -399,7 +400,7 @@ double Rotator::energy(const int ior, const double displacement, System * system
   ASSERT(select_->mobile().num_particles() == 1, "err");
   en = system->perturbed_energy(select_->mobile());
   revert(system);
-  DEBUG("position of first site of mobile after revert " << system->configuration().site_position(1, 0).str());
+  DEBUG("position of first site of mobile after revert " << system->configuration().site_position_str(1, 0));
   return en;
 }
 

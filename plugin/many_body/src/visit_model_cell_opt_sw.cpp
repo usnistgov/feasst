@@ -730,9 +730,9 @@ void VisitModelCellOptSW::snapshot_(const Configuration& config,
   data->push_back(1.);
   for (int site_index = 0; site_index < part.num_sites(); ++site_index) {
     if (group.is_site_type_in(config.select_site_type(part_index, site_index))) {
-      const std::vector<double> coord =
-        config.select_site_position(part_index, site_index).coord();
-      data->insert(data->end(), coord.begin(), coord.end());
+      for (int dim = 0; dim < config.dimension(); ++dim) {
+        data->push_back(config.select_site_coord(part_index, site_index, dim));
+      }
       data->push_back(static_cast<double>(config.select_site_type(part_index, site_index)));
       data->push_back(
         config.select_site_is_physical(part_index, site_index) ? 1. : 0.);
@@ -984,6 +984,7 @@ void VisitModelCellOptSW::check(const Configuration& config) const {
   // The stored positions are those of the Configuration.
   const Select& group = config.group_select(this->cells().group());
   std::vector<int> parts;
+  Position site_pos;
   for (int select_index = 0;
        select_index < group.num_particles();
        ++select_index) {
@@ -991,8 +992,9 @@ void VisitModelCellOptSW::check(const Configuration& config) const {
     ASSERT(part_index < static_cast<int>(has_.size()) && has_[part_index] &&
            static_cast<int>(group.site_indices(select_index).size()) == 1,
       "particle: " << part_index << " does not have stored sums.");
-    const std::vector<double> coord = config.select_site_position(part_index,
-      group.site_indices(select_index)[0]).coord();
+    config.select_site_position(part_index,
+      group.site_indices(select_index)[0], &site_pos);
+    const std::vector<double>& coord = site_pos.coord();
     ASSERT(coord[0] == px_[part_index] && coord[1] == py_[part_index] &&
            coord[2] == pz_[part_index],
       "The stored position: " << MAX_PRECISION << px_[part_index] << "," <<

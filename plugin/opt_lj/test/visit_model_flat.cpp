@@ -107,6 +107,13 @@ void compare_with_visit_model(const bool tilted,
   EXPECT_NE(0., ref.energy());
   expect_near_relative(ref.energy(), opt->energy());
   opt->check(config);
+  opt->check_unoptimized(model.get(), config.model_params(), &config, 0,
+                         opt->energy(), 0., 11);
+  TRY(
+    opt->check_unoptimized(model.get(), config.model_params(), &config, 0,
+                           opt->energy()*(1. + 1e-6), 0., 11);
+    CATCH_PHRASE("VisitModelFlat");
+  );
 
   // each particle
   std::vector<int> mobile, framework;
@@ -431,8 +438,8 @@ void compare_mobile_pairs(const bool tilted, const bool energy_cache,
     ++num_moves;
     Select select;
     select.add_particle(config.select_particle(part), part);
-    const std::vector<Position> old_particle =
-      config.particles().site_positions(part);
+    std::vector<Position> old_particle;
+    config.particles().site_positions(part, &old_particle);
     Position displacement = config.domain().random_position(&random);
     if (trial % 2 == 0) {
       displacement.multiply(0.05);
@@ -911,7 +918,7 @@ TEST(MonteCarlo, visit_model_flat_stages) {
     mc.add(MakeTrialTranslate({{"weight", "1."}, {"tunable_param", "1."}}));
     mc.add(MakeTrialTransfer({{"particle_type", "a"}, {"weight", "1."}}));
     mc.add(MakeTrialTransfer({{"particle_type", "b"}, {"weight", "1."}}));
-    mc.add(MakeCheckEnergy({{"trials_per_update", "5"},
+    mc.add(MakeCheckEnergy({{"trials_per_update", "50"},
                             {"tolerance", "1e-9"}}));
     mc.attempt(1e3);
     EXPECT_GT(mc.configuration().num_particles(), 20);
@@ -948,7 +955,7 @@ TEST(MonteCarlo, visit_model_flat_framework) {
   mc.add(MakeTrialRotate({{"particle_type", "fluid"}, {"weight", "1."},
                           {"tunable_param", "20."}}));
   mc.add(MakeTrialTransfer({{"particle_type", "fluid"}, {"weight", "4."}}));
-  mc.add(MakeCheckEnergy({{"trials_per_update", "100"},
+  mc.add(MakeCheckEnergy({{"trials_per_update", "1000"},
                           {"decimal_places", "8"}}));
   mc.attempt(1e4);
   EXPECT_GT(mc.configuration().num_particles(), 1);
@@ -1119,8 +1126,8 @@ TEST(VisitModelFlat, pair_energies) {
       const int part = random.uniform(0, 59);
       const Select select = one(part);
       expect_same(part);
-      const std::vector<Position> old_particle =
-      config.particles().site_positions(part);
+      std::vector<Position> old_particle;
+      config.particles().site_positions(part, &old_particle);
       Position displacement = config.domain().random_position(&random);
       displacement.multiply(0.1);
       config.displace_particle(select, displacement);
@@ -1142,8 +1149,8 @@ TEST(VisitModelFlat, pair_energies) {
     // changed in the meantime.
     {
       const int part = 20, other = 21;
-      const std::vector<Position> old_particle =
-      config.particles().site_positions(part);
+      std::vector<Position> old_particle;
+      config.particles().site_positions(part, &old_particle);
       config.displace_particle(one(part), Position({0.4, -0.3, 0.2}));
       expect_same(part);
       config.displace_particle(one(other), Position({-0.2, 0.1, 0.3}));
@@ -1156,14 +1163,16 @@ TEST(VisitModelFlat, pair_energies) {
     // The same if another particle, within the cutoff, was removed.
     {
       const int part = 22, other = 23;
-      Position near = config.select_site_position(part, 0);
-      near.subtract(config.select_site_position(other, 0));
+      Position near, other_pos;
+      config.select_site_position(part, 0, &near);
+      config.select_site_position(other, 0, &other_pos);
+      near.subtract(other_pos);
       near.add(Position({3., 0., 0.}));
       config.displace_particle(one(other), near);
       expect_same(other);
       expect_same(part);
-      const std::vector<Position> old_particle =
-      config.particles().site_positions(part);
+      std::vector<Position> old_particle;
+      config.particles().site_positions(part, &old_particle);
       config.displace_particle(one(part), Position({0.4, -0.3, 0.2}));
       expect_same(part);
       config.remove_particle(one(other));
@@ -1211,13 +1220,15 @@ TEST(VisitModelFlat, pair_energies) {
     // meantime keep their energies with it.
     {
       const int part = 10, other = 11;
-      Position near = config.select_site_position(part, 0);
-      near.subtract(config.select_site_position(other, 0));
+      Position near, other_pos;
+      config.select_site_position(part, 0, &near);
+      config.select_site_position(other, 0, &other_pos);
+      near.subtract(other_pos);
       near.add(Position({3.2, 0., 0.}));
       config.displace_particle(one(other), near);
       expect_same(40);  // the rows are invalid after other changed
-      const std::vector<Position> old_particle =
-      config.particles().site_positions(part);
+      std::vector<Position> old_particle;
+      config.particles().site_positions(part, &old_particle);
       config.displace_particle(one(part), Position({0.3, -0.2, 0.1}));
       expect_same(part);
       expect_same(other);

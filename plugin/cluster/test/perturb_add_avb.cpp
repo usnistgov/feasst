@@ -9,7 +9,7 @@
 #include "system/include/visit_model_inner.h"
 #include "system/include/potential.h"
 #include "system/include/lennard_jones.h"
-#include "cluster/include/energy_map_all.h"
+#include "cluster/include/energy_map_neighbor.h"
 #include "cluster/include/select_particle_avb.h"
 #include "cluster/include/perturb_add_avb.h"
 
@@ -25,9 +25,8 @@ TEST(PerturbAddAVB, gce_add) {
     system.add(config);
   }
   system.add(MakePotential(MakeLennardJones(),
-                       MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
+                       MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
   system.energy();
-  system.finalize();
 
   auto ran = MakeRandomMT19937();
   //ran = MakeRandomMT19937({{"seed", "1580154124"}});
@@ -56,8 +55,9 @@ TEST(PerturbAddAVB, gce_add) {
   EXPECT_EQ(sel2.anchor().particle_index(0), 0);
   EXPECT_EQ(sel2.anchor().site_index(0, 0), 0);
   EXPECT_EQ(system.configuration().num_particles(), 2);
-  EXPECT_LT(system.configuration().site_position(1, 0).distance(),
-            max_dist);
+  Position pos;
+  system.configuration().site_position(1, 0, &pos);
+  EXPECT_LT(pos.distance(), max_dist);
 }
 
 }  // namespace feasst

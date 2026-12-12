@@ -337,12 +337,11 @@ void VisitModelInnerTable::set_sph(const int part1_index,
 
   // obtain the inverse rotation matrix that sets the reference frame on site 1
   if (*flip) {
-    config->select_site_euler(part2_index, site2_index).compute_rotation_matrix(
-      &rot1_);
+    config->select_site_euler(part2_index, site2_index, &euler_);
   } else {
-    config->select_site_euler(part1_index, site1_index).compute_rotation_matrix(
-      &rot1_);
+    config->select_site_euler(part1_index, site1_index, &euler_);
   }
+  euler_.compute_rotation_matrix(&rot1_);
   rot1_.transpose();
   TRACE("rot1 " << rot1_.str());
 
@@ -378,12 +377,11 @@ void VisitModelInnerTable::set_sph_euler(const int part1_index,
     rot2_.set_size(config->dimension());
   }
   if (*flip) {
-    config->select_site_euler(part1_index, site1_index).compute_rotation_matrix(
-      &rot2_);
+    config->select_site_euler(part1_index, site1_index, &euler_);
   } else {
-    config->select_site_euler(part2_index, site2_index).compute_rotation_matrix(
-      &rot2_);
+    config->select_site_euler(part2_index, site2_index, &euler_);
   }
+  euler_.compute_rotation_matrix(&rot2_);
   TRACE("rot2_.size():" << rot2_.num_rows());
   TRACE("rot3_.size():" << rot3_.num_rows());
   rot1_.multiply(rot2_, &rot3_, &pos1_, &pos2_);
@@ -412,7 +410,6 @@ void VisitModelInnerTable::compute(
     return;
   }
 
-  clear_ixn(part1_index, site1_index, part2_index, site2_index);
   TRACE("aniso_index_ " << aniso_index_);
   const ModelParam& aniso = model_params.select(aniso_index_);
   int type1 = config->select_site_type(part1_index, site1_index);
@@ -507,7 +504,7 @@ void VisitModelInnerTable::compute(
   TRACE("en " << en);
   if (en != 0.) {
     update_ixn(en, part1_index, site1_index, type1, part2_index,
-               site2_index, type2, squared_distance, pbc, is_old_config, *config);
+               site2_index, type2, squared_distance, is_old_config, *config);
   }
 }
 

@@ -14,7 +14,7 @@
 #include "actions/include/remove.h"
 #include "charge/include/ewald.h"  // required by benchmark.py
 #include "opt_lj/include/visit_model_flat.h"  // required by benchmark.py
-//#include "system/include/energy_map_all.h"
+//#include "cluster/include/energy_map_neighbor.h"
 
 namespace feasst {
 

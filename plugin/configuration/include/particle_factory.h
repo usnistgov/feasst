@@ -349,10 +349,6 @@ class ParticleFactory {
     return arrays_.z[index];
   }
 
-  /// Return the position of a site.
-  Position site_position(const int particle_index,
-                         const int site_index) const;
-
   /// Set position to that of a site, without allocation if sized.
   void site_position(const int particle_index, const int site_index,
                      Position * position) const {
@@ -366,8 +362,13 @@ class ParticleFactory {
     if (dimension_ > 2) coord[2] = arrays_.z[index];
   }
 
-  /// Return the positions of the sites of a particle.
-  std::vector<Position> site_positions(const int particle_index) const;
+  /// Return the position of a site in human readable format (e.g., for DEBUG).
+  std::string site_position_str(const int particle_index,
+                                const int site_index) const;
+
+  /// Set positions to those of the sites of a particle.
+  void site_positions(const int particle_index,
+                      std::vector<Position> * positions) const;
 
   /// Return the type of a site.
   int site_type(const int particle_index, const int site_index) const {
@@ -385,11 +386,11 @@ class ParticleFactory {
     return arrays_.is_anisotropic[arrays_.first_site[particle_index] +
                                   site_index] != 0; }
 
-  /// Return the orientation of a site.
-  Euler site_euler(const int particle_index, const int site_index) const {
+  /// Set euler to the orientation of a site.
+  void site_euler(const int particle_index, const int site_index,
+                  Euler * euler) const {
     const int index = arrays_.first_site[particle_index] + site_index;
-    return Euler(arrays_.phi[index], arrays_.theta[index],
-                 arrays_.psi[index]); }
+    euler->set(arrays_.phi[index], arrays_.theta[index], arrays_.psi[index]); }
 
   /// For unique_types, return true if the site type is anisotropic.
   bool is_site_type_anisotropic(const int site_type) const;
@@ -399,8 +400,9 @@ class ParticleFactory {
                                const int site_index) const {
     return arrays_.name[arrays_.first_site[particle_index] + site_index]; }
 
-  /// Return the names of the sites of a particle.
-  std::vector<std::string> site_names(const int particle_index) const;
+  /// Set names to those of the sites of a particle.
+  void site_names(const int particle_index,
+                  std::vector<std::string> * names) const;
 
   /// Return the properties of a site.
   const Properties& site_properties(const int particle_index,
@@ -408,11 +410,12 @@ class ParticleFactory {
     return arrays_.properties[arrays_.first_site[particle_index] +
                               site_index]; }
 
-  /// Return the properties of the sites of a particle.
-  std::vector<Properties> site_properties(const int particle_index) const;
+  /// Set properties to those of the sites of a particle.
+  void site_properties(const int particle_index,
+                       std::vector<Properties> * properties) const;
 
-  /// Return the types of the sites of a particle.
-  std::vector<int> site_types(const int particle_index) const;
+  /// Set types to those of the sites of a particle.
+  void site_types(const int particle_index, std::vector<int> * types) const;
 
   /// Return the number of sites of a given type in a particle.
   int num_sites_of_type(const int particle_index, const int site_type) const;

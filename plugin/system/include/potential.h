@@ -144,6 +144,11 @@ class Potential {
   /// Compute the energy of the entire configuration.
   virtual double energy(Configuration * config);
 
+  /// Test the last computed energy of the entire configuration against an
+  /// unoptimized computation. See VisitModel::check_unoptimized.
+  void check_unoptimized(Configuration * config, const double tolerance,
+                         const int decimal_places);
+
   /// Compute the energy of a selection of the configuration.
   virtual double select_energy(const Select& select, Configuration * config);
 

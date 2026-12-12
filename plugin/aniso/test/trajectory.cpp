@@ -18,7 +18,9 @@ TEST(Trajectory, aniso_table_muVT) {
     {"TrialTransfer", {{"particle_type", "0"}, {"weight", "4"}}},
   }}, true);
   test_trajectory("aniso_table_muVT", mc.get(), 2000, {-7.99998893663323}, false);
-  EXPECT_NE(0., mc->configuration().site_euler(0, 0).theta());
+  Euler euler;
+  mc->configuration().site_euler(0, 0, &euler);
+  EXPECT_NE(0., euler.theta());
 }
 
 }  // namespace feasst

@@ -36,7 +36,7 @@ TEST(ParticleFactory, unique_particles) {
   EXPECT_EQ(1, part2.site_type(1, 0));
   EXPECT_EQ(2, part2.site_type(1, 1));
   EXPECT_EQ(2, part2.site_type(1, 2));
-  EXPECT_EQ(-0.333313247568237000, part2.site_position(1, 2).coord(0));
+  EXPECT_EQ(-0.333313247568237000, part2.site_coord(1, 2, 0));
 }
 
 }  // namespace feasst

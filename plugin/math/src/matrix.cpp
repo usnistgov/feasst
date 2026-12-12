@@ -312,7 +312,7 @@ void RotationMatrix::vector_onto_vector(const Position& vec1,
   const double unit_dot_product = vec1.dot_product(vec2)/vec1_dist/vec2_dist;
   ASSERT(std::abs(unit_dot_product + 1) > NEAR_ZERO, "error");
   Position * v = tmp_vec;
-  *v = vec1.cross_product(vec2);
+  vec1.cross_product(vec2, v);
   v->divide(vec1_dist);
   v->divide(vec2_dist);
   identity(3);

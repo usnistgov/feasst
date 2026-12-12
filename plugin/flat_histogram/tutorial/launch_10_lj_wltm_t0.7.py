@@ -10,6 +10,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 from feasst import multistate_accumulator
@@ -77,6 +78,7 @@ Potential VisitModel=LongRangeCorrections""".format(**params)
 
 def post_process(params):
     """ Compare the lnpi with the SRSW. """
+    compare.assert_sampled(prefix=params['prefix']+'j')
     num_block = 32
     beta_mu_eq = list()
     rho_vapor = list()
@@ -132,12 +134,15 @@ def post_process(params):
 
     # check equilibrium properties from https://www.nist.gov/mml/csd/chemical-informatics-group/sat-tmmc-liquid-vapor-coexistence-properties-long-range
     z_factor = 6
-    assert np.abs(data['rho_vapor'][0] - 1.996E-03) < z_factor*np.sqrt((data['rho_vapor'][1:].std()/np.sqrt(num_block))**2 + 1.422E-05**2)
-    assert np.abs(data['rho_liquid'][0] - 8.437E-01), z_factor*np.sqrt((data['rho_liquid'][1:].std()/np.sqrt(num_block))**2 + 2.49E-04**2)
-    assert np.abs(data['pressure'][0] - 1.370E-03), z_factor*np.sqrt((data['pressure'][1:].std()/np.sqrt(num_block))**2 + 9.507E-07**2)
-    assert np.abs(data['en_vapor'][0] - -2.500E-02), z_factor*np.sqrt((data['en_vapor'][1:].std()/np.sqrt(num_block))**2 + 3.323E-05**2)
-    assert np.abs(data['en_liquid'][0] - -6.106E+00), z_factor*np.sqrt((data['en_liquid'][1:].std()/np.sqrt(num_block))**2 + 1.832E-03**2)
-    assert np.abs(data['beta_mu_eq'][0] - -6.257E+00), z_factor*np.sqrt((data['beta_mu_eq'][1:].std()/np.sqrt(num_block))**2 + 4.639E-04**2)
+    for label, ref, ref_stdev in [
+            ['rho_vapor', 1.996E-03, 1.422E-05],
+            ['rho_liquid', 8.437E-01, 2.49E-04],
+            ['pressure', 1.370E-03, 9.507E-07],
+            ['en_vapor', -2.500E-02, 3.323E-05],
+            ['en_liquid', -6.106E+00, 1.832E-03],
+            ['beta_mu_eq', -6.257E+00, 4.639E-04]]:
+        compare.assert_close(label, data[label][0], ref, data[label][1:].std()/np.sqrt(num_block),
+                             ref_stdev, z_factor=z_factor)
 
     # check lnpi
     z_factor = 25

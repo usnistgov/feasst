@@ -2,7 +2,7 @@ cmake_minimum_required (VERSION 3.15)
 project (FEASST)
 set (CMAKE_CXX_STANDARD 14)
 cmake_policy(SET CMP0042 NEW) # removes warning about macosx_rpath
-set(FEASST_VERSION 0.25.22)
+set(FEASST_VERSION 0.26.0)
 
 # set path to XDR if using xtc plugin
 set(XDRFILE_DIR "$ENV{HOME}/software/xdrfile-1.1b/build")
@@ -587,6 +587,30 @@ if (USE_SPHINX)
     ${CMAKE_SOURCE_DIR}/dev/sphinx/_build/_static/leave_notice.js ${BINARY_BUILD_DIR}/_static/leave_notice.js COPYONLY)
   configure_file(
     ${CMAKE_SOURCE_DIR}/dev/sphinx/_build/_static/redirect_alert.js ${BINARY_BUILD_DIR}/_static/redirect_alert.js COPYONLY)
+  # used if these files cannot be loaded from NIST
+  foreach (NIST_ASSET nist-combined.css nist_logo_centered_rev.svg)
+    configure_file(
+      ${CMAKE_SOURCE_DIR}/dev/sphinx/_build/_static/${NIST_ASSET} ${BINARY_BUILD_DIR}/_static/${NIST_ASSET} COPYONLY)
+  endforeach ()
+  # Include the newest MathJax 4 in the docs, so that equations are also shown offline.
+  # tex-svg.js has the fonts and most of TeX. Add the extensions of any other commands that are used.
+  # Without these files, conf.py loads MathJax from the web.
+  set(MATHJAX_URL "https://cdn.jsdelivr.net/npm/mathjax@4" CACHE STRING "Address of MathJax for the docs")
+  set(MATHJAX_DIR ${BINARY_BUILD_DIR}/_static/mathjax)
+  foreach (MATHJAX_FILE tex-svg.js input/tex/extensions/boldsymbol.js)
+    file(DOWNLOAD ${MATHJAX_URL}/${MATHJAX_FILE} ${MATHJAX_DIR}/${MATHJAX_FILE} TIMEOUT 60 STATUS MATHJAX_STATUS)
+    list(GET MATHJAX_STATUS 0 MATHJAX_ERROR)
+    if (MATHJAX_ERROR)
+      message(WARNING "The docs will not show equations offline, because MathJax was not downloaded: ${MATHJAX_STATUS}")
+      file(REMOVE_RECURSE ${MATHJAX_DIR})
+      break()
+    endif ()
+  endforeach ()
+  # for agents, at the root of the website
+  configure_file(
+    ${CMAKE_SOURCE_DIR}/dev/sphinx/llms.txt ${BINARY_BUILD_DIR}/_extra/llms.txt COPYONLY)
+  configure_file(
+    ${CMAKE_SOURCE_DIR}/src/feasst/.agents/skills/feasst/SKILL.md ${BINARY_BUILD_DIR}/_extra/SKILL.md COPYONLY)
   configure_file(
     ${CMAKE_SOURCE_DIR}/dev/sphinx/_build/_templates/layout.html ${BINARY_BUILD_DIR}/_templates/layout.html COPYONLY)
   configure_file(

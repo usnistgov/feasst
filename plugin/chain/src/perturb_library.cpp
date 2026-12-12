@@ -56,7 +56,7 @@ void PerturbLibrary::precompute(TrialSelect * select, System * system) {
   while (xyz.peek() != EOF) {
     file_xyz.load_frame(xyz, one_particle_config.get());
     for (int site = 0; site < num_sites; ++site) {
-      one_xyz[site] = one_particle_config->site_position(0, site);
+      one_particle_config->site_position(0, site, &one_xyz[site]);
     }
     xyz_.push_back(one_xyz);
   }

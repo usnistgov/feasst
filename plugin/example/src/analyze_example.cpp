@@ -49,13 +49,14 @@ class AveragePosition : public LoopConfigOneBody {
   AveragePosition() {}
   void work(const Configuration& config,
     const LoopDescriptor& data) override {
-    average_.add(config.select_site_position(data.particle_index,
-                                             data.site_index));
+    config.select_site_position(data.particle_index, data.site_index,
+                                &site_pos_);
+    average_.add(site_pos_);
   }
   const Position& average() const { return average_; }
   void zero_average(const int num_dimen) { average_.set_to_origin(num_dimen); }
  private:
-  Position average_;
+  Position average_, site_pos_;
 };
 
 void AnalyzeExample::update(const MonteCarlo& mc) {

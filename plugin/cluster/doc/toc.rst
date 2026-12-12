@@ -7,8 +7,6 @@
    ComputeAddAVB
    ComputeAVB4
    ComputeAVB2
-   EnergyMapAll
-   EnergyMapAllCriteria
    EnergyMapNeighbor
    EnergyMapNeighborCriteria
    CalculateCluster

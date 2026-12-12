@@ -37,7 +37,6 @@ void VisitModelInnerPatch::compute(
   TRACE("site2_index " << site2_index);
   const Particle& part1 = config->select_particle(part1_index);
   const Particle& part2 = config->select_particle(part2_index);
-  clear_ixn(part1_index, site1_index, part2_index, site2_index);
   const ModelParam& director = model_params.select(director_index_);
 //  const ModelParam& cos_patch_angle = model_params.select(cos_patch_angle_index_);
   double squared_distance;
@@ -90,7 +89,7 @@ void VisitModelInnerPatch::compute(
                       const double en = weight*model->energy(squared_distance, dir1_type, dir2_type, model_params);
                       TRACE("en " << en);
                       update_ixn(en, part1_index, site1_index, type1, part2_index,
-                                 site2_index, type2, squared_distance, pbc, is_old_config, *config);
+                                 site2_index, type2, squared_distance, is_old_config, *config);
                     }
                   }
                 }

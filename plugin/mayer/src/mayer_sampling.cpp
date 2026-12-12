@@ -74,9 +74,12 @@ bool MayerSampling::is_accepted(
       unique_types.is_site_anisotropic(config.particle(1).type(), 0);
     const bool mobile_aniso = config.select_site_is_anisotropic(
       config.selection_of_all().particle_index(1), 0);
-    const Euler mobile_euler = config.site_euler(1, 0);
+    Euler mobile_euler;
+    config.site_euler(1, 0, &mobile_euler);
+    Position mobile_pos, spherical(config.dimension());
+    config.site_position(1, 0, &mobile_pos);
     if (rt_aniso && mt_aniso) {
-      Position spherical = config.site_position(1, 0).spherical();
+      mobile_pos.spherical(&spherical);
       DEBUG(mobile_euler.str());
       double s1, s2, e1, e2, e3;
       // HWH check for IJ symmetry here and flip, somewhere around or before scaled_relative_orientation
@@ -87,7 +90,7 @@ bool MayerSampling::is_accepted(
           &s1, &s2, &e1, &e2, &e3);
         data_.push_back(std::vector<double>({spherical.coord(0), s1, s2, e1, e2,
           e3, energy_new}));
-          //e3, energy_new, config.site_position(1, 0).coord(0), config.site_position(1, 0).coord(1), config.site_position(1, 0).coord(2), spherical.coord(1), spherical.coord(2)}));
+          //e3, energy_new, config.site_coord(1, 0, 0), config.site_coord(1, 0, 1), config.site_coord(1, 0, 2), spherical.coord(1), spherical.coord(2)}));
       } else if (config.dimension() == 2) {
         // 2d aniso-aniso has polar r, theta and orientation etheta (3 DOF)
         scaled_relative_orientation(spherical.coord(1), mobile_euler.phi(),
@@ -97,7 +100,7 @@ bool MayerSampling::is_accepted(
         FATAL("unrecognized dimension:" << config.dimension());
       }
     } else if (rt_aniso && !mt_aniso) {
-      Position spherical = config.site_position(1, 0).spherical();
+      mobile_pos.spherical(&spherical);
       double s1, s2;
       if (config.dimension() == 3) {
         // 3d aniso-iso has spherical r, theta, phi (3 DOF)
@@ -116,7 +119,7 @@ bool MayerSampling::is_accepted(
       FATAL("The reference particle should be the anisotropic one.");
     } else if (!rt_aniso && !mt_aniso) {
       // For 2d and 3d, iso-iso has r (1 DOF)
-      data_.push_back(std::vector<double>{config.site_position(1, 0).squared_distance(), energy_new});
+      data_.push_back(std::vector<double>{mobile_pos.squared_distance(), energy_new});
     } else {
       FATAL("Unrecognized option");
     }
@@ -134,8 +137,8 @@ bool MayerSampling::is_accepted(
       data_.clear();
       if (mobile_aniso) {
         DEBUG("test that the first particle is fixed.");
-        const Position fixed = system.configuration().site_position(0,
-          system.configuration().particle(0).num_sites() - 1);
+        Position fixed;
+        config.site_position(0, config.particle(0).num_sites() - 1, &fixed);
         if (last_pos_) {
           ASSERT(fixed.squared_distance(*last_pos_) < 1e-6,
             "The first particle for Mayer training must be fixed.");

@@ -7,6 +7,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import physical_constants
 from feasst import macrostate_distribution
@@ -73,6 +74,7 @@ particle_type=fluid weight=0.1 angle=true mobile_site=1 anchor_site=0 anchor_sit
     return params, args
 
 def post_process(params):
+    compare.assert_sampled(prefix=params['prefix']+'j')
     lnp = macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False)
 #    lnp.reweight(-0.75, inplace=True)
 #    delta_beta_mu = lnp.equilibrium(delta_beta_mu_guess=0.01)

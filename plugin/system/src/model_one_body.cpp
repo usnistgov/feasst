@@ -9,8 +9,10 @@ double ModelOneBody::energy_no_wrap(
     const int site_index,
     const Configuration& config,
     const ModelParams& model_params) {
-  return energy(config.site_position(particle_index, site_index),
-    config.site_type(particle_index, site_index), config, model_params);
+  Position position;
+  config.site_position(particle_index, site_index, &position);
+  return energy(position, config.site_type(particle_index, site_index), config,
+                model_params);
 }
 
 double ModelOneBody::compute(

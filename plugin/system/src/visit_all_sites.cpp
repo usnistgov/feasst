@@ -22,6 +22,9 @@ constexpr int BLOCK = 256;
 struct Work {
   // Squared distances of the pairs that interact, for each type of site.
   std::vector<std::vector<double> > squared_distances;
+  // The indices of the second sites of the above pairs in SiteArrays, which are
+  // only used if there is an EnergyMap.
+  std::vector<std::vector<int> > indices;
   std::vector<double> energies;
   // Squared distances between the first site and all sites.
   std::vector<double> first_squared_distances;
@@ -31,16 +34,22 @@ Work * get_work(const int num_types) {
   static thread_local Work work;
   if (static_cast<int>(work.squared_distances.size()) < num_types) {
     work.squared_distances.resize(num_types);
+    work.indices.resize(num_types);
   }
   // These are only not empty if an exception was caught during the last call.
   for (std::vector<double>& r2 : work.squared_distances) r2.clear();
+  for (std::vector<int>& indices : work.indices) indices.clear();
   return &work;
 }
 
 // Add the energies of the squared distances in work, and then clear them.
-void add_energies(const int type1, const int num_types,
-    const ModelParams& model_params, ModelTwoBody * model,
-    VisitModelInner * inner, Work * work) {
+// If is_mapped, also add the interactions with the first site to the EnergyMap.
+void add_energies(const int index1, const int num_types,
+    const Configuration& config, const ModelParams& model_params,
+    ModelTwoBody * model, const bool is_mapped, VisitModelInner * inner,
+    Work * work) {
+  const SiteArrays& sites = config.particles().site_arrays();
+  const int type1 = sites.type[index1];
   for (int type2 = 0; type2 < num_types; ++type2) {
     std::vector<double>& r2 = work->squared_distances[type2];
     const int num = static_cast<int>(r2.size());
@@ -55,6 +64,17 @@ void add_energies(const int type1, const int num_types,
       sum += energies[i];
     }
     inner->add_energy_(sum);
+    if (is_mapped) {
+      const int part1 = sites.particle[index1];
+      const int site1 = index1 - sites.first_site[part1];
+      std::vector<int>& indices = work->indices[type2];
+      for (int i = 0; i < num; ++i) {
+        const int part2 = sites.particle[indices[i]];
+        inner->update_energy_map_(energies[i], part1, site1, type1, part2,
+          indices[i] - sites.first_site[part2], type2, r2[i], config);
+      }
+      indices.clear();
+    }
     r2.clear();
   }
 }
@@ -138,7 +158,7 @@ inline double max_cutoff_squared(const std::vector<double>& cutoffs) {
 bool use_visit_site_list(const VisitModelInner& inner,
     const Configuration& config) {
   return config.dimension() == 3 && typeid(inner) == typeid(VisitModelInner) &&
-    !inner.is_energy_map() && inner.cutoff_index() >= 0;
+    inner.cutoff_index() >= 0;
 }
 
 bool use_visit_all_sites(const VisitModelInner& inner,
@@ -149,8 +169,9 @@ bool use_visit_all_sites(const VisitModelInner& inner,
 
 VisitSiteList::VisitSiteList(VisitModelInner * inner,
     const Configuration& config, const ModelParams& model_params,
-    ModelTwoBody * model)
-  : inner_(inner), config_(config), params_(model_params), model_(model) {}
+    ModelTwoBody * model, const bool is_old_config)
+  : inner_(inner), config_(config), params_(model_params), model_(model),
+    is_mapped_(inner->is_energy_map() && !is_old_config) {}
 
 void VisitSiteList::compute(const int index1, const int * list,
     const int num_list) const {
@@ -194,16 +215,19 @@ void VisitSiteList::compute(const int index1, const int * list,
       const int type2 = sites.type[index2];
       if (squared_distance <= cutoffs[type2]*cutoffs[type2]) {
         work->squared_distances[type2].push_back(squared_distance);
+        if (is_mapped_) work->indices[type2].push_back(index2);
       }
     }
   }
-  add_energies(type1, num_types, params_, model_, inner_, work);
+  add_energies(index1, num_types, config_, params_, model_, is_mapped_, inner_,
+               work);
 }
 
 VisitAllSites::VisitAllSites(VisitModelInner * inner,
     const Configuration& config, const ModelParams& model_params,
-    ModelTwoBody * model, const bool skip)
+    ModelTwoBody * model, const bool is_old_config, const bool skip)
   : inner_(inner), config_(config), params_(model_params), model_(model),
+    is_mapped_(inner->is_energy_map() && !is_old_config),
     skip_(skip && inner->cutoff_outer_index() != -1) {}
 
 void VisitAllSites::compute(const int part1_index,
@@ -280,10 +304,12 @@ void VisitAllSites::compute(const int part1_index,
             !(has_ghosts && config_.is_ghost(part2)) &&
             !(skip && is_skipped(part2))) {
           work->squared_distances[type2].push_back(squared_distance);
+          if (is_mapped_) work->indices[type2].push_back(index2);
         }
       }
     }
-    add_energies(type1, num_types, params_, model_, inner_, work);
+    add_energies(index1, num_types, config_, params_, model_, is_mapped_,
+                 inner_, work);
   }
 }
 

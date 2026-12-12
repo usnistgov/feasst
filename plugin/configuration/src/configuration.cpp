@@ -356,9 +356,13 @@ void Configuration::add_(const Particle& particle,
 void Configuration::add_non_ghost_particle_of_type(const int type) {
   Particle part = particle_types_->particle(type);
   part.erase_bonds();
-  add_(part, particle_types_->site_positions(type),
-       particle_types_->site_types(type),
-       particle_types_->site_properties(type));
+  std::vector<Position> positions;
+  std::vector<int> site_types;
+  std::vector<Properties> site_properties;
+  particle_types_->site_positions(type, &positions);
+  particle_types_->site_types(type, &site_types);
+  particle_types_->site_properties(type, &site_properties);
+  add_(part, positions, site_types, site_properties);
   newest_particle_index_ = particles_->num() - 1;
   ++num_particles_of_type_[type];
 }
@@ -830,8 +834,10 @@ Particle Configuration::particle(const int index,
 }
 
 void Configuration::add(std::shared_ptr<ModelParam> param) {
+  std::vector<Properties> properties;
   for (int ptype = 0; ptype < unique_types().num(); ++ptype) {
-    param->add(unique_types().site_properties(ptype));
+    unique_types().site_properties(ptype, &properties);
+    param->add(properties);
   }
   unique_types_->add(param);
 }
@@ -857,7 +863,7 @@ void Configuration::wrap_particle(const int particle_index) {
     DEBUG("pbc " << pbc_shift.str());
     if (pbc_shift.squared_distance() > NEAR_ZERO) {
       displace_particle_(particle_index, pbc_shift);
-      DEBUG("new pos " << select_site_position(particle_index, 0).str());
+      DEBUG("new pos " << particles_->site_position_str(particle_index, 0));
     }
   }
 }
@@ -890,11 +896,12 @@ bool Configuration::is_equal(const Configuration& configuration,
 
   // check position of first particle.
   if (num_particles() > 0) {
+    Position pos1, pos2;
     for (int pindex = 0; pindex < num_particles(); ++pindex) {
       const int num_sites = particle(pindex).num_sites();
       for (int is = 0; is < num_sites; ++is) {
-        const Position pos1 = site_position(pindex, is);
-        const Position pos2 = configuration.site_position(pindex, is);
+        site_position(pindex, is, &pos1);
+        configuration.site_position(pindex, is, &pos2);
         if (!pos1.is_equal(pos2, tolerance)) {
           DEBUG("unequal site" << is << " positions: "
             << pos1.str() << " vs " << pos2.str());
@@ -930,13 +937,6 @@ void Configuration::set_site_type(const int particle_type,
       touch_(particle);
     }
   }
-}
-
-std::vector<int> Configuration::num_sites_of_type(
-    const Select& selection) const {
-  std::vector<int> num;
-  num_sites_of_type(selection, &num);
-  return num;
 }
 
 void Configuration::num_sites_of_type(const Select& selection,
@@ -1157,7 +1157,7 @@ std::string Configuration::str() const {
   std::stringstream ss;
   for (int part = 0; part < particles_->num(); ++part) {
     for (int site = 0; site < particles_->particle(part).num_sites(); ++site) {
-      ss << particles_->site_position(part, site).str() << std::endl;
+      ss << particles_->site_position_str(part, site) << std::endl;
     }
   }
   return ss.str();
@@ -1289,21 +1289,22 @@ void Configuration::set_cell(const int particle_index, const int site_index,
 const Particle& Configuration::select_particle(const int index) const {
   return particles_->particle(index); }
 
-Position Configuration::select_site_position(const int index,
-    const int site_index) const {
-  return particles_->site_position(index, site_index);
+void Configuration::site_position(const int index, const int site_index,
+    Position * position) const {
+  particles_->site_position(selection_of_all().particle_index(index),
+                            site_index, position);
 }
 
-
-Position Configuration::site_position(const int index,
+std::string Configuration::site_position_str(const int index,
     const int site_index) const {
-  return particles_->site_position(selection_of_all().particle_index(index),
-                                   site_index);
+  return particles_->site_position_str(
+    selection_of_all().particle_index(index), site_index);
 }
 
-Euler Configuration::site_euler(const int index, const int site_index) const {
-  return particles_->site_euler(selection_of_all().particle_index(index),
-                                site_index);
+void Configuration::site_euler(const int index, const int site_index,
+    Euler * euler) const {
+  particles_->site_euler(selection_of_all().particle_index(index), site_index,
+                         euler);
 }
 
 bool Configuration::is_site_type_anisotropic(const int site_type) const {

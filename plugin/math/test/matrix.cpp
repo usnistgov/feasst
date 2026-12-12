@@ -92,7 +92,8 @@ TEST(Matrix, is_identity) {
 TEST(Matrix, skew_symmetric_cross_product) {
   Position a(argtype({{"csv", "1.6,2.5,3.4"}}));
   Position b(argtype({{"csv", "4.3,5.2,6.1"}}));
-  Position c = a.cross_product(b);
+  Position c;
+  a.cross_product(b, &c);
   Matrix ssc;
   ssc.skew_symmetric_cross_product(a);
   Position c2 = ssc.multiply(b);

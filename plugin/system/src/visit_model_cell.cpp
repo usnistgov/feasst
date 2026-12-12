@@ -151,7 +151,7 @@ void VisitModelCell::compute(
   VisitModelInner * inner = get_inner_();
   init_relative_(domain);
   if (energy_cutoff() == -1 && use_visit_site_list(*inner, *config)) {
-    const VisitSiteList visit(inner, *config, model_params, model);
+    const VisitSiteList visit(inner, *config, model_params, model, false);
     const std::vector<int>& first_site =
       config->particles().site_arrays().first_site;
     std::vector<int> list;
@@ -268,9 +268,9 @@ void VisitModelCell::compute(
     return;
   }
 
-  // A selection of all particles (e.g., TrialVolume) uses the cells for all
-  // pairs, instead of all pairs within the selection.
-  if (!is_old_config && group_index == 0 && !inner->is_energy_map() &&
+  // A change in volume uses the cells for all pairs, instead of all pairs within
+  // the selection. Other perturbations do not update the cells until finalize.
+  if (selection.trial_state() == 4 && group_index == 0 &&
       selection.num_particles() > 1 &&
       selection.is_equal(config->selection_of_all())) {
     compute(model, model_params, config, group_index);
@@ -279,7 +279,8 @@ void VisitModelCell::compute(
 
   if (energy_cutoff() == -1 && selection.num_particles() == 1 &&
       use_visit_site_list(*inner, *config)) {
-    const VisitSiteList visit(inner, *config, model_params, model);
+    const VisitSiteList visit(inner, *config, model_params, model,
+                              is_old_config);
     const SiteArrays& sites = config->particles().site_arrays();
     const int first_site1 = sites.first_site[selection.particle_index(0)];
     // Reuse the capacity of the list, and the list itself while the sites
@@ -653,6 +654,7 @@ void VisitModelCell::check(const Configuration& config) const {
   int num_sites_in_cell = 0;
   DEBUG("group_index_ " << group_index_);
   DEBUG("cells_->type() " << cells_->type());
+  Position site_pos;
   for (const int part_index : config.group_selects()[group_index_]->particle_indices()) {
     DEBUG("part_index " << part_index);
     const Particle& part = config.select_particle(part_index);
@@ -661,8 +663,8 @@ void VisitModelCell::check(const Configuration& config) const {
                                                    cells_->type());
       if (old_cell != -1) {
         ++num_sites_in_cell;
-        const int cur_cell = cell_id(config.domain(),
-          config.select_site_position(part_index, site_index));
+        config.select_site_position(part_index, site_index, &site_pos);
+        const int cur_cell = cell_id(config.domain(), site_pos);
         ASSERT(old_cell == cur_cell,
           "old_cell: " << old_cell << " != cur_cell: " << cur_cell);
       }

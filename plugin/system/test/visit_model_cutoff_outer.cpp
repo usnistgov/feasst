@@ -35,7 +35,8 @@ double dimer_energy(const std::string& cutoff_outer, VisitModel * visit) {
                         {"add_num_dimer_particles", "2"}});
   EXPECT_EQ(std::stod(cutoff_outer),
             config.model_params().select("cutoff_outer").value(0));
-  std::vector<Position> particle = config.particles().site_positions(1);
+  std::vector<Position> particle;
+  config.particles().site_positions(1, &particle);
   for (int site_index = 0; site_index < 2; ++site_index) {
     particle[site_index].set_coord(0, 3.5 + site_index);
   }

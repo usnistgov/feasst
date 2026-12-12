@@ -35,7 +35,7 @@ double MacrostatePosition::value(const System& system,
     const Criteria& criteria,
     const Acceptance& acceptance) {
   ASSERT(system.num_configurations() == 1, "not implemented");
-  return system.configuration().site_position(particle_index_, site_index_).coord(dimension_);
+  return system.configuration().site_coord(particle_index_, site_index_, dimension_);
 }
 
 FEASST_MAPPER(MacrostatePosition, argtype({{"width", "1"}, {"max", "1"}}));

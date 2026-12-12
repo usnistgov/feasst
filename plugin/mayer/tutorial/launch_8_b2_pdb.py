@@ -23,15 +23,16 @@ def parse():
     parser.add_argument('--reference_sigma', type=float, default=30, help='size of hard sphere on COM of rigid domain')
     parser.add_argument('--tpc', type=int, default=1e2, help='number of trials per cycle')
     parser.add_argument('--equilibration', type=int, default=1e2, help='number of cycles in equilibration')
-    parser.add_argument('--production', type=int, default=1e9, help='number of cycles in production')
+    parser.add_argument('--production', type=int, default=1e2, help='number of cycles in production')
     parser.add_argument('--seed', type=int, default=-1,
                         help='Random number generator seed. If -1, assign random seed to each sim.')
     parser.add_argument('--domain1', type=str, default='4lyt', help='fstprt file')
     parser.add_argument('--domain2', type=str, default='4lyt', help='fstprt file')
     parser.add_argument('--run_type', '-r', type=int, default=0,
                         help='0: run, 1: submit to queue, 2: post-process')
-    parser.add_argument('--hours_terminate', type=float, default=0.5, help='hours until termination')
-    parser.add_argument('--hours_checkpoint', type=float, default=0.5, help='hours until checkpoint')
+    parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
+    parser.add_argument('--hours_checkpoint', type=float, default=0.25, help='hours until checkpoint')
+    parser.add_argument('--max_restarts', type=int, default=10, help='Number of restarts in queue')
     parser.add_argument('--num_jobs', type=int, default=3, help='Number of jobs in queue')
     parser.add_argument('--procs_per_job', type=int, default=1, help='Number of jobs in queue')
     parser.add_argument('--scratch', type=str, default=None,
@@ -69,11 +70,11 @@ energy_cutoff=1e100""".format(**params)
         params['cutoff_line'] = """set_cutoff_min_to_sigma=true"""
         params['potential'] = """Potential Model=HardSphere energy_cutoff=1e100""".format(**params)
 
-    # convert pdb to pqr to fstprt
-    for domain in [params['domain1'], params['domain2']]:
-        subprocess.check_call('pdb2pqr30 --titration-state-method=propka --with-ph='+str(params['pH'])+' --ff=PARSE '+domain+'.pdb '+domain+'.pqr --drop-water > '+domain+'.log 2>&1', shell=True, executable='/bin/bash')
-        coarse_grain_pdb.write_fstprt(domain)
+    # convert pdb to pqr to fstprt, but not in the queued jobs, which would overwrite files used by others
     if params['queue_id'] == -1:
+        for domain in {params['domain1'], params['domain2']}:
+            subprocess.check_call('pdb2pqr30 --titration-state-method=propka --with-ph='+str(params['pH'])+' --ff=PARSE '+domain+'.pdb '+domain+'.pqr --drop-water > '+domain+'.log 2>&1', shell=True, executable='/bin/bash')
+            coarse_grain_pdb.write_fstprt(domain)
         with open(params['domain1']+'_with_ref.txt', 'r') as file1:
             params['num_site_types'] = int(file1.readlines()[4].split(' ')[0])
     return params, args
@@ -119,16 +120,16 @@ def post_process(params):
     for p in range(params['num_sims']):
         print('p', p)
         params['sim'] = p
-        b22=b2("""{prefix}_{domain1}-{domain2}_{sim:03d}_b2_eq.csv""".format(**params))
+        b22=b2("""{prefix}_{domain1}-{domain2}_{sim:03d}_b2.csv""".format(**params))
         ref = (2*np.pi/3)*params['reference_sigma']**3
         #print('ref(A^3)', ref)
-        b2=b22['second_virial_ratio']*ref
-        #print('b2(A^3)', b2)
+        b2_a3=b22['second_virial_ratio']*ref
+        #print('b2(A^3)', b2_a3)
         mw = params['molecular_weight']/1e3 # kDa
-        b2_molmlg2 = b2*1e-26*physical_constants.AvogadroConstant().value()/mw/mw
+        b2_molmlg2 = b2_a3*1e-26*physical_constants.AvogadroConstant().value()/mw/mw
         #print(b2_molmlg2, '10^-4 mol*ml*g^-2')
         b2acc.add(b2_molmlg2)
-    print('b2', b2acc.mean(), b2acc.stdev()/np.sqrt(params['procs_per_job']))
+    print('b2', b2acc.mean(), b2acc.stdev()/np.sqrt(params['num_sims']))
 
 if __name__ == '__main__':
     parameters, arguments = parse()

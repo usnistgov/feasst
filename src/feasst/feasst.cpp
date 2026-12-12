@@ -48,13 +48,25 @@ namespace py = pybind11;
 
 PYBIND11_MODULE(_core, m) {
     m.doc() = R"pbdoc(
-        Pybind11 feasst plugin
-        -----------------------
+Monte Carlo simulations of molecules and particles with FEASST.
 
-        .. currentmodule:: feasst
+Give the lines of a text interface script to parse, then read the output files:
 
-        .. autosummary::
-           :toctree: _generate
+    import feasst
+    mc = feasst.MonteCarlo()
+    feasst.parse(mc, """RandomMT19937 seed=123
+    Configuration cubic_side_length=8 particle_type=lj:/feasst/particle/lj_new.txt
+    Potential Model=LennardJones
+    ThermoParams beta=1 chemical_potential=-1
+    Metropolis
+    TrialTranslate tunable_param=1
+    Run until_num_particles=20 particle_type=lj Trial=TrialAdd
+    Energy trials_per_write=1e4 output_file=en.csv
+    Run num_trials=1e5""")
+
+An error in the script raises a RuntimeError that describes the problem.
+Find classes and arguments in a shell with: feasst-menu --search WORDS; feasst-menu --doc CLASS
+Documentation and tutorials: https://feasst.nist.gov
     )pbdoc";
     m.def("parse", &parse,
         py::arg("mc"),

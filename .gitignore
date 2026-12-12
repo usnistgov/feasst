@@ -5,6 +5,7 @@ build
 .benchmark
 .benchmark.lock
 .containers
+.precommit
 .release*
 trash
 

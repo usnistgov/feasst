@@ -8,6 +8,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 import launch_04_lj_tm_parallel
 
@@ -39,8 +40,7 @@ TrialRigidCluster weight={trial_rigid_cluster_weight} neighbor_index=0""".format
     return params, args
 
 def post_process(params):
-    """ Test not implemented """
-    assert True
+    compare.assert_sampled(prefix=params['prefix']+'j')
 
 if __name__ == '__main__':
     parameters, arguments = parse()

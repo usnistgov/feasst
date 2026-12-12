@@ -73,11 +73,10 @@ void Spherocylinder::compute(
   TRACE("site2_index " << site2_index);
   const Particle& part1 = config->select_particle(part1_index);
   const Particle& part2 = config->select_particle(part2_index);
-  clear_ixn(part1_index, site1_index, part2_index, site2_index);
   const ModelParam& director = model_params.select(director_index_);
   double squared_distance;
-  TRACE("site1pos " << config->select_site_position(part1_index, site1_index).str());
-  TRACE("site2pos " << config->select_site_position(part2_index, site2_index).str());
+  TRACE("site1pos " << config->particles().site_position_str(part1_index, site1_index));
+  TRACE("site2pos " << config->particles().site_position_str(part2_index, site2_index));
   config->select_site_position(part1_index, site1_index, &pos1_);
   config->select_site_position(part2_index, site2_index, &pos2_);
   config->domain().wrap_opt(pos1_, pos2_, relative, pbc, &squared_distance);
@@ -135,7 +134,7 @@ void Spherocylinder::compute(
                   const double en = weight*model->energy(sph_sq_dist, dir1_type, dir2_type, model_params);
                   TRACE("en " << en);
                   update_ixn(en, part1_index, site1_index, type1, part2_index,
-                             site2_index, type2, squared_distance, pbc, is_old_config, *config);
+                             site2_index, type2, squared_distance, is_old_config, *config);
                 }
               }
             }

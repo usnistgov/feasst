@@ -16,11 +16,25 @@ typedef std::map<std::string, std::string> argtype;
   See https://doi.org/10.1063/1.472721
 
   Hard systems must consider only volume reductions
-  (i.e., negative delta_volume).
+  (i.e., negative delta_volume_fraction), because expansions never overlap and
+  result in the pressure of an ideal gas.
 
   \f$p = \frac{1}{\beta \Delta V}\ln \left\langle \left(\frac{V'}{V}\right)^N e^{-\beta\Delta U}\right\rangle \f$
 
-  The outputed standard deviation of the mean uses the largest possible block averages.
+  \f$\Delta V\f$ is the product of delta_volume_fraction and the volume when the
+  first ghost volume change is attempted, and is then constant, even if the volume
+  fluctuates.
+  The above equation is accurate if \f$\Delta V\f$ is small.
+  The systematic error is about \f$-\frac{\Delta V}{2V}\f$ multiplied by the bulk
+  modulus, which is larger for dense liquids than for vapors.
+  But if \f$\Delta V\f$ is too small, the average does not converge for potentials
+  that are truncated without a shift, because pairs rarely cross the cutoff.
+  For a Lennard-Jones liquid at a temperature of 1, the pressure in reduced units
+  had a systematic error of -0.02, -0.002 and less than 0.001 with a
+  delta_volume_fraction of 0.01, 0.001 and 1e-4, respectively.
+
+  The block_stdev uses the largest blocks with at least 10 blocks, while the
+  largest blocks are output.
 
   To improve numerical stability, a slight modification is made to the ensemble average.
   For small volume changes, the ensemble average is very close to unity.
@@ -31,7 +45,8 @@ class GhostTrialVolume : public Modify {
  public:
   //@{
   /** @name Arguments
-    - delta_volume: ghost volume change (default: 1e-4).
+    - delta_volume_fraction: ghost volume change as a fraction of the volume
+      (default: 1e-4).
    */
   explicit GhostTrialVolume(argtype args = argtype());
   explicit GhostTrialVolume(argtype * args);
@@ -58,7 +73,11 @@ class GhostTrialVolume : public Modify {
 
   //@}
  private:
-  double delta_volume_;
+  double delta_volume_fraction_;
+  double delta_volume_ = 0.;  // zero until computed from the fraction
+
+  // Convert an ensemble average to a pressure.
+  double pressure_(const double ens_av, const double beta) const;
 };
 
 }  // namespace feasst

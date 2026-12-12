@@ -182,6 +182,22 @@ https://google.github.io/styleguide/cppguide.html
 
 https://github.com/cpplint/cpplint
 
+release.sh: Publish a new version
+--------------------------------------------------------------------------------
+
+Build, test, tag and upload a release (sdist, wheels, documentation and GitHub release).
+This is a dry run by default, which pushes to origin and testpypi; only :code:`--publish` changes usnistgov/feasst and pypi.
+Before running, commit the release notes in dev/sphinx/README_html.rst.in.
+
+.. code-block:: bash
+
+    dev/tools/release.sh 0.25.23.dev1           # dry run (use a new .devN each time)
+    dev/tools/release.sh 0.25.23.dev2 --quick   # dry run of only the sdist and testpypi page
+    dev/tools/release.sh 0.25.23 --publish      # real release
+
+Run the same version again to resume after the last finished step.
+See the comments at the top of the script for one-time setup and other options.
+
 Document
 ================================================================================
 
@@ -189,7 +205,7 @@ Setup
 --------------------------------------------------------------------------------
 
 sudo apt install doxygen pandoc
-pip install sphinx breathe pandoc
+pip install sphinx 'breathe<5' pandoc ipython scipy  # breathe 5 cannot find doxygenfile paths such as utils/include/utils.h; ipython has the notebook lexer
 doxygen with GENERATE_XML
 run sphinx-quickstart, enable autodoc
 add something like the following to your sphinx index.rst::
@@ -209,7 +225,7 @@ run sphinx: make html
 
 apt install graphviz graphviz-dev pandoc
 
-pip install pygraphviz breathe pandoc
+pip install pygraphviz 'breathe<5' pandoc
 
 Sphinx/Breathe/Doxygen notes
 --------------------------------------------------------------------------------

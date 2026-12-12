@@ -59,8 +59,10 @@ TEST(Configuration, revisions_of_each_change) {
   // Reading does not change the revisions.
   std::vector<uint64_t> before = config.particle_revisions();
   uint64_t config_before = config.revision();
-  config.select_site_position(1, 0);
-  config.num_sites_of_type(config.selection_of_all());
+  Position position;
+  config.select_site_position(1, 0, &position);
+  std::vector<int> num;
+  config.num_sites_of_type(config.selection_of_all(), &num);
   EXPECT_EQ(before, config.particle_revisions());
   EXPECT_EQ(config_before, config.revision());
   EXPECT_TRUE(config.particles_changed_since(config_before, &changed));

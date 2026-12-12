@@ -354,7 +354,8 @@ void Select::load_positions_of_last(const ParticleFactory& particles,
   std::vector<Position> site_posit;
   std::vector<Properties> site_props;
   for (int sindex : site_indices(pindex)) {
-    site_posit.push_back(particles.site_position(particle_index, sindex));
+    site_posit.emplace_back();
+    particles.site_position(particle_index, sindex, &site_posit.back());
     site_posit.back().add(frame_of_reference);
     site_props.push_back(particles.site_properties(particle_index, sindex));
   }

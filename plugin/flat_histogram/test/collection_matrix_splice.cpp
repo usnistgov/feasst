@@ -51,17 +51,17 @@ std::unique_ptr<MonteCarlo> monte_carlo2(const int thread, const int min, const 
     //MakeWLTM({{"min_sweeps", "100000"}, {"new_sweep", "1"}, {"min_flatness", "25"}, {"collect_flatness", "20"}})));//, {"max_block_operations", "6"}})));
     MakeTransitionMatrix({{"min_sweeps", "100000"}, {"new_sweep", "1"}})));//, {"max_block_operations", "6"}})));
   mc->add(MakeCheckEnergy({{"trials_per_write", str(trials_per)}}));
-  mc->add(MakeTune({{"trials_per_write", str(trials_per)}, {"multistate", "true"}, {"output_file", "tune" + str(thread)}}));
+  mc->add(MakeTune({{"trials_per_write", str(trials_per)}, {"multistate", "true"}, {"output_file", "tmp/splice_tune" + str(thread)}}));
 //  mc->add(MakeLogAndMovie({{"trials_per_write", str(trials_per)},
-//    {"output_file", "tmp/clones" + str(thread)}}));
+//    {"output_file", "tmp/splice" + str(thread)}}));
   mc->add(MakeCriteriaUpdater({{"trials_per_update", str(trials_per)}}));
   mc->add(MakeCriteriaWriter({
     {"trials_per_write", str(trials_per)},
-    {"output_file", "tmp/clones" + str(thread) + "_crit.txt"}}));
+    {"output_file", "tmp/splice" + str(thread) + "_crit.txt"}}));
   mc->set(MakeCheckpoint({{"num_hours", "0.0001"},
-    {"checkpoint_file", "tmp/clone" + str(thread) + ".fst"}}));
+    {"checkpoint_file", "tmp/splice" + str(thread) + ".fst"}}));
   mc->add(MakeEnergy({
-    {"output_file", "tmp/clone_energy" + str(thread)},
+    {"output_file", "tmp/splice_energy" + str(thread)},
     {"trials_per_update", "1"},
     {"trials_per_write", str(trials_per)},
     {"multistate", "true"}}));
@@ -120,6 +120,24 @@ TEST(CollectionMatrixSplice, lj_fh) {
   clones2.write("tmp/ln_prob.txt");
 }
 
+// A window with a WangLandau bias may have more cycles than its neighbor, but
+// cannot accept macrostates because set_cm does not update WangLandau.
+TEST(CollectionMatrixSplice, no_exchange_with_wang_landau) {
+  std::unique_ptr<MonteCarlo> lower = monte_carlo2(0, 0, 5, 0, 2);
+  std::unique_ptr<MonteCarlo> upper = monte_carlo2(1, 0, 5, 3, 5);
+  upper->set(MakeFlatHistogram(
+    MakeMacrostateNumParticles(
+      Histogram({{"width", "1"}, {"max", "5"}, {"min", "0"}}),
+      {{"soft_macro_min", "3"}, {"soft_macro_max", "5"}}),
+    MakeWLTM({{"min_sweeps", "100000"}, {"new_sweep", "1"},
+      {"min_flatness", "1000"}, {"collect_flatness", "0"}})));
+  upper->attempt(5e3);
+  EXPECT_GT(upper->criteria().num_cycles(), lower->criteria().num_cycles());
+  lower->adjust_bounds(false, false, false, false, false, 2, upper.get());
+  EXPECT_EQ(lower->criteria().macrostate().soft_max(), 2);
+  EXPECT_EQ(upper->criteria().macrostate().soft_min(), 3);
+}
+
 TEST(CollectionMatrixSplice, lj_fh_LONG) {
   CollectionMatrixSplice clones2 = make_splice(5, 1);
   clones2.get_clone(0)->write_to_file();
@@ -156,8 +174,8 @@ TEST(CollectionMatrixSplice, lj_fh_LONG) {
   EXPECT_NEAR(clones2.clone(1).analyze(en_index[0]).analyze(4).accumulator().average(), -0.29619201333333334, 0.006*3);
 //  INFO(SeekAnalyze().reference("Energy", clones2.clone(1)).accumulator().average());
 
-  MakeCheckpoint({{"checkpoint_file", "tmp/clones.fst"}})->write(clones2);
-  auto clones3 = MakeCollectionMatrixSplice("tmp/clones.fst");
+  MakeCheckpoint({{"checkpoint_file", "tmp/splices.fst"}})->write(clones2);
+  auto clones3 = MakeCollectionMatrixSplice("tmp/splices.fst");
 }
 
 }  // namespace feasst

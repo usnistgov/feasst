@@ -166,7 +166,8 @@ std::string PairDistribution::write(MonteCarlo * mc) {
 const grtype& PairDistribution::radial(const Configuration& config) {
   ASSERT(num_updates_ > 0, "cannot obtain radial with no updates");
   const int num_site_types = config.num_site_types();
-  const std::vector<int> num_sites_of_type = config.num_sites_of_type();
+  std::vector<int> num_sites_of_type;
+  config.num_sites_of_type(0, &num_sites_of_type);
   std::vector<std::vector<int> > num_sites_of_type_in_particle =
     config.num_site_types_per_particle_type();
   const int max_bin = static_cast<int>(0.5*config.domain().inscribed_sphere_diameter()/dr_);

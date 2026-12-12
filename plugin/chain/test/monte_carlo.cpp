@@ -5,6 +5,7 @@
 #include "math/include/accumulator.h"
 #include "math/include/random_mt19937.h"
 #include "math/include/constants.h"
+#include "configuration/include/neighbor_criteria.h"
 #include "configuration/include/domain.h"
 #include "configuration/include/file_xyz.h"
 #include "system/include/visit_model_inner.h"
@@ -46,7 +47,6 @@
 #include "steppers/include/chirality_2d.h"
 #include "steppers/include/energy.h"
 #include "steppers/include/seek_analyze.h"
-#include "cluster/include/energy_map_all.h"
 #include "cluster/include/energy_map_neighbor.h"
 #include "cluster/include/energy_map_neighbor_criteria.h"
 #include "cluster/include/trial_avb2.h"
@@ -289,8 +289,7 @@ std::unique_ptr<MonteCarlo> test_avb(const bool avb2, const bool avb4 = true) {
     {"particle_type", "../plugin/chain/particle/heterotrimer2d.txt"}}));
   EXPECT_EQ(2, mc.configuration().dimension());
   mc.add(MakePotential(MakeLennardJones(),
-    MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
-    //MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
+    MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
   mc.set(MakeThermoParams({{"beta", "1"}, {"chemical_potential", "1"}}));
   mc.set(MakeMetropolis());
   if (!avb2 && !avb4) {
@@ -803,12 +802,12 @@ TEST(MonteCarlo, signed_dihedral) {
       {"mobile_site", "0"}, {"anchor_site", "1"}, {"anchor_site2", "2"}, {"anchor_site3", "3"}}}));
     mc.add(MakeCheckEnergy({{"trials_per_update", "100"}, {"decimal_places", "6"}}));
     Accumulator sine;
+    std::vector<Position> pos;
     for (int i = 0; i < 1e4; ++i) {
       mc.attempt(1);
       const Configuration& config = mc.configuration();
-      const double phi = config.site_position(0, 0).torsion_angle_radians(
-        config.site_position(0, 1), config.site_position(0, 2),
-        config.site_position(0, 3));
+      config.particles().site_positions(0, &pos);
+      const double phi = pos[0].torsion_angle_radians(pos[1], pos[2], pos[3]);
       sine.accumulate(std::sin(phi));
     }
     if (name == "harmonic") {
@@ -1017,7 +1016,7 @@ TEST(MonteCarlo, angle_square_well) {
   mc->add(MakeCheckEnergy({{"trials_per_update", trials_per}, {"tolerance", str(1e-2)}}));
   for (int i = 0; i < 1e3; ++i) {
     mc->attempt(1);
-    //std::cout << mc->configuration().site_position(0, 2).str() << std::endl;
+    //std::cout << mc->configuration().site_position_str(0, 2) << std::endl;
   }
 }
 

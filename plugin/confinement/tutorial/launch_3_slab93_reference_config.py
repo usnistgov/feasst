@@ -20,7 +20,7 @@ def parse():
                         help='boundary length in z')
     parser.add_argument('--z_particle_position', type=float, default=2.5,
                         help='boundary length in z')
-    parser.add_argument('--hours_terminate', type=float, default=0.2, help='hours until termination')
+    parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
     parser.add_argument('--procs_per_job', type=int, default=1, help='number of processors')
     parser.add_argument('--run_type', '-r', type=int, default=0,
                         help='0: run, 1: submit to queue, 2: post-process')

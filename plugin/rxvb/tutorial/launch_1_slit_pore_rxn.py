@@ -7,6 +7,7 @@ import subprocess
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 
@@ -25,15 +26,15 @@ def parse():
     parser.add_argument('--padding', type=float, default=1., help='z-distance padding')
     parser.add_argument('--tpc', type=int, default=int(1e6), help='trials per cycle')
     parser.add_argument('--equilibration', type=int, default=1e2, help='number of cycles for equilibration')
-    parser.add_argument('--production', type=int, default=1e4, help='number of cycles for production')
-    parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
+    parser.add_argument('--production', type=int, default=500, help='number of cycles for production')
+    parser.add_argument('--hours_checkpoint', type=float, default=0.25, help='hours per checkpoint')
     parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
     parser.add_argument('--procs_per_job', type=int, default=1, help='number of processors')
     parser.add_argument('--run_type', '-r', type=int, default=0,
                         help='0: run, 1: submit to queue, 2: post-process')
     parser.add_argument('--seed', type=int, default=-1,
                         help='Random number generator seed. If -1, assign random seed to each sim.')
-    parser.add_argument('--max_restarts', type=int, default=0, help='Number of restarts in queue')
+    parser.add_argument('--max_restarts', type=int, default=10, help='Number of restarts in queue')
     parser.add_argument('--num_jobs', type=int, default=4, help='Number of jobs in queue')
     parser.add_argument('--scratch', type=str, default=None,
                         help='Optionally write scheduled job to scratch/logname/jobid.')
@@ -63,8 +64,8 @@ def parse():
 
 def sim_job_dependent_params(params):
     """ Define parameters that are dependent on the sim or job. """
-    params['sim_start'] = 0
-    params['sim_end'] = params['num_sims'] - 1
+    params['sim_start'] = params['procs_per_job']*params['job']
+    params['sim_end'] = params['sim_start'] + params['procs_per_job'] - 1
     params['morph'] = params['sim'] % 2
     if params['morph'] == 1:
         params['rxn']="""TrialMorph weight={weight} particle_type=A,B particle_type_morph=C,D print_num_accepted=true reference_index=0 write_weights=true""".format(**params)
@@ -112,7 +113,7 @@ TrialTranslate weight_per_number_fraction=1 particle_type=B tunable_param=0.13
 TrialTranslate weight_per_number_fraction=1 particle_type=D tunable_param=0.06
 TrialSwapPosition weight=0.1 particle_types=B,D
 CheckEnergy trials_per_update={tpc} decimal_places=6
-#Checkpoint checkpoint_file={prefix}{sim}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
 
 # gcmc initialization
 Let [write]=trials_per_write={tpc} output_file {prefix}n{job}s{sim}
@@ -143,9 +144,21 @@ WriteFileAndCheck sim={sim} sim_start={sim_start} sim_end={sim_end} file_prefix=
 Run until_file_exists={prefix}n{job}_terminate.txt trials_per_file_check={tpc}
 """.format(**params))
 
+def output_name(params, sim):
+    """ Return the beginning of the names of the output files of a simulation. """
+    return params['prefix'] + 'n' + str(sim//params['procs_per_job']) + 's' + str(sim)
+
+def compare_methods(params):
+    """ The average number of C must be the same with TrialRxVB (even sims) and TrialMorph (odd sims). """
+    averages, stdevs = list(), list()
+    for morph in range(2):
+        last = [pd.read_csv(output_name(params, sim)+'_num2.csv').iloc[-1] for sim in range(morph, params['num_sims'], 2)]
+        averages.append(np.mean([row['average'] for row in last]))
+        stdevs.append(np.sqrt(np.sum([row['block_stdev']**2 for row in last]))/len(last))
+    compare.assert_close('<N_C> with RxVB vs Morph', averages[0], averages[1], stdevs=stdevs[0], ref_stdevs=stdevs[1])
+
 def post_process(params):
-    import numpy as np
-    import pandas as pd
+    compare_methods(params)
     intercepts=list()
     #drs = ['./', '../morph/']
     #for dr in drs:
@@ -159,14 +172,14 @@ def post_process(params):
             label='rxvb'
             if morph == 1:
                 label='rxn'
-        log = pd.read_csv('chemn0s'+str(sim)+'.csv')
+        log = pd.read_csv(output_name(params, sim)+'.csv')
         #log = pd.read_csv('chemn0s0_num2.csv')
         #print(log['TrialMorph'])
         #print(log[log['num_particles_of_type2'] == 1])
         #en = pd.read_csv('chemn0s'+str(sim)+'_en.csv')
         #assert en['min'][0] == -1 # only one particle can interact with fixed ghost site
-        cpu = pd.read_csv('chemn0s'+str(sim)+'_cpu.csv', header=None, sep='\s+')
-        num2 = pd.read_csv('chemn0s'+str(sim)+'_num2.csv')
+        cpu = pd.read_csv(output_name(params, sim)+'_cpu.csv', header=None, sep=r'\s+')
+        num2 = pd.read_csv(output_name(params, sim)+'_num2.csv')
         import matplotlib.pyplot as plt
         efficiency=True
         efficiency=False

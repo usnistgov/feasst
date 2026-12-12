@@ -17,7 +17,7 @@
 #include "cluster/include/trial_transfer_avb_divalent.h"
 #include "cluster/include/trial_add_avb_divalent.h"
 #include "cluster/include/trial_remove_avb_divalent.h"
-#include "cluster/include/energy_map_all.h"
+#include "cluster/include/energy_map_neighbor.h"
 
 namespace feasst {
 
@@ -28,9 +28,8 @@ TEST(TrialTransferAVBDivalent, add_remove) {
     {"particle_type", "../particle/lj.txt,../particle/atom.txt"}}));
   const Configuration& config = system.configuration();
   system.add(MakePotential(MakeLennardJones(),
-    MakeVisitModel(MakeVisitModelInner(MakeEnergyMapAll()))));
+    MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
   system.energy();
-  system.finalize();
   auto ran = MakeRandomMT19937();
   //ran = MakeRandomMT19937({{"seed", "1591972002"}});
   //ran = MakeRandomMT19937({{"seed", "1580154124"}});
@@ -61,12 +60,12 @@ TEST(TrialTransferAVBDivalent, add_remove) {
   EXPECT_EQ(config.particle(0).type(), 0);
   EXPECT_EQ(config.particle(1).type(), 1);
   EXPECT_EQ(config.particle(2).type(), 1);
-  DEBUG(config.site_position(0, 0).str());
-  DEBUG(config.site_position(1, 0).str());
-  DEBUG(config.site_position(2, 0).str());
-  DEBUG(config.site_position(1, 0).str());
-  DEBUG(config.site_position(2, 0).str());
-  DEBUG(config.site_position(3, 0).str());
+  DEBUG(config.site_position_str(0, 0));
+  DEBUG(config.site_position_str(1, 0));
+  DEBUG(config.site_position_str(2, 0));
+  DEBUG(config.site_position_str(1, 0));
+  DEBUG(config.site_position_str(2, 0));
+  DEBUG(config.site_position_str(3, 0));
   double delta = add->accept().energy_new() - add->accept().energy_old();
   EXPECT_NEAR(add->accept().ln_metropolis_prob(),
     std::log(config.domain().volume()/1.)
@@ -78,7 +77,6 @@ TEST(TrialTransferAVBDivalent, add_remove) {
     1e-14);
 
   system.energy();
-  system.finalize();
 
   DEBUG("**begin remove test**");
 
@@ -92,9 +90,9 @@ TEST(TrialTransferAVBDivalent, add_remove) {
   EXPECT_EQ(remove->stage(1).select().particle_type(), 1);
   EXPECT_EQ(remove->stage(2).select().particle_type(), 1);
   remove->attempt(metropolis.get(), &system, ran.get());
-  DEBUG(config.site_position(0, 0).str());
-  DEBUG(config.site_position(1, 0).str());
-  DEBUG(config.site_position(2, 0).str());
+  DEBUG(config.site_position_str(0, 0));
+  DEBUG(config.site_position_str(1, 0));
+  DEBUG(config.site_position_str(2, 0));
   delta = - remove->accept().energy_old();
   EXPECT_NEAR(remove->accept().ln_metropolis_prob(),
     -std::log(config.domain().volume()/1.)

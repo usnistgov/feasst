@@ -72,9 +72,8 @@ void EnergyGrid::run(MonteCarlo * mc) {
 
   DEBUG(config.num_particles_of_type(0));
   DEBUG(config.num_particles_of_type(1));
-  DEBUG(config.site_position(0, 0).str());
-  DEBUG(config.site_euler(0, 0).str());
-  DEBUG(config.site_position(1, 0).str());
+  DEBUG(config.site_position_str(0, 0));
+  DEBUG(config.site_position_str(1, 0));
 
   std::ofstream file(output_file_);
   file << "x,y,e" << std::endl;
@@ -92,7 +91,7 @@ void EnergyGrid::run(MonteCarlo * mc) {
       //file << x << "," << y << "," << sys->perturbed_energy(select, config_index) << std::endl;
       //file << x << "," << y << "," << sys->energy(config_index) << std::endl;
       trans.revert(sys);
-      DEBUG("after revert " << config.site_position(1, 0).str());
+      DEBUG("after revert " << config.site_position_str(1, 0));
     }
   }
 }

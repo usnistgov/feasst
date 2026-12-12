@@ -31,8 +31,8 @@ namespace feasst {
   This is the same as VisitModelInner::compute, with the same operations in the
   same order, except that the most common case is inlined in the loop and the
   variables that are the same for every pair are found only once.
-  The most common case is the VisitModelInner base class without an EnergyMap,
-  in three dimensions. The Domain may be cuboid or triclinic, and each dimension
+  The most common case is the VisitModelInner base class in three dimensions,
+  with or without an EnergyMap. The Domain may be cuboid or triclinic, and each dimension
   may or may not be periodic.
   All other cases call VisitModelInner::compute.
 
@@ -52,8 +52,8 @@ class VisitPairs {
     const Domain& domain = config->domain();
     // Derived classes of VisitModelInner override compute.
     is_simple_ = typeid(*inner) == typeid(VisitModelInner) &&
-      !inner->is_energy_map() && inner->cutoff_index() >= 0 &&
-      domain.dimension() == 3;
+      inner->cutoff_index() >= 0 && domain.dimension() == 3;
+    is_mapped_ = inner->is_energy_map() && !is_old_config;
     if (is_simple_) {
       lx_ = domain.side_length(0);
       ly_ = domain.side_length(1);
@@ -108,9 +108,14 @@ class VisitPairs {
     const int type2 = types_[index2];
     const double cutoff = cutoffs1_[type2];
     if (squared_distance <= cutoff*cutoff) {
-      inner_->add_energy_(model_->energy(squared_distance, type1_, type2,
-                                         params_));
+      const double energy = model_->energy(squared_distance, type1_, type2,
+                                           params_);
+      inner_->add_energy_(energy);
       inner_->set_interacted(1);
+      if (is_mapped_) {
+        inner_->update_energy_map_(energy, part1_index_, site1_index_, type1_,
+          part2_index, site2_index, type2, squared_distance, *config_);
+      }
     } else if (site1_index_ == 0 && site2_index == 0) {
       inner_->update_skip_particle_(squared_distance, cutoff, type1_, type2,
                                     params_);
@@ -126,6 +131,7 @@ class VisitPairs {
   Position * relative_;
   Position * pbc_;
   bool is_simple_;
+  bool is_mapped_;
   double lx_ = 0., ly_ = 0., lz_ = 0., xy_ = 0., xz_ = 0., yz_ = 0.;
   bool is_periodic_x_ = false, is_periodic_y_ = false, is_periodic_z_ = false;
   bool is_tilted_ = false;

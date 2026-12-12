@@ -138,6 +138,7 @@ class RotationMatrix : public Matrix {
   void vector_onto_vector(const Position& vec1, const Position& vec2);
 
   /// Same as above, but optimized to avoid creating temporary objects.
+  /// The tmp_vec must not be vec1 or vec2.
   void vector_onto_vector(const Position& vec1, const Position& vec2,
     Position * tmp_vec, Matrix * tmp_mat);
 

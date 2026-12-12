@@ -22,6 +22,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 
@@ -57,7 +58,7 @@ def parse(fstprt='/feasst/particle/lj_new.txt',
                         help='Minimum number of sweeps defined in https://dx.doi.org/10.1063/1.4918557')
     parser.add_argument('--collect_flatness', type=int, default=collect_flatness, help='WL flatness to begin collection matrix')
     parser.add_argument('--min_flatness', type=int, default=min_flatness, help='WL flatness to begin transition matrix')
-    parser.add_argument('--check_energy_decimal_places', type=int, default=4)
+    parser.add_argument('--check_energy_decimal_places', type=int, default=check_energy_decimal_places)
     parser.add_argument('--cubic_side_length', type=float, default=cubic_side_length,
                         help='cubic periodic boundary length')
     parser.add_argument('--tpc', type=int, default=tpc, help='trials per cycle')
@@ -157,6 +158,7 @@ Run until_file_exists={prefix}j{job:03d}_terminate.txt trials_per_file_check={tp
 """.format(**params))
 
 def post_process(params):
+    compare.assert_sampled(prefix=params['prefix']+'j')
     show_plot = True
     #show_plot = False
     import copy
@@ -189,14 +191,14 @@ def post_process(params):
             lnpin = copy.deepcopy(lnpi)
             lnpin.extrapolate_single_component(delta_beta=1./temp-params['beta'], energy=en)
             #print(lnpin.dataframe()['ln_prob'])
+            lnpin.set_minimum_smoothing(50) # before equilibrium, which requires at most one minimum
             lnpin.equilibrium()
-            lnpin.set_minimum_smoothing(50)
             lnpin.plot(label=str(temp), color=color.to_rgba(temp))
             vap, liq = lnpin.split()
             equil.loc[itemp, 'rho_vap'] = vap.average_macrostate()/V
             equil.loc[itemp, 'rho_liq'] = liq.average_macrostate()/V
-        except:
-            assert True
+        except Exception as err: # the densities remain None, which fails the comparison below
+            print('no equilibrium at temperature', temp, type(err).__name__, err)
     fstplot.display(temps, label='T')
     if show_plot: plt.show()
     plt.clf()
@@ -206,10 +208,8 @@ def post_process(params):
     equil['rho_vap_srsw'] = srsw_eq['rho_vap'].to_numpy()
     equil['rho_liq_srsw'] = srsw_eq['rho_liq'].to_numpy()
     for phase in ['vap', 'liq']:
-        diverged = equil[np.abs(equil['rho_'+phase] - equil['rho_'+phase+'_srsw']) > 0.02*equil['rho_'+phase+'_srsw']]
-        if len(diverged) != 0:
-            print('diverged', diverged)
-            assert False
+        compare.assert_close('rho_'+phase, equil['rho_'+phase], equil['rho_'+phase+'_srsw'],
+                             tolerance=0.02*equil['rho_'+phase+'_srsw'])
     plt.scatter(equil['rho_vap'], equil['temp'], color='red')
     plt.scatter(equil['rho_liq'], equil['temp'], color='red', label='extrapolated')
     plt.xlabel(r'$\rho$', fontsize=16)

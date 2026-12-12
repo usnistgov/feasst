@@ -40,21 +40,24 @@ std::string RadiusOfGyration::header(const MonteCarlo& mc) const {
 void RadiusOfGyration::update(const MonteCarlo& mc) {
   const System& system = mc.system();
   const Select& selection = system.configuration().group_select(group_index_);
+  Position site_pos;
   for (int select_index = 0;
        select_index < selection.num_particles();
        ++select_index) {
     const int part_index = selection.particle_index(select_index);
     Position r_cm(system.configuration().dimension());
     for (int site_index : selection.site_indices(select_index)) {
-      r_cm.add(system.configuration().select_site_position(part_index,
-                                                             site_index));
+      system.configuration().select_site_position(part_index, site_index,
+                                                  &site_pos);
+      r_cm.add(site_pos);
     }
     const int num_sites = selection.num_sites(select_index);
     r_cm.divide(num_sites);
     double rg = 0.;
     for (int site_index : selection.site_indices(select_index)) {
-      rg += system.configuration().select_site_position(part_index,
-                                                       site_index).squared_distance(r_cm);
+      system.configuration().select_site_position(part_index, site_index,
+                                                  &site_pos);
+      rg += site_pos.squared_distance(r_cm);
     }
     const double rgn = std::sqrt(rg/num_sites);
     get_accumulator()->accumulate(rgn);

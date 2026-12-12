@@ -37,7 +37,6 @@ class NeighborCriteria {
       If -1, ignore (default: -1).
    */
   /** @name Arguments
-    - ref: name of RefPotential. If empty, use Potential (default: empty)
     - potential_index: index of potential for pair interaction (default: 0).
     - energy_maximum: maximum energy to be in cluster (default: largest double precision).
       Multiple values can be provided as a CSV, which requires the following arguments
@@ -65,8 +64,6 @@ class NeighborCriteria {
   /// Otherwise, assumes name is index (and index is -1 if stoi fails).
   void name_to_index(const ParticleFactory& unique_types);
 
-  int reference_potential() const;
-  const std::string& ref() const { return ref_; }
   int potential_index() const { return potential_index_; }
   double energy_maximum() const;
   double minimum_distance() const;
@@ -97,8 +94,7 @@ class NeighborCriteria {
 
   //@}
  private:
-  int reference_potential_, potential_index_;
-  std::string ref_;
+  int potential_index_;
   std::vector<std::unique_ptr<ncrit> > criterion_;
   double energy_maximum_, minimum_distance_sq_, maximum_distance_sq_;
   int site_type0_, site_type1_, site_type0_alt_, site_type1_alt_;

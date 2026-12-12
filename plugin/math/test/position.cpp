@@ -26,7 +26,8 @@ TEST(Position, getset) {
 TEST(Position, cross_product) {
   auto a = Position().set_vector({1, 2, 3});
   auto b = Position().set_vector({3.5, 3.5, 3.5});
-  Position c = a.cross_product(b);
+  Position c;
+  a.cross_product(b, &c);
   EXPECT_NEAR(-3.5, c.coord(0), 1e-10);
   EXPECT_NEAR(7., c.coord(1), 1e-10);
   EXPECT_NEAR(-3.5, c.coord(2), 1e-10);

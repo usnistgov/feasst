@@ -131,7 +131,7 @@ void SlabCorrection::compute(ModelOneBody * model,
         const double q = model_params.select(charge_index()).value(
           config->select_site_type(part_index, site_index));
         DEBUG("charge " << q);
-        DEBUG("position " << config->select_site_position(part_index, site_index).str());
+        DEBUG("position " << config->particles().site_position_str(part_index, site_index));
         sel_dipole += q*config->select_site_coord(part_index, site_index,
                                                   dimension_);
       }

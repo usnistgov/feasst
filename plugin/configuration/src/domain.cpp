@@ -252,9 +252,10 @@ double Domain::inscribed_sphere_diameter() const {
     DEBUG("A " << A.str());
     DEBUG("B " << B.str());
     DEBUG("C " << C.str());
-    Position BcrossC = B.cross_product(C);
-    Position CcrossA = C.cross_product(A);
-    Position AcrossB = A.cross_product(B);
+    Position BcrossC, CcrossA, AcrossB;
+    B.cross_product(C, &BcrossC);
+    C.cross_product(A, &CcrossA);
+    A.cross_product(B, &AcrossB);
     const double widthA = BcrossC.dot_product(A)/BcrossC.distance();
     DEBUG("widthA " << widthA);
     const double widthB = CcrossA.dot_product(B)/CcrossA.distance();

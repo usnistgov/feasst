@@ -131,10 +131,8 @@ class Position {
   /// Same as above, but with a vector.
   double dot_product(const std::vector<double>& vec) const;
 
-  /// Return the cross product of position with self.
-  Position cross_product(const Position& position) const;
-
-  /// Same as above, but stored in result, which must not be self or position.
+  /// Compute the cross product of self with position (self x position).
+  /// Store in result, which must not be self or position.
   void cross_product(const Position& position, Position * result) const;
 
   /// Return the squared distance of self from the origin.
