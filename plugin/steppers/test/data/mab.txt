@@ -23,7 +23,7 @@
 4 bond types
 1 angle type
 
-Site Properties
+Site Types
 
 0 sigma 1.0 epsilon 1.0 cutoff 3.0 anisotropic 1
 1 sigma 0.0 epsilon 0.0 cutoff 0.0 anisotropic 0
@@ -40,7 +40,7 @@ Sites
 5 1 14.308734893798828 -34.39504623413086 -3.3625025749206543
 6 3 0 0 0
 
-Bond Properties
+Bond Types
 
 0 RigidBond length 26.108136341279625 delta 0.0001
 1 BondSquareWell minimum 12 maximum 26 delta 0.0001
@@ -56,7 +56,7 @@ Bonds
 4 2 2 5
 5 3 5 6
 
-Angle Properties
+Angle Types
 
 0 AngleSquareWell min_degrees 70 max_degrees 180
 

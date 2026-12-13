@@ -5,8 +5,8 @@ Canonical ensemble simulation of coarse-grained model protein at finite concentr
 import argparse
 import numpy as np
 import subprocess
-from pyfeasst import fstio
-from pyfeasst import physical_constants
+from feasst import fstio
+from feasst import physical_constants
 
 # Parse arguments from command line or change their default values.
 PARSER = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -88,7 +88,7 @@ Run until_criteria_complete true
 """.format(**params))
 
 def post_process(params):
-    from pyfeasst import accumulator
+    from feasst import accumulator
 
 if __name__ == '__main__':
     fstio.run_simulations(params=PARAMS,

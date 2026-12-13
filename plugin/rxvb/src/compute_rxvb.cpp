@@ -57,8 +57,6 @@ void ComputeRxVB::perturb_and_acceptance(
   compute_rosenbluth(0, criteria, system, acceptance, stages, random);
 
   if (!acceptance->reject()) {
-    ASSERT(system->num_configurations() == 1,
-      "not implemented for multiple configs");
     const int iconf = stages->front()->select().configuration_index();
     DEBUG("iconf " << iconf);
     const Configuration& config = system->configuration(iconf);
@@ -77,13 +75,13 @@ void ComputeRxVB::perturb_and_acceptance(
     DEBUG("mu("<<particle_type_morph_<<")="<<system->thermo_params().beta_mu(particle_type_morph_));
 
     // obtain delta energy
-    DEBUG("old: " << criteria->current_energy() << " " << acceptance->energy_old());
-    DEBUG("new: " << acceptance->energy_new());
-    DEBUG("energy change: " << acceptance->energy_new() - acceptance->energy_old());
-    const double delta_energy = acceptance->energy_new() - acceptance->energy_old();
-    acceptance->set_energy_new(criteria->current_energy() + delta_energy);
-    acceptance->add_to_energy_profile_new(criteria->current_energy_profile());
-    acceptance->subtract_from_energy_profile_new(acceptance->energy_profile_old());
+    DEBUG("old: " << criteria->current_energy(iconf) << " " << acceptance->energy_old(iconf));
+    DEBUG("new: " << acceptance->energy_new(iconf));
+    DEBUG("energy change: " << acceptance->energy_new(iconf) - acceptance->energy_old(iconf));
+    const double delta_energy = acceptance->energy_new(iconf) - acceptance->energy_old(iconf);
+    acceptance->set_energy_new(criteria->current_energy(iconf) + delta_energy, iconf);
+    acceptance->add_to_energy_profile_new(criteria->current_energy_profile(iconf), iconf);
+    acceptance->subtract_from_energy_profile_new(acceptance->energy_profile_old(iconf), iconf);
 
     // obtain Metropolis prefactors
     const TrialSelect& select0 = (*stages)[0]->trial_select();
@@ -97,7 +95,8 @@ void ComputeRxVB::perturb_and_acceptance(
     const double num_neighbors = select0.probability();
     DEBUG("num_neighbors " << num_neighbors);
     const int neighbor_index = 0; // assumed
-    const NeighborCriteria& neighbor = system->neighbor_criteria(neighbor_index, 0);
+    const NeighborCriteria& neighbor = system->neighbor_criteria(neighbor_index,
+      iconf);
     select0.map_(*system, neighbor_index).neighbors(
       neighbor,
       config,

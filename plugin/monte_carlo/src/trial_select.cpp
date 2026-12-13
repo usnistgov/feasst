@@ -65,7 +65,7 @@ void TrialSelect::precompute(System * system) {
     configuration_index_ = system->configuration_index(config_);
   }
   assert_in_bounds(configuration_index_, system->num_configurations());
-  aniso_index_ = system->configuration().model_params().index("anisotropic");
+  aniso_index_ = configuration(*system).model_params().index("anisotropic");
   DEBUG("is_particle_type_set_ " << is_particle_type_set_);
   if (!particle_type_name_.empty()) {
     is_particle_type_set_ = true;
@@ -225,8 +225,8 @@ const EnergyMap& TrialSelect::map_(const System& system,
     << neighbor_index << " is out of range.");
   const NeighborCriteria& neighbor_criteria =
     system.neighbor_criteria(neighbor_index, iconf);
-  return system.potentials().potential(neighbor_criteria.potential_index())
-    .visit_model().inner().energy_map();
+  return system.potentials(iconf).potential(
+    neighbor_criteria.potential_index()).visit_model().inner().energy_map();
 }
 
 void TrialSelect::before_select() {

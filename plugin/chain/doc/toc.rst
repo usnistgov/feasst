@@ -18,9 +18,9 @@
    TrialCrankshaft
    TrialReptateUnopt
    TrialGrow
+   PerturbReptate
    PerturbBranch
    PerturbDistanceAngleConnector
-   PerturbReptate
    SelectCrankshaftSmall
    SelectSegment
    SelectEndSegment

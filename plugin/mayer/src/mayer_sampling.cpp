@@ -28,7 +28,7 @@ MayerSampling::MayerSampling(argtype * args) : Criteria(args) {
   // HWH deprecate
   // Support deprecation warning for old argument name
   if (used("num_trials_per_iteration", *args)) {
-    WARN("Metropolis argument num_trials_per_iteration is deprecated. " <<
+    WARN("MayerSampling argument num_trials_per_iteration is deprecated. " <<
          "Use trials_per_cycle instead.");
     trials_per_cycle_ = integer("num_trials_per_iteration", args);
   } else {

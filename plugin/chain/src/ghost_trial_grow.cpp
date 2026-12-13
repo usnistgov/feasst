@@ -57,7 +57,7 @@ void GhostTrialGrow::initialize(MonteCarlo * mc) {
   printer(header(*mc), output_file(mc->criteria()));
   // HWH double check this initialization
   const int conf = configuration_index();
-  criteria_.set_current_energy(criteria->current_energy(), conf);
+  criteria_.set_current_energy(criteria->current_energy(conf), conf);
   criteria_.set_current_energy_profile(system->stored_energy_profile(conf), conf);
   criteria_.precompute(system);
   grow_->get_trial(0)->precompute(&criteria_, system);

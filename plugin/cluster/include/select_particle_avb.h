@@ -16,6 +16,7 @@ typedef std::map<std::string, std::string> argtype;
   target_site.
   Inside selections may optionally set the anchor to a second target particle,
   allowing for inside->inside moves.
+  In that case, the first target is the second particle in the anchor.
  */
 class SelectParticleAVB : public TrialSelect {
  public:
@@ -32,6 +33,9 @@ class SelectParticleAVB : public TrialSelect {
     - second_target: if true, set anchor to a second target particle
       (default: false).
    */
+  // whole_particle (default: true) is not listed above because it is only for
+  // TrialGrow: if false, mobile is only the AVB site, and the following stages
+  // place the other sites.
   /**
     args:
     - target_particle_type: type of target particle (default: 0).
@@ -48,6 +52,9 @@ class SelectParticleAVB : public TrialSelect {
   /** @name Public Functions
    */
   //@{
+
+  /// Return the index of the AVB site in mobile.
+  int pivot_index() const override;
 
   // ghost is set in precompute
   void precompute(System * system) override;
@@ -73,6 +80,7 @@ class SelectParticleAVB : public TrialSelect {
   bool inside_;
   bool is_second_target_;
   bool rxvb_;
+  bool whole_particle_;
   TrialSelectParticle select_target_;
   TrialSelectParticle select_mobile_;
 

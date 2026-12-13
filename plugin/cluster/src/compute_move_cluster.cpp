@@ -25,7 +25,7 @@ void ComputeMoveCluster::perturb_and_acceptance(
   DEBUG("ComputeMoveCluster");
   compute_rosenbluth(1, criteria, system, acceptance, stages, random);
   if (!acceptance->reject()) {
-    ASSERT(system->num_configurations() == 1, "not implemented for multiple configs");
+    const int iconf = (*stages)[0]->trial_select().configuration_index();
     ASSERT(stages->size() == 1, "assumes 1 stage");
     const TrialSelect& csel = (*stages)[0]->trial_select();
     const int size_old = csel.mobile().num_particles();
@@ -62,13 +62,13 @@ void ComputeMoveCluster::perturb_and_acceptance(
 //    //ASSERT(size_old == size_new, "detailed balance");
 //  }
 
-    DEBUG("old: " << criteria->current_energy() << " " << acceptance->energy_old());
-    DEBUG("new: " << acceptance->energy_new());
-    DEBUG("energy change: " << acceptance->energy_new() - acceptance->energy_old());
-    const double delta_energy = acceptance->energy_new() - acceptance->energy_old();
-    acceptance->set_energy_new(criteria->current_energy() + delta_energy);
-    acceptance->add_to_energy_profile_new(criteria->current_energy_profile());
-    acceptance->subtract_from_energy_profile_new(acceptance->energy_profile_old());
+    DEBUG("old: " << criteria->current_energy(iconf) << " " << acceptance->energy_old(iconf));
+    DEBUG("new: " << acceptance->energy_new(iconf));
+    DEBUG("energy change: " << acceptance->energy_new(iconf) - acceptance->energy_old(iconf));
+    const double delta_energy = acceptance->energy_new(iconf) - acceptance->energy_old(iconf);
+    acceptance->set_energy_new(criteria->current_energy(iconf) + delta_energy, iconf);
+    acceptance->add_to_energy_profile_new(criteria->current_energy_profile(iconf), iconf);
+    acceptance->subtract_from_energy_profile_new(acceptance->energy_profile_old(iconf), iconf);
   }
 }
 

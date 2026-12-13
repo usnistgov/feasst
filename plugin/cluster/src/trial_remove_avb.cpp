@@ -18,9 +18,13 @@ TrialRemoveAVB::TrialRemoveAVB(argtype * args) : Trial(args) {
   class_name_ = "TrialRemoveAVB";
   set_description("TrialRemoveAVB");
   args->insert({"grand_canonical", "true"});
+  // With multiple steps, the other steps must also be in the AV.
+  const std::string neighbor = str("neighbor_index", args, "0");
+  args->insert({"neighbor_index", neighbor});
   add_stage(
     std::make_shared<SelectParticleAVB>(args),
-    std::make_shared<PerturbRemove>(),
+    std::make_shared<PerturbRemove>(
+      MakePerturbMoveAVB({{"neighbor_index", neighbor}})),
     args);
   set(MakeComputeRemoveAVB());
 }

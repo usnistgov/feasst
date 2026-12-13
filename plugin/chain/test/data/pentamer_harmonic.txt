@@ -10,7 +10,7 @@
 1 angle types
 1 dihedral types
 
-Site Properties
+Site Types
 
 0 sigma 1.0 epsilon 1.0 cutoff 3.0
 
@@ -22,7 +22,7 @@ Sites
 3 0 1.0 1.0 1.0
 4 0 2.0 1.0 1.0
 
-Bond Properties
+Bond Types
 
 0 BondHarmonic equilibrium_length 1.0 k_energy_per_length_sq 600
 
@@ -33,7 +33,7 @@ Bonds
 2 0 2 3
 3 0 3 4
 
-Angle Properties
+Angle Types
 
 0 AngleHarmonic equilibrium_degrees 90.0 k_energy_per_radian_sq 60
 
@@ -43,7 +43,7 @@ Angles
 1 0 1 2 3
 2 0 2 3 4
 
-Dihedral Properties
+Dihedral Types
 
 0 DihedralHarmonic equilibrium_degrees 90.0 k_energy_per_radian_sq 60
 #0 RigidDihedral degrees 90.0 delta 0.001

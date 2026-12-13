@@ -13,7 +13,6 @@
    Volume
    SpecificVolume
    SpecificEnergy
-   ProfileTrials
    NumParticles
    HeatCapacity
    ExtensiveMoments
@@ -21,14 +20,14 @@
    DensityProfile
    Density
    Chirality2D
-   ProfileCPU
-   Movie
-   CriteriaWriter
-   CPUTime
    WallClockLimit
    CheckPhysicality
    Check
    CheckEnergy
+   ProfileCPU
+   Movie
+   CriteriaWriter
+   CPUTime
    Scattering
    Log
    PairDistributionInner

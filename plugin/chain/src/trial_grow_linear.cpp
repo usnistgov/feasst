@@ -44,7 +44,12 @@ void TrialGrowLinear::precompute(Criteria * criteria, System * system) {
   argtype tmp_args = stored_args_;
   const int type = integer("particle_type", &tmp_args, 0);
   tmp_args.insert({"particle_type", str(type)});
-  const int num_sites = system->configuration().particle_type(type).num_sites();
+  argtype config_args = tmp_args;
+  int config = integer("configuration_index", &config_args, 0);
+  const std::string config_name = str("config", &config_args, "");
+  if (!config_name.empty()) config = system->configuration_index(config_name);
+  const int num_sites =
+    system->configuration(config).particle_type(type).num_sites();
 
   // put the first site anywhere
   argtype first_args = tmp_args;

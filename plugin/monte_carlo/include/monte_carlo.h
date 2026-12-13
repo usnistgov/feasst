@@ -130,8 +130,7 @@ class MonteCarlo {
     const std::string name = "");
 
   /// Add NeighborCriteria.
-  void add(std::shared_ptr<NeighborCriteria> neighbor_criteria,
-    const int config = 0);
+  void add(std::shared_ptr<NeighborCriteria> neighbor_criteria);
 
   /// The third action is to set the ThermoParams.
   void set(std::shared_ptr<ThermoParams> thermo_params);

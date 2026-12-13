@@ -43,7 +43,7 @@ feasst-menu = "feasst.menu:main_function"
 [tool.scikit-build]
 minimum-version = "build-system.requires"
 cmake.version = ">=3.15"
-wheel.packages = ["src/feasst"]
+wheel.packages = ["src/feasst", "src/pyfeasst"]
 # The sdist holds the files .gitignore does not exclude, and .gitignore excludes
 # *.txt, *.json, *.in, ..., so list what the build and the package need.
 # Patterns are as in .gitignore: a leading / anchors at the top of the repo.

@@ -544,7 +544,7 @@ std::shared_ptr<MonteCarlo> rpm_fh_test(
     const int num_steps = 8) {
   MonteCarlo mc;
   // mc.set(MakeRandomMT19937({{"seed", "default"}}));
-  mc.set(MakeRandomMT19937({{"seed", "time"}}));
+  mc.set(MakeRandomMT19937());
   argtype rpm_args = {{"cubic_side_length", "12"},
     {"cutoff", "4.891304347826090"},
     {"kmax_squared", "38"},
@@ -626,7 +626,7 @@ TEST(MonteCarlo, rpm_fh_divalent_VERY_LONG) {
   const double beta_mu = -7.94;
   //const double beta_mu = -23.94;
   MonteCarlo mc;
-  mc.set(MakeRandomMT19937({{"seed", "time"}}));
+  mc.set(MakeRandomMT19937());
   mc.set(rpm({
     {"delta", "0.3"},
     {"charge_ratio", "2"},

@@ -42,6 +42,12 @@ TrialRxVBHalf::TrialRxVBHalf(argtype * args) : Trial(args) {
   args->insert({"particle_type", particle_type});
   args->insert({"reference_index", str(reference_index)});
   DEBUG("args " << str(*args));
+  // Each stage uses the same configuration and reference potential.
+  argtype shared_args;
+  for (const std::string key : {"config", "configuration_index", "ref"}) {
+    if (used(key, *args)) shared_args.insert({key, str(key, args)});
+  }
+  args->insert(shared_args.begin(), shared_args.end());
   auto compute = std::make_shared<ComputeRxVB>(args);
   DEBUG("args " << str(*args));
   DEBUG("forward " << forward);
@@ -57,6 +63,8 @@ TrialRxVBHalf::TrialRxVBHalf(argtype * args) : Trial(args) {
       std::make_shared<PerturbParticleType>(argtype({{"type", particle_type_morph}})),
       args);
     args->insert({"reference_index", str(reference_index)});
+    args->insert(shared_args.begin(), shared_args.end());
+    args->insert({"particle_type", target_particle_type});
     add_stage(
       std::make_shared<SelectAnchor>(args),
       std::make_shared<PerturbParticleType>(argtype({{"type", target_particle_type_morph}})),
@@ -69,8 +77,9 @@ TrialRxVBHalf::TrialRxVBHalf(argtype * args) : Trial(args) {
       std::make_shared<SelectParticleAVB>(args),
       std::make_shared<PerturbParticleType>(argtype({{"type", particle_type}})),
       args);
-    //args->insert({"particle_type", str(target_particle_type_morph)});
     args->insert({"reference_index", str(reference_index)});
+    args->insert(shared_args.begin(), shared_args.end());
+    args->insert({"particle_type", target_particle_type_morph});
     add_stage(
       std::make_shared<SelectAnchor>(args),
       std::make_shared<PerturbParticleType>(argtype({{"type", target_particle_type}})),

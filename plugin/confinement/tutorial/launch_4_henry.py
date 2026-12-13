@@ -63,7 +63,7 @@ Potential Model=ModelHardShape shape_file={prefix}_shape_file.txt
 ThermoParams beta={beta} chemical_potential={mu}
 AlwaysReject
 TrialAdd particle_type=fluid new_only=true
-HenryCoefficient trials_per_write={tpc} file_name={prefix}.csv write_precision=12 num_beta_taylor=4
+HenryCoefficient trials_per_write={tpc} output_file={prefix}.csv write_precision=12 num_beta_taylor=4
 Run num_trials=1e6
 """.format(**params))
 

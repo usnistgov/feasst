@@ -27,8 +27,8 @@
    ModifyUpdateOnly
    Analyze
    AnalyzeFactory
-   AnalyzeWriteOnly
    AnalyzeUpdateOnly
+   AnalyzeWriteOnly
    Criteria
    Metropolis
    AlwaysReject

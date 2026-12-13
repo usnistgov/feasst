@@ -29,10 +29,13 @@ void Random::parse_seed_(argtype * args) {
   if (used("seed", *args)) {
     const std::string seed_str = str("seed", args);
     if (seed_str == "time") {
-      WARN("Random argument \"time\" is deprecated and will be removed.");
+      WARN("Deprecated Random::seed=time. Remove the seed argument, which does "
+        << "the same.");
       seed_by_time();
     } else if (seed_str == "default") {
-      WARN("Random argument \"default\" is deprecated and will be removed.");
+      WARN("Deprecated Random::seed=default. Use seed=1346867550 for the same "
+        << "random numbers, or remove the seed argument for a different seed "
+        << "each time.");
       seed();
     } else {
       seed(str_to_int(seed_str));

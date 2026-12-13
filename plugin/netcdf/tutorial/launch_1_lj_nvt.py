@@ -21,7 +21,7 @@ def mc_lj(params=params, script_file="launch.txt"):
     with open(script_file, "w") as myfile: myfile.write("""
 MonteCarlo
 Checkpoint checkpoint_file=checkpoint.fst
-RandomMT19937 seed=time
+RandomMT19937 seed={seed}
 Configuration cubic_side_length={box_length} particle_type=fluid:{fstprt}
 Potential Model=LennardJones VisitModel=VisitModelCell min_length=3
 Potential VisitModel=LongRangeCorrections

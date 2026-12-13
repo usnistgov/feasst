@@ -17,7 +17,7 @@ TEST(RadiusOfGyration, test) {
     {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1"}}},
     {"Metropolis", {{}}},
     {"RadiusOfGyration", {{"print_histogram", "true"}, {"min", "27"}, {"max", "27"}, {"width", "1"}, {"output_file", "tmp/rg.csv"}}},
-    {"ReadConfigFromFile", {{"input_file", "../plugin/steppers/test/data/nvt0.xyze"}, {"euler", "true"}}},
+    {"ReadConfigFromFile", {{"input_file", "../plugin/steppers/test/data/nvt0.xyze"}}},
     {"Run", {{"until", "complete"}}},
     {"WriteStepper", {{"analyze_name", "RadiusOfGyration"}}},
   }}, true);

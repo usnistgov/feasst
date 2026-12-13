@@ -30,6 +30,9 @@ site_index_k and place it in the AV of site_index_j.
 Otherwise, select site_index_a in the AV of site_index_j and place it in the AV
 of site_index_k.
 
+Particles with multiple sites are moved rigidly with a random orientation.
+Use TrialGrow for flexible particles.
+
 For this type of move, the potential energy of the system, U, is the only
 thermodynamic variable which changes.
 Thus, whether in the canonical ensemble or otherwise, the probability

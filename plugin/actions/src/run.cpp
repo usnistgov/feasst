@@ -26,6 +26,9 @@ Run::Run(argtype * args) {
   config_ = str("config", args, "");
   particle_type_ = str("particle_type", args, "");
   for_hours_ = dble("for_hours", args, -1);
+  if (used("until_criteria_complete", *args)) {
+    WARN("Deprecated Run::until_criteria_complete=true->until=complete");
+  }
   until_criteria_complete_ = boolean("until_criteria_complete", args, false);
   if (str("until", args, "") == "complete") {
     until_criteria_complete_ = true;

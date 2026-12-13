@@ -9,7 +9,9 @@
 namespace feasst {
 
 /**
-  Move Select to inside or outside the AVB of anchor.
+  Move Select to inside or outside the AV of anchor.
+  If Select has more than one site, also give it a random orientation about
+  TrialSelect::pivot_index, the site that is placed relative to the AV.
  */
 class PerturbMoveAVB : public PerturbMove {
  public:
@@ -24,6 +26,15 @@ class PerturbMoveAVB : public PerturbMove {
 
   /// Return neighbor_index
   int neighbor_index() const { return neighbor_; }
+
+  // Between begin_stage and mid_stage, the old configuration is perturbed into
+  // the region that the particle leaves.
+  // The extra steps of the old configuration must be generated the same way as
+  // the reverse move.
+  // See Fig. 16 of https://doi.org/10.33011/livecoms.6.1.3289
+  void begin_stage(const TrialSelect& select) override { is_old_ = true; }
+  void mid_stage(const TrialSelect& select, const System& system) override {
+    is_old_ = false; }
 
   void move(const bool is_position_held,
             System * system,
@@ -43,6 +54,7 @@ class PerturbMoveAVB : public PerturbMove {
   bool inside_;
 
   // temporary
+  bool is_old_ = false;
   PerturbTranslate translate_;
   Position displace_;
 };

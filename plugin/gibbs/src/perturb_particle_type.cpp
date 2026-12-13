@@ -98,7 +98,7 @@ void PerturbParticleType::revert(System * system) {
     config->update_positions(revert_select()->mobile_original(),
       // don't wrap if reverting
       false);
-    system->revert(revert_select()->mobile());
+    system->revert(revert_select()->mobile(), old_config_index_);
   }
 }
 

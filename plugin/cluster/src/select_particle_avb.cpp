@@ -32,6 +32,7 @@ SelectParticleAVB::SelectParticleAVB(argtype * args) : TrialSelect(args) {
   } else {
     rxvb_ = boolean("rxvb", args, false);
   }
+  whole_particle_ = boolean("whole_particle", args, true);
   site_index_name_ = str("site", args, "0");
 
   // initialize select_target_
@@ -62,20 +63,32 @@ void SelectParticleAVB::precompute(System * system) {
     mobile_args.insert({"particle_type", str(particle_type_name())});
     DEBUG("particle_type " << particle_type_name());
   }
-  mobile_args.insert({"site", str(site_index_name_)});
+  mobile_args.insert({"site", whole_particle_ ? "-1" : site_index_name_});
   select_mobile_ = TrialSelectParticle(mobile_args);
 
-  select_target_.precompute(system);
-  select_mobile_.precompute(system);
+  for (TrialSelectParticle * select : {&select_target_, &select_mobile_}) {
+    select->set_configuration_index(configuration_index());
+    select->precompute(system);
+  }
   get_anchor()->clear();
   get_anchor()->add_site(0, select_target_.site());
+  if (is_second_target_) get_anchor()->add_site(1, select_target_.site());
+}
+
+int SelectParticleAVB::pivot_index() const {
+  const std::vector<int>& sites = mobile().site_indices(0);
+  for (int index = 0; index < static_cast<int>(sites.size()); ++index) {
+    if (sites[index] == site_index_) return index;
+  }
+  FATAL("The AVB site: " << site_index_name_ << " is not in mobile: "
+    << mobile().str());
 }
 
 bool SelectParticleAVB::select(const Select& perturbed,
     System * system,
     Random * random,
     TrialSelect * previous_select) {
-  const Configuration& config = system->configuration();
+  const Configuration& config = configuration(*system);
   if ( (is_ghost() && (config.num_particles() < 1)) ||
        (!is_ghost() && (config.num_particles() < 2)) ) {
     DEBUG("avb not possible if n=" << config.num_particles() <<
@@ -98,14 +111,15 @@ bool SelectParticleAVB::select(const Select& perturbed,
       config, &target_, &second_target_, random);
     if (num2 <= 0) return false;
     get_anchor()->set_particle(0, second_target_.particle_index(0));
+    get_anchor()->set_particle(1, target_.particle_index(0));
     DEBUG("second_target " << second_target_.str());
   } else {
     get_anchor()->set_particle(0, target_.particle_index(0));
   }
   ASSERT(target_.num_sites() == 1, "Error");
-  // HWH update with configuration_index_
   DEBUG("neighbor_ " << neighbor_);
-  const NeighborCriteria& neighbor = system->neighbor_criteria(neighbor_, 0);
+  const NeighborCriteria& neighbor = system->neighbor_criteria(neighbor_,
+    configuration_index());
   map_(*system, neighbor_).neighbors(
     neighbor,
     config,
@@ -128,7 +142,7 @@ bool SelectParticleAVB::select(const Select& perturbed,
       }
     }
     const int pindex = random->const_element(neighbors_.particle_indices());
-    if (rxvb_) {
+    if (whole_particle_) {
       const Particle& part = config.select_particle(pindex);
       if (mobile().num_sites() != part.num_sites()) {
         std::vector<int> sites(part.num_sites());
@@ -140,6 +154,7 @@ bool SelectParticleAVB::select(const Select& perturbed,
       }
     }
     get_mobile()->set_particle(0, pindex);
+    get_mobile()->load_positions(config.particles());
     DEBUG("mobile " << mobile().str());
   } else if (!inside_) {
     // only select that is outside: AVB2 out->in
@@ -152,8 +167,6 @@ bool SelectParticleAVB::select(const Select& perturbed,
     DEBUG("num_out: " << num_out);
     if (num_out == 0) return false;
   }
-  DEBUG("loading coordinates " << mobile().num_particles());
-  get_mobile()->load_positions(config.particles());
 
   // precompute volume terms
   const double volume = config.domain().volume();
@@ -182,7 +195,7 @@ bool SelectParticleAVB::select(const Select& perturbed,
   } else if (is_ghost() && grand_canonical_ && inside_ && !is_second_target_) {
     DEBUG("set_probability GCE add");
     select_mobile_.ghost_particle(
-      system->get_configuration(), &empty_, get_mobile());
+      get_configuration(system), &empty_, get_mobile());
     DEBUG("num_neighbors " << num_neighbors);
     set_probability_(volume_av/static_cast<double>(num_neighbors + 1));
     DEBUG("target_mobile_same_type_ " << target_mobile_same_type_);
@@ -239,6 +252,12 @@ bool SelectParticleAVB::select(const Select& perturbed,
       site_index_,
       &neighbors_);
     DEBUG("avb4 neighbors: " << neighbors_.str());
+    // If site != target_site, the targets may be neighbors in one order only.
+    // Reject both orders, because the reverse move swaps the targets.
+    if (find_in_list(target_.particle_index(0),
+                     neighbors_.particle_indices())) {
+      return false;
+    }
     DEBUG("avb4 neighbors in second target: " << neighbors_.num_particles());
     int mobile_not_in_both_targets_ = 1;
     DEBUG("mobile part ind " << mobile().particle_index(0));
@@ -278,18 +297,16 @@ std::shared_ptr<TrialSelect> SelectParticleAVB::create(std::istream& istr) const
 SelectParticleAVB::SelectParticleAVB(std::istream& istr)
   : TrialSelect(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 239 && version >= 241, "mismatch version: " << version);
+  ASSERT(version == 242, "mismatch version: " << version << ". "
+    << "SelectParticleAVB changed, and old checkpoints cannot be restarted.");
   feasst_deserialize(&neighbor_, istr);
   feasst_deserialize(&site_index_, istr);
-  if (version >= 241) {
-    feasst_deserialize(&site_index_name_, istr);
-  }
+  feasst_deserialize(&site_index_name_, istr);
   feasst_deserialize(&grand_canonical_, istr);
   feasst_deserialize(&inside_, istr);
   feasst_deserialize(&is_second_target_, istr);
-  if (version >= 240) {
-    feasst_deserialize(&rxvb_, istr);
-  }
+  feasst_deserialize(&rxvb_, istr);
+  feasst_deserialize(&whole_particle_, istr);
   feasst_deserialize_fstobj(&select_target_, istr);
   feasst_deserialize_fstobj(&select_mobile_, istr);
 }
@@ -297,7 +314,7 @@ SelectParticleAVB::SelectParticleAVB(std::istream& istr)
 void SelectParticleAVB::serialize_select_particle_avb_(
     std::ostream& ostr) const {
   serialize_trial_select_(ostr);
-  feasst_serialize_version(241, ostr);
+  feasst_serialize_version(242, ostr);
   feasst_serialize(neighbor_, ostr);
   feasst_serialize(site_index_, ostr);
   feasst_serialize(site_index_name_, ostr);
@@ -305,6 +322,7 @@ void SelectParticleAVB::serialize_select_particle_avb_(
   feasst_serialize(inside_, ostr);
   feasst_serialize(is_second_target_, ostr);
   feasst_serialize(rxvb_, ostr);
+  feasst_serialize(whole_particle_, ostr);
   feasst_serialize_fstobj(select_target_, ostr);
   feasst_serialize_fstobj(select_mobile_, ostr);
 }

@@ -21,6 +21,17 @@ The classes, arguments and particle files may also be searched from the command 
 
    utils/doc/Checkpoint_arguments
 
+Loops
+=========================
+
+Repeat lines of the text input file with different values.
+
+.. toctree::
+   :maxdepth: 1
+
+   utils/doc/For_arguments
+   utils/doc/EndFor_arguments
+
 Random Number Generators
 =========================
 
@@ -365,6 +376,20 @@ v0.25.21 to v0.26.0
   The previous default, which did not depend on the volume, was often so small that truncated potentials had large errors because pairs rarely crossed the cutoff.
   The block_stdev now uses at least 10 blocks instead of 3. Checkpoints with GhostTrialVolume cannot be restarted.
 * Added feasst-menu --doc CLASS and --search WORDS, to print arguments without the interactive menu.
+* Python feasst.cd.cd->feasst.fstio.cd
+* Python pyfeasst (renamed feasst in v0.25.19) can be imported again, with a deprecation warning. Use feasst.
+  If the old pyfeasst is installed, "pip uninstall pyfeasst" before installing feasst.
+* AngleSquareWell::minimum,maximum in particle files now print a deprecation warning. Use min_degrees,max_degrees.
+  Checkpoints from particle files with the old names cannot be restarted.
+* Remove[Trial,Analyze,Modify] (deprecated in v0.25.5) are now converted to Remove.
+  If nothing has the given name, there is now a warning instead of an error.
+* ProfileTrials (deprecated in v0.25.4) is now converted to ProfileCPU, which writes percentages instead of fractions, has more columns, and requires an x86 architecture.
+  To remove it, use "Remove name=ProfileCPU". "Run Stepper=ProfileTrials" is now an error, and checkpoints with ProfileTrials cannot be restarted.
+* Run::until_criteria_complete (deprecated in v0.25.5) now prints a deprecation warning. Use until=complete.
+* Tune output_file now has the same names of TrialGrow as Log (e.g., TrialGrowadd instead of Trial), and nan instead of 0.1 for the value of trials with nothing to tune (e.g., TrialAdd).
+* Trial[Translate,Rotate,Rigid]Cluster particle_type, group and group_index were ignored, but now the cluster is built from a random particle of that type or group.
+* TrialMorph and TrialRxVB of particles with more than one site are now an error without a reference potential (e.g., add ref).
+* TrialRxVB ref is now used for both particles instead of only the first.
 
 v0.25.19 to v0.25.20
 ------------------------

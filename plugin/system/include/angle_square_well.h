@@ -8,9 +8,8 @@
 namespace feasst {
 
 /**
-  U(angle) = 0 when the angle is between the minimum and maximum specified in
-  AngleProperties, otherwise infinity.
-  The minimum and maximum parameters are in units of degrees.
+  U(angle) = 0 when the angle is between the min_degrees and max_degrees
+  specified in the Angle Types of the particle file, otherwise infinity.
  */
 class AngleSquareWell : public BondThreeBody {
  public:

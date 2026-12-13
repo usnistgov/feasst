@@ -54,7 +54,7 @@ void GhostTrialMorph::initialize(MonteCarlo * mc) {
   Criteria * criteria = mc->get_criteria();
   printer(header(*mc), output_file(mc->criteria()));
   const int conf = configuration_index();
-  criteria_->set_current_energy(criteria->current_energy(), conf);
+  criteria_->set_current_energy(criteria->current_energy(conf), conf);
   criteria_->set_current_energy_profile(system->stored_energy_profile(conf), conf);
   criteria_->precompute(system);
   morph_->precompute(criteria_.get(), system);

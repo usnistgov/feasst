@@ -1,6 +1,7 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
 #include "utils/include/debug.h"
+#include "math/include/constants.h"
 #include "math/include/random.h"
 #include "configuration/include/select.h"
 #include "configuration/include/particle_factory.h"
@@ -19,7 +20,8 @@ PerturbMoveAVB::PerturbMoveAVB(argtype args) : PerturbMoveAVB(&args) {
 PerturbMoveAVB::PerturbMoveAVB(argtype * args) : PerturbMove(args) {
   class_name_ = "PerturbMoveAVB";
   neighbor_ = integer("neighbor_index", args, 0);
-  rotate_.set_tunable(180.);
+  rotate_.set_tunable_min_and_max(-1 - NEAR_ZERO, -1 + NEAR_ZERO);
+  rotate_.set_tunable(-1);  // uniformly random orientation
   rotate_.disable_tunable_();
   disable_tunable_();
   inside_ = boolean("inside", args, true);
@@ -39,23 +41,37 @@ void PerturbMoveAVB::move(const bool is_position_held,
   if (is_position_held) return;
   DEBUG("mobile " << select->mobile().str());
   DEBUG("anchor " << select->anchor().str());
-  const Configuration& config = system->configuration();
+  const Configuration& config = select->configuration(*system);
 
-  // give particle random orientation
+  // give particle random orientation about the site that is placed in the AV
+  ASSERT(select->mobile().num_particles() == 1, "err");
+  const int pivot = select->pivot_index();
+  const Position& mobile_pos = select->mobile().site_positions()[0][pivot];
   if (select->mobile().num_sites() > 1) {
-    rotate_.move(is_position_held, system, select, random, acceptance);
+    rotate_.move(system, select, random, mobile_pos);
   }
 
   if (displace_.dimension() == 0) {
     displace_.set_to_origin(config.dimension());
   }
-  const Position& anchor_pos = select->anchor_position(0, 0, *system);
-  DEBUG("anchor site " << select->anchor().site_index(0, 0));
+  // The old region of AVB2 is the opposite of the new, about the same anchor.
+  // The old region of AVB4 is inside the AV of the second anchor.
+  int anchor = 0;
+  bool inside = inside_;
+  if (is_old_) {
+    if (select->anchor().num_particles() > 1) {
+      anchor = 1;
+    } else {
+      inside = !inside_;
+    }
+  }
+  const Position& anchor_pos = select->anchor_position(anchor, 0, *system);
+  DEBUG("anchor site " << select->anchor().site_index(anchor, 0));
   DEBUG("anchor_pos " << anchor_pos.str());
 
-  DEBUG("inside " << inside_);
+  DEBUG("inside " << inside);
   NeighborCriteria * neighbor = system->get_neighbor_criteria(neighbor_, select->configuration_index());
-  if (inside_) {
+  if (inside) {
     // translate mobile particle to AV of anchor
     random->position_in_spherical_shell(
       neighbor->minimum_distance(),
@@ -82,9 +98,6 @@ void PerturbMoveAVB::move(const bool is_position_held,
   displace_.add(anchor_pos);
   DEBUG("displace + anchor: " << displace_.str());
   DEBUG("mobile: " << select->mobile().str());
-  ASSERT(select->mobile().num_particles() == 1, "err");
-  DEBUG(select->mobile().num_sites());
-  const Position& mobile_pos = select->mobile().site_positions()[0][0];
   DEBUG("mobile_pos " << mobile_pos.str());
   displace_.subtract(mobile_pos);
   DEBUG("displace + anchor - mobile" << displace_.str());

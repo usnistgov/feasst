@@ -1,9 +1,6 @@
 
 .. toctree::
 
-   EndCopy
-   CopyNextLine
-   CopyFollowingLines
    ComputeGibbsVolumeTransfer
    ComputeGibbsParticleTransfer
    ComputeGibbsMorph

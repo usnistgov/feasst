@@ -30,21 +30,21 @@ void ComputeAddAVB::perturb_and_acceptance(
   DEBUG("lnmet " << acceptance->ln_metropolis_prob());
   compute_rosenbluth(0, criteria, system, acceptance, stages, random);
   if (!acceptance->reject()) {
-    ASSERT(system->num_configurations() == 1, "not implemented for multiple configs");
+    const int iconf = (*stages)[0]->trial_select().configuration_index();
     DEBUG("lnmet " << acceptance->ln_metropolis_prob());
-    acceptance->add_to_energy_new(criteria->current_energy());
+    acceptance->add_to_energy_new(criteria->current_energy(iconf), iconf);
     //acceptance->set_energy_new(criteria->current_energy() + acceptance->energy_new());
-    acceptance->add_to_energy_profile_new(criteria->current_energy_profile());
-    acceptance->add_to_macrostate_shift(1);
+    acceptance->add_to_energy_profile_new(criteria->current_energy_profile(iconf), iconf);
+    acceptance->add_to_macrostate_shift(1, iconf);
     DEBUG("lnmet " << acceptance->ln_metropolis_prob());
-    DEBUG("old en " << criteria->current_energy());
-    DEBUG("new en " << MAX_PRECISION << acceptance->energy_new());
+    DEBUG("old en " << criteria->current_energy(iconf));
+    DEBUG("new en " << MAX_PRECISION << acceptance->energy_new(iconf));
     { // Metropolis
-      const Configuration& config = system->configuration();
+      const Configuration& config = system->configuration(iconf);
       const TrialSelect& select = (*stages)[0]->trial_select();
       const int particle_index = select.mobile().particle_index(0);
       const int particle_type = config.select_particle(particle_index).type();
-      acceptance->set_macrostate_shift_type(particle_type);
+      acceptance->set_macrostate_shift_type(particle_type, iconf);
       const ThermoParams& params = system->thermo_params();
       DEBUG("selprob " << select.probability() << " betamu " << params.beta_mu(particle_type));
       DEBUG("lnselprob " << std::log(select.probability()));

@@ -229,6 +229,16 @@ int Acceptance::num_configurations() const {
   return static_cast<int>(updated_.size());
 }
 
+int Acceptance::macrostate_shift(const int config) const {
+  if (config >= static_cast<int>(macrostate_shift_.size())) return 0;
+  return macrostate_shift_[config];
+}
+
+int Acceptance::macrostate_shift_type(const int config) const {
+  if (config >= static_cast<int>(macrostate_shift_type_.size())) return 0;
+  return macrostate_shift_type_[config];
+}
+
 void Acceptance::add_to_macrostate_shift(const int shift, const int config) {
   resize_(config, &macrostate_shift_);
   macrostate_shift_[config] += shift;

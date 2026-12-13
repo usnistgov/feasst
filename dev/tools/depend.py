@@ -175,6 +175,10 @@ def write_docs(plugin_dir, deps, include_plugin, args, verbose):
                 toc.write('\n.. toctree::\n\n')
                 for dep in deps:
                     header = dep[0]
+                    # hide deprecated classes from users, as in src/feasst/menu.py
+                    with open(plugin_dir+header, 'r') as fle:
+                        if 'This class is deprecated' in fle.read():
+                            continue
                     cls = read_class(plugin_dir+header)
                     if verbose:
                         print('cls', cls, 'header', header)

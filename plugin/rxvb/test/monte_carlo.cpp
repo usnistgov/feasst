@@ -7,6 +7,7 @@
 #include "system/include/long_range_corrections.h"
 #include "system/include/dont_visit_model.h"
 #include "monte_carlo/include/metropolis.h"
+#include "monte_carlo/include/trial_stage.h"
 #include "monte_carlo/include/trial_translate.h"
 #include "monte_carlo/include/trial_add.h"
 #include "actions/include/remove.h"
@@ -111,7 +112,7 @@ std::shared_ptr<MonteCarlo> make_mc(const std::string xyz, const double mu, cons
                        {"epsilon", "0"}, {"epsilon0_1", "1"}, {"epsilon2_3", "2"},
                        {"cutoff", "1"}, {"cutoff0_1", "1.5"}, {"cutoff2_3", "1.5"},
                        {"xyz_file", xyz},
-                       {"group0", "fluid"}, {"fluid_particle_type0", "1"}, {"fluid_particle_type1", "3"},
+                       {"group0", "fluid"}, {"fluid_particle_type", "1,3"},
                        }},
     {"WriteModelParams", {{"output_file", "chem_model_params.txt"}}},
     {"NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "1"}, {"site_type0_alt", "2"}, {"site_type1_alt", "3"},
@@ -202,18 +203,76 @@ TEST(MonteCarlo, rxvb3_sep) {
   EXPECT_EQ(mc->configuration().num_particles_of_type(3), 1);
 }
 
+// TrialRxVB in the second configuration is the same as if it were the only one.
+TEST(MonteCarlo, rxvb_configs) {
+  auto run = [](const bool first) {
+    auto mc = std::make_shared<MonteCarlo>();
+    auto parse = [&mc](const std::string& name, const argtype& args) {
+      arglist list = {{name, args}};
+      mc->parse_args(&list, true);
+    };
+    parse("RandomMT19937", {{"seed", "123"}});
+    std::vector<std::string> configs = {"b"};
+    if (first) configs = {"a", "b"};
+    const std::string atom = "../particle/atom.txt";
+    for (const std::string& config : configs) {
+      argtype args = {{"name", config},
+        {"particle_type", atom + "," + atom + "," + atom + "," + atom},
+        {"epsilon", "0"}, {"epsilon0_1", "1"}, {"epsilon2_3", "2"},
+        {"cutoff", "1"}, {"cutoff0_1", "1.5"}, {"cutoff2_3", "1.5"}};
+      // the first configuration cannot react.
+      if (config == "a") {
+        args.insert({{"cubic_side_length", "20"}, {"add_num_0_particles", "1"}});
+      } else {
+        args.insert({"xyz_file", "../plugin/rxvb/test/data/chem2.xyz"});
+      }
+      parse("Configuration", args);
+    }
+    for (const std::string& config : configs) {
+      parse("NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "1"},
+        {"site_type0_alt", "2"}, {"site_type1_alt", "3"},
+        {"maximum_distance", "1.5"}, {"minimum_distance", "1"}, {"config", config}});
+      parse("Potential", {{"Model", "SquareWell"},
+        {"EnergyMap", "EnergyMapNeighborCriteria"}, {"config", config}});
+    }
+    parse("ThermoParams", {{"beta", "1"}, {"chemical_potential", "0,0,0,-1"}});
+    parse("Metropolis", {});
+    parse("TrialRxVB", {{"target_particle_type", "0"},
+      {"target_particle_type_morph", "2"}, {"particle_type", "1"},
+      {"particle_type_morph", "3"}, {"config", "b"}});
+    parse("CheckEnergy", {{"trials_per_update", "1"}, {"decimal_places", "8"}});
+    return mc;
+  };
+  auto one = run(false);
+  auto two = run(true);
+  int num_reacted = 0;
+  for (int trial = 0; trial < 100; ++trial) {
+    one->attempt(1);
+    two->attempt(1);
+    const Configuration& config1 = one->system().configuration(0);
+    const Configuration& config2 = two->system().configuration(1);
+    for (int type = 0; type < 4; ++type) {
+      ASSERT_EQ(config1.num_particles_of_type(type),
+                config2.num_particles_of_type(type));
+    }
+    ASSERT_NEAR(one->criteria().current_energy(0),
+                two->criteria().current_energy(1), 1e-12);
+    num_reacted += config1.num_particles_of_type(2);
+  }
+  EXPECT_GT(num_reacted, 0);
+  EXPECT_LT(num_reacted, 100);
+  EXPECT_EQ(1, two->system().configuration(0).num_particles_of_type(0));
+}
+
 std::shared_ptr<MonteCarlo> make_mc_dimer(const std::string xyz, const double mu, const std::string fstprt = "../plugin/rxvb/particle/dimer.txt") {
   const std::string tpis("1");
   auto mc = MakeMonteCarlo({{
     {"RandomMT19937", {{"seed", "1234"}}},
-    {"Configuration", {{"particle_type0", fstprt},
-                       {"particle_type1", fstprt},
-                       {"particle_type2", fstprt},
-                       {"particle_type3", fstprt},
+    {"Configuration", {{"particle_type", fstprt+','+fstprt+','+fstprt+','+fstprt},
                        {"epsilon", "1"}, {"epsilon4_6", "2"},
                        {"cutoff", "1.5"},
                        {"xyz_file", xyz},
-                       {"group0", "fluid"}, {"fluid_particle_type0", "1"}, {"fluid_particle_type1", "3"},
+                       {"group0", "fluid"}, {"fluid_particle_type", "1,3"},
                        }},
     {"WriteModelParams", {{"output_file", "chem_model_params.txt"}}},
     {"NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "2"}, {"site_type0_alt", "4"}, {"site_type1_alt", "6"},
@@ -222,8 +281,7 @@ std::shared_ptr<MonteCarlo> make_mc_dimer(const std::string xyz, const double mu
     //{"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
     {"Potential", {{"Model", "ModelHardShape"}, {"shape_file", "../plugin/rxvb/test/data/chem_shape_file.txt"}, {"group", "fluid"}}},
     {"RefPotential", {{"VisitModel", "DontVisitModel"}}},
-    {"ThermoParams", {{"beta", "1"}, {"chemical_potential0", "0."}, {"chemical_potential1", "0."},
-                                     {"chemical_potential2", "0."}, {"chemical_potential3", str(mu)}}},
+    {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "0.,0.,0.,"+str(mu)}}},
     {"Metropolis", {{}}},
 //    {"TrialTranslate", {{"weight_per_number_fraction", "1."}, {"particle_type", "1"}}},
 //    {"TrialTranslate", {{"weight_per_number_fraction", "1."}, {"particle_type", "3"}}},
@@ -245,6 +303,50 @@ std::shared_ptr<MonteCarlo> make_mc_dimer(const std::string xyz, const double mu
   }}, true);
   return mc;
 }
+// Particles with multiple sites require a reference potential in each stage.
+TEST(MonteCarlo, rxn_dimer_ref) {
+  const argtype morph = {{"particle_type", "0,1"}, {"particle_type_morph", "2,3"}};
+  const argtype rxvb = {{"target_particle_type", "0"},
+    {"target_particle_type_morph", "2"}, {"particle_type", "1"},
+    {"particle_type_morph", "3"}};
+  auto run = [](const std::string& trial, argtype args, const std::string& ref) {
+    const std::string dimer = "../plugin/rxvb/particle/dimer.txt";
+    if (!ref.empty()) args.insert({"ref", ref});
+    return MakeMonteCarlo({{
+      {"Configuration", {{"particle_type", dimer+","+dimer+","+dimer+","+dimer},
+        {"cutoff", "1.5"}, {"xyz_file", "../plugin/rxvb/test/data/chem2_dimer.xyz"}}},
+      {"NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "2"},
+        {"site_type0_alt", "4"}, {"site_type1_alt", "6"},
+        {"maximum_distance", "1.5"}, {"minimum_distance", "1"}}},
+      {"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
+      {"RefPotential", {{"ref", "noixn"}, {"VisitModel", "DontVisitModel"}}},
+      {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "0,0,0,-1"}}},
+      {"Metropolis", {{}}},
+      {trial, args},
+      {"CheckEnergy", {{"trials_per_update", "1"}, {"decimal_places", "8"}}},
+    }}, true);
+  };
+  TRY(
+    run("TrialMorph", morph, "");
+    CATCH_PHRASE("TrialMorphOneWay requires a reference potential");
+  );
+  TRY(
+    run("TrialRxVB", rxvb, "");
+    CATCH_PHRASE("TrialRxVBHalf requires a reference potential");
+  );
+  for (const std::string trial : {"TrialMorph", "TrialRxVB"}) {
+    auto mc = run(trial, trial == "TrialMorph" ? morph : rxvb, "noixn");
+    ASSERT_EQ(2, mc->trials().num());
+    for (int half = 0; half < 2; ++half) {
+      ASSERT_EQ(2, mc->trial(half).num_stages());
+      for (int stage = 0; stage < 2; ++stage) {
+        EXPECT_EQ("noixn", mc->trial(half).stage(stage).ref());
+      }
+    }
+    mc->attempt(20);
+  }
+}
+
 TEST(MonteCarlo, rxvb2_dimer) {
   std::shared_ptr<MonteCarlo> mc = make_mc_dimer("../plugin/rxvb/test/data/chem2_dimer.xyz", -1);
   mc->get_random()->seed(1234567);
@@ -285,24 +387,21 @@ TEST(MonteCarlo, rxvb2_dimer) {
 TEST(MonteCarlo, rxvb_dimer) {
   //const std::string tpis("1e0");
   const std::string tpis("1e2");
+  const std::string dimer = "../plugin/rxvb/particle/dimer.txt";
   auto mc = MakeMonteCarlo({{
     //{"RandomMT19937", {{"seed", "123"}}},
-    {"Configuration", {{"particle_type0", "../plugin/rxvb/particle/dimer.txt"},
-                       {"particle_type1", "../plugin/rxvb/particle/dimer.txt"},
-                       {"particle_type2", "../plugin/rxvb/particle/dimer.txt"},
-                       {"particle_type3", "../plugin/rxvb/particle/dimer.txt"},
+    {"Configuration", {{"particle_type", dimer+','+dimer+','+dimer+','+dimer},
                        {"epsilon", "1"}, {"epsilon4_6", "2"},
                        {"cutoff", "1.5"},
                        {"xyz_file", "../plugin/rxvb/test/data/chem2_dimer.xyz"},
-                       {"group0", "fluid"}, {"fluid_particle_type0", "1"}, {"fluid_particle_type1", "3"},
+                       {"group0", "fluid"}, {"fluid_particle_type", "1,3"},
                       }},
     {"NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "2"}, {"site_type0_alt", "4"}, {"site_type1_alt", "6"},
                           {"maximum_distance", "1.5"}, {"minimum_distance", "1"}}},
     {"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
     //{"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}, {"VisitModel", "VisitModelCell"}, {"min_length", "max_cutoff"}}},
     {"RefPotential", {{"VisitModel", "DontVisitModel"}}},
-    {"ThermoParams", {{"beta", "1"}, {"chemical_potential0", "0."}, {"chemical_potential1", "0."},
-                                     {"chemical_potential2", "0."}, {"chemical_potential3", "0."}}},
+    {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "0.,0.,0.,0."}}},
     {"Metropolis", {{}}},
     {"TrialTranslate", {{"weight_per_number_fraction", "1."}, {"particle_type", "1"}}},
     {"TrialTranslate", {{"weight_per_number_fraction", "1."}, {"particle_type", "3"}}},
@@ -336,10 +435,10 @@ TEST(MonteCarlo, rxvb_dimer) {
 TEST(MonteCarlo, TrialSwapPosition) {
   const std::string tpc = "1e1";
   auto mc = MakeMonteCarlo({{
-    {"Configuration", {{"cubic_side_length", "20"}, {"add_particles_of_type0", "1"},
-        {"particle_type0", "../particle/dimer.txt"}, {"particle_type1", "../particle/spce.txt"}}},
+    {"Configuration", {{"cubic_side_length", "20"}, {"add_num_0_particles", "1"},
+        {"particle_type", "../particle/dimer.txt,../particle/spce.txt"}}},
     {"Potential", {{"Model", "LennardJones"}}},
-    {"ThermoParams", {{"beta", "1"}, {"chemical_potential0", "10"}, {"chemical_potential1", "10"}}},
+    {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "10,10"}}},
     {"Metropolis", {{}}},
     {"TrialAdd", {{"particle_type", "1"}}},
     {"Run", {{"until_num_particles", "3"}}},

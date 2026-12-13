@@ -114,7 +114,7 @@ std::string Tune::header(const MonteCarlo& mc) const {
   const TrialFactory& tfac = mc.trial_factory();
   std::stringstream ss;
   for (int trial = 0; trial < min_num(tfac); ++trial) {
-    ss << tfac.trial(trial).class_name() << ",acceptance,";
+    ss << tfac.trial(trial).name_or_description() << ",acceptance,";
   }
   ss << std::endl;
   return ss.str();
@@ -125,7 +125,8 @@ std::string Tune::write(MonteCarlo * mc) {
   if (rewrite_header()) {
     ss << header(*mc);
   }
-  for (int trial = 0; trial < min_num(mc->trial_factory()); ++trial) {
+  const TrialFactory& tfac = mc->trial_factory();
+  for (int trial = 0; trial < min_num(tfac); ++trial) {
     DEBUG("trial " << trial);
     DEBUG("valsz " << values_().size());
     DEBUG("attsz " << num_attempts_().size());
@@ -133,7 +134,12 @@ std::string Tune::write(MonteCarlo * mc) {
     DEBUG("val " << values_()[trial]);
     DEBUG("att " << num_attempts_()[trial]);
     DEBUG("acc " << num_accepted_()[trial]);
-    ss << values_()[trial] << ",";
+    if (tfac.trial(trial).num_stages() > 0 &&
+        tfac.trial(trial).stage(0).perturb().tunable().is_enabled()) {
+      ss << values_()[trial] << ",";
+    } else {
+      ss << "nan,";
+    }
     if (num_attempts_()[trial] == 0) {
       ss << "0,";
     } else {

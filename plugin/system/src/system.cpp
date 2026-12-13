@@ -480,8 +480,11 @@ int System::num_configurations() const {
   return static_cast<int>(configurations_.size());
 }
 
-void System::add(std::shared_ptr<NeighborCriteria> neighbor_criteria,
-    const int config) {
+void System::add(std::shared_ptr<NeighborCriteria> neighbor_criteria) {
+  ASSERT(num_configurations() > 0,
+    "Configuration must be added before NeighborCriteria");
+  const std::string& name = neighbor_criteria->config();
+  const int config = name.empty() ? 0 : configuration_index(name);
   configurations_[config]->add(neighbor_criteria);
 }
 

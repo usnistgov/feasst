@@ -11,7 +11,8 @@ typedef std::map<std::string, std::string> argtype;
 
 /**
   Attempt AVB2 in->out and out->in with equal probability.
-  Only implemented for single-site particles.
+  Particles with multiple sites are moved rigidly with a random orientation.
+  Use TrialGrow for flexible particles.
 
   This trial move is refered to as AVB2 as described in the following manuscript:
 

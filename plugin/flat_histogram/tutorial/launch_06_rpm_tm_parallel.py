@@ -82,7 +82,7 @@ def write_feasst_script(params, script_file):
 RandomMT19937 seed={seed}
 Configuration cubic_side_length={cubic_side_length} particle_type=rpm+:{plus},rpm-:{minus} cutoff=4.891304347826090 chargeRPM+={charge_plus} chargeRPM-={charge_minus}
 Potential VisitModel=Ewald alpha={alpha} kmax_squared=38
-Potential Model=ModelTwoBodyFactory model0=HardSphere model1=ChargeScreened erfc_table_size=2e4
+Potential Model=ModelTwoBodyFactory models=HardSphere,ChargeScreened erfc_table_size=2e4
 RefPotential Model=HardSphere VisitModel=VisitModelCell min_length={dccb_cut} ref=dccb
 Potential Model=ChargeSelf
 ThermoParams beta={beta} chemical_potential={mu},{mu}

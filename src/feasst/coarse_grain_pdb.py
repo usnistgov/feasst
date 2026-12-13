@@ -92,7 +92,7 @@ def pdb_to_fstprt(subset, fstprt_file, add_com=True, skip_hydrogens=False):
             params['com_prop'] = 'COM sigma=0.0 cutoff=0.0'
     myfile.write("""# FEASST particle file (https://doi.org/10.18434/M3S095)
 
-Site Properties
+Site Types
 
 C sigma=3.7 cutoff=3.7
 N sigma=3.3 cutoff=3.3
@@ -216,7 +216,7 @@ def write_fstprt(mol):
 
 {num_site_types} site types
 
-Site Properties
+Site Types
 
 """.format(**params))
     for iat, at in enumerate(atom_type):
@@ -239,7 +239,7 @@ Site Properties
 
 {num_site_types} site types
 
-Site Properties
+Site Types
 
 0 charge 0 epsilon 0 sigma 0 cutoff 0
 """.format(**params))

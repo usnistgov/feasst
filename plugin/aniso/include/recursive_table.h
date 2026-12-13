@@ -34,7 +34,8 @@ class RecursiveTable : public VisitModelInnerTable {
 
   void precompute_cutoffs(Configuration * config, ModelParams * params) override {};
   void read_table(const std::string table_file,
-    const bool ignore_energy, Configuration * config) override;
+    const bool ignore_energy, Configuration * config,
+    ModelParams * params) override;
   double compute_aniso(const int type1, const int type2,
     const double squared_distance, const double s1, const double s2,
     const double e1, const double e2, const double e3,

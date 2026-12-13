@@ -19,7 +19,8 @@ VisitModelInnerNN::VisitModelInnerNN(argtype args) : VisitModelInnerNN(&args) {
 
 void VisitModelInnerNN::read_table(const std::string file_name,
     const bool ignore_energy,
-    Configuration * config) {
+    Configuration * config,
+    ModelParams * params) {
   // HWH implement reading of NN here
 }
 

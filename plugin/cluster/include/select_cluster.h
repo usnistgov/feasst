@@ -20,6 +20,10 @@ class SelectCluster : public TrialSelect {
   /**
     args:
     - neighbor_index: NeighborCriteria index contained in Configuration (default: 0).
+    - particle_type: type of the random particle (default: any type).
+      The rest of the cluster may be of any type.
+    - group: name of the group of the random particle (default: all particles).
+      The rest of the cluster may be in any group.
    */
   explicit SelectCluster(argtype args = argtype());
   explicit SelectCluster(argtype * args);

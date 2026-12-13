@@ -292,7 +292,7 @@ TEST(HardShape, henry_LONG) {
     System system;
     system.add(MakeConfiguration({{"cubic_side_length", str(length)},
       {"particle_type", "../particle/hard_sphere.txt"},
-      {"periodic2", "false"}}));
+      {"periodic", "true,true,false"}}));
     system.add(MakePotential(MakeModelHardShape(MakeSlab({
       {"dimension", "2"},
       {"bound0", "3"},
@@ -308,7 +308,7 @@ TEST(HardShape, henry2_LONG) {
     System system;
     system.add(MakeConfiguration({{"cubic_side_length", str(length)},
       {"particle_type", "../particle/hard_sphere.txt"},
-      {"periodic2", "false"}}));
+      {"periodic", "true,true,false"}}));
     system.add(MakePotential(MakeModelHardShape(MakeSlabSine(
       {{"dimension", "2"},
        {"wave_dimension", "1"},
@@ -428,7 +428,7 @@ TEST(MonteCarlo, SineSlab) {
 }
 
 TEST(MonteCarlo, SineSlabTable_LONG) {
-  auto random = MakeRandomMT19937({{"seed", "time"}});
+  auto random = MakeRandomMT19937();
   auto domain = MakeDomain({{"cubic_side_length", "16"}});
   auto pore = MakeSlabSine(
     { {"dimension", "1"}, {"wave_dimension", "0"}, {"average_bound0", "-5"},

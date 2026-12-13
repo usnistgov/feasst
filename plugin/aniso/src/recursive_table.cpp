@@ -28,7 +28,8 @@ RecursiveTable::RecursiveTable(argtype args) : RecursiveTable(&args) {
 
 void RecursiveTable::read_table(const std::string file_name,
     const bool ignore_energy,
-    Configuration * config) {
+    Configuration * config,
+    ModelParams * params) {
   if (static_cast<int>(contact_.size()) > 0 ||
       static_cast<int>(contact2d_.size()) > 0) {
     return;
@@ -137,8 +138,8 @@ void RecursiveTable::read_table(const std::string file_name,
     ASSERT(cutoff <= config->domain().min_side_length()/2., "the automatically "
       << "computed cutoff:" << cutoff << " is > half the minimum side length:"
       << config->domain().min_side_length()/2.);
-    config->set_model_param("cutoff", type1, type2, cutoff);
-    config->set_model_param("cutoff", type2, type1, cutoff);
+    params->set("cutoff", type1, type2, cutoff);
+    params->set("cutoff", type2, type1, cutoff);
     std::cout << "# RecursiveTable cutoff for " << type1 << "-" << type2 << " site types: " << cutoff << std::endl;
     std::cout << "# RecursiveTable cutoff for " << type2 << "-" << type1 << " site types: " << cutoff << std::endl;
   }

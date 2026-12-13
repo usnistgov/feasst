@@ -6,7 +6,7 @@
 # length: Angstrom
 # energy: K
 
-Site Properties
+Site Types
 
 C1 sigma 3.75 epsilon 98 cutoff 14
 C2 sigma 3.75 epsilon 98 cutoff 14
@@ -16,7 +16,7 @@ Sites
 CC1 C1 0    0 0
 CC2 C2 1.54 0 0
 
-Bond Properties
+Bond Types
 
 CC RigidBond length 1.54 delta 0.00001
 

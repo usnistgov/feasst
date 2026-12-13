@@ -13,6 +13,7 @@ typedef std::map<std::string, std::string> argtype;
   Attempt to remove a particle of type "a" with a bias for site_index_a
   to be in the aggrevation volume (AV) of site_index_t ("t" for target) of
   particle of type "t".
+  Use TrialGrow for flexible particles.
 
   See TrialAddAVB for derivation of the acceptance probability that is
   the reverse of this Trial.

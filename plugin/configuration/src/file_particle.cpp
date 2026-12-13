@@ -266,6 +266,21 @@ void FileParticle::read_properties(const std::string file_name,
   }
 }
 
+// Rename deprecated angle properties when read, instead of when computing energy.
+std::string update_angle_property_name_(const std::string& model,
+    const std::string& name) {
+  if (model == "AngleSquareWell") {
+    if (name == "minimum") {
+      WARN("AngleSquareWell::minimum is deprecated. Use min_degrees.");
+      return "min_degrees";
+    } else if (name == "maximum") {
+      WARN("AngleSquareWell::maximum is deprecated. Use max_degrees.");
+      return "max_degrees";
+    }
+  }
+  return name;
+}
+
 void FileParticle::read_properties_(const std::string& property_type,
     const int num_types, Particle * particle, std::ifstream & file,
     std::vector<std::string> * site_names,
@@ -362,7 +377,8 @@ void FileParticle::read_properties_(const std::string& property_type,
         if (index == 0) {
           particle->get_angle(type)->set_name(properties[0]);
         }
-        particle->add_angle_property(type, name, value);
+        particle->add_angle_property(type,
+          update_angle_property_name_(properties[1], name), value);
       } else if (property_type == "dihedral") {
         DEBUG("adding dihedral coeff of type " << type << " name " << name <<
               " value " << value);

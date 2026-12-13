@@ -10,7 +10,7 @@ import random
 import pathlib
 import numpy as np
 from multiprocessing import Pool
-from pyfeasst import cd
+from feasst import cd
 
 # define parameters of a pure component NVT MC Lennard-Jones simulation
 params = {
@@ -121,7 +121,7 @@ def linear_fit(x, b):
 def test():
     # analyze grand canonical ensemble average number of particles
     import pandas as pd
-    from pyfeasst import macrostate_distribution
+    from feasst import macrostate_distribution
     import matplotlib.pyplot as plt
     from scipy.optimize import curve_fit
     show_plot = False

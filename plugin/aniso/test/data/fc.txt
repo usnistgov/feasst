@@ -1,6 +1,6 @@
 # FEASST particle file (https://doi.org/10.18434/M3S095)
 
-Site Properties
+Site Types
 
 0 charge -0.32 epsilon 0.08763022291615276 sigma 3.1182 cutoff 0
 1 charge 0.33 epsilon 0.0821533339838932 sigma 3.5636 cutoff 0

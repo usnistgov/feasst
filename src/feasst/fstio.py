@@ -1002,9 +1002,9 @@ class cd:
 
     >>> import os
     >>> from pathlib import Path
-    >>> from feasst import cd
+    >>> from feasst import fstio
     >>> os.makedirs("tmp", exist_ok=True)
-    >>> with cd.cd("tmp"): print(Path(os.getcwd()).name)
+    >>> with fstio.cd("tmp"): print(Path(os.getcwd()).name)
     tmp
     """
     def __init__(self, new_path):

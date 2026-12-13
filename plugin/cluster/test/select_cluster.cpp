@@ -1,4 +1,5 @@
 #include "utils/test/utils.h"
+#include "utils/include/utils.h"
 #include "monte_carlo/test/monte_carlo_utils.h"
 #include "cluster/include/select_cluster.h"
 #include "configuration/include/domain.h"
@@ -21,6 +22,34 @@ namespace feasst {
 
 inline double en_lj(const double dist) {
   return 4*(pow(dist, -12) - pow(dist, -6));
+}
+
+// The first particle is of the given type or group, but the cluster may have any.
+TEST(SelectCluster, particle_type_or_group) {
+  System sys;
+  auto config = MakeConfiguration({{"cubic_side_length", "8"},
+    {"particle_type", "a:../particle/lj.txt,b:../particle/lj.txt"},
+    {"add_num_a_particles", "3"}, {"add_num_b_particles", "1"},
+    {"group", "only_b"}, {"only_b_particle_type", "b"}});
+  config->update_positions({{0, 0, 0}, {-1.25, 0, 0}, {3, 3, 3}, {3, 3, 1.75}});
+  sys.add(config);
+  sys.add(MakePotential(MakeLennardJones(),
+                    MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
+  sys.energy();
+  sys.add(MakeNeighborCriteria());
+  auto ran = MakeRandomMT19937({{"seed", "123"}});
+  for (const argtype& args : std::vector<argtype>({{{"particle_type", "b"}},
+      {{"group", "only_b"}}, {{"group_index", "1"}}})) {
+    SelectCluster select(args);
+    select.precompute(&sys);
+    for (int i = 0; i < 20; ++i) {
+      ASSERT_TRUE(select.sel(&sys, ran.get()));
+      ASSERT_EQ(2, select.mobile().num_particles());
+      ASSERT_TRUE(find_in_list(3, select.mobile().particle_indices()));
+      ASSERT_TRUE(find_in_list(2, select.mobile().particle_indices()));
+      ASSERT_EQ(1., select.probability()) << args.begin()->first;
+    }
+  }
 }
 
 TEST(SelectCluster, serialize) {

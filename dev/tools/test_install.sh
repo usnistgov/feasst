@@ -7,6 +7,9 @@ version=${1:-}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; cd "$tmp"
 python -c "import feasst._core; from importlib.metadata import version as v; print('feasst', v('feasst'))"
 [[ -z $version ]] || python -c "from importlib.metadata import version as v; assert v('feasst') == '$version', v('feasst')"
+# the deprecated name is an alias with a warning
+python -c "from pyfeasst import fstio; import feasst; assert fstio is feasst.fstio" 2> pyfeasst.log
+grep -q 'DeprecationWarning: pyfeasst is deprecated' pyfeasst.log || { echo "pyfeasst did not warn" >&2; exit 1; }
 command -v feasst-menu > /dev/null
 # -m so unittest finds the tests in __main__ (the feasst-menu entry point would run none)
 python -m feasst.menu --test 1 > menu_test.log 2>&1 && grep -q '^Ran [1-9]' menu_test.log && grep -q '^OK' menu_test.log \

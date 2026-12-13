@@ -118,4 +118,16 @@ TEST(FileParticle, no_newline_at_eof) {
   EXPECT_EQ(particle.num_bonds(), 1);
 }
 
+TEST(FileParticle, angle_square_well_deprecated) {
+  const std::string data =
+    "../plugin/configuration/test/data/angle_square_well_deprecated.txt";
+  Particle particle = FileParticle().read(data).particle(0);
+  FileParticle().read_properties(data, &particle);
+  const Angle& angle = particle.angle(0);
+  EXPECT_NEAR(60., angle.property("min_degrees"), NEAR_ZERO);
+  EXPECT_NEAR(120., angle.property("max_degrees"), NEAR_ZERO);
+  EXPECT_FALSE(angle.has_property("minimum"));
+  EXPECT_FALSE(angle.has_property("maximum"));
+}
+
 }  // namespace feasst

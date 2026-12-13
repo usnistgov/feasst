@@ -5,7 +5,7 @@
 
 1 site types
 
-Site Properties
+Site Types
 
 0 sigma 0.9 epsilon 0.01 charge 0.41 cutoff 10.0
 

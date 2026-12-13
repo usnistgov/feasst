@@ -4,12 +4,12 @@ def hard_spherocylinder(length, diameter, file_name):
         fstprt_params = {'central_cut': length + diameter, 'length': length, 'diameter': diameter}
         f.write("""# FEASST particle file
 
-Site Properties
+Site Types
 
 0 sigma {diameter} epsilon 1.0 cutoff {central_cut}
 1 sigma {diameter} epsilon 1.0 cutoff {diameter} director 1 spherocylinder_length {length}
 
-Bond Properties
+Bond Types
 
 0 RigidBond length 1.0 delta 0.000001
 

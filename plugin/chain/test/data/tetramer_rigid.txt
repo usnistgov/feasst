@@ -10,7 +10,7 @@
 1 angle types
 1 dihedral types
 
-Site Properties
+Site Types
 
 0 sigma 1.0 epsilon 1.0 cutoff 3.0
 
@@ -21,7 +21,7 @@ Sites
 2 0 1.0 1.0 0.0
 3 0 1.0 1.0 1.0
 
-Bond Properties
+Bond Types
 
 0 RigidBond length 1.0 delta 0.0001
 
@@ -31,7 +31,7 @@ Bonds
 1 0 1 2
 2 0 2 3
 
-Angle Properties
+Angle Types
 
 0 RigidAngle degrees 90.0 delta 0.0001
 
@@ -40,7 +40,7 @@ Angles
 0 0 0 1 2
 1 0 1 2 3
 
-Dihedral Properties
+Dihedral Types
 
 0 RigidDihedral degrees 90.0 delta 0.0001
 

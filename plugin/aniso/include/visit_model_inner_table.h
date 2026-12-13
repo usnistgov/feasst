@@ -140,7 +140,8 @@ class VisitModelInnerTable : public VisitModelInner {
   void precompute(Configuration * config, ModelParams * params) override;
   virtual void precompute_cutoffs(Configuration * config, ModelParams * params);
   virtual void read_table(const std::string table_file,
-    const bool ignore_energy, Configuration * config);
+    const bool ignore_energy, Configuration * config,
+    ModelParams * params);
   virtual double compute_aniso(const int tabtype1, const int tabtype2,
     const double squared_distance, const double s1, const double s2,
     const double e1, const double e2, const double e3,

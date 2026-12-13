@@ -143,6 +143,57 @@ TEST(PerturbMoveAVB, move) {
   }
 }
 
+// The AVB site is placed relative to the AV, and the particle remains rigid.
+TEST(PerturbMoveAVB, not_first_site) {
+  System system;
+  {
+    auto config = MakeConfiguration({{"cubic_side_length", "8"},
+      {"particle_type", "../particle/dimer.txt"},
+      {"add_num_0_particles", "2"}});
+    config->update_positions({{0, 0, 0}, {1, 0, 0}, {0, 1.2, 0}, {1, 1.2, 0}});
+    system.add(config);
+  }
+  const Configuration& config = system.configuration();
+  system.add(MakePotential(MakeLennardJones(),
+    MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
+  system.energy();
+  system.add(MakeNeighborCriteria({{"maximum_distance", "1.5"}}));
+  auto ran = MakeRandomMT19937();
+  Position mobile, other;
+  for (const bool out_to_in : {false, true}) {
+    SelectParticleAVB sel({{"grand_canonical", "false"},
+      {"particle_type", "0"}, {"site", "D2"}, {"target_site", "D2"},
+      {"inside", out_to_in ? "false" : "true"}});
+    sel.precompute(&system);
+    PerturbMoveAVB move({{"inside", out_to_in ? "true" : "false"}});
+    move.precompute(&sel, &system);
+    for (const bool revert : {true, false}) {
+      EXPECT_TRUE(sel.sel(&system, ran.get()));
+      EXPECT_EQ(2, sel.mobile().num_sites());
+      EXPECT_EQ(1, sel.pivot_index());
+      const int part = sel.mobile().particle_index(0);
+      config.select_site_position(part, 1, &mobile);
+      const Position original = mobile;
+      move.perturb(&system, &sel, ran.get());
+      config.select_site_position(part, 1, &mobile);
+      config.select_site_position(part, 0, &other);
+      other.subtract(mobile);
+      EXPECT_NEAR(1., other.distance(), 1e-12);
+      mobile.subtract(sel.anchor_position(0, 0, system));
+      EXPECT_EQ(out_to_in, system.get_neighbor_criteria(0, 0)->is_position_accepted(
+        mobile, config.domain()));
+      if (revert) {
+        move.revert(&system);
+        config.select_site_position(part, 1, &mobile);
+        EXPECT_TRUE(original.is_equal(mobile));
+      } else {
+        move.finalize(&system);
+        system.energy();
+      }
+    }
+  }
+}
+
 TEST(PerturbMoveAVB, AVB4) {
   System system;
   {

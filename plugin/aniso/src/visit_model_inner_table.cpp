@@ -28,7 +28,8 @@ VisitModelInnerTable::VisitModelInnerTable(argtype args) : VisitModelInnerTable(
 
 void VisitModelInnerTable::read_table(const std::string file_name,
     const bool ignore_energy,
-    Configuration * config) {
+    Configuration * config,
+    ModelParams * params) {
   DEBUG("file_name " << file_name);
   std::ifstream file(file_name);
   ASSERT(file.good(), "cannot find " << file_name);
@@ -193,7 +194,7 @@ bool VisitModelInnerTable::is_energy_table(const std::vector<std::vector<std::sh
 
 void VisitModelInnerTable::precompute(Configuration * config, ModelParams * params) {
   VisitModelInner::precompute(config, params);
-  read_table(table_file_, ignore_energy_, config);
+  read_table(table_file_, ignore_energy_, config, params);
   aniso_index_ = params->index("anisotropic");
   DEBUG("aniso_index_ " << aniso_index_);
   t2index_.resize(config->num_site_types(), -1);

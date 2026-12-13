@@ -6,7 +6,6 @@ Python Interface
    :caption: Modules:
 
    docs/source/accumulator
-   docs/source/cd
    docs/source/compare
    docs/source/fstio
    docs/source/fstplot

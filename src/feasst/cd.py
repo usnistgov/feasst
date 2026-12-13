@@ -1,32 +1,6 @@
-"""This module provides a convenient context manager"""
+"""Deprecated. Use feasst.fstio.cd instead."""
 
-import os
+import warnings
+from feasst.fstio import cd
 
-class cd:
-    """
-    Deprecated and moved to fstio module.
-    Context manager for changing the current working directory.
-    Author: Brian Hunt on Stack Overflow.
-    https://stackoverflow.com/questions/431684/how-do-i-change-directory-cd-in-python/13197763#13197763
-
-    >>> import os
-    >>> from pathlib import Path
-    >>> from feasst import cd
-    >>> os.makedirs("tmp", exist_ok=True)
-    >>> with cd.cd("tmp"): print(Path(os.getcwd()).name)
-    tmp
-    """
-    def __init__(self, new_path):
-        self._new_path = os.path.expanduser(new_path)
-        self._saved_path = None
-
-    def __enter__(self):
-        self._saved_path = os.getcwd()
-        os.chdir(self._new_path)
-
-    def __exit__(self, etype, value, traceback):
-        os.chdir(self._saved_path)
-
-if __name__ == "__main__":
-    import doctest
-    doctest.testmod()
+warnings.warn('feasst.cd is deprecated. Use feasst.fstio.cd instead.', DeprecationWarning, stacklevel=2)

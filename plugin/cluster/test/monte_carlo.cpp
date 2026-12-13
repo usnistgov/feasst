@@ -49,8 +49,8 @@ TEST(MonteCarlo, cluster) {
     MonteCarlo mc;
     mc.set(MakeRandomMT19937({{"seed", "123"}}));
     mc.add(MakeConfiguration({{"cubic_side_length", "8"},
-      {"particle_type0", "../particle/lj.txt"},
-      {"add_particles_of_type0", "3"}}));
+      {"particle_type", "../particle/lj.txt"},
+      {"add_num_0_particles", "3"}}));
     mc.get_system()->get_configuration()->update_positions(
       {{0, 0, 0}, {1.2, 0, 0}, {4, 0, 0}});
     mc.add(MakePotential({{"Model", "LennardJones"},
@@ -212,6 +212,179 @@ TEST(MonteCarlo, MC_AVB2_AVB4_LONG) {
     INFO(mc_avb4->analyze(3).accumulator().str())
     EXPECT_TRUE(mc_avb4->analyze(3).accumulator().is_equivalent(
                mc_noavb->analyze(3).accumulator(), z_factor, 0, true));
+  }
+}
+
+// Simulate rigid dimers with an AVB trial, or without AVB if site is empty.
+std::unique_ptr<MonteCarlo> dimer_avb_test(const std::string& trial,
+    const std::string& site, const std::string& target_site,
+    const int num_steps, const int num_trials) {
+  auto mc = std::make_unique<MonteCarlo>();
+  auto parse = [&mc](const std::string& name, const argtype& args) {
+    arglist list = {{name, args}};
+    mc->parse_args(&list, true);
+  };
+  parse("RandomMT19937", {{"seed", "123"}});
+  parse("Configuration", {{"cubic_side_length", "6"},
+    {"particle_type", "d:../particle/dimer.txt"}});
+  parse("NeighborCriteria", {{"maximum_distance", "1.6"},
+    {"minimum_distance", "0.8"}, {"site_type0", "D"}, {"site_type1", "D"}});
+  parse("Potential", {{"Model", "LennardJones"},
+    {"EnergyMap", "EnergyMapNeighbor"}});
+  parse("RefPotential", {{"Model", "LennardJones"}, {"ref", "lj"}});
+  parse("ThermoParams", {{"beta", "0.35"}, {"chemical_potential", "-9"}});
+  parse("Metropolis", {});
+  parse("TrialTranslate", {{"tunable_param", "1"}});
+  parse("TrialRotate", {{"tunable_param", "40"}});
+  parse("TrialAdd", {{"particle_type", "d"}});
+  parse("Run", {{"until_num_particles", "8"}});
+  parse("Remove", {{"name", "TrialAdd"}});
+  argtype args = {{"particle_type", "d"}, {"weight", "6"}};
+  if (!site.empty()) {
+    args.insert({{"site", site}, {"target_particle_type", "d"},
+      {"target_site", target_site}, {"neighbor_index", "0"},
+      {"num_steps", str(num_steps)}});
+    if (num_steps > 1) args.insert({"ref", "lj"});
+  }
+  if (!trial.empty()) parse(trial, args);
+  parse("CheckEnergy", {{"trials_per_update", str(num_trials/30)},
+    {"decimal_places", "6"}});
+  mc->attempt(num_trials/10);
+  parse("NumParticles", {});
+  parse("Energy", {});
+  mc->attempt(num_trials);
+  const Configuration& config = mc->configuration();
+  Position pos0, pos1;
+  for (const int part : config.group_select(0).particle_indices()) {
+    config.select_site_position(part, 0, &pos0);
+    config.select_site_position(part, 1, &pos1);
+    pos0.subtract(pos1);
+    EXPECT_NEAR(pos0.distance(), 1., 1e-8);
+  }
+  return mc;
+}
+
+// Particles with multiple sites remain rigid, regardless of the AVB site.
+TEST(MonteCarlo, avb_dimer) {
+  for (const std::string trial : {"TrialAVB2", "TrialAVB4", "TrialTransferAVB"}) {
+    for (const std::string site : {"D1", "D2"}) {
+      auto mc = dimer_avb_test(trial, site, "D1", 1, 300);
+      EXPECT_GT(mc->trials().num_success(), 0);
+    }
+  }
+}
+
+// AVB and cluster trials in the second configuration are the same as if it were
+// the only one.
+TEST(MonteCarlo, avb_cluster_configs) {
+  auto run = [](const std::string& trial, const bool first) {
+    auto mc = std::make_unique<MonteCarlo>();
+    auto parse = [&mc](const std::string& name, const argtype& args) {
+      arglist list = {{name, args}};
+      mc->parse_args(&list, true);
+    };
+    parse("RandomMT19937", {{"seed", "123"}});
+    std::vector<std::string> configs = {"b"};
+    // the first configuration has a different size and number of particles.
+    if (first) {
+      configs = {"a", "b"};
+      parse("Configuration", {{"name", "a"}, {"cubic_side_length", "20"},
+        {"particle_type", "lj:../particle/lj_new.txt"}, {"add_num_lj_particles", "2"}});
+    }
+    parse("Configuration", {{"name", "b"}, {"cubic_side_length", "8"},
+      {"particle_type", "lj:../particle/lj_new.txt"},
+      {"xyz_file", "../plugin/configuration/test/data/lj_sample_config_periodic4.xyz"}});
+    for (const std::string& config : configs) {
+      parse("NeighborCriteria", {{"maximum_distance", "1.6"},
+        {"minimum_distance", "0.8"}, {"config", config}});
+      parse("Potential", {{"Model", "LennardJones"},
+        {"EnergyMap", "EnergyMapNeighborCriteria"}, {"neighbor_index", "0"},
+        {"config", config}});
+    }
+    parse("ThermoParams", {{"beta", "1"}, {"chemical_potential", "-3"}});
+    parse("Metropolis", {});
+    argtype args = {{"particle_type", "lj"}, {"config", "b"}};
+    if (trial == "TrialRigidCluster") {
+      args.insert({{"translate_param", "1"}, {"rotate_param", "50"}});
+    } else {
+      args.insert({{"site", "LJ1"}, {"target_particle_type", "lj"},
+        {"target_site", "LJ1"}});
+    }
+    parse(trial, args);
+    parse("CalculateCluster", {{"trials_per_update", "20"}, {"config", "b"}});
+    parse("CheckEnergy", {{"trials_per_update", "10"}, {"tolerance", "1e-8"}});
+    mc->attempt(200);
+    return mc;
+  };
+  for (const std::string trial : {"TrialAVB2", "TrialAVB4",
+      "TrialTransferAVB", "TrialRigidCluster"}) {
+    auto one = run(trial, false);
+    auto two = run(trial, true);
+    EXPECT_GT(one->trials().num_success(), 0);
+    EXPECT_EQ(one->trials().num_success(), two->trials().num_success());
+    const Configuration& config1 = one->system().configuration(0);
+    const Configuration& config2 = two->system().configuration(1);
+    EXPECT_NEAR(one->criteria().current_energy(0),
+                two->criteria().current_energy(1), 1e-8);
+    EXPECT_EQ(config1.num_particles(), config2.num_particles());
+    EXPECT_EQ(2, two->system().configuration(0).num_particles());
+    const Accumulator& size1 = one->modify(0).accumulator();
+    const Accumulator& size2 = two->modify(0).accumulator();
+    EXPECT_GT(size1.average(), 1);
+    EXPECT_NEAR(size1.average(), size2.average(), 1e-12);
+    for (int part = 0; part < config1.num_particles(); ++part) {
+      for (int dim = 0; dim < 3; ++dim) {
+        EXPECT_NEAR(config1.site_coord(part, 0, dim),
+                    config2.site_coord(part, 0, dim), 1e-8);
+      }
+    }
+  }
+}
+
+TEST(MonteCarlo, neighbor_criteria_config) {
+  System system;
+  TRY(
+    system.add(MakeNeighborCriteria());
+    CATCH_PHRASE("Configuration must be added before NeighborCriteria");
+  );
+  for (const std::string name : {"a", "b"}) {
+    system.add(MakeConfiguration({{"name", name}, {"cubic_side_length", "8"},
+      {"particle_type", "lj:../particle/lj_new.txt"}}));
+  }
+  system.add(MakeNeighborCriteria({{"maximum_distance", "1"}}));
+  system.add(MakeNeighborCriteria({{"maximum_distance", "2"}, {"config", "b"}}));
+  system.add(MakeNeighborCriteria({{"maximum_distance", "3"}, {"config", "a"}}));
+  EXPECT_EQ(2, static_cast<int>(system.neighbor_criteria(0).size()));
+  EXPECT_EQ(1, static_cast<int>(system.neighbor_criteria(1).size()));
+  EXPECT_NEAR(1, system.neighbor_criteria(0, 0).maximum_distance(), 1e-14);
+  EXPECT_NEAR(3, system.neighbor_criteria(1, 0).maximum_distance(), 1e-14);
+  EXPECT_NEAR(2, system.neighbor_criteria(0, 1).maximum_distance(), 1e-14);
+  TRY(
+    system.add(MakeNeighborCriteria({{"config", "c"}}));
+    CATCH_PHRASE("Unrecognized Configuration name:c");
+  );
+}
+
+// LONG because precise averages are required to test detailed balance.
+TEST(MonteCarlo, avb_dimer_LONG) {
+  const int num_trials = 1e6;
+  auto equivalent = [](const MonteCarlo& mc0, const MonteCarlo& mc1) {
+    for (const int index : {0, 1}) {
+      const Accumulator& acc0 = mc0.analyze(index).accumulator();
+      const Accumulator& acc1 = mc1.analyze(index).accumulator();
+      INFO(acc0.str() << " " << acc1.str());
+      EXPECT_TRUE(acc0.is_equivalent(acc1, 4., 0, true));
+    }
+  };
+  auto nvt = dimer_avb_test("", "", "", 1, num_trials);
+  auto muvt = dimer_avb_test("TrialTransfer", "", "", 1, num_trials);
+  for (const int num_steps : {1, 3}) {
+    INFO("num_steps " << num_steps);
+    for (const std::string trial : {"TrialAVB2", "TrialAVB4"}) {
+      equivalent(*nvt, *dimer_avb_test(trial, "D2", "D1", num_steps, num_trials));
+    }
+    equivalent(*muvt, *dimer_avb_test("TrialTransferAVB", "D2", "D1", num_steps,
+                                      num_trials));
   }
 }
 

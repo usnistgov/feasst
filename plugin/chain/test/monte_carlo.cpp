@@ -283,7 +283,7 @@ TEST(System, Angles2D) {
 
 std::unique_ptr<MonteCarlo> test_avb(const bool avb2, const bool avb4 = true) {
   MonteCarlo mc;
-  mc.set(MakeRandomMT19937({{"seed", "time"}}));
+  mc.set(MakeRandomMT19937());
   //mc.set(MakeRandomMT19937({{"seed", "123"}}));
   mc.add(MakeConfiguration({{"side_length", "6,6"},
     {"particle_type", "../plugin/chain/particle/heterotrimer2d.txt"}}));
@@ -448,8 +448,8 @@ TEST(MonteCarlo, cg4_flexible_LONG) {
   MonteCarlo mc;
   mc.add(MakeConfiguration({
     {"cubic_side_length", "30"},
-    {"particle_type0", "../plugin/chain/particle/cg4_mab_flex.txt"},
-    {"add_particles_of_type0", "1"},
+    {"particle_type", "../plugin/chain/particle/cg4_mab_flex.txt"},
+    {"add_num_0_particles", "1"},
   }));
   EXPECT_EQ(1, mc.configuration().num_particles());
   EXPECT_EQ(1, mc.configuration().num_particles_of_type(0));
@@ -498,7 +498,7 @@ void test_b2_cg4_flex(const bool mayer_intra) {
   //mc.set(MakeRandomMT19937({{"seed", "1629905961"}}));
   //mc.set(MakeRandomMT19937({{"seed", "123"}}));
   auto config = MakeConfiguration({{"cubic_side_length", str(NEAR_INFINITY)},
-    {"particle_type0", "../plugin/chain/particle/cg4_mab_flex.txt"}});
+    {"particle_type", "../plugin/chain/particle/cg4_mab_flex.txt"}});
   config->add_particle_type("../plugin/chain/particle/cg4_mab_flex.txt");
   config->add_particle_of_type(0);
   config->add_particle_of_type(1);
@@ -676,8 +676,8 @@ void test_equipartition(const std::string& data) {
     MonteCarlo mc;
     //mc.set(MakeRandomMT19937({{"seed", "123"}}));
     mc.add(MakeConfiguration({
-      {"particle_type0", "../plugin/chain/test/data/" + data + ".txt"},
-      {"add_particles_of_type0", "1"},
+      {"particle_type", "../plugin/chain/test/data/" + data + ".txt"},
+      {"add_num_0_particles", "1"},
       {"cubic_side_length", "10"}}));
     mc.add(MakePotential(MakeIdealGas()));
     mc.add_to_reference(MakePotential(MakeDontVisitModel()));
@@ -1054,7 +1054,7 @@ TEST(MonteCarlo, lj_position_swap) {
 //  MonteCarlo mc;
 //  mc.add(MakeConfiguration({{"cubic_side_length", "20"},
 //    {"particle_type0", "../plugin/chain/particle/chain5.txt"},
-//    {"add_particles_of_type0", "1"}}));
+//    {"add_num_0_particles", "1"}}));
 //  mc.add(MakePotential(MakeLennardJones(), MakeVisitModelIntra({{"intra_cut", "1"}})));
 //  mc.set(MakeThermoParams({{"beta", "1"}}));
 //  mc.set(MakeMetropolis());
@@ -1224,12 +1224,12 @@ TEST(MonteCarlo, trappe_fh_vapor_BENCHMARK_LONG) {
 TEST(MonteCarlo, gibbs_trappe_ideal_gas_LONG) {
   const std::string tpc = "1e3";
   auto mc = MakeMonteCarlo({{
-    {"Configuration", {{"cubic_side_length", "40"}, {"particle_type", "../particle/n-butane.txt"}, {"cutoff", "0"}}},
-    {"Configuration", {{"cubic_side_length", "40"}, {"particle_type", "../particle/n-butane.txt"}, {"cutoff", "0"}}},
-    {"CopyFollowingLines", {{"for_num_configurations", "2"}}},
-    {"Potential", {{"Model", "IdealGas"}}},
-    {"RefPotential", {{"VisitModel", "DontVisitModel"}}},
-    {"EndCopy", {{}}},
+    {"Configuration", {{"name", "0"}, {"cubic_side_length", "40"}, {"particle_type", "../particle/n-butane.txt"}, {"cutoff", "0"}}},
+    {"Configuration", {{"name", "1"}, {"cubic_side_length", "40"}, {"particle_type", "../particle/n-butane.txt"}, {"cutoff", "0"}}},
+    {"Potential", {{"Model", "IdealGas"}, {"config", "0"}}},
+    {"Potential", {{"Model", "IdealGas"}, {"config", "1"}}},
+    {"RefPotential", {{"VisitModel", "DontVisitModel"}, {"config", "0"}}},
+    {"RefPotential", {{"VisitModel", "DontVisitModel"}, {"config", "1"}}},
     {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "10"}}},
     {"Metropolis", {{}}},
 
@@ -1237,11 +1237,11 @@ TEST(MonteCarlo, gibbs_trappe_ideal_gas_LONG) {
     {"TrialGrowFile", {{"grow_file", "../plugin/chain/test/data/c4_grow_ce.txt"}}},
     {"TrialGrowFile", {{"grow_file", "../plugin/chain/test/data/c4_grow_gce.txt"}}},
     {"Remove", {{"name_contains", "remove"}}},
-    {"Run", {{"until_num_particles", "50"}, {"configuration_index", "0"}}},
+    {"Run", {{"until_num_particles", "50"}, {"config", "0"}}},
     {"Remove", {{"name_contains", "add"}}},
     {"TrialGrowFile", {{"grow_file", "../plugin/chain/test/data/c4_grow_gce_conf1.txt"}}},
     {"Remove", {{"name_contains", "remove"}}},
-    {"Run", {{"until_num_particles", "50"}, {"configuration_index", "1"}}},
+    {"Run", {{"until_num_particles", "50"}, {"config", "1"}}},
     {"Remove", {{"name_contains", "add"}}},
 
     {"Metropolis", {{"trials_per_cycle", tpc}, {"cycles_to_complete", "1e2"}}},
@@ -1249,12 +1249,14 @@ TEST(MonteCarlo, gibbs_trappe_ideal_gas_LONG) {
     {"TrialGibbsVolumeTransfer", {{"tunable_param", "10"}, {"reference_index", "0"}}},
     {"Tune", {{"trials_per_tune", "4"}}},
     {"Log", {{"trials_per_write", tpc}, {"output_file", "tmp/lj.csv"}}},
-    {"CopyFollowingLines", {{"for_num_configurations", "2"}, {"replace_with_index", "[config]"}}},
-    {"Movie", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc[config].xyz"}}},
-    {"Density", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc[config]dens.csv"}}},
-    {"NumParticles", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc[config]num.csv"}}},
-    {"Volume", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc[config]vol.csv"}}},
-    {"EndCopy", {{}}},
+    {"Movie", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc0.xyz"}, {"config", "0"}}},
+    {"Movie", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc1.xyz"}, {"config", "1"}}},
+    {"Density", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc0dens.csv"}, {"config", "0"}}},
+    {"Density", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc1dens.csv"}, {"config", "1"}}},
+    {"NumParticles", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc0num.csv"}, {"config", "0"}}},
+    {"NumParticles", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc1num.csv"}, {"config", "1"}}},
+    {"Volume", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc0vol.csv"}, {"config", "0"}}},
+    {"Volume", {{"trials_per_write", tpc}, {"output_file", "tmp/ljc1vol.csv"}, {"config", "1"}}},
     {"CheckEnergy", {{"trials_per_update", tpc}, {"tolerance", str(1e-9)}}},
     //{"GibbsInitialize", {{"trials_per_update", tpc}}},
     {"Run", {{"until", "complete"}}},

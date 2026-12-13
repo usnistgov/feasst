@@ -35,12 +35,12 @@ std::string CalculateCluster::header(const MonteCarlo& mc) const {
 
 void CalculateCluster::update(MonteCarlo * mc) {
   System * system = mc->get_system();
-  const Configuration& config = system->configuration();
   const int neigh = 0;
-  const int conf = 0;
+  const int conf = configuration_index();
+  const Configuration& config = system->configuration(conf);
   Select sel_all;
   std::vector<Select> cluster;
-  system->energy();
+  system->energy(conf);
   for (int first_particle : config.selection_of_all().particle_indices()) {
     Select select;
     const Particle& part = config.select_particle(first_particle);
@@ -50,9 +50,9 @@ void CalculateCluster::update(MonteCarlo * mc) {
       select.add_particle(part, first_particle);
       select.load_positions_of_last(config.particles(),
                                     frame_of_reference);
-      system->potential(0).visit_model().inner().energy_map().select_cluster(
+      system->potential(0, conf).visit_model().inner().energy_map().select_cluster(
         system->neighbor_criteria(neigh, conf),
-        system->configuration(conf),
+        config,
         first_particle,
         &select,
         frame_of_reference

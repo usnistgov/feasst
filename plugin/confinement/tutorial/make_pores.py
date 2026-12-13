@@ -59,7 +59,7 @@ f = open(PARAMS['file_name'], 'w')
 f.write('# FEASST particle file (https://doi.org/10.18434/M3S095)\n\
 # 2x2x2 pores (see https://doi.org/10.1021/acs.jpcb.3c00613)\n\
 \n\
-Site Properties\n\
+Site Types\n\
 \n\
 P sigma 1.0 epsilon 1.0 cutoff 2.5\n\
 \n\

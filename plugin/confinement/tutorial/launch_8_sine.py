@@ -3,7 +3,7 @@
 
 import argparse
 import numpy as np
-from pyfeasst import fstio
+from feasst import fstio
 
 def parse():
     """ Parse arguments from command line or change their default values. """
@@ -106,7 +106,7 @@ Run until=complete
 def post_process(params):
     import matplotlib.pyplot as plt
     import feasst as fst
-    from pyfeasst import fstplot
+    from feasst import fstplot
 
     # remove the first line from the table file assuming 1 site so Table3D can load as a checkpoint
     with open('table_'+params['prefix']+'.txt', 'r') as file1:

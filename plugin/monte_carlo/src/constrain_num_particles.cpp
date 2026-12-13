@@ -36,7 +36,8 @@ int ConstrainNumParticles::num_particles(const System& system,
       configuration_index_ = system.configuration_index(config_);
     }
   }
-  const int shift = acceptance.macrostate_shift();
+  const int shift = acceptance.macrostate_shift(configuration_index_);
+  const int shift_type = acceptance.macrostate_shift_type(configuration_index_);
   const Configuration& conf = system.configuration(configuration_index_);
   if (type_ == -2) {
     if (type_name_.empty()) {
@@ -47,8 +48,7 @@ int ConstrainNumParticles::num_particles(const System& system,
   }
   int num = -1;
   if (type_ != -1) {
-    if (acceptance.macrostate_shift_type() == type_ ||
-        acceptance.macrostate_shift_type() == -1) {
+    if (shift_type == type_ || shift_type == -1) {
       num = conf.num_particles_of_type(type_) + shift;
     } else {
       num = conf.num_particles_of_type(type_);
@@ -56,7 +56,7 @@ int ConstrainNumParticles::num_particles(const System& system,
   } else {
     num = conf.num_particles() + shift;
   }
-  DEBUG("type: " << type_ << " shift " << shift << " mst " << acceptance.macrostate_shift_type());
+  DEBUG("type: " << type_ << " shift " << shift << " mst " << shift_type);
   DEBUG("num " << num << " conf.num " << conf.num_particles());
   return num;
 }

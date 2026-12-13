@@ -23,7 +23,7 @@ Site Labels
 1 CH2
 2 CH3
 
-Site Properties
+Site Types
 
 0 sigma 3.75 epsilon 0.8148173365790174 cutoff 14.0 charge 0.0
 1 sigma 3.95 epsilon 0.3824652804350490 cutoff 14.0 charge 0.0
@@ -37,7 +37,7 @@ Sites
 3	1	4.62	0	0
 4	2	6.16	0	0
 
-Bond Properties
+Bond Types
 
 0 RigidBond length 1.54 delta 0.000001
 
@@ -48,7 +48,7 @@ Bonds
 2 0 2 3
 3 0 3 4
 
-Angle Properties
+Angle Types
 
 0 AngleHarmonic equilibrium_degrees 114 k_energy_per_radian_sq 0
 
@@ -58,7 +58,7 @@ Angles
 1 0 1 2 3
 2 0 2 3 4
 
-Dihedral Properties
+Dihedral Types
 
 0 DihedralTraPPE c0 0. c1 2.951883663322944 c2 -0.5669632059318694 c3 6.579400558997022
 

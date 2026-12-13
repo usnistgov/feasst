@@ -99,7 +99,7 @@ Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_che
 CheckEnergy trials_per_update={tpc} decimal_places=4
 
 # tune trial parameters
-Let [write]=trials_per_write={tpc} file_name={prefix}_{domain1}-{domain2}_{sim:03d}
+Let [write]=trials_per_write={tpc} output_file={prefix}_{domain1}-{domain2}_{sim:03d}
 Log [write]_eq.csv
 CriteriaWriter [write]_b2_eq.csv
 Tune

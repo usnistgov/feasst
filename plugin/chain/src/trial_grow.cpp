@@ -198,6 +198,7 @@ void TrialGrow::build_(std::vector<argtype> * args, const bool check) {
           iargs.insert({"config", config_name});
           iargs.insert({"site", site});
           iargs.insert({"grand_canonical", "true"});
+          iargs.insert({"whole_particle", "false"});
           select = std::make_shared<SelectParticleAVB>(&iargs);
           auto add_avb = std::make_shared<PerturbAddAVB>(&iargs);
           ASSERT(add_avb->delay_add(), "ComputeAddAVB assumes delay_add");
@@ -209,9 +210,13 @@ void TrialGrow::build_(std::vector<argtype> * args, const bool check) {
           iargs.insert({"config", config_name});
           iargs.insert({"site", site});
           iargs.insert({"grand_canonical", "true"});
+          iargs.insert({"whole_particle", "false"});
+          const std::string neighbor = str("neighbor_index", &iargs, "0");
+          iargs.insert({"neighbor_index", neighbor});
           select = std::make_shared<SelectParticleAVB>(&iargs);
           perturb = std::make_shared<PerturbRemove>(
-            MakePerturbMoveAVB({{{"inside", "true"}}}));
+            MakePerturbMoveAVB({{"inside", "true"},
+                                {"neighbor_index", neighbor}}));
           compute = std::make_shared<ComputeRemoveAVB>();
         } else if (trial_type == "regrow_avb2_in" ||
                    trial_type == "regrow_avb2_out") {
@@ -231,6 +236,7 @@ void TrialGrow::build_(std::vector<argtype> * args, const bool check) {
           iargs.insert({"configuration_index", configuration_index});
           iargs.insert({"config", config_name});
           iargs.insert({"site", site});
+          iargs.insert({"whole_particle", "false"});
           select = std::make_shared<SelectParticleAVB>(&iargs);
           perturb = std::make_shared<PerturbMoveAVB>(&perturb_args);
           compute = std::make_shared<ComputeAVB2>(&iargs);
@@ -242,6 +248,7 @@ void TrialGrow::build_(std::vector<argtype> * args, const bool check) {
           iargs.insert({"configuration_index", configuration_index});
           iargs.insert({"config", config_name});
           iargs.insert({"site", site});
+          iargs.insert({"whole_particle", "false"});
           select = std::make_shared<SelectParticleAVB>(&iargs);
           perturb = std::make_shared<PerturbMoveAVB>(&perturb_args);
           compute = std::make_shared<ComputeAVB4>();

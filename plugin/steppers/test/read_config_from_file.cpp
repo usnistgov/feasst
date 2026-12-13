@@ -18,7 +18,7 @@ TEST(ReadConfigFromFile, test) {
     {"Potential", {{"VisitModel", "DontVisitModel"}}},
     {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1"}}},
     {"Metropolis", {{}}},
-    {"ReadConfigFromFile", {{"input_file", "../plugin/steppers/test/data/nvt0.xyze"}, {"euler", "true"}}},
+    {"ReadConfigFromFile", {{"input_file", "../plugin/steppers/test/data/nvt0.xyze"}}},
   }}, true);
   const Configuration& config = mc->configuration();
   Euler euler;

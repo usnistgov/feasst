@@ -128,7 +128,7 @@ TEST(MayerSampling, square_well_LONG) {
   MonteCarlo mc;
   auto config = MakeConfiguration({{"cubic_side_length", "10"},
     {"particle_type", "../particle/lj.txt,../particle/lj.txt"},
-    {"add_particles_of_type0", "1"}, {"add_particles_of_type1", "1"}});
+    {"add_num_0_particles", "1"}, {"add_num_1_particles", "1"}});
   mc.add(config);
   EXPECT_EQ(2, mc.configuration().num_particles());
   EXPECT_EQ(1, mc.configuration().num_particles_of_type(0));
@@ -191,7 +191,7 @@ TEST(MayerSampling, square_well_BENCHMARK_LONG) {
 TEST(MayerSampling, cg4_rigid_LONG) {
   MonteCarlo mc;
   auto config = MakeConfiguration({{"cubic_side_length", "1000"},
-    {"particle_type0", "../plugin/chain/particle/cg4_mab.txt"}});
+    {"particle_type", "../plugin/chain/particle/cg4_mab.txt"}});
   config->add_particle_type("../plugin/chain/particle/cg4_mab.txt");
   config->add_particle_of_type(0);
   config->add_particle_of_type(1);

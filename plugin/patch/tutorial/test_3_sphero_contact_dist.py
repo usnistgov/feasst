@@ -58,22 +58,22 @@ def write_feasst_script(params, script_file):
     with open(script_file, 'w', encoding='utf-8') as myfile:
         myfile.write("""
 MonteCarlo
-Configuration cubic_side_length {cubic_side_length} particle_type0 {prefix}.txt \
-    group0 centers centers_site_type0 0 \
-    add_particles_of_type0 2 xyz_file {prefix}_init.xyz
-Potential Model HardSphere VisitModelInner Spherocylinder group centers
-TwoParticleContact output_file {prefix}_dist.txt tolerance 1e-6 dimension 0
+Configuration cubic_side_length={cubic_side_length} particle_type=0:{prefix}.txt \
+    group=centers centers_site_type=0 \
+    add_num_0_particles=2 xyz_file={prefix}_init.xyz
+Potential Model=HardSphere VisitModelInner=Spherocylinder group=centers
+TwoParticleContact output_file={prefix}_dist.txt tolerance=1e-6 dimension=0
 """.format(**params))
 
 def get_contact(costheta1, costheta2, cospsi):
     write_xyz(costheta1=costheta1, costheta2=costheta2, cospsi=cospsi)
-    #syscode = subprocess.call('feasst < ' + PARAMS['prefix'] + '.txt > '+PARAMS['prefix'] + '_run.log', shell=True, executable='/bin/bash')
-    syscode = subprocess.call('feasst < ' + PARAMS['prefix'] + '.txt > /dev/null 2>&1', shell=True, executable='/bin/bash')
+    #syscode = subprocess.call('feasst < ' + PARAMS['prefix'] + '_fstin.txt > '+PARAMS['prefix'] + '_run.log', shell=True, executable='/bin/bash')
+    syscode = subprocess.call('feasst < ' + PARAMS['prefix'] + '_fstin.txt > /dev/null 2>&1', shell=True, executable='/bin/bash')
     df = pd.read_csv(PARAMS['prefix'] + '_dist.txt', header=None)
     #print(sep, df['energy'][0])
     return df[0][0]
 
-write_feasst_script(PARAMS, PARAMS['prefix']+'.txt')
+write_feasst_script(PARAMS, PARAMS['prefix']+'_fstin.txt')
 
 #def objective_function(sep):
 #    dist = sep[0]

@@ -2,7 +2,7 @@
 
 2 dimensions
 
-Site Properties
+Site Types
 
 B sigma=1.0 epsilon=1.0 cutoff=12.0
 

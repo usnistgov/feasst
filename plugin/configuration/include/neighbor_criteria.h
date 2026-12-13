@@ -51,6 +51,9 @@ class NeighborCriteria {
       including energy_maximum.
     - site_type1: consider only interactions between a specific site type.
       If -1, consider all sites (default: -1).
+    - config: name of Configuration (default: 0).
+      The neighbor_index of other classes counts only the NeighborCriteria in
+      the same Configuration, in the order they were added.
    */
   explicit NeighborCriteria(argtype args = argtype());
   explicit NeighborCriteria(argtype * args);
@@ -63,6 +66,10 @@ class NeighborCriteria {
   /// Convert site type names to intergers for optimization.
   /// Otherwise, assumes name is index (and index is -1 if stoi fails).
   void name_to_index(const ParticleFactory& unique_types);
+
+  /// Return the name of the Configuration, which is empty if not given.
+  /// This is used only when added to System, and is not serialized.
+  const std::string& config() const { return config_; }
 
   int potential_index() const { return potential_index_; }
   double energy_maximum() const;
@@ -101,7 +108,8 @@ class NeighborCriteria {
   std::string site_type0_name_, site_type1_name_;
   std::string site_type0_alt_name_, site_type1_alt_name_;
 
-  // temporary
+  // temporary and not serialized
+  std::string config_;
   std::shared_ptr<Position> rel_, pbc_, origin_;
 };
 

@@ -17,8 +17,12 @@ SelectCluster::SelectCluster(argtype args) : SelectCluster(&args) {
 SelectCluster::SelectCluster(argtype * args) : TrialSelect(args) {
   class_name_ = "SelectCluster";
   neighbor_ = integer("neighbor_index", args, 0);
-  if (is_particle_type_set()) {
-    args->insert({"particle_type", str(particle_type())});
+  if (!particle_type_name().empty()) {
+    args->insert({"particle_type", particle_type_name()});
+  } else if (!group().empty()) {
+    args->insert({"group", group()});
+  } else {
+    args->insert({"group_index", str(group_index())});
   }
   select_particle_ = std::make_shared<TrialSelectParticle>(args);
   printable_["cluster_size"] = MakeAccumulator();
@@ -28,6 +32,7 @@ FEASST_MAPPER(SelectCluster,);
 
 void SelectCluster::precompute(System * system) {
   TrialSelect::precompute(system);
+  select_particle_->set_configuration_index(configuration_index());
   select_particle_->precompute(system);
 }
 
@@ -35,24 +40,24 @@ void SelectCluster::select_cluster(const int first_particle,
     const System& system,
     Select * select) {
   select->clear();
-  const Configuration& config = system.configuration();
+  const Configuration& config = configuration(system);
   const Particle& part = config.select_particle(first_particle);
   Position frame_of_reference(config.dimension());
   select->add_particle(part, first_particle);
   select->load_positions_of_last(config.particles(), frame_of_reference);
   DEBUG("first node " << select->str());
   DEBUG("first node pos " << select->site_positions()[0][0].str());
-  // HWH update with configuration_index_
-  map_(system, neighbor_).select_cluster(system.neighbor_criteria(neighbor_, 0),
-    config, first_particle, select, frame_of_reference);
+  map_(system, neighbor_).select_cluster(
+    system.neighbor_criteria(neighbor_, configuration_index()), config,
+    first_particle, select, frame_of_reference);
 }
 
 bool SelectCluster::are_constraints_satisfied(const int old,
     const System& system) const {
   if (old == 0) {
-    // HWH update with configuration_index_
     const bool constraint = !map_(system, neighbor_).is_cluster_changed(
-      system.neighbor_criteria(neighbor_, 0), mobile(), system.configuration());
+      system.neighbor_criteria(neighbor_, configuration_index()), mobile(),
+      configuration(system));
     DEBUG("constraint " << constraint);
     return constraint;
   }
@@ -62,7 +67,7 @@ bool SelectCluster::are_constraints_satisfied(const int old,
 std::vector<Select> SelectCluster::select_clusters(
     const System& system) {
   std::vector<Select> clusters;
-  Select selectable = system.configuration().group_select(group_index());
+  Select selectable = configuration(system).group_select(group_index());
   int num_iter = 0;
   const int max_iter = selectable.num_particles();
   while (selectable.num_particles() != 0) {
@@ -79,9 +84,8 @@ bool SelectCluster::select(const Select& perturbed,
     System * system,
     Random * random,
     TrialSelect * previous_select) {
-  const Configuration& config = system->configuration();
+  const Configuration& config = configuration(*system);
   Select first_node;
-  // HWH use TrialSelectParticle for optional group, particle type, etc.
   const int num = select_particle_->random_particle(config, &first_node, random);
   if (num <= 0) return false;
   const int first_particle = first_node.particle_index(0);

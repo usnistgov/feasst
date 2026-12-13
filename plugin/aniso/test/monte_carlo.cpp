@@ -38,7 +38,7 @@ TEST(MonteCarlo, VisitModelInnerTable) {
     {"TrialRotate", {{"weight", "1."}, {"tunable_param", "1."}}},
     {"Checkpoint", {{"num_hours", "0.0001"}, {"checkpoint_file", "tmp/aniso.fst"}}},
     {"Log", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/aniso.txt"}}},
-    {"Movie", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/aniso.xyze"}, {"euler", "true"}}},
+    {"Movie", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/aniso.xyze"}}},
     {"CheckEnergy", {{"trials_per_update", str(1e0)}, {"tolerance", str(1e-9)}}},
     {"Tune", {{}}},
     {"Run", {{"num_trials", "1e2"}}},

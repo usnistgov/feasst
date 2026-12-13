@@ -32,17 +32,17 @@ PARSER.add_argument('--equilibration', type=int, default=1e2, help='number of cy
 PARSER.add_argument('--production', type=int, default=1e3, help='number of cycles for production')
 PARSER.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
 PARSER.add_argument('--hours_terminate', type=float, default=0.2, help='hours until termination')
-PARSER.add_argument('--procs_per_node', type=int, default=1, help='number of processors')
+PARSER.add_argument('--procs_per_job', type=int, default=1, help='number of processors')
 PARSER.add_argument('--prefix', type=str, default='lj', help='prefix for all output file names')
 PARSER.add_argument('--run_type', '-r', type=int, default=0,
                     help='0: run, 1: submit to queue, 2: post-process')
 PARSER.add_argument('--seed', type=int, default=-1,
                     help='Random number generator seed. If -1, assign random seed to each sim.')
 PARSER.add_argument('--max_restarts', type=int, default=10, help='Number of restarts in queue')
-PARSER.add_argument('--num_nodes', type=int, default=1, help='Number of nodes in queue')
+PARSER.add_argument('--num_jobs', type=int, default=1, help='Number of jobs in queue')
 PARSER.add_argument('--scratch', type=str, default=None,
                     help='Optionally write scheduled job to scratch/logname/jobid.')
-PARSER.add_argument('--node', type=int, default=0, help='node ID')
+PARSER.add_argument('--job', type=int, default=0, help='job ID')
 PARSER.add_argument('--queue_id', type=int, default=-1, help='If != -1, read args from file')
 PARSER.add_argument('--queue_task', type=int, default=0, help='If > 0, restart from checkpoint')
 
@@ -54,41 +54,41 @@ PARAMS['script'] = __file__
 PARAMS['sim_id_file'] = PARAMS['prefix']+ '_sim_ids.txt'
 PARAMS['minutes'] = int(PARAMS['hours_terminate']*60) # minutes allocated on queue
 PARAMS['hours_terminate'] = 0.95*PARAMS['hours_terminate'] - 0.05 # terminate FEASST before SLURM
-PARAMS['hours_terminate'] *= PARAMS['procs_per_node'] # real time -> cpu time
-PARAMS['hours_checkpoint'] *= PARAMS['procs_per_node']
-PARAMS['num_sims'] = PARAMS['num_nodes']
-PARAMS['procs_per_sim'] = PARAMS['procs_per_node']
+PARAMS['hours_terminate'] *= PARAMS['procs_per_job'] # real time -> cpu time
+PARAMS['hours_checkpoint'] *= PARAMS['procs_per_job']
+PARAMS['num_sims'] = PARAMS['num_jobs']
+PARAMS['procs_per_sim'] = PARAMS['procs_per_job']
 
-def write_feasst_script(params, file_name):
+def write_feasst_script(params, script_file):
     """ Write fst script for a single simulation with keys of params {} enclosed. """
-    with open(file_name, 'w', encoding='utf-8') as myfile:
+    with open(script_file, 'w', encoding='utf-8') as myfile:
         myfile.write("""
 MonteCarlo
-RandomMT19937 seed {seed}
-Configuration cubic_side_length {cubic_side_length} particle_type0 {fstprt}
-Potential Model LennardJones
-Potential VisitModel LongRangeCorrections
-ThermoParams beta {beta} chemical_potential {mu_init}
+RandomMT19937 seed={seed}
+Configuration cubic_side_length={cubic_side_length} particle_type=lj:{fstprt}
+Potential Model=LennardJones
+Potential VisitModel=LongRangeCorrections
+ThermoParams beta={beta} chemical_potential={mu_init}
 Metropolis
-TrialTranslate weight 1 tunable_param 0.2 tunable_target_acceptance 0.25
-CheckEnergy trials_per_update {tpc} tolerance 1e-4
+TrialTranslate weight=1 tunable_param=0.2 tunable_target_acceptance=0.25
+CheckEnergy trials_per_update={tpc} tolerance=1e-4
 
 # gcmc initialization and nvt equilibration
-TrialAdd particle_type 0
-Log trials_per_write {tpc} file_name {prefix}_eq.txt
+TrialAdd particle_type=lj
+Log trials_per_write={tpc} output_file={prefix}_eq.txt
 Tune
-Run until_num_particles {num_particles}
-Remove name TrialAdd
-Metropolis trials_per_cycle {tpc} cycles_to_complete {equilibration}
-Run until complete
-Remove name Tune,Log
+Run until_num_particles={num_particles}
+Remove name=TrialAdd
+Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration}
+Run until=complete
+Remove name=Tune,Log
 
 # nvt production
-Metropolis trials_per_cycle {tpc} cycles_to_complete {production}
-Log trials_per_write {tpc} file_name {prefix}.txt
-Movie trials_per_write {tpc} file_name {prefix}.xyz
-Energy trials_per_write {tpc} file_name {prefix}_en.txt
-Run until complete
+Metropolis trials_per_cycle={tpc} cycles_to_complete={production}
+Log trials_per_write={tpc} output_file={prefix}.txt
+Movie trials_per_write={tpc} output_file={prefix}.xyz
+Energy trials_per_write={tpc} output_file={prefix}_en.txt
+Run until=complete
 """.format(**params))
 
 def post_process(params):
@@ -125,8 +125,8 @@ def post_process(params):
 
 if __name__ == '__main__':
     fstio.run_simulations(params=PARAMS,
-                          sim_node_dependent_params=None,
+                          sim_job_dependent_params=None,
                           write_feasst_script=write_feasst_script,
                           post_process=post_process,
-                          queue_function=fstio.slurm_single_node,
+                          queue_function=fstio.slurm_single_job,
                           args=ARGS)

@@ -354,11 +354,8 @@ For quick reference
 To Do List
 ================================================================================
 
-* profile: Create benchmarking profile to compare among versions
-* profile: implement timer for profiles (with hierarchies by class... tried this, but its too slow. Time only infrequently?)
 * profile: implement a timer to auto-balance trial weights based on cpu time.
-* debug: Toggle more debug levels, and localized to certain files/plugins, etc
-* debug: Implement a class-specific debug output setting
+* debug: Toggle more debug levels, and localized to certain classes/files/plugins, etc
 * compile: fix dependency linkers required by clang/cmake on macOS but not g++ on ubuntu
 * opt: when selecting from cpdf, use lnp instead of p?
 * force precompute when reinitializing system, criteria, etc in MonteCarlo
@@ -368,7 +365,6 @@ To Do List
 * Speed up RNG by maintaining int_distribution like dis_double
 * add orientation argument to shapes with internal coordinate transformation
 * Sort selection_of_all, or impose sorting in Select::add_particles. Currently, this leads to issues.
-* Rename xyz files, and/or document more cleary (second line in xyz).
 * Rename plugin chain->config_bias ?
 * in optimizing where config only updates when trial finalized, how to build off new perturbed config in CB?
 * Optimize TrialRemove for new_only by not computing interactions with neighbors
@@ -391,30 +387,14 @@ To Do List
 * Ewald mod k2max like LAMMPS
 * Add precompute for BondFourBody, ThreeBody, etc, to speed up? But different dihedrals have different coefficients.
 * Allow one script to contain multiple MonteCarlo, CollectionMatrixSplice, Prefetch in any order? (checkpointing is difficult)
-* When trials start, check to see if there is a trial that uses weight_per_number_fraction but there are fixed particles (or, see if there are weight_per_number for all types unless excluded?)
+* When trials are added or start, determine which molecules are excluded from weight_per_number_fraction, and check if it is used with fixed particles (or, see if there are weight_per_number for all types unless excluded?)
 * Add a FAQ for sim questions, such as, an overview of various table potential options, etc.
 * Optimize BondVisitor that uses deserialize_map and strings in inner loop
 * Add more documentation/examples of analyzing stdev of the mean with block analysis. Output individual block averages for custom analysis? Correlation time? Move Accumulator example to text interface. Expose Accumulator options (stepper takes Accumulator arguments).
 * Have the tests override hours checkpoint, etc so that users don't have bad values
-* pip install feasst
 * In class documentation, link to tutorials that use the class
-* Every time trial is added, determine which molecules are excluded from weight_per_num_fraction
-* make a gui/software/script that walks through the building of a FEASST input file.
-* For 0.26, Remove Random::[time, default] arguments
-* For 0.26, Remove ProfileTrials, RemoveModify, RemoveAnalyze, RemoveTrial, Run::until_criteria_complete, Criteria/Stepper::iteration
-* For 0.26, Deprecate and update AngleSquareWell::min/max to min_degrees/max_degrees
-* For 0.26, https://github.com/usnistgov/feasst/issues/23
-* For 0.26, deprecate move pyfeasst.cd in favor of pyfeasst.fstio.cd
-* For 0.26, remove Copy[following/next] in favor of For
 * Benchmark FEASST for use with podman or apptainer
 * Search for deprecate Warn in weekly build tests
-* Tune output should include trial description like Log
 * neighbor_index should have a name string
 * Remove TrialFactoryNamed fso it works well with Prefetch
-* PerturbMoveAVB seems to disconnect molecules if AVB site is not first site
 * Make a Model for VisitModelInnerTable that can use angular dependent parameters
-* MayerSampling Potential ModelParam override epsilon0_H=1 in aniso tut 1l2d causes issues.
-* TrialRotate::site!=0 with mixed iso/aniso sites not accepted.
-* variable in For loop cannot be used more than once in a line.
-* create a "Run Scope" for trials, analyze, modify that go away when Run is complete?
-* feasst-menu AnalyzeBond not found

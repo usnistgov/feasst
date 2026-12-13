@@ -1,5 +1,6 @@
 #include <iostream>
 #include <fstream>
+#include "utils/include/utils.h"  // find_in_list
 #include "utils/include/serialize_extra.h"
 #include "utils/include/arguments.h"
 #include "utils/include/arguments_extra.h"  // parse
@@ -57,6 +58,38 @@ void MonteCarlo:: record_next_arg_(arglist *args) {
   }
 }
 
+// Convert deprecated Remove[Trial,Analyze,Modify] to Remove.
+// Remove has no index argument, so that is done here.
+// The arguments are empty if there is nothing left for Remove to do.
+static void convert_to_remove(std::pair<std::string, argtype> * arg,
+    MonteCarlo * mc) {
+  const std::string old_name = arg->first;
+  argtype * args = &arg->second;
+  WARN(old_name << " is deprecated. Use Remove instead.");
+  arg->first = "Remove";
+  const int index = integer("index", args, -1);
+  if (index >= 0) {
+    ASSERT(!used("name", *args), old_name <<
+      " cannot specify both index and name");
+    if (old_name == "RemoveTrial") {
+      mc->remove_trial(index);
+    } else if (old_name == "RemoveAnalyze") {
+      mc->remove_analyze(index);
+    } else {
+      mc->remove_modify(index);
+    }
+  }
+  if (boolean("all", args, false)) {
+    if (old_name == "RemoveTrial") {
+      args->insert({"all_trials", "true"});
+    } else if (old_name == "RemoveAnalyze") {
+      args->insert({"all_analyzers", "true"});
+    } else {
+      args->insert({"all_modifiers", "true"});
+    }
+  }
+}
+
 void MonteCarlo::parse_args(arglist * args, const bool silent) {
   DEBUG("first " << args->begin()->first);
 
@@ -66,12 +99,15 @@ void MonteCarlo::parse_args(arglist * args, const bool silent) {
     args->begin()->first = "GhostTrialVolume";
   } else if (args->begin()->first == "ProfileTrials") {
     WARN("ProfileTrials is deprecated. Use ProfileCPU instead.");
-  } else if (args->begin()->first == "RemoveTrial") {
-    WARN("RemoveTrial is deprecated. Use Remove instead.");
-  } else if (args->begin()->first == "RemoveAnalyze") {
-    WARN("RemoveAnalyze is deprecated. Use Remove instead.");
-  } else if (args->begin()->first == "RemoveModify") {
-    WARN("RemoveModify is deprecated. Use Remove instead.");
+    args->begin()->first = "ProfileCPU";
+  } else if (args->begin()->first == "RemoveTrial" ||
+             args->begin()->first == "RemoveAnalyze" ||
+             args->begin()->first == "RemoveModify") {
+    convert_to_remove(&*args->begin(), this);
+    if (args->begin()->second.empty()) {
+      args->erase(args->begin());
+      return;
+    }
   }
 
   // repeat for each copy (which may be a config)
@@ -363,38 +399,52 @@ void MonteCarlo::set(std::shared_ptr<Criteria> criteria) {
 void MonteCarlo::add(std::shared_ptr<Trial> trial) {
   ASSERT(criteria_set_, "set Criteria before Trials.");
 
+  // Obtain the configuration of each stage, because names of configurations are
+  // not converted to indices until precompute.
+  std::vector<int> stage_configs;
+  for (int stage = 0; stage < trial->num_stages(); ++stage) {
+    const TrialSelect& select = trial->stage(stage).select();
+    stage_configs.push_back(select.config().empty() ?
+      select.configuration_index() :
+      system_->configuration_index(select.config()));
+  }
+
   // Error check Ewald
-  for (const std::shared_ptr<Potential>& pot : system_->potentials().potentials()) {
-    if (pot->visit_model().class_name() == "Ewald" ||
-        pot->visit_model().class_name() == "LongRangeCorrections") {
-      for (int stage = 0; stage < trial->num_stages(); ++stage) {
-        // Require reference potentials for multi-stage trials.
-        const TrialStage& ts = trial->stage(stage);
-        if (trial->num_stages() > 1 && (ts.reference() == -1 && ts.ref().empty())) {
-          ERROR(trial->class_name() << " " << trial->description()
-            << " should use a reference potential "
-            << "without Ewald or LongRangeCorrections due to multiple stages "
-            << "which complicate revert.");
+  for (int conf = 0; conf < system_->num_configurations(); ++conf) {
+    if (!find_in_list(conf, stage_configs)) continue;
+    for (const std::shared_ptr<Potential>& pot :
+         system_->potentials(conf).potentials()) {
+      if (pot->visit_model().class_name() == "Ewald" ||
+          pot->visit_model().class_name() == "LongRangeCorrections") {
+        for (int stage = 0; stage < trial->num_stages(); ++stage) {
+          // Require reference potentials for multi-stage trials.
+          const TrialStage& ts = trial->stage(stage);
+          if (trial->num_stages() > 1 && (ts.reference() == -1 && ts.ref().empty())) {
+            ERROR(trial->class_name() << " " << trial->description()
+              << " should use a reference potential "
+              << "without Ewald or LongRangeCorrections due to multiple stages "
+              << "which complicate revert.");
+          }
+        }
+        // Require reference potentials for any trial with multiple steps
+        for (int stage = 0; stage < trial->num_stages(); ++stage) {
+          const TrialStage& ts = trial->stage(stage);
+          ASSERT(ts.num_steps() == 1 || ts.reference() != -1 || !ts.ref().empty(),
+            "Ewald and LongRangeCorrections require a reference potential "
+            << "if multiple steps.");
         }
       }
-      // Require reference potentials for any trial with multiple steps
-      for (int stage = 0; stage < trial->num_stages(); ++stage) {
-        const TrialStage& ts = trial->stage(stage);
-        ASSERT(ts.num_steps() == 1 || ts.reference() != -1 || !ts.ref().empty(),
-          "Ewald and LongRangeCorrections require a reference potential "
-          << "if multiple steps.");
+      // Ewald requires the old positions to be computed before the new.
+      if (pot->visit_model().class_name() == "Ewald") {
+        ASSERT(trial->class_name() != "TrialModel",
+          "TrialModel cannot be used with Ewald.");
+        // TrialFactory has no compute; its trials are checked when flattened.
+        ASSERT(trial->num_stages() == 0 ||
+               trial->compute().class_name() != "TrialComputeTranslate" ||
+               trial->stage(0).num_steps() == 1,
+          "TrialGrow translate cannot be used with Ewald and multiple steps. "
+          << "Use num_steps=1.");
       }
-    }
-    // Ewald requires the old positions to be computed before the new.
-    if (pot->visit_model().class_name() == "Ewald") {
-      ASSERT(trial->class_name() != "TrialModel",
-        "TrialModel cannot be used with Ewald.");
-      // TrialFactory has no compute; its trials are checked when flattened.
-      ASSERT(trial->num_stages() == 0 ||
-             trial->compute().class_name() != "TrialComputeTranslate" ||
-             trial->stage(0).num_steps() == 1,
-        "TrialGrow translate cannot be used with Ewald and multiple steps. "
-        << "Use num_steps=1.");
     }
   }
 
@@ -405,7 +455,7 @@ void MonteCarlo::add(std::shared_ptr<Trial> trial) {
       if (!pot->visit_model().inner().is_energy_map()) continue;
       for (int stage = 0; stage < trial->num_stages(); ++stage) {
         const TrialStage& ts = trial->stage(stage);
-        ASSERT(ts.select().configuration_index() != conf ||
+        ASSERT(stage_configs[stage] != conf ||
           ts.num_steps() == 1 || ts.reference() != -1 || !ts.ref().empty(),
           "EnergyMap requires a reference potential if multiple steps.");
       }
@@ -431,23 +481,21 @@ void MonteCarlo::add(std::shared_ptr<Trial> trial) {
     }
   }
 
-  // Error check TrialMorph
-  if (trial->class_name() == "TrialMorph" || trial->class_name() == "TrialRXNAVBHalf") {
-    const int conf = trial->stage(0).select().configuration_index();
-    DEBUG("conf  " << conf);
+  // Error check the trials of TrialMorph and TrialRxVB. Names of particle types
+  // are not converted to indices until precompute.
+  if (trial->class_name() == "TrialMorphOneWay" ||
+      trial->class_name() == "TrialRxVBHalf") {
     for (int stage = 0; stage < trial->num_stages(); ++stage) {
       const TrialStage& ts = trial->stage(stage);
-      if (ts.select().is_particle_type_set()) {
-        const int ptype = ts.select().particle_type();
-        DEBUG("ptype " << ptype);
-        const int num_sites = system_->configuration(conf).particle_type(ptype).num_sites();
-        DEBUG("num_sites " << num_sites);
-        if (num_sites > 1) {
-          DEBUG("ref " << ts.reference());
-          ASSERT(ts.reference() != -1 || !ts.ref().empty(),
-            "TrialMorph and TrialRXNAVB requires a reference_index argument when "
-            << "the number of sites:" << num_sites << " > 1");
-        }
+      const std::string& ptype = ts.select().particle_type_name();
+      if (!ptype.empty()) {
+        const Configuration& config = system_->configuration(stage_configs[stage]);
+        const int num_sites = config.particle_type(
+          config.particle_name_to_type(ptype)).num_sites();
+        ASSERT(num_sites == 1 || ts.reference() != -1 || !ts.ref().empty(),
+          trial->class_name() << " requires a reference potential (ref) because "
+          << "the number of sites in particle type " << ptype << " is "
+          << num_sites << " > 1");
       }
     }
   }
@@ -946,9 +994,8 @@ void MonteCarlo::add_to_optimized(std::shared_ptr<Potential> potential,
 void MonteCarlo::add_to_reference(std::shared_ptr<Potential> potential,
     const int index, const std::string name) {
   system_->add_to_reference(potential, index, name); }
-void MonteCarlo::add(std::shared_ptr<NeighborCriteria> neighbor_criteria,
-    const int config) {
-  system_->add(neighbor_criteria, config); }
+void MonteCarlo::add(std::shared_ptr<NeighborCriteria> neighbor_criteria) {
+  system_->add(neighbor_criteria); }
 const ThermoParams& MonteCarlo::thermo_params() const {
   return system_->thermo_params(); }
 const System& MonteCarlo::system() const { return *system_; }

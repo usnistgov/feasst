@@ -13,6 +13,8 @@ typedef std::map<std::string, std::string> argtype;
 Attempt to add a particle of type "a" (for add) with a bias for site_index_a
 to be in the aggregation volume (AV) of site_index_t ("t" for target) of a
 particle of type "t".
+Particles with multiple sites are added rigidly with a random orientation.
+Use TrialGrow for flexible particles.
 
 The derivation of the acceptance probability follows that as described in both
 TrialComputeMove and TrialComputeAdd with the following transition

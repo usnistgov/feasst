@@ -62,7 +62,8 @@ void PerturbSiteType::revert(System * system) {
   DEBUG("revert_possible " << revert_possible());
   if (revert_possible()) {
     set_site_type(system, *revert_select(), old_site_type_);
-    system->revert(revert_select()->mobile());
+    system->revert(revert_select()->mobile(),
+                   revert_select()->configuration_index());
   }
 }
 

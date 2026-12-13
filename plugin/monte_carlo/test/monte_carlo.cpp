@@ -39,7 +39,6 @@
 #include "steppers/include/check_energy.h"
 #include "steppers/include/log.h"
 #include "steppers/include/movie.h"
-#include "steppers/include/profile_trials.h"
 #include "steppers/include/volume.h"
 //#include "cluster/include/energy_map_neighbor.h"
 
@@ -402,6 +401,50 @@ TEST(MonteCarlo, ConstrainNumParticles) {
   }
 }
 
+// The constraint applies only to its configuration, with the shift from adding
+// or removing a particle in that configuration.
+TEST(MonteCarlo, ConstrainNumParticles_configs) {
+  for (const std::string constrained : {"a", "b"}) {
+    auto mc = MakeMonteCarlo({{
+      {"RandomMT19937", {{"seed", "123"}}},
+      {"Configuration", {{"name", "a"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"name", "b"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Potential", {{"Model", "LennardJones"}, {"config", "a"}}},
+      {"Potential", {{"Model", "LennardJones"}, {"config", "b"}}},
+      {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "5"}}},
+      {"Metropolis", {{"Constraint", "ConstrainNumParticles"}, {"maximum", "3"}, {"config", constrained}}},
+      {"TrialAdd", {{"particle_type", "lj"}, {"config", "a"}}},
+      {"TrialAdd", {{"particle_type", "lj"}, {"config", "b"}}},
+    }}, true);
+    mc->attempt(60);
+    const int index = constrained == "a" ? 0 : 1;
+    EXPECT_EQ(3, mc->system().configuration(index).num_particles());
+    EXPECT_GT(mc->system().configuration(1 - index).num_particles(), 3);
+  }
+}
+
+// LongRangeCorrections in any configuration are checked only for the trials of
+// that configuration.
+TEST(MonteCarlo, multiple_steps_without_ref_configs) {
+  auto add_trial = [](const std::string& config) {
+    MakeMonteCarlo({{
+      {"Configuration", {{"name", "a"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"name", "b"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Potential", {{"Model", "LennardJones"}, {"config", "a"}}},
+      {"Potential", {{"Model", "LennardJones"}, {"config", "b"}}},
+      {"Potential", {{"VisitModel", "LongRangeCorrections"}, {"config", "b"}}},
+      {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1"}}},
+      {"Metropolis", {{}}},
+      {"TrialAdd", {{"particle_type", "lj"}, {"num_steps", "2"}, {"config", config}}},
+    }}, true);
+  };
+  add_trial("a");
+  TRY(
+    add_trial("b");
+    CATCH_PHRASE("require a reference potential");
+  );
+}
+
 TEST(MonteCarlo, ideal_gas_pressure_LONG) {
   const int num = 10;
   const double beta = 1.2, pressure = 0.2;
@@ -409,7 +452,7 @@ TEST(MonteCarlo, ideal_gas_pressure_LONG) {
   auto mc = MakeMonteCarlo({{
     {"Configuration", {{"cubic_side_length", "8"},
       {"particle_type", "atom:../particle/atom_new.txt"},
-      {"add_particles_of_type0", str(num)},
+      {"add_num_atom_particles", str(num)},
       {"cutoff", "0"}}},
     {"Potential", {{"VisitModel", "DontVisitModel"}}},
     {"ThermoParams", {{"beta", str(beta)}, {"pressure", str(pressure)}}},
@@ -756,7 +799,7 @@ TEST(MonteCarlo, rotate2d) {
     {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1,1"}}},
     {"Metropolis", {{}}},
     {"TrialRotate", {{"particle_type", "pt"}, {"tunable_param", "100"}}},
-    {"Movie", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/2dl.xyz"}, {"euler", "true"}}},
+    {"Movie", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/2dl.xyz"}}},
   }}, true);
   for (int i = 0; i < 2e2; ++i) {
     mc->attempt();

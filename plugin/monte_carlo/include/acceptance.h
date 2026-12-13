@@ -107,10 +107,9 @@ class Acceptance {
   /// This assumes a particular macrostate is used for the given trial.
   // HWH refactor this so that perturb_remove shows deleted particle but
   // cell lists, etc are only updated upon finalization (optimization).
-  int macrostate_shift(const int config = 0) const {
-    return macrostate_shift_[config]; }
-  int macrostate_shift_type(const int config = 0) const {
-    return macrostate_shift_type_[config]; }
+  /// The shift is zero for any configuration that was not shifted.
+  int macrostate_shift(const int config = 0) const;
+  int macrostate_shift_type(const int config = 0) const;
 
   /// Add to the above.
   void add_to_macrostate_shift(const int shift, const int config = 0);

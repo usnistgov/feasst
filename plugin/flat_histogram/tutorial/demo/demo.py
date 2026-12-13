@@ -23,42 +23,42 @@ params["mu_init"] = params["mu"] + 1
 def mc_lj(params=params, file_name="launch.txt"):
     with open(file_name, "w") as myfile: myfile.write("""
 # first, initialize multiple clones into windows
-CollectionMatrixSplice hours_per {hours_per_adjust} ln_prob_file lj_lnpi.txt bounds_file lj_bounds.txt num_adjust_per_write 10 min_window_size {min_window_size} ln_prob_file_append true
-WindowExponential maximum {max_particles} minimum {min_particles} num {procs_per_node} overlap 0 alpha 2.25 min_size {min_window_size}
-Checkpoint file_name lj_checkpoint.fst num_hours {hours_per_checkpoint} num_hours_terminate {num_hours_terminate}
+CollectionMatrixSplice hours_per={hours_per_adjust} ln_prob_file=lj_lnpi.txt bounds_file=lj_bounds.txt num_adjust_per_write=10 min_window_size={min_window_size} ln_prob_file_append=true
+WindowExponential maximum={max_particles} minimum={min_particles} num={procs_per_node} overlap=0 alpha=2.25 min_size={min_window_size}
+Checkpoint checkpoint_file=lj_checkpoint.fst num_hours={hours_per_checkpoint} num_hours_terminate={num_hours_terminate}
 
 # begin description of each MC clone
-RandomMT19937 seed {seed}
-Configuration cubic_side_length {cubic_side_length} particle_type0 {fstprt} cutoff 2.5
-Potential Model LennardJones
-Potential VisitModel LongRangeCorrections
-RefPotential Model LennardJones VisitModel VisitModelCell min_length {dccb_cut}
-ThermoParams beta {beta} chemical_potential {mu_init}
+RandomMT19937 seed={seed}
+Configuration cubic_side_length={cubic_side_length} particle_type=lj:{fstprt} cutoff=2.5
+Potential Model=LennardJones
+Potential VisitModel=LongRangeCorrections
+RefPotential Model=LennardJones VisitModel=VisitModelCell min_length={dccb_cut}
+ThermoParams beta={beta} chemical_potential={mu_init}
 Metropolis
-TrialTranslate weight 1 tunable_param 0.2 tunable_target_acceptance 0.25
+TrialTranslate weight=1 tunable_param=0.2 tunable_target_acceptance=0.25
 Tune
-CheckEnergy trials_per_update {trials_per} tolerance 1e-8
-#Checkpoint file_name lj_checkpoint[sim_index].fst num_hours {hours_per_checkpoint}
+CheckEnergy trials_per_update={trials_per} tolerance=1e-8
+#Checkpoint checkpoint_file=lj_checkpoint[sim_index].fst num_hours={hours_per_checkpoint}
 
 # gcmc initialization and nvt equilibration
-TrialAdd particle_type 0
-Run until_num_particles [soft_macro_min]
-Remove name TrialAdd
-Run num_trials {equilibration}
-Remove name Tune
+TrialAdd particle_type=lj
+Run until_num_particles=[soft_macro_min]
+Remove name=TrialAdd
+Run num_trials={equilibration}
+Remove name=Tune
 
 # gcmc tm production
-ThermoParams beta {beta} chemical_potential {mu}
-FlatHistogram Macrostate MacrostateNumParticles width 1 max {max_particles} min {min_particles} soft_macro_max [soft_macro_max] soft_macro_min [soft_macro_min] \
-Bias TransitionMatrix min_sweeps {min_sweeps} new_sweep 1
+ThermoParams beta={beta} chemical_potential={mu}
+FlatHistogram Macrostate=MacrostateNumParticles width=1 max={max_particles} min={min_particles} soft_macro_max=[soft_macro_max] soft_macro_min=[soft_macro_min] \
+Bias=TransitionMatrix min_sweeps={min_sweeps} new_sweep=1
 #Bias WLTM min_sweeps {min_sweeps} new_sweep 1 min_flatness 25 collect_flatness 20 min_collect_sweeps 20
-TrialTransfer weight 2 particle_type 0 reference_index 0 num_steps 4
-Movie trials_per_write {trials_per} file_name lj[sim_index].xyz
-Log trials_per_write {trials_per} file_name lj[sim_index].txt
-Tune trials_per_write {trials_per} file_name lj_tune[sim_index].txt multistate true stop_after_cycle 1
-Energy trials_per_write {trials_per} file_name lj_en[sim_index].txt multistate true start_after_cycle 1
-CriteriaUpdater trials_per_update {trials_per}
-CriteriaWriter trials_per_write {trials_per} file_name lj_crit[sim_index].txt append true
+TrialTransfer weight=2 particle_type=lj reference_index=0 num_steps=4
+Movie trials_per_write={trials_per} output_file=lj[sim_index].xyz
+Log trials_per_write={trials_per} output_file=lj[sim_index].txt
+Tune trials_per_write={trials_per} output_file=lj_tune[sim_index].txt multistate=true stop_after_cycle=1
+Energy trials_per_write={trials_per} output_file=lj_en[sim_index].txt multistate=true start_after_cycle=1
+CriteriaUpdater trials_per_update={trials_per}
+CriteriaWriter trials_per_write={trials_per} output_file=lj_crit[sim_index].txt append=true
 #Run until complete
 """.format(**params))
 
@@ -122,7 +122,7 @@ def test():
         fig, ax = plt.subplots()
         ax.scatter(volfrac, prob)
         #print('num', num, num['p0'])
-        ax.scatter(num['num_particles_of_type0'][frame]*fac, 0.001, color='red')
+        ax.scatter(num['num_particles_lj'][frame]*fac, 0.001, color='red')
         im = plt.imread('tmp/untitled.'+str("{:05d}".format(frame))+'.ppm')
         plt.xlabel('Volume Fraction', fontsize=20)
         plt.ylabel('Probability', fontsize=20)
@@ -146,7 +146,7 @@ def run():
     if args.task == 0:
         file_name = "lj_launch.txt"
         mc_lj(params, file_name=file_name)
-        syscode = subprocess.call("../../../../build/bin/fst < " + file_name + " > lj_launch.log", shell=True, executable='/bin/bash')
+        syscode = subprocess.call("feasst < " + file_name + " > lj_launch.log", shell=True, executable='/bin/bash')
     else:
         syscode = subprocess.call("../../../build/bin/rst lj_checkpoint.fst", shell=True, executable='/bin/bash')
     if syscode == 0:

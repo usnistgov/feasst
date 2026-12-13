@@ -31,10 +31,10 @@ echo "********** all gtest **********" >> summary.log
 grep FAIL summary_long_allt.log >> summary.log
 grep Throw summary_long_allt.log >> summary.log
 
-echo "********** pyfeasst **********" >> summary.log
+echo "********** python doctest **********" >> summary.log
 pushd ../src/feasst
   for f in *.py; do
-    python -m doctest "$f" >> ../../build/summary_pyfeasst.log 2>&1 || echo "FAILED doctest $f" >> ../../build/summary.log
+    python -m doctest "$f" >> ../../build/summary_doctest.log 2>&1 || echo "FAILED doctest $f" >> ../../build/summary.log
   done
 popd
 

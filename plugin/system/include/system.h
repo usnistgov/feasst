@@ -148,8 +148,7 @@ class System {
   //@{
 
   /// Add a NeighborCriteria.
-  void add(std::shared_ptr<NeighborCriteria> neighbor_criteria,
-    const int config = 0);
+  void add(std::shared_ptr<NeighborCriteria> neighbor_criteria);
 
   /// Return a NeighborCriteria by index in order added.
   const NeighborCriteria& neighbor_criteria(const int index,

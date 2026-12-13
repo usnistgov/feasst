@@ -33,7 +33,7 @@ void PerturbAddAVB::perturb(
   DEBUG("is_position_held " << is_position_held);
   //DEBUG(select->mobile().str());
   if (!delay_add_) {
-    system->get_configuration()->revive(select->mobile());
+    select->get_configuration(system)->revive(select->mobile());
   }
   move_->move(is_position_held, system, select, random, acceptance);
   move_->set_revert_possible(true, select);
@@ -51,7 +51,8 @@ void PerturbAddAVB::revert(System * system) {
     //system->revert(revert_select()->mobile());
     move_->revert(system);
     if (!delay_add_) {
-      system->get_configuration()->remove_particles(revert_select()->mobile());
+      revert_select()->get_configuration(system)->remove_particles(
+        revert_select()->mobile());
     }
   }
 }
@@ -61,7 +62,8 @@ void PerturbAddAVB::finalize(System * system) {
   if (finalize_possible()) {
     //system->finalize(finalize_select()->mobile());
     if (delay_add_) {
-      system->get_configuration()->revive(finalize_select()->mobile());
+      finalize_select()->get_configuration(system)->revive(
+        finalize_select()->mobile());
     }
   }
 }

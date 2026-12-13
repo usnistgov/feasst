@@ -47,6 +47,9 @@ class TrialSelect {
   /// Return the index of group for selection.
   int group_index() const { return group_index_; }
 
+  // Return the name of the group given as an argument, or empty if not given.
+  const std::string& group() const { return group_; }
+
   /// Return the particle type.
   int particle_type() const;
 
@@ -69,7 +72,7 @@ class TrialSelect {
   void set_config(const std::string& config);
 
   /// Return the config name.
-  const std::string& config() { return config_; }
+  const std::string& config() const { return config_; }
 
   /// Perform upkeep before select.
   void before_select();
@@ -109,6 +112,10 @@ class TrialSelect {
 
   // Return a pointer to the anchor selection.
   Select * get_anchor();
+
+  /// Return the index in the first particle of mobile of the site which some
+  /// perturbations use as the pivot of rotations and the center of placement.
+  virtual int pivot_index() const { return 0; }
 
   /// Return anchor position.
   /// The reference is valid until the next call with the same indices.

@@ -38,6 +38,7 @@ ncrit::ncrit(std::istream& istr) {
 
 NeighborCriteria::NeighborCriteria(argtype * args) {
   potential_index_ = integer("potential_index", args, 0);
+  config_ = str("config", args, "");
 
   // set default values, which are not used if multiple site_types but need
   // to be set to avoid memory issues.

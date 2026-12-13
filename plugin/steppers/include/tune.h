@@ -10,6 +10,12 @@ namespace feasst {
   Each trial has a tunable value stored in this object.
   Every update, check if state has changed and replace with stored values.
   Also, Tune the stored values.
+
+  The output file has two comma-separated columns for each trial.
+  The first is the tunable value, with the name of the trial in the header, or
+  nan if the trial has nothing to tune (e.g., TrialAdd).
+  The second is the acceptance since the value was last tuned, or since the
+  beginning if the trial has nothing to tune.
  */
 class Tune : public Modify {
  public:

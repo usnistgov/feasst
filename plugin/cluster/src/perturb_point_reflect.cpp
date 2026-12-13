@@ -25,7 +25,7 @@ FEASST_MAPPER(PerturbPointReflect,);
 
 void PerturbPointReflect::precompute(TrialSelect * select, System * system) {
   set_tunable_min_and_max(2*NEAR_ZERO,
-    0.5*system->configuration().domain().max_side_length());
+    0.5*select->configuration(*system).domain().max_side_length());
 }
 
 void PerturbPointReflect::update_selection(const Position& reflect,
@@ -67,7 +67,7 @@ void PerturbPointReflect::move(
     TrialSelect * select) {
   check_mirror_symmetric_(*system, *select);
   update_selection(reflect, select);
-  system->get_configuration()->update_positions(select->mobile());
+  select->get_configuration(system)->update_positions(select->mobile());
 }
 
 void PerturbPointReflect::move(const bool is_position_held,
