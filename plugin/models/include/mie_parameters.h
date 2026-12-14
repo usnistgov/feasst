@@ -54,8 +54,8 @@ inline std::shared_ptr<MieLambdaA> MakeMieLambdaA() {
   \f$ \epsilon \left(\frac{n}{n-m}\right)\left(\frac{n}{m}\right)^{m/(n-m)} \f$
 
   where n and m are mie_lambda_r and mie_lambda_a, respectively.
-  These are precomputed and do not need to be entered manually but are instead
-  precomputed and stored for optimization.
+  These are precomputed and stored for optimization, and do not need to be
+  entered manually.
  */
 class MiePrefactor : public ModelParam {
  public:

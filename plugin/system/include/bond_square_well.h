@@ -9,7 +9,7 @@ namespace feasst {
 
 /**
   U(r) = 0 when distance is between the minimum and maximum specified in
-  BondProperties, otherwise infinity.
+  Bond Types, otherwise infinity.
  */
 class BondSquareWell : public BondTwoBody {
  public:

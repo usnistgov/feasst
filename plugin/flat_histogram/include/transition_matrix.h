@@ -17,7 +17,7 @@ class LnProbability;
 \rst
 Transition matrix\ :footcite:p:`errington_direct_2003` flat histogram bias
 may be used to compute phase behavior in the grand canonical ensemble in both
-bulk and confined system, including
+bulk and confined systems, including
 flexibility.\ :footcite:p:`shen_elucidating_2014`
 \endrst
 
@@ -30,15 +30,15 @@ flexibility.\ :footcite:p:`shen_elucidating_2014`
   chemical potential.
   For example, if a simulation begins with zero particles and attempts a
   particle insertion, this insertion is unlikely to be accepted if the chemical
-  potential is very low (favoring less particles).
-  This can lead to very low initialization times.
+  potential is very low (favoring fewer particles).
+  This can lead to very long initialization times.
   This issue can be overcome with the use of WLTM, which instead uses
   Wang-Landau to initialize the transition matrix.
   This makes WLTM efficiency less sensitive than TransitionMatrix to the choice
   of chemical potential.
 
   CriteriaWriter outputs the following:
-  - num_sweeps: A sweep is used as a convergence metric to guage how long a
+  - num_sweeps: A sweep is used as a convergence metric to gauge how long a
     simulation has run.
     A sweep is performed when all macrostates
     are visited by another macrostate this number of times.
@@ -67,12 +67,12 @@ class TransitionMatrix : public Bias {
       another macrostate more than this average number of times (default: 0).
     - min_sweeps: Number of sweeps required for completion.
     - reset_sweeps: The 'phase' counter increments from 0 to 1 when
-      reset_sweeps are completed (default: -1 [counter will never increment])
+      reset_sweeps are completed (default: -1, i.e., the counter never increments).
     - new_sweep: if set to 1, use new sweep definition of "the minimum number
-      of accepted transitions for each possible" (default: 0).
+      of accepted transitions for each possible transition" (default: 0).
     - widom: if true, also store a CollectionMatrix without the minimum(1,P)
       term typical of Metropolis acceptance (default: false).
-      This allows direct calculation of the chemical potential
+      This allows direct calculation of the chemical potential.
    */
   explicit TransitionMatrix(argtype args = argtype());
   explicit TransitionMatrix(argtype * args);

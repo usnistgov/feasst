@@ -18,16 +18,16 @@ class Histogram;
 
 /**
   Container for holding a group of FlatHistogram MonteCarlo simulations
-  where each of the collection matricies can be spliced together.
+  where each of the collection matrices can be spliced together.
 
   Beware attempting to splice windows with different move sets (trials/weights).
   This can cause issues in the calculation of ln_prob.
 
   Adjust bounds based on the number of cycles.
-  Thus, iteratively give a window with less cycles macrostates from a
+  Thus, iteratively give a window with fewer cycles macrostates from a
   window with more cycles, while possible.
-  Left and right most windows can completely abandon completed macrostates.
-  Also, left and right most don't lose macrostates if the entire window
+  The leftmost and rightmost windows can completely abandon completed macrostates.
+  Also, the leftmost and rightmost windows do not lose macrostates if the entire window
   has already reached its completion criteria.
  */
 class CollectionMatrixSplice {
@@ -40,7 +40,7 @@ class CollectionMatrixSplice {
       combined ln_prob (default: 0.01).
     - ln_prob_file: file name for the combined ln_prob, if not empty (default: empty).
     - ln_prob_file_append: if true, append to ln_prob_file (default: false).
-    - num_adjust_per_write: number of adjustments per writing of ln_prob (default: 1)
+    - num_adjust_per_write: number of adjustments per writing of ln_prob (default: 1).
     - bounds_file: file name for periodic output of bounds, if not empty
       (default: empty).
    */
@@ -86,7 +86,7 @@ class CollectionMatrixSplice {
   /// Return the CollectionMatrix of a given clone index.
   const CollectionMatrix& collection_matrix(const int index) const;
 
-  /// Loop through all clones and swap bounds based on number of interations.
+  /// Loop through all clones and swap bounds based on number of iterations.
   void adjust_bounds();
 
   /// Write the bounds to file, if not empty.

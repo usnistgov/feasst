@@ -106,71 +106,81 @@ void StillingerWeber::precompute(Configuration * config, ModelParams * params) {
   gamma_index_ = params->index("gamma");
   DEBUG("gamma_index_ " << gamma_index_);
   if (sw_table_size_ > 0) {
-    auto table = std::make_unique<ModelTwoBodyTable>(argtype(
-        {{"hard_sphere_threshold", str(sw_table_hs_)}}));
-    table->precompute(config, params);
-    table->set(*params,
-      sw_table_size_,
-      get_two_body());
-    set_two_body(std::move(table));
-
-    // generate 3body table
-    const ModelParam& sigma = params->select(sigma_index());
-    const ModelParam& cutoff = params->select(cutoff_index());
-    const ModelParam& gamma = params->select(gamma_index_);
-    const int num = int(sw_table_size_/10);
-    exp_g_drc_.resize(params->size());
-    for (int type1 = 0; type1 < params->size(); ++type1) {
-      exp_g_drc_[type1].resize(params->size());
-      for (int type2 = 0; type2 < params->size(); ++type2) {
-        Table1D * table = &exp_g_drc_[type1][type2];
-        *table = Table1D({{"num", str(num)}});
-        const double rc = cutoff.mixed_value(type1, type2);
-        const double ga = gamma.mixed_value(type1, type2);
-        const double sig = sigma.mixed_value(type1, type2);
-        for (int bin = 0; bin < num - 1; ++bin) {
-          const double z = table->bin_value(bin);
-          const double r = z*rc;
-          const double value = std::exp(ga*sig/(r-rc));
-          TRACE("value " << value);
-          table->set_data(bin, value);
-        }
-        // hard code zero at cutoff
-        table->set_data(num - 1, 0.);
-      }
-    }
-
+    tabulated_size_ = sw_table_size_;
+    build_tables_(config, params);
     // set table size to zero to prevent recomputing
     sw_table_size_ = 0;
+  }
+}
+
+void StillingerWeber::restore_derived(Configuration * config,
+    ModelParams * params) {
+  if (tabulated_size_ > 0 && !get_two_body()) {
+    build_tables_(config, params);
+  }
+}
+
+void StillingerWeber::build_tables_(Configuration * config,
+    ModelParams * params) {
+  auto two_body = std::make_unique<StillingerWeberTwoBody>();
+  two_body->precompute(config, params);
+  auto table = std::make_unique<ModelTwoBodyTable>(argtype(
+      {{"hard_sphere_threshold", str(sw_table_hs_)}}));
+  table->precompute(config, params);
+  table->set(*params, tabulated_size_, two_body.get());
+  set_two_body(std::move(table));
+
+  // generate 3body table
+  const ModelParam& sigma = params->select(sigma_index());
+  const ModelParam& cutoff = params->select(cutoff_index());
+  const ModelParam& gamma = params->select(gamma_index_);
+  const int num = int(tabulated_size_/10);
+  exp_g_drc_.resize(params->size());
+  for (int type1 = 0; type1 < params->size(); ++type1) {
+    exp_g_drc_[type1].resize(params->size());
+    for (int type2 = 0; type2 < params->size(); ++type2) {
+      Table1D * table = &exp_g_drc_[type1][type2];
+      *table = Table1D({{"num", str(num)}});
+      const double rc = cutoff.mixed_value(type1, type2);
+      const double ga = gamma.mixed_value(type1, type2);
+      const double sig = sigma.mixed_value(type1, type2);
+      for (int bin = 0; bin < num - 1; ++bin) {
+        const double z = table->bin_value(bin);
+        const double r = z*rc;
+        const double value = std::exp(ga*sig/(r-rc));
+        TRACE("value " << value);
+        table->set_data(bin, value);
+      }
+      // hard code zero at cutoff
+      table->set_data(num - 1, 0.);
+    }
   }
 }
 
 void StillingerWeber::serialize(std::ostream& ostr) const {
   ostr << class_name_ << " ";
   serialize_model_(ostr);
-  feasst_serialize_version(1677, ostr);
+  feasst_serialize_version(1678, ostr);
   feasst_serialize(gamma_index_, ostr);
   feasst_serialize(sw_table_size_, ostr);
   feasst_serialize(sw_table_hs_, ostr);
   feasst_serialize(sw_lambda_, ostr);
   feasst_serialize(cos_sw_theta_, ostr);
-  feasst_serialize_fstobj(exp_g_drc_, ostr);
-  // The two body model is either StillingerWeberTwoBody (1), or a
-  // ModelTwoBodyTable (2) if precompute was called with sw_table_size > 0.
-  const ModelTwoBody * two_body = get_two_body();
-  int two_body_type = 0;
-  if (two_body) {
-    if (two_body->class_name() == "StillingerWeberTwoBody") {
+  // Tables are rebuilt by restore_derived instead of serialized.
+  feasst_serialize(tabulated_size_, ostr);
+  if (tabulated_size_ == 0) {
+    // The two body model is StillingerWeberTwoBody (1), or none (0).
+    const ModelTwoBody * two_body = get_two_body();
+    int two_body_type = 0;
+    if (two_body) {
+      ASSERT(two_body->class_name() == "StillingerWeberTwoBody",
+        "unrecognized two body model: " << two_body->class_name());
       two_body_type = 1;
-    } else if (two_body->class_name() == "ModelTwoBodyTable") {
-      two_body_type = 2;
-    } else {
-      FATAL("unrecognized two body model: " << two_body->class_name());
     }
-  }
-  feasst_serialize(two_body_type, ostr);
-  if (two_body) {
-    two_body->serialize(ostr);
+    feasst_serialize(two_body_type, ostr);
+    if (two_body) {
+      two_body->serialize(ostr);
+    }
   }
 }
 
@@ -179,22 +189,24 @@ StillingerWeber::StillingerWeber(std::istream& istr) : ModelThreeBody(istr) {
   ASSERT(version != 1676, "This StillingerWeber was serialized (e.g., in a " <<
     "checkpoint file) by a version of FEASST that did not store all of the " <<
     "parameters, and cannot be restarted.");
-  ASSERT(version == 1677, "unrecognized version: " << version);
+  ASSERT(version == 1678, "StillingerWeber changed in v0.26.0 to not store "
+    << "tables, and checkpoint files of older versions cannot be restarted. "
+    << "Version: " << version);
   feasst_deserialize(&gamma_index_, istr);
   feasst_deserialize(&sw_table_size_, istr);
   feasst_deserialize(&sw_table_hs_, istr);
   feasst_deserialize(&sw_lambda_, istr);
   feasst_deserialize(&cos_sw_theta_, istr);
-  feasst_deserialize_fstobj(&exp_g_drc_, istr);
-  int two_body_type;
-  feasst_deserialize(&two_body_type, istr);
-  if (two_body_type == 1) {
-    set_two_body(std::make_unique<StillingerWeberTwoBody>(istr));
-  } else if (two_body_type == 2) {
-    set_two_body(std::make_unique<ModelTwoBodyTable>(istr));
-  } else {
-    ASSERT(two_body_type == 0,
-      "unrecognized two body model: " << two_body_type);
+  feasst_deserialize(&tabulated_size_, istr);
+  if (tabulated_size_ == 0) {
+    int two_body_type;
+    feasst_deserialize(&two_body_type, istr);
+    if (two_body_type == 1) {
+      set_two_body(std::make_unique<StillingerWeberTwoBody>(istr));
+    } else {
+      ASSERT(two_body_type == 0,
+        "unrecognized two body model: " << two_body_type);
+    }
   }
 }
 

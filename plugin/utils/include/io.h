@@ -72,9 +72,9 @@ std::string feasst_str(const std::vector<T>& vec,
 /// Print a std::map of a pair of strings in human readable format.
 std::string str(const std::map<std::string, std::string>& mp);
 
-/// Split a string into a vector of strings via given delimitor.
+/// Split a string into a vector of strings via given delimiter.
 std::vector<std::string> split(const std::string& str_to_split,
-  const char delimitor = ' ');
+  const char delimiter = ' ');
 
 /// Return phrase with all characters up to the last specialchr removed.
 std::string trim(const char* specialchr, const char* phrase,

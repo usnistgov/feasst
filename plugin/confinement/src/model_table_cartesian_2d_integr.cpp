@@ -50,7 +50,7 @@ void ModelTableCart2DIntegr::serialize(std::ostream& ostr) const {
 ModelTableCart2DIntegr::ModelTableCart2DIntegr(std::istream& istr)
   : ModelOneBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 8460, "unrecognized verison: " << version);
+  ASSERT(version == 8460, "unrecognized version: " << version);
   feasst_deserialize(&tables_, istr);
 }
 

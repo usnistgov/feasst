@@ -20,15 +20,7 @@ void Cells::create(const double min_length,
     return;
   }
   ASSERT(num_total() < 1e8, "too many cells");
-  neighbor_.clear();
-  neighbor_.resize(num_total());
-  if (static_cast<int>(side_lengths.size()) == 3) {
-    build_neighbors_3D_();
-  } else if (static_cast<int>(side_lengths.size()) == 2) {
-    build_neighbors_2D_();
-  } else {
-    ASSERT(false, "unrecognized dimension(" << side_lengths.size() << ")");
-  }
+  build_neighbors_();
   build_particles_();
 }
 
@@ -150,23 +142,54 @@ std::string Cells::str() const {
   return ss.str();
 }
 
+void Cells::build_neighbors_() {
+  neighbor_.clear();
+  if (num_.empty()) return;
+  neighbor_.resize(num_total());
+  if (static_cast<int>(num_.size()) == 3) {
+    build_neighbors_3D_();
+  } else if (static_cast<int>(num_.size()) == 2) {
+    build_neighbors_2D_();
+  } else {
+    ASSERT(false, "unrecognized dimension(" << num_.size() << ")");
+  }
+}
+
+// neighbor_ is rebuilt from num_, and only the occupied cells are serialized,
+// because these were most of the checkpoint file with many cells.
 void Cells::serialize(std::ostream& sstr) const {
-  feasst_serialize_version(958, sstr);
+  feasst_serialize_version(959, sstr);
   feasst_serialize(type_, sstr);
   feasst_serialize(num_, sstr);
-  feasst_serialize(neighbor_, sstr);
   feasst_serialize(group_, sstr);
-  feasst_serialize_fstobj(particles_, sstr);
+  feasst_serialize(static_cast<int>(particles_.size()), sstr);
+  std::vector<int> occupied;
+  for (int cell = 0; cell < static_cast<int>(particles_.size()); ++cell) {
+    if (particles_[cell].num_particles() > 0) occupied.push_back(cell);
+  }
+  feasst_serialize(occupied, sstr);
+  for (const int cell : occupied) {
+    particles_[cell].serialize(sstr);
+  }
 }
 
 Cells::Cells(std::istream& sstr) {
   const int version = feasst_deserialize_version(sstr);
-  ASSERT(version == 958, "unrecognized version: " << version);
+  ASSERT(version == 959, "Cells changed in v0.26.0 to not store neighbors " <<
+    "and empty cells, and checkpoint files of older versions cannot be " <<
+    "restarted. Version: " << version);
   feasst_deserialize(&type_, sstr);
   feasst_deserialize(&num_, sstr);
-  feasst_deserialize(&neighbor_, sstr);
   feasst_deserialize(&group_, sstr);
-  feasst_deserialize_fstobj(&particles_, sstr);
+  int num_cells;
+  feasst_deserialize(&num_cells, sstr);
+  particles_.resize(num_cells);
+  std::vector<int> occupied;
+  feasst_deserialize(&occupied, sstr);
+  for (const int cell : occupied) {
+    particles_[cell] = Select(sstr);
+  }
+  if (num_cells > 0) build_neighbors_();
 }
 
 void Cells::update(const Select& select, const int cell_new, const int cell_old) {

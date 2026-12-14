@@ -8,11 +8,13 @@ namespace feasst {
 
 AHalfB::AHalfB(argtype * args) : Constraint() {
   class_name_ = "AHalfB";
+  rename_deprecated(class_name_, "particle_type_A", "particle_type_a", args);
+  rename_deprecated(class_name_, "particle_type_B", "particle_type_b", args);
   extra_ = integer("extra", args, 0);
   num_A_ = ConstrainNumParticles({
-    {"type", str("particle_type_A", args, "0")}});
+    {"type", str("particle_type_a", args, "0")}});
   num_B_ = ConstrainNumParticles({
-    {"type", str("particle_type_B", args, "1")}});
+    {"type", str("particle_type_b", args, "1")}});
   //ASSERT(num_A_.type() != num_B_.type(), "particle_type_A: " << num_A_.type()
   //  << " == particle_type_B_: " << num_B_.type());
 }

@@ -8,7 +8,7 @@
 namespace feasst {
 
 /**
-  Manage custom properties (sites, bonds, etc), typically for use in plugins.
+  Manage custom properties (sites, bonds, etc.), typically for use in plugins.
   There is a performance cost associated with accessing the properties by name.
   But accessing the values by index should be done carefully.
  */

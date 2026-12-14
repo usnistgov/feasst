@@ -19,7 +19,7 @@ typedef std::map<std::string, std::string> argtype;
 /**
   Tabulate two-body models and interpolate their interactions during the
   simulation.
-  Scale distances,r, by the parameter z, which has more resolution at lower r.
+  Scale distances, r, by the parameter z, which has more resolution at lower r.
   \f$z=[(1/r^2 - 1/r_h^2)/(1/r_c^2 - 1/r_h^2)]\f$
   Because there is a higher resolution at lower r, it is best if the
   hard_sphere_threshold parameter is tuned well for the specific model.

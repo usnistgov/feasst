@@ -49,7 +49,7 @@ cat > nvt.txt << 'EOF'
 MonteCarlo
 RandomMT19937 seed=1572362164
 # 500 particles at density 0.003: side length = (500/0.003)^(1/3)
-Configuration cubic_side_length=55.03212081491043 particle_type=lj:/feasst/particle/lj_new.txt
+Configuration cubic_side_length=55.03212081491043 particle_type=lj:/feasst/particle/lj.txt
 Potential Model=LennardJones VisitModel=VisitModelCell min_length=max_cutoff
 Potential VisitModel=LongRangeCorrections
 # beta=1/T for T=0.9. The chemical potential is only used by TrialAdd below.
@@ -90,7 +90,7 @@ Compare with https://mmlapps.nist.gov/srs/LJ_PURE/eostmmc.htm
 cat > gcmc.txt << 'EOF'
 MonteCarlo
 RandomMT19937 seed=123
-Configuration cubic_side_length=8 particle_type=lj:/feasst/particle/lj_new.txt
+Configuration cubic_side_length=8 particle_type=lj:/feasst/particle/lj.txt
 Potential Model=LennardJones
 Potential VisitModel=LongRangeCorrections
 ThermoParams beta=0.6666666666666666 chemical_potential=-2.352321

@@ -9,7 +9,7 @@ namespace feasst {
 
 /**
   The ideal gas does not interact.
-  Thus, this model returns 0 energy in call cases.
+  Thus, this model returns 0 energy in all cases.
  */
 class IdealGas : public ModelTwoBody {
  public:

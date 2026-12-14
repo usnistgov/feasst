@@ -12,7 +12,7 @@ class System;
 class TrialFactory;
 
 /**
-  Periodically write Criteria.
+  Periodically update Criteria.
  */
 class CriteriaUpdater : public ModifyUpdateOnly {
  public:

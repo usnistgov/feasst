@@ -8,16 +8,15 @@
 namespace feasst {
 
 /**
-  Write a trajectory of the site positions using FileXYZ format.
+  Write a trajectory of the site positions using the NetCDF format.
   Does not overwrite existing file by default.
  */
 class MovieNETCDF : public AnalyzeWriteOnly {
  public:
   /**
     args:
-    - append is always set to true via Stepper:set_append().
-    - FileNETCDF arguments (e.g., group_index).
-    - Analyze and Stepper base class arguments.
+    - FileNETCDF arguments (e.g., group).
+    - Stepper arguments (note that append is always set to true).
    */
   explicit MovieNETCDF(argtype args = argtype());
   explicit MovieNETCDF(argtype * args);

@@ -35,7 +35,7 @@ void ElectricField::serialize(std::ostream& ostr) const {
 
 ElectricField::ElectricField(std::istream& istr) : ModelOneBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 3905, "unrecognized verison: " << version);
+  ASSERT(version == 3905, "unrecognized version: " << version);
   feasst_deserialize(&dimension_, istr);
   feasst_deserialize(&field_strength_, istr);
   feasst_deserialize(&conversion_factor_, istr);

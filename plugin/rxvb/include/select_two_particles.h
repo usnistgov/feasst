@@ -17,7 +17,7 @@ class SelectTwoParticles : public TrialSelect {
  public:
   //@{
   /** @name Arguments
-    - particle_types: two comma-separated names of particles types that must be
+    - particle_types: two comma-separated names of particle types that must be
       different.
    */
   explicit SelectTwoParticles(argtype args = argtype());

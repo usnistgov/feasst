@@ -46,12 +46,12 @@ namespace feasst {
 
 TEST(MonteCarlo, serialize) {
   auto mc = MakeMonteCarlo({{
-    {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+    {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
     {"Potential", {{"Model", "LennardJones"}}},
     {"ThermoParams", {{"beta", "1.2"}, {"chemical_potential", "1."}}},
     {"Metropolis", {{}}},
     {"TrialTranslate", {{"weight", "1."}, {"tunable_param", "1."}}},
-    {"Checkpoint", {{"num_hours", "0.0001"}, {"checkpoint_file", "tmp/ljrst"}}},
+    {"Checkpoint", {{"hours_per", "0.0001"}, {"checkpoint_file", "tmp/ljrst"}}},
     {"Log", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/lj.txt"}}},
     {"Movie", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/lj.xyz"}}},
     {"CheckEnergy", {{"trials_per_update", str(1e0)}, {"tolerance", str(1e-9)}}},
@@ -66,13 +66,13 @@ TEST(MonteCarlo, serialize) {
   EXPECT_EQ(mc2->modify(1).class_name(), "Tune");
 
   auto mc3 = MakeMonteCarlo({{
-    {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+    {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
     {"Potential", {{"Model", "LennardJones"}}},
     {"ThermoParams", {{"beta", "1.2"}, {"chemical_potential", "1."}}},
     {"Metropolis", {{}}},
     {"TrialTranslate", {{"weight", "1."}, {"tunable_param", "1."}}},
     {"TrialTransfer", {{"weight", "4."}, {"particle_type", "lj"}}},
-    {"Checkpoint", {{"num_hours", "0.0001"}, {"checkpoint_file", "tmp/ljrst"}}},
+    {"Checkpoint", {{"hours_per", "0.0001"}, {"checkpoint_file", "tmp/ljrst"}}},
     {"Log", {{"trials_per_write", str(1e4)}, {"output_file", "tmp/lj.txt"}}},
     {"Movie", {{"trials_per_write", str(1e4)}, {"output_file", "tmp/lj.xyz"}}},
     {"CheckEnergy", {{"trials_per_update", str(1e4)}, {"tolerance", str(1e-9)}}},
@@ -102,7 +102,7 @@ TEST(MonteCarlo, NVT_BENCHMARK_LONG) {
   auto mc = MakeMonteCarlo({{
       {"RandomMT19937", {{"seed", "123"}}},
       {"Configuration", {{"cubic_side_length", "8"},
-        {"particle_type", "lj:../particle/lj_new.txt"},
+        {"particle_type", "lj:../particle/lj.txt"},
         {"xyz_file", "../plugin/monte_carlo/test/data/bench.xyz"}}},
       {"Potential", {{"Model", "LennardJones"}}},
       {"ThermoParams", {{"beta", "1.2"}, {"chemical_potential", "1."}}},
@@ -293,7 +293,7 @@ TEST(MonteCarlo, NVT_SRSW) {
   const double rho = 1e-3;
   const double length = std::pow(static_cast<double>(nMol)/rho, 1./3.);
   auto mc = MakeMonteCarlo({{
-    {"Configuration", {{"cubic_side_length", str(length)}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+    {"Configuration", {{"cubic_side_length", str(length)}, {"particle_type", "lj:../particle/lj.txt"}}},
     {"Potential", {{"Model", "LennardJones"}}},
     {"Potential", {{"VisitModel", "LongRangeCorrections"}}},
     {"ThermoParams", {{"beta", "1.2"}, {"chemical_potential", "1."}}},
@@ -320,7 +320,7 @@ TEST(MonteCarlo, NVT_SRSW) {
 
 TEST(MonteCarlo, GCMC) {
   auto mc = MakeMonteCarlo({{
-    {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+    {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
     {"Potential", {{"Model", "LennardJones"}}},
     {"Potential", {{"VisitModel", "LongRangeCorrections"}}},
     {"ThermoParams", {{"beta", "1.2"}, {"chemical_potential", "-3"}}},
@@ -350,7 +350,7 @@ TEST(MonteCarlo, GCMC) {
 
 TEST(MonteCarlo, GCMC_cell) {
   auto mc = MakeMonteCarlo({{
-    {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+    {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
     {"Potential", {{"Model", "LennardJones"}}},
     {"Potential", {{"VisitModel", "LongRangeCorrections"}}},
     {"RefPotential", {{"Model", "LennardJones"}, {"VisitModel", "VisitModelCell"}, {"min_length", "1"}}},
@@ -375,7 +375,7 @@ TEST(MonteCarlo, GCMC_cell) {
 TEST(MonteCarlo, ConstrainNumParticles) {
   for (const double minimum : {0, 1}) {
     auto mc = MakeMonteCarlo({{
-      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}, {"add_num_lj_particles", "1"}}},
+      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}, {"add_num_lj_particles", "1"}}},
       {"Potential", {{"Model", "LennardJones"}}},
       {"Potential", {{"VisitModel", "LongRangeCorrections"}}},
       {"ThermoParams", {{"beta", "1.2"}, {"chemical_potential", "1."}}},
@@ -407,8 +407,8 @@ TEST(MonteCarlo, ConstrainNumParticles_configs) {
   for (const std::string constrained : {"a", "b"}) {
     auto mc = MakeMonteCarlo({{
       {"RandomMT19937", {{"seed", "123"}}},
-      {"Configuration", {{"name", "a"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
-      {"Configuration", {{"name", "b"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"name", "a"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
+      {"Configuration", {{"name", "b"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
       {"Potential", {{"Model", "LennardJones"}, {"config", "a"}}},
       {"Potential", {{"Model", "LennardJones"}, {"config", "b"}}},
       {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "5"}}},
@@ -428,8 +428,8 @@ TEST(MonteCarlo, ConstrainNumParticles_configs) {
 TEST(MonteCarlo, multiple_steps_without_ref_configs) {
   auto add_trial = [](const std::string& config) {
     MakeMonteCarlo({{
-      {"Configuration", {{"name", "a"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
-      {"Configuration", {{"name", "b"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"name", "a"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
+      {"Configuration", {{"name", "b"}, {"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
       {"Potential", {{"Model", "LennardJones"}, {"config", "a"}}},
       {"Potential", {{"Model", "LennardJones"}, {"config", "b"}}},
       {"Potential", {{"VisitModel", "LongRangeCorrections"}, {"config", "b"}}},
@@ -451,7 +451,7 @@ TEST(MonteCarlo, ideal_gas_pressure_LONG) {
   const double volume = num/beta/pressure;
   auto mc = MakeMonteCarlo({{
     {"Configuration", {{"cubic_side_length", "8"},
-      {"particle_type", "atom:../particle/atom_new.txt"},
+      {"particle_type", "atom:../particle/atom.txt"},
       {"add_num_atom_particles", str(num)},
       {"cutoff", "0"}}},
     {"Potential", {{"VisitModel", "DontVisitModel"}}},
@@ -474,7 +474,7 @@ TEST(MonteCarlo, lj_npt) {
   const std::string trials_per = "1e0";
   auto mc = MakeMonteCarlo({{
     // {"RandomMT19937", {{"seed", "1757619601"}}},
-    {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "atom:../particle/atom_new.txt"}, {"cutoff", "2"}}},
+    {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "atom:../particle/atom.txt"}, {"cutoff", "2"}}},
     {"Potential", {{"Model", "LennardJones"}}},
     {"ThermoParams", {{"beta", str(beta)}, {"pressure", str(pressure)}, {"chemical_potential", "-1"}}},
     {"Metropolis", {{}}},
@@ -512,19 +512,19 @@ TEST(MonteCarlo, arglist_unrecognized) {
     CATCH_PHRASE("unused argument");
   );
   TRY(
-    MakeMonteCarlo({{{"Configuration", {{"particle_type", "lj:../particle/lj_new.txt"}, {"this_is_not", "an_expected_argument"}}}}}, true);
+    MakeMonteCarlo({{{"Configuration", {{"particle_type", "lj:../particle/lj.txt"}, {"this_is_not", "an_expected_argument"}}}}}, true);
     CATCH_PHRASE("unused argument");
   );
   TRY(
     MakeMonteCarlo({{
-      {"Configuration", {{"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"particle_type", "lj:../particle/lj.txt"}}},
       {"Potential", {{"this_is_not", "an_expected_argument"}}}
     }}, true);
     CATCH_PHRASE("unused argument");
   );
   TRY(
     MakeMonteCarlo({{
-      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
       {"Potential", {{"Model", "LennardJones"}}},
       {"ThermoParams", {{"this_is_not", "an_expected_argument"}}},
     }}, true);
@@ -532,7 +532,7 @@ TEST(MonteCarlo, arglist_unrecognized) {
   );
   TRY(
     MakeMonteCarlo({{
-      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
       {"Potential", {{"Model", "LennardJones"}}},
       {"ThermoParams", {{"beta", "1"}}},
       {"Metropolis", {{"this_is_not", "an_expected_argument"}}},
@@ -541,7 +541,7 @@ TEST(MonteCarlo, arglist_unrecognized) {
   );
   TRY(
     MakeMonteCarlo({{
-      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
       {"Potential", {{"Model", "LennardJones"}}},
       {"ThermoParams", {{"beta", "1"}}},
       {"Metropolis", {{}}},
@@ -551,7 +551,7 @@ TEST(MonteCarlo, arglist_unrecognized) {
   );
   TRY(
     MakeMonteCarlo({{
-      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
       {"Potential", {{"Model", "LennardJones"}}},
       {"ThermoParams", {{"beta", "1"}}},
       {"Metropolis", {{}}},
@@ -562,7 +562,7 @@ TEST(MonteCarlo, arglist_unrecognized) {
   );
   TRY(
     MakeMonteCarlo({{
-      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
       {"Potential", {{"Model", "LennardJones"}}},
       {"ThermoParams", {{"beta", "1"}}},
       {"Metropolis", {{}}},
@@ -574,7 +574,7 @@ TEST(MonteCarlo, arglist_unrecognized) {
   );
   TRY(
     MakeMonteCarlo({{
-      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"Configuration", {{"cubic_side_length", "8"}, {"particle_type", "lj:../particle/lj.txt"}}},
       {"Potential", {{"Model", "LennardJones"}}},
       {"ThermoParams", {{"beta", "1"}}},
       {"Metropolis", {{}}},
@@ -591,7 +591,7 @@ TEST(MonteCarlo, argslist_order) {
   auto mc = MakeMonteCarlo({{
     {"RandomModulo", {{"seed", "123"}}},
     {"Configuration", {{"cubic_side_length", "8"},
-                       {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"}}},
+                       {"particle_type", "lj:../particle/lj.txt,atom:../particle/atom.txt"}}},
     {"Potential", {{"Model", "LennardJones"}}},
     {"ThermoParams", {{"beta", "0.1"}}},
     {"ThermoParams", {{"beta", "1.2"}}},
@@ -604,7 +604,7 @@ TEST(MonteCarlo, arglist) {
     {"Checkpoint", {{"checkpoint_file", "tmp/lj.fst"}}},
     {"RandomModulo", {{"seed", "123"}}},
     {"Configuration", {{"cubic_side_length", "8"},
-                       {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"}}},
+                       {"particle_type", "lj:../particle/lj.txt,atom:../particle/atom.txt"}}},
     {"Potential", {{"Model", "LennardJonesCutShift"}}},
     //{"Potential", {{"Model", "LennardJones"}}},
     //{"Potential", {{"VisitModel", "LongRangeCorrections"}}},
@@ -653,7 +653,7 @@ TEST(MonteCarlo, gen_5_spce_in_triclinic) {
   auto mc = MakeMonteCarlo({{
     {"Configuration", {{"side_length", "22,22,22"},
       {"xy", "4"}, {"yz", "4"}, {"xz", "4"},
-      {"particle_type", "spce:../particle/spce_new.txt"}}},
+      {"particle_type", "spce:../particle/spce.txt"}}},
     {"Potential", {{"Model", "LennardJones"}}},
     {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "-1"}}},
     {"Metropolis", {{}}},
@@ -666,12 +666,12 @@ TEST(MonteCarlo, gen_5_spce_in_triclinic) {
 TEST(MonteCarlo, group_in_arglist) {
   auto mc = MakeMonteCarlo({{
     {"Configuration", {{"xyz_file", "../plugin/configuration/test/data/lj_sample_config_periodic4.xyz"},
-      {"particle_type", "lj:../particle/lj_new.txt"}, {"group", "first"}, {"first_particle_index", "0"}}},
+      {"particle_type", "lj:../particle/lj.txt"}, {"group", "first"}, {"first_particle_index", "0"}}},
     {"Potential", {{"Model", "LennardJones"}}},
     {"ThermoParams", {{"beta", "1.2"}, {"chemical_potential", "1."}}},
     {"Metropolis", {{}}},
     {"TrialTranslate", {{"weight", "1."}, {"tunable_param", "1."}, {"group", "first"}}},
-    {"Checkpoint", {{"num_hours", "0.0001"}, {"checkpoint_file", "tmp/ljrst"}}},
+    {"Checkpoint", {{"hours_per", "0.0001"}, {"checkpoint_file", "tmp/ljrst"}}},
     {"Log", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/lj.txt"}}},
     {"Movie", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/lj.xyz"}}},
     {"CheckEnergy", {{"trials_per_update", str(1e0)}, {"tolerance", str(1e-9)}}},
@@ -687,10 +687,10 @@ TEST(MonteCarlo, two_configs) {
   auto mc = MakeMonteCarlo({{
     //{"RandomMT19937", {{"seed", "1234"}}},
     {"Configuration", {{"xyz_file", "../plugin/configuration/test/data/lj_sample_config_periodic4.xyz"},
-      {"particle_type", "lj:../particle/lj_new.txt"}, {"group", "first"}, {"first_particle_index", "0"},
+      {"particle_type", "lj:../particle/lj.txt"}, {"group", "first"}, {"first_particle_index", "0"},
       {"name", "config1"}}},
     {"Configuration", {{"xyz_file", "../plugin/configuration/test/data/lj_sample_config_periodic4.xyz"},
-      {"particle_type", "lj:../particle/lj_new.txt"}, {"group", "first"}, {"first_particle_index", "0"},
+      {"particle_type", "lj:../particle/lj.txt"}, {"group", "first"}, {"first_particle_index", "0"},
       {"name", "config2"}}},
     {"Potential", {{"Model", "LennardJones"}, {"config", "config1"}}},
     {"Potential", {{"Model", "LennardJones"}, {"config", "config2"}}},
@@ -765,8 +765,8 @@ TEST(MonteCarlo, weight_per_number_fraction) {
     {"Potential", {{"Model", "LennardJones"}}},
     {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1,1"}}},
     {"Metropolis", {{}}},
-    {"TrialTranslate", {{"weight_per_number_fraction", "1."}, {"particle_type", "pt1"}, {"number_fraction_exclude_type", "2"}}},
-    {"TrialTranslate", {{"weight_per_number_fraction", "1."}, {"particle_type", "pt2"}, {"number_fraction_exclude_type", "2"}}},
+    {"TrialTranslate", {{"weight_per_number_fraction", "1."}, {"particle_type", "pt1"}, {"number_fraction_exclude_type", "pt3"}}},
+    {"TrialTranslate", {{"weight_per_number_fraction", "1."}, {"particle_type", "pt2"}, {"number_fraction_exclude_type0", "2"}}},  // deprecated index
     {"TrialTransfer", {{"particle_type", "pt1"}}},
     {"TrialTransfer", {{"particle_type", "pt1"}}},
     {"Log", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/lj.txt"}}},

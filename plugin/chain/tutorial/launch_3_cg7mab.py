@@ -51,7 +51,7 @@ def parse():
     return params, args
 
 def sim_job_dependent_params(params):
-    """ Set parameters that depent upon the sim or job here. """
+    """ Set parameters that depend upon the sim or job here. """
     params['num_particles'] = params['nums'][params['sim']]
 
 def write_feasst_script(params, script_file):
@@ -66,9 +66,9 @@ ThermoParams beta=1 chemical_potential=-1
 Metropolis
 TrialTranslate weight=0.5 tunable_param=2
 TrialParticlePivot weight=0.5 tunable_param=0.2 particle_type=mab
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
-# grand canonical ensemble initalization
+# grand canonical ensemble initialization
 Run until_num_particles={num_particles} Trial=TrialAdd particle_type=mab
 
 # canonical ensemble equilibration
@@ -82,7 +82,7 @@ Remove name=Log
 # canonical ensemble production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Log [write].txt
-Movie [write].xyz
+#Movie [write].xyz
 PairDistribution [write]_gr.csv trials_per_update=1000 dr=0.025 print_intra=true
 Scattering [write]_iq.csv trials_per_update=100 num_frequency=4
 Energy [write]_en.txt

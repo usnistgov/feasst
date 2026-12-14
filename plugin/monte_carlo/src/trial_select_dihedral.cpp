@@ -23,10 +23,10 @@ FEASST_MAPPER(TrialSelectDihedral,
 void TrialSelectDihedral::precompute(System * system) {
   TrialSelectAngle::precompute(system);
   const Configuration& conf = configuration(*system);
-  const int mobile_site = conf.site_name_to_index(mobile_site_name());
-  const int anchor_site = conf.site_name_to_index(anchor_site_name());
-  const int anchor_site2 = conf.site_name_to_index(anchor_site2_name());
-  const int anchor_site3 = conf.site_name_to_index(anchor_site3_name_);
+  const int mobile_site = site_name_to_index(conf, mobile_site_name());
+  const int anchor_site = site_name_to_index(conf, anchor_site_name());
+  const int anchor_site2 = site_name_to_index(conf, anchor_site2_name());
+  const int anchor_site3 = site_name_to_index(conf, anchor_site3_name_);
   const Particle& part = conf.particle_type(particle_type());
   const int dihedral_type = part.dihedral(mobile_site, anchor_site,
                                           anchor_site2, anchor_site3).type();

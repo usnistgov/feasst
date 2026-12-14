@@ -57,21 +57,23 @@ def parse():
     params['num_sims'] = params['num_jobs']
     params['procs_per_sim'] = params['procs_per_job']
 
-    # write initial config of two parallel large cylinders
-    with open(params['prefix'] + '_init.xyz', 'w') as f:
-        xyz_params = {'cubic_side_length': params['cubic_side_length'],
-                      'half_separation': 2}
-        f.write("""4
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        # write initial config of two parallel large cylinders
+        with open(params['prefix'] + '_init.xyz', 'w') as f:
+            xyz_params = {'cubic_side_length': params['cubic_side_length'],
+                          'half_separation': 2}
+            f.write("""4
     -1 {cubic_side_length} {cubic_side_length} {cubic_side_length} 0 0 0
-    0 {half_separation} 0 0
-    1 {half_separation} 0 1
-    0 -{half_separation} 0 0
-    1 -{half_separation} 0 1""".format(**xyz_params))
+    Clarge {half_separation} 0 0
+    Dlarge {half_separation} 0 1
+    Clarge -{half_separation} 0 0
+    Dlarge -{half_separation} 0 1""".format(**xyz_params))
 
-    for size in ['small', 'large']:
-        hard_spherocylinder(length=params[size+'_cylinder_length'],
-                            diameter=params[size+'_cylinder_diameter'],
-                            file_name=params['prefix'] + '_' + size + '.txt')
+        for size in ['small', 'large']:
+            hard_spherocylinder(length=params[size+'_cylinder_length'],
+                                diameter=params[size+'_cylinder_diameter'],
+                                file_name=params['prefix'] + '_' + size + '.txt',
+                                suffix=size)
     return params, args
 
 def write_feasst_script(params, script_file):
@@ -82,7 +84,7 @@ MonteCarlo
 RandomMT19937 seed={seed}
 Configuration cubic_side_length={cubic_side_length} \
     particle_type=small:{prefix}_small.txt,large1:{prefix}_large.txt,large2:{prefix}_large.txt \
-    group=centers centers_site_type=0,2,4 \
+    group=centers centers_site_type=Csmall,Clarge \
     add_num_large1_particles=1 add_num_large2_particles=1 xyz_file={prefix}_init.xyz
 Potential Model=HardSphere VisitModelInner=Spherocylinder group=centers
 ThermoParams beta={beta} chemical_potential={mu_init}
@@ -108,10 +110,10 @@ FlatHistogram Macrostate=MacrostatePosition particle_index=0 site_index=0 dimens
 TrialTranslate weight 1 tunable_param 0.1 particle_type large1 dimension 0
 Log [write].txt
 Tune [write]_tune.txt multistate=true stop_after_cycle=1
-Movie [write]_eq.xyz stop_after_cycle=1
-Movie [write].xyz start_after_cycle=1
-MovieSpherocylinder [write]_eqc.xyz stop_after_cycle=1
-MovieSpherocylinder [write]c.xyz start_after_cycle=1
+#Movie [write]_eq.xyz stop_after_cycle=1
+#Movie [write].xyz start_after_cycle=1
+#MovieSpherocylinder [write]_eqc.xyz stop_after_cycle=1
+#MovieSpherocylinder [write]c.xyz start_after_cycle=1
 Energy [write]_en.txt multistate=true start_after_cycle=1
 CriteriaWriter [write]_crit.txt
 CriteriaUpdater trials_per_update=1e5

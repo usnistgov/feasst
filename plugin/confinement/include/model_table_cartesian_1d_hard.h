@@ -17,7 +17,7 @@ class System;
 
 // HWH have domain return scaled coordinates?
 /**
-  A tabular potential for a hard surface based on x,y cartesian coordinates.
+  A tabular potential for a hard surface based on x,y Cartesian coordinates.
   Assumes symmetry along the x plane and that the Domain has no tilt.
  */
 class ModelTableCart1DHard : public ModelOneBody {

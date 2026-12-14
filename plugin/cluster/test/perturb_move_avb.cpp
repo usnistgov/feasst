@@ -51,7 +51,7 @@ TEST(PerturbMoveAVB, move) {
     } else if (mol == "spce") {
       max_dist = 5;
       system.add(MakeNeighborCriteria({{"maximum_distance", str(max_dist)},
-        {"site_type0", "0"}, {"site_type1", "0"}}));
+        {"site_type0", "O"}, {"site_type1", "O"}}));
     }
     SelectParticleAVB sel_in(
       {{"grand_canonical", "false"},
@@ -165,7 +165,7 @@ TEST(PerturbMoveAVB, not_first_site) {
       {"particle_type", "0"}, {"site", "D2"}, {"target_site", "D2"},
       {"inside", out_to_in ? "false" : "true"}});
     sel.precompute(&system);
-    PerturbMoveAVB move({{"inside", out_to_in ? "true" : "false"}});
+    PerturbMoveAVB move(argtype({{"inside", out_to_in ? "true" : "false"}}));
     move.precompute(&sel, &system);
     for (const bool revert : {true, false}) {
       EXPECT_TRUE(sel.sel(&system, ran.get()));

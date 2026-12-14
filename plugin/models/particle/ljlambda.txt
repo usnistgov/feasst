@@ -2,8 +2,8 @@
 
 Site Types
 
-0 sigma=0.5 lambda=0.5 delta_sigma=0.5 epsilon=1 cutoff=3
+LJL sigma=0.5 lambda=0.5 delta_sigma=0.5 epsilon=1 cutoff=3
 
 Sites
 
-0 0 0.0 0.0 0.0
+LJL1 LJL 0.0 0.0 0.0

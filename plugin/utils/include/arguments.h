@@ -23,7 +23,7 @@ typedef std::vector<std::pair<std::string, argtype> > arglist;
   All arguments are pairs of strings that may be converted to int, double or
   bool via utils/include/io.h.
 
-  Constructurs should take argtype as object and pointer.
+  Constructors should take argtype as object and pointer.
   The point implementation removes arguments as they are processed, while the
   argtype constructor passes the arguments to the other constructor, and then
   checks that all argtype were used.
@@ -79,6 +79,10 @@ bool boolean(const std::string& key, argtype * args,
 
 /// Check that all arguments are used.
 void feasst_check_all_used(const argtype& args);
+
+/// If the deprecated old_key is used, warn and move its value to new_key.
+void rename_deprecated(const std::string& class_name,
+  const std::string& old_key, const std::string& new_key, argtype * args);
 
 }  // namespace feasst
 

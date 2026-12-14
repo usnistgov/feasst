@@ -21,10 +21,12 @@ SelectParticleAVBDivalent::SelectParticleAVBDivalent(argtype args)
   argtype mobile_args;
   mobile_args.insert({"load_coordinates", "true"});
   mobile_args.insert({"particle_type", str(particle_type_name())});
-  mobile_args.insert({"site", str("site_name", &args, "0")});
+  rename_deprecated("SelectParticleAVBDivalent", "site_name", "site", &args);
+  rename_deprecated("SelectParticleAVBDivalent", "target_site_name", "target_site", &args);
+  mobile_args.insert({"site", str("site", &args, "")});
   mobile_args.insert({"ghost", str("ghost", &args)});
   select_mobile_ = TrialSelectParticle(mobile_args);
-  target_site_name_ = str("target_site_name", &args, "0");
+  target_site_name_ = str("target_site", &args, "");
   ASSERT(!used("group_index", args), "group not implemented with AVB");
   feasst_check_all_used(args);
 }
@@ -37,10 +39,13 @@ void SelectParticleAVBDivalent::precompute(System * system) {
   select_mobile_.precompute(system);
   const Configuration& config = configuration(*system);
   DEBUG(select_mobile_.particle_type());
+  ASSERT(config.particle_type(select_mobile_.particle_type()).num_sites() == 1,
+    "AVBDivalent is only implemented for particles with one site, but particle "
+    << "type " << particle_type_name() << " has more.");
   get_mobile()->clear();
   get_mobile()->add_site(0, select_mobile_.site());
   get_anchor()->clear();
-  get_anchor()->add_site(0, config.site_name_to_index(target_site_name_));
+  get_anchor()->add_site(0, config.site_name_to_index(-1, target_site_name_));
 }
 
 bool SelectParticleAVBDivalent::select(const Select& perturbed,
@@ -50,6 +55,11 @@ bool SelectParticleAVBDivalent::select(const Select& perturbed,
   const Configuration& config = system->configuration();
   ASSERT(perturbed.num_particles() >= 1, "first stage should have completed.");
   get_anchor()->set_particle(0, perturbed.particle_index(0));
+  // Otherwise, neighbors may be of the same type as the anchor.
+  const NeighborCriteria& criteria = system->neighbor_criteria(neighbor_, 0);
+  ASSERT(criteria.site_type0() != criteria.site_type1(),
+    "AVBDivalent requires NeighborCriteria with a different site_type0 and " <<
+    "site_type1.");
   if (select_mobile_.is_ghost()) {
     select_mobile_.ghost_particle(
       system->get_configuration(),

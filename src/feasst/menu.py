@@ -307,7 +307,7 @@ def gen_data(descript, particles, factory, tutorial):
 - Press the "r" key to redo your last undo.
 - A mouse scroll wheel and swiping up, down, left or right on a touch screen or track pad may also function as arrow key presses.
 
-The feasst-menu helps write the text-based script needed to start a fresh Monte Carlo simulation. You can also ask for things that aren't on the menu by editting a text-based script directly. And you can find a lot of FEASST recipes here: https://feasst.nist.gov/tutorial/README.html , which also include post processing and analysis of the simulations."""),
+The feasst-menu helps write the text-based script needed to start a fresh Monte Carlo simulation. You can also ask for things that aren't on the menu by editing a text-based script directly. And you can find a lot of FEASST recipes here: https://feasst.nist.gov/tutorial/README.html , which also include post processing and analysis of the simulations."""),
         ("[What is FEASST?]", "", """The Free Energy and Advanced Sampling Simulation Toolkit (FEASST) is a free and open-source software to conduct molecular- and particle-based simulations with Monte Carlo methods.
 
 New users can start with the website (https://feasst.nist.gov/ or https://doi.org/10.18434/M3S095>), manuscript (https://doi.org/10.1063/5.0224283), GitHub discussion (https://github.com/usnistgov/feasst/discussions) and a five minute video (https://www.nist.gov/video/how-use-feasst-0255-monte-carlo-molecular-simulation-software).
@@ -319,7 +319,7 @@ Support FEASST with a GitHub (https://github.com/usnistgov/feasst) star or manus
 #
 #The major benefit of a UI is that it is easier to get started. While a UI is best for first time users, a text interface is better for intermediate to advanced users. The best of both worlds is to have a UI for new users that demonstrates how to move toward using the more advanced text interface. That is the goal of this UI. This UI describes each available option and builds the text script along the way. It enforces the order of initialization (e.g. Configuration, then Potential, then ThermoParams, etc) and it lists the only available options (e.g., selecting a particle for a move lists only those particles that were previously initialized).
 #
-#The main result of using this UI is a FEASST text script that the FEASST executable reads to run a simulation. After learning more about FEASST, editting text scripts directly instead of using this UI may be a better option. Thus, the ultimate goal of this UI is for the user to no longer need it."""),
+#The main result of using this UI is a FEASST text script that the FEASST executable reads to run a simulation. After learning more about FEASST, editing text scripts directly instead of using this UI may be a better option. Thus, the ultimate goal of this UI is for the user to no longer need it."""),
         #("[Speak to a real person]", "", "Please contact the developers (see https://feasst.nist.gov/CONTACT.html)"),
         #("[Who contributed to FEASST?]", "", "There is a growing community of FEASST users. Some are listed on the Acknowledgement page https://feasst.nist.gov/dev/sphinx/ACKNOWLEDGEMENT.html"),
         #("[How can I contribute?]", "", "There are many ways to contribute, including contacting the developers with suggestions, issue or comments. You can also cite FEASST in your manuscripts, presentations, posters and other acknowledgement sections. Or you can contribute directly to the open-source code, share a new tutorial, plugin, model or other work helpful to FEASST users."),
@@ -917,7 +917,7 @@ Note that the path to the particle file in the resulting script begins with /fea
                     log.debug('processing group')
                     data['user_message'] = "Now taking arguments for group \""+data['prepend'][:-1]+"\""
                     data['group_describing'] = True
-            # remove from choices (unless subsitutable variable)
+            # remove from choices (unless substitutable variable)
             if exclude_arg:
                 data['excluded_args'].append(arg)
         else:
@@ -1399,8 +1399,8 @@ class TestCursesApp(unittest.TestCase):
         self.expect=[
             [["[I'm ready to simulate now]", 'MonteCarlo', 'Random', 'RandomMT19937', 'seed', '=1234'],
              'random', "MonteCarlo\nRandomMT19937 seed=1234\n"],
-            [['Configuration', 'atom_new.txt', '=', 'spce_new.txt', '=spce', '[No more particles]', 'cubic_side_length', '=20'],
-             'config', "Configuration particle_type=0:/feasst/particle/atom_new.txt,spce:/feasst/particle/spce_new.txt cubic_side_length=20"],
+            [['Configuration', 'atom.txt', '=', 'spce.txt', '=spce', '[No more particles]', 'cubic_side_length', '=20'],
+             'config', "Configuration particle_type=0:/feasst/particle/atom.txt,spce:/feasst/particle/spce.txt cubic_side_length=20"],
             [['group', '=game', 'site_type', 'O', '[Finish "Group"]', '[Finish "Configuration"]'],
              'group', " group=game game_site_type=O\n"],
             [['Potential', 'Model', 'LennardJones', '[Finish "LennardJones"]', '[Finish "Potential"]'],

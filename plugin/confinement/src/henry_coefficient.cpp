@@ -29,7 +29,8 @@ HenryCoefficient::HenryCoefficient(argtype * args) : Analyze(args) {
     beta_taylor2_[ibt] = *MakeAccumulator({{"num_moments", "2"},
                                           {"max_block_operations", "0"}});
   }
-  write_precision_ = dble("write_precision", args, 8);
+  rename_deprecated("HenryCoefficient", "write_precision", "decimal_places", args);
+  write_precision_ = dble("decimal_places", args, 8);
 }
 HenryCoefficient::HenryCoefficient(argtype args) : HenryCoefficient(&args) {
   feasst_check_all_used(args);

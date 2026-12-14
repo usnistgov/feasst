@@ -48,7 +48,7 @@ class Clones {
   void set(std::shared_ptr<Checkpoint> checkpoint);
 
   /**
-    Assuming the the first clone is already initialized, run the first clone
+    Assuming the first clone is already initialized, run the first clone
     until it reaches a macrostate the overlaps with the next clone, and exchange
     this configuration (e.g., bottom up initialization).
     Repeat until all clones have been initialized.

@@ -74,9 +74,7 @@ energy_cutoff=1e100""".format(**params)
     if params['queue_id'] == -1:
         for domain in {params['domain1'], params['domain2']}:
             subprocess.check_call('pdb2pqr30 --titration-state-method=propka --with-ph='+str(params['pH'])+' --ff=PARSE '+domain+'.pdb '+domain+'.pqr --drop-water > '+domain+'.log 2>&1', shell=True, executable='/bin/bash')
-            coarse_grain_pdb.write_fstprt(domain)
-        with open(params['domain1']+'_with_ref.txt', 'r') as file1:
-            params['num_site_types'] = int(file1.readlines()[4].split(' ')[0])
+            coarse_grain_pdb.write_fstprt(domain, site_type_prefix=domain)
     return params, args
 
 def write_feasst_script(params, script_file):
@@ -90,12 +88,12 @@ Configuration cubic_side_length={cubic_side_length} particle_type=domain1:{domai
   group=mobile mobile_particle_type=domain2 \
   {cutoff_line}
 {potential}
-RefPotential ref=hs Model=HardSphere sigma=0 cutoff=0 sigma0={reference_sigma} cutoff0={reference_sigma} sigma{num_site_types}={reference_sigma} cutoff{num_site_types}={reference_sigma}
+RefPotential ref=hs Model=HardSphere sigma=0 cutoff=0 sigmaREF={reference_sigma} cutoffREF={reference_sigma}
 ThermoParams beta={beta}
 MayerSampling trials_per_cycle={tpc} cycles_to_complete={equilibration} num_beta_taylor={num_beta_taylor}
 TrialTranslate new_only=true ref=hs tunable_param=35 group=mobile
 TrialRotate new_only=true ref=hs tunable_param=40
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 CheckEnergy trials_per_update={tpc} decimal_places=4
 
 # tune trial parameters

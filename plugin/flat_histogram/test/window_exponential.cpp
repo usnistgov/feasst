@@ -7,8 +7,8 @@ namespace feasst {
 
 TEST(WindowExponential, window) {
   WindowExponential windows({
-    //{"minimum", "0"},
-    {"maximum", "200"},
+    //{"min", "0"},
+    {"max", "200"},
     {"num", "4"},
     {"alpha", "1.5"}});
   std::vector<double> segment = windows.segment();
@@ -29,8 +29,8 @@ TEST(WindowExponential, window) {
   EXPECT_EQ(bounds[3][1], 200);
 
   WindowExponential windows2({
-    //{"minimum", "0"},
-    {"maximum", "200"},
+    //{"min", "0"},
+    {"max", "200"},
     {"num", "4"},
     {"alpha", "2"},
     {"overlap", "5"}});
@@ -48,14 +48,14 @@ TEST(WindowExponential, window) {
     WindowExponential({
       {"alpha", "1.75"},
       {"num", "32"},
-      {"maximum", "56"},
+      {"max", "56"},
       {"overlap", "3"}}).boundaries();
     CATCH_PHRASE("Windows are assumed to only overlap with the nearest");
   );
 }
 
 TEST(WindowExponential, min0) {
-  WindowExponential windows1({
+  WindowExponential windows1({  // deprecated minimum, maximum
     {"minimum", "5"},
     {"maximum", "200"},
     {"num", "3"},
@@ -63,9 +63,8 @@ TEST(WindowExponential, min0) {
   std::vector<double> segment1 = windows1.segment();
   //INFO(feasst_str(segment1));
   WindowExponential windows2({
-    {"min0", "0"},
-    {"min1", "5"},
-    {"maximum", "200"},
+    {"mins", "0,5"},
+    {"max", "200"},
     {"num", "4"},
     {"alpha", "1.5"}});
   std::vector<double> segment2 = windows2.segment();

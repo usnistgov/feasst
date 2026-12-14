@@ -274,7 +274,7 @@ class MacrostateDistribution:
             p_lo = np.exp(lnpi_rw.ln_prob()[:mns]).sum()
             p_hi = np.exp(lnpi_rw.ln_prob()[mns+1:]).sum()
             # if one side is greatly favored over the other, numerical pecision
-            # becomes an issue. Instead, nudge toward conjugate that alters this disaparity
+            # becomes an issue. Instead, nudge toward conjugate that alters this disparity
             if abs(p_lo - 1) < 1e-6:
                 return_val = 1.1+np.exp(-delta_beta_mu)
             elif abs(p_hi - 1) < 1e-6:
@@ -390,7 +390,7 @@ class MacrostateDistribution:
 def splice(windows, extra_overlap=0, shift=True):
     """
     Return a MacrostateDistribution that is spliced together from multiple MacrostateDistribution.
-    Each MacrostateDistribution must overlap by atleast one macrostate with its neighbor.
+    Each MacrostateDistribution must overlap by at least one macrostate with its neighbor.
     If macrostates overlap by more than one (extra_overlap), simply drop the
     macrostates in the upper MacrostateDistribution.
 

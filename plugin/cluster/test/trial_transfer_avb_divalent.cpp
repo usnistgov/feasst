@@ -10,6 +10,7 @@
 #include "system/include/potential.h"
 #include "system/include/visit_model.h"
 #include "system/include/system.h"
+#include "monte_carlo/include/monte_carlo.h"
 #include "monte_carlo/include/acceptance.h"
 #include "monte_carlo/include/trial_select.h"
 #include "monte_carlo/include/trial_stage.h"
@@ -43,8 +44,8 @@ TEST(TrialTransferAVBDivalent, add_remove) {
   system.add(MakeNeighborCriteria({
     {"maximum_distance", "1.5"},
     {"minimum_distance", "1"},
-    {"site_type0", "0"},
-    {"site_type1", "1"},
+    {"site_type0", "LJ"},
+    {"site_type1", "A"},
     {"potential_index", "0"}}));
   const double vol_av = system.neighbor_criteria(0, 0).volume(config.dimension());
 
@@ -102,6 +103,57 @@ TEST(TrialTransferAVBDivalent, add_remove) {
     -system.thermo_params().beta_mu(0)
     -2*system.thermo_params().beta_mu(1),
     1e-14);
+}
+
+std::shared_ptr<MonteCarlo> divalent(const argtype& args,
+    const std::string& anion = "../particle/atom.txt",
+    const std::string& site_type1 = "A") {
+  argtype trial_args = {{"particle_type", "t"}, {"particle_type_a", "a"},
+    {"particle_type_b", "a"}, {"neighbor_index", "1"}};
+  trial_args.insert(args.begin(), args.end());
+  return MakeMonteCarlo({{
+    {"RandomMT19937", {{"seed", "123"}}},
+    {"Configuration", {{"cubic_side_length", "8"},
+      {"particle_type", "t:../particle/lj.txt,a:" + anion}}},
+    {"Potential", {{"Model", "LennardJones"}, {"EnergyMap", "EnergyMapNeighbor"}}},
+    {"RefPotential", {{"VisitModel", "DontVisitModel"}, {"ref", "noixn"}}},
+    {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "-3,-3"}}},
+    {"Metropolis", {{}}},
+    // the trial uses the second, which does not overlap with the first.
+    {"NeighborCriteria", {{"maximum_distance", "2.9"}, {"minimum_distance", "2.5"}}},
+    {"NeighborCriteria", {{"maximum_distance", "2"}, {"minimum_distance", "0.9"},
+      {"site_type0", "LJ"}, {"site_type1", site_type1}}},
+    {"TrialTranslate", {{}}},
+    {"TrialTransferAVBDivalent", trial_args},
+    {"CheckEnergy", {{"trials_per_update", "1"}, {"decimal_places", "8"}}},
+  }}, true);
+}
+
+TEST(TrialTransferAVBDivalent, monte_carlo) {
+  auto mc = divalent({{"ref", "noixn"}});
+  const Configuration& config = mc->configuration();
+  int num_changed = 0, previous = 0;
+  for (int trial = 0; trial < 2000; ++trial) {
+    mc->attempt(1);
+    const int num = config.num_particles_of_type(0);
+    ASSERT_EQ(2*num, config.num_particles_of_type(1));
+    if (num != previous) ++num_changed;
+    previous = num;
+  }
+  EXPECT_GT(num_changed, 20);
+  test_serialize_unique(*mc)->attempt(100);
+  TRY(
+    divalent({});
+    CATCH_PHRASE("TrialRemoveAVBDivalent requires a reference potential");
+  );
+  TRY(
+    divalent({{"ref", "noixn"}}, "../particle/dimer.txt", "D");
+    CATCH_PHRASE("only implemented for particles with one site");
+  );
+  TRY(
+    divalent({{"ref", "noixn"}}, "../particle/atom.txt", "LJ")->attempt(100);
+    CATCH_PHRASE("requires NeighborCriteria with a different site_type0");
+  );
 }
 
 }  // namespace feasst

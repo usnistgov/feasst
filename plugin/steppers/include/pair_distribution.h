@@ -11,7 +11,7 @@
 namespace feasst {
 
 /**
-  Compute PairDistribution from the inner two-body vistor
+  Compute PairDistribution from the inner two-body visitor.
  */
 class PairDistributionInner : public ModelTwoBody {
  public:

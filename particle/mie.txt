@@ -2,8 +2,8 @@
 
 Site Types
 
-0 sigma=1 epsilon=1 cutoff=3 mie_lambda_r=14 mie_lambda_a=8
+MIE sigma=1 epsilon=1 cutoff=3 mie_lambda_r=14 mie_lambda_a=8
 
 Sites
 
-0 0 0.0 0.0 0.0
+MIE1 MIE 0.0 0.0 0.0

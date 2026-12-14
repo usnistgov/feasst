@@ -27,7 +27,7 @@ class Random;
 
   Each particle type in the growth sequence can have simultaneous changes in
   ModelParams such as Epsilon, Sigma, CutOff and Charge as the particle
-  is slowly morphed from an particle with a high insertion/deletion acceptance
+  is slowly morphed from a particle with a high insertion/deletion acceptance
   to the desired particle.
   Note that the chemical potential of each particle type may be manually-tuned
   in an attempt to reduce the free-energy differences during morph trials.

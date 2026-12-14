@@ -50,7 +50,7 @@ typedef std::map<std::string, std::string> argtype;
   - branch: if true, adds SelectBranch and PerturbBranch.
     Requires arguments described in SelectBranch, TrialSelectAngle and
     TrialSelectBond.
-    Note, only the "2-branch" case, where two sites are placed simultaneous, as
+    Note, only the "2-branch" case, where two sites are placed simultaneously, as
     described in
     https://doi.org/10.1021/acs.jctc.7b00173
     is implemented here.
@@ -103,7 +103,7 @@ Applying (local) detailed balance yields
 
 :math:`\chi = \frac{P(b_o)}{P(b_n)}\exp[-\beta(U_n - U_o)]`.
 
-For example, the probabililty of selecting a bond length/angle, b, by an
+For example, the probability of selecting a bond length/angle, b, by an
 entirely random placement in space is given by
 
 :math:`P \propto 1`.

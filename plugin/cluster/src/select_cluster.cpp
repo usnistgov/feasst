@@ -21,7 +21,7 @@ SelectCluster::SelectCluster(argtype * args) : TrialSelect(args) {
     args->insert({"particle_type", particle_type_name()});
   } else if (!group().empty()) {
     args->insert({"group", group()});
-  } else {
+  } else if (group_index() != 0) {
     args->insert({"group_index", str(group_index())});
   }
   select_particle_ = std::make_shared<TrialSelectParticle>(args);

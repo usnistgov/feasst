@@ -2,8 +2,8 @@
 Prefetch
 *********
 
-OMP parallelize Monte Carlo simulations by prefetching trial moves.
-For MacOS, "brew install libomp"
+Parallelize Monte Carlo simulations with OpenMP by prefetching trial moves.
+On macOS, install OpenMP with ``brew install libomp``.
 
 .. toctree::
    :maxdepth: 1

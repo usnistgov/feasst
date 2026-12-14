@@ -24,7 +24,7 @@ typedef std::map<std::string, std::string> argtype;
 
   http://www.sklogwiki.org/SklogWiki/index.php/Rev._source_code_for_the_minimum_distance_between_two_rods_in_C
 
-  A spherocylinder is defined by at two sites that are bonded together.
+  A spherocylinder is defined by two sites that are bonded together.
   The first is the center of the spherocylinder.
   The center should have a cutoff that is the maximum possible interaction distance.
   Thus, the cutoff for the center should be the maximum length + the maximum cutoff of the remaining sites.

@@ -64,7 +64,7 @@ def parse():
     parser.add_argument('--reference_sigma', type=float, default=30, help='size of hard sphere on COM of rigid domain')
     parser.add_argument('--ignore_energy', type=str, default='false', help='true if interaction is excluded volume only.')
     parser.add_argument('--ignore_intra_energy', type=str, default='false', help='true if intra interaction is excluded volume only.')
-    parser.add_argument('--num_beta_taylor', type=int, default=10, help='number of Tayler series derivatives')
+    parser.add_argument('--num_beta_taylor', type=int, default=10, help='number of Taylor series derivatives')
     parser.add_argument('--show_plot', type=int, default=0, help='show extrapolation plot if != 0')
     parser.add_argument('--trials_per', type=int, default=int(1e5), help='number of trials per cycle')
     parser.add_argument('--equilibration', type=int, default=int(2e1), help='number of cycles in equilibration')
@@ -79,7 +79,7 @@ def write_feasst_script(params, script_file):
     with open(script_file, 'w', encoding='utf-8') as myfile:
         myfile.write("""
 MonteCarlo
-Configuration cubic_side_length=2e2 particle_type=pt1:/feasst/particle/spce_new.txt,pt2:/feasst/particle/propane.txt \
+Configuration cubic_side_length=2e2 particle_type=pt1:/feasst/particle/spce.txt,pt2:/feasst/particle/propane.txt \
   add_num_pt1_particles=1 add_num_pt2_particles=1 \
   group=fixed,mobile fixed_particle_type=pt1 mobile_particle_type=pt2
 Potential Model=ModelEmpty

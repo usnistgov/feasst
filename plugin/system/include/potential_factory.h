@@ -60,6 +60,9 @@ class PotentialFactory {
   /// Precompute a particular potential by index.
   void precompute(const int index, Configuration * config);
 
+  /// Rebuild the tables made by precompute, which are not serialized.
+  void restore_derived(Configuration * config);
+
   /// Remove optimization when overlap is detected, which is default.
   void remove_opt_overlap();
 
@@ -91,7 +94,7 @@ class PotentialFactory {
   /// Set cache to load energy calculations.
   void load_cache(const bool load);
 
-  /// Set cache to unload energy calclatuions.
+  /// Set cache to unload energy calculations.
   void unload_cache(const PotentialFactory& factory);
 
   void synchronize_(const PotentialFactory& factory, const Select& perturbed);

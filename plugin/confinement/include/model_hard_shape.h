@@ -25,7 +25,7 @@ class ModelHardShape : public ModelOneBody,
   /** @name Arguments
     - Same arguments as ShapeFile.
     - cavity: if true, the potential outside the shape is infinite.
-      if false, the potential inside the shape is infinite (default: true).
+      If false, the potential inside the shape is infinite (default: true).
    */
   explicit ModelHardShape(argtype args);
   explicit ModelHardShape(argtype * args);

@@ -9,7 +9,7 @@
 namespace feasst {
 
 TEST(RecursiveTable, serialize) {
-  //auto config = MakeConfiguration({{"particle_type", "atom:../particle/atom_new.txt"}});
+  //auto config = MakeConfiguration({{"particle_type", "atom:../particle/atom.txt"}});
   //const std::string table_file = "A_A:../plugin/aniso/test/data/dat_sqw_3rel_2z.txt";
   //auto vis = std::make_shared<RecursiveTable>(argtype({{"input_file", table_file}}));
   //vis->precompute(config.get());
@@ -39,7 +39,7 @@ TEST(RecursiveTable, potential_model_param_override) {
     config.insert(config_args.begin(), config_args.end());
     argtype potential = {{"Model", "TwoBodyTable"},
       {"VisitModelInner", "RecursiveTable"},
-      {"input_file", "0_H:tmp/recursive_table_override.txt"}};
+      {"input_file", "R_H:tmp/recursive_table_override.txt"}};
     potential.insert(potential_args.begin(), potential_args.end());
     auto mc = MakeMonteCarlo({{
       {"Configuration", config},
@@ -50,9 +50,9 @@ TEST(RecursiveTable, potential_model_param_override) {
     return mc->criteria().current_energy();
   };
   EXPECT_NEAR(energy({}, {}), -1, NEAR_ZERO);
-  EXPECT_NEAR(energy({{"epsilon0_H", "2"}}, {}), -2, NEAR_ZERO);
-  EXPECT_NEAR(energy({}, {{"epsilon0_H", "1"}}), -1, NEAR_ZERO);
-  EXPECT_NEAR(energy({}, {{"epsilon0_H", "2"}}), -2, NEAR_ZERO);
+  EXPECT_NEAR(energy({{"epsilonR_H", "2"}}, {}), -2, NEAR_ZERO);
+  EXPECT_NEAR(energy({}, {{"epsilonR_H", "1"}}), -1, NEAR_ZERO);
+  EXPECT_NEAR(energy({}, {{"epsilonR_H", "2"}}), -2, NEAR_ZERO);
 }
 
 }  // namespace feasst

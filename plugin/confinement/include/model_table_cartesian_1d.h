@@ -45,7 +45,7 @@ class ModelTableCart1D : public ModelOneBody {
   //@{
   /** @name Arguments
     - table_file: file name for the table.
-    - dimension: the cartesian dimension to apply the Potential (default: 2).
+    - dimension: the Cartesian dimension to apply the Potential (default: 2).
    */
   explicit ModelTableCart1D(argtype args = argtype());
   explicit ModelTableCart1D(argtype * args);

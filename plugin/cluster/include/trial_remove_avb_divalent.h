@@ -14,7 +14,7 @@ typedef std::map<std::string, std::string> argtype;
   Attempt to remove a particle of type "t" with site_index_t anywhere in Domain.
   Then, remove a second particle of type "a" with site_index_a in the AV of
   site_index_t.
-  Finally, remove a third particle of type "a" with site_index_a in the AV of
+  Finally, remove a third particle of type "b" with site_index_b in the AV of
   site_index_t.
 
   See TrialAddAVBDivalent for derivation of the acceptance probability that
@@ -37,11 +37,14 @@ class TrialRemoveAVBDivalent : public Trial {
  public:
   //@{
   /** @name Arguments
+    Each particle must have only one site.
+    - particle_type: type of first particle.
     - particle_type_a: type of second added particle in AV of first.
-    - site_index_a: index of site in type a that defines AV (default: 0).
     - particle_type_b: type of third added particle in AV of first.
-    - site_index_b: index of site in type b that defines AV (default: 0).
-    - SelectParticleAVBDivalent arguments.
+    - neighbor_index: NeighborCriteria index contained in System (default: 0).
+      The site_type0 and site_type1 must be given, and different.
+    - TrialStage arguments, which apply to each of the three stages.
+      A reference potential (ref) is required.
    */
   explicit TrialRemoveAVBDivalent(argtype args = argtype());
   explicit TrialRemoveAVBDivalent(argtype * args);

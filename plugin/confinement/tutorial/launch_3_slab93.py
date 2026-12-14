@@ -14,7 +14,7 @@ from feasst import macrostate_distribution
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--beta', type=float, default=1./0.8, help='inverse temperature')
     parser.add_argument('--mu', type=float, default=-1, help='chemical potential')
@@ -55,8 +55,9 @@ def parse():
     params['procs_per_sim'] = 1
     params['num_sims'] = params['num_jobs']*params['procs_per_job']
     params['half_z_side_length'] = params['z_side_length']/2.
-    with open(params['prefix']+'_shape_file.txt', 'w') as file1:
-        file1.write("""Slab dimension 2 bound0 -{half_z_side_length} bound1 {half_z_side_length}""".format(**params))
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        with open(params['prefix']+'_shape_file.txt', 'w') as file1:
+            file1.write("""Slab dimension 2 bound0 -{half_z_side_length} bound1 {half_z_side_length}""".format(**params))
     params['minimums'] = [params['min_particles']]
     params['windows'] = macrostate_distribution.window_exponential(
         alpha=1, minimums=params['minimums'], maximum=params['max_particles'],
@@ -84,7 +85,7 @@ ThermoParams beta={beta} chemical_potential={mu_init}
 Metropolis
 TrialTranslate weight=1 particle_type=fluid tunable_param=0.2
 CheckEnergy trials_per_update={tpc} decimal_places=6
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # gcmc initialization and nvt equilibration
 Let [write]=trials_per_write={tpc} output_file={prefix}j{job:03d}s{sim:03d}
@@ -101,8 +102,8 @@ FlatHistogram Macrostate=MacrostateNumParticles particle_type=fluid width=1 max=
     Bias=WLTM min_sweeps={min_sweeps} min_flatness=25 collect_flatness=20 min_collect_sweeps=1
 TrialTransfer weight=2 particle_type=fluid num_steps=4
 Log [write].txt
-Movie [write]_eq.xyz stop_after_cycle=1
-Movie [write].xyz start_after_cycle=1
+#Movie [write]_eq.xyz stop_after_cycle=1
+#Movie [write].xyz start_after_cycle=1
 Tune [write]_tune.txt multistate=true stop_after_cycle=1
 Energy [write]_en.txt multistate=true start_after_cycle=1
 CriteriaUpdater trials_per_update=1e5

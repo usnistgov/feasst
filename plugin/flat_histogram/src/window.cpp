@@ -13,8 +13,11 @@ Window::Window(argtype args) : Window(&args) {
   feasst_check_all_used(args);
 }
 Window::Window(argtype * args) {
-  minimum_ = integer("minimum", args, 0);
-  maximum_ = integer("maximum", args, -1);
+  rename_deprecated("Window", "minimum", "min", args);
+  rename_deprecated("Window", "maximum", "max", args);
+  minimum_ = integer("min", args, 0);
+  max_value__ = dble("max", args, -1);
+  maximum_ = feasst::round(max_value__);
   num_ = integer("num", args, -1);
   DEBUG(num_ << " " << maximum_ << " " << minimum_);
   ASSERT(num_ <= maximum_ - minimum_ + 1,
@@ -69,6 +72,28 @@ std::vector<std::vector<int> > Window::boundaries() const {
     }
   }
   return windows;
+}
+
+std::vector<double> Window::parse_mins_(const std::string& class_name,
+                                        argtype * args) {
+  std::vector<double> mins;
+  if (used("mins", *args)) {
+    for (const std::string& value : split(str("mins", args), ',')) {
+      mins.push_back(str_to_double(value));
+    }
+  }
+  int index = 0;
+  std::string key = "min0";
+  if (used(key, *args)) {
+    ASSERT(mins.empty(), class_name << ": use mins or min[i], not both");
+    WARN("Deprecated " << class_name << "::min[i]->mins (comma-separated)");
+  }
+  while (used(key, *args)) {
+    mins.push_back(dble(key, args));
+    ++index;
+    key = "min" + feasst::str(index);
+  }
+  return mins;
 }
 
 }  // namespace feasst

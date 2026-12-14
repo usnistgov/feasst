@@ -16,7 +16,7 @@ TEST(ModelSquareWellShape, half_space) {
   });
   ModelSquareWellShape model(std::make_shared<HalfSpace>(half_space));
   auto config = MakeConfiguration({{"cubic_side_length", "8"},
-    {"particle_type", "atom:../particle/atom_new.txt"},
+    {"particle_type", "atom:../particle/atom.txt"},
     {"add_num_atom_particles", "1"}});
   const ModelParams model_params = config->model_params();
   model.precompute(config.get());

@@ -22,7 +22,7 @@ FEASST_MAPPER(SelectBranch,
 void SelectBranch::precompute(System * system) {
   TrialSelectAngle::precompute(system);
   const Configuration& conf = configuration(*system);
-  const int mobile_site2 = conf.site_name_to_index(mobile_site2_name_);
+  const int mobile_site2 = site_name_to_index(conf, mobile_site2_name_);
   get_mobile()->add_site(0, mobile_site2);
 }
 

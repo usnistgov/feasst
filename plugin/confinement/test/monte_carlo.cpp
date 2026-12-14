@@ -53,7 +53,7 @@ namespace feasst {
 TEST(MonteCarlo, ShapeUnion) {
   MonteCarlo mc;
   mc.add(MakeConfiguration({{"cubic_side_length", "8"},
-    {"particle_type", "../particle/lj_new.txt"}}));
+    {"particle_type", "../particle/lj.txt"}}));
   mc.add(MakePotential(MakeLennardJones()));
   mc.add(MakePotential(MakeModelHardShape(MakeShapeUnion(
     MakeSphere({{"radius", "2"}}),
@@ -74,7 +74,7 @@ TEST(MonteCarlo, ShapeUnion) {
 TEST(MonteCarlo, ShapeUnion_LONG) {
   MonteCarlo mc;
   mc.add(MakeConfiguration({{"cubic_side_length", "20"},
-    {"particle_type", "../particle/lj_new.txt"}}));
+    {"particle_type", "../particle/lj.txt"}}));
   mc.add(MakePotential(MakeLennardJones()));
   mc.add(MakePotential(MakeModelHardShape({{"shape_file", "../plugin/shape/test/data/network.txt"}})));
   mc.set(MakeThermoParams({{"beta", "1.5"}, {"chemical_potential", "1."}}));

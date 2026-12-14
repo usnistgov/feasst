@@ -16,6 +16,7 @@
 #include "monte_carlo/include/trial_add.h"
 #include "monte_carlo/include/trial_rotate.h"
 #include "monte_carlo/include/trial_translate.h"
+#include "monte_carlo/include/trial_volume.h"
 #include "actions/include/run.h"
 #include "steppers/include/check_properties.h"
 #include "steppers/include/check_physicality.h"
@@ -319,6 +320,45 @@ TEST(MonteCarlo, spce_optimized_check) {
                           {"tolerance", "1e-8"}}));
   mc.attempt(3e3);
   EXPECT_GT(mc.configuration().num_particles(), 3);
+}
+
+// A simulation with Ewald that is restarted from its serialization, which does
+// not contain the eik and wave vectors, continues exactly as the original.
+TEST(MonteCarlo, ewald_restart) {
+  auto mc = std::make_unique<MonteCarlo>();
+  mc->set(MakeRandomMT19937({{"seed", "123"}}));
+  mc->add(MakeConfiguration({{"cubic_side_length", "20"},
+    {"particle_type", "spce:../particle/spce.txt"},
+    {"cutoff", "7"}}));
+  mc->add(MakePotential(MakeEwald({{"alpha", str(5.6/20)},
+                                   {"kmax_squared", "27"}})));
+  mc->add(MakePotential({{"Model", "ModelTwoBodyFactory"},
+    {"models", "LennardJones,ChargeScreened"}, {"erfc_table_size", "2e4"}}));
+  mc->add(MakePotential(MakeChargeScreenedIntra(), MakeVisitModelBond()));
+  mc->add(MakePotential(MakeChargeSelf()));
+  mc->set(MakeThermoParams({{"beta", "0.4"}, {"chemical_potential", "-20"},
+                            {"pressure", "0.0001"}}));
+  mc->set(MakeMetropolis());
+  mc->add(MakeTrialTranslate({{"tunable_param", "1"}}));
+  mc->add(MakeTrialRotate({{"tunable_param", "1"}}));
+  mc->add(MakeTrialTransfer({{"particle_type", "spce"}, {"weight", "0.5"}}));
+  mc->add(MakeTrialVolume({{"tunable_param", "0.1"}, {"weight", "0.1"}}));
+  mc->add(MakeEnergy({{"trials_per_update", "1"}}));
+  mc->add(MakeCheckEnergy({{"trials_per_update", "100"},
+                           {"decimal_places", "6"}}));
+  mc->attempt(300);
+  EXPECT_GT(mc->configuration().num_particles(), 3);
+  auto mc2 = test_serialize_unique(*mc);
+  mc->attempt(300);
+  mc2->attempt(300);
+  EXPECT_EQ(mc->configuration().num_particles(),
+            mc2->configuration().num_particles());
+  EXPECT_EQ(mc->configuration().domain().volume(),
+            mc2->configuration().domain().volume());
+  EXPECT_EQ(mc->criteria().current_energy(),
+            mc2->criteria().current_energy());
+  EXPECT_TRUE(mc->analyze(0).accumulator().is_equal(
+              mc2->analyze(0).accumulator(), 0.));
 }
 
 }  // namespace feasst

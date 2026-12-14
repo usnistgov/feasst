@@ -17,7 +17,7 @@ TEST(PerturbSiteType, serialize) {
     {"add_num_chain_particles", "1"}}));
   const Configuration& config = sys.configuration();
   auto morph = MakePerturbSiteType({{"type", "1"}});
-  auto sel = MakeTrialSelectParticle({{"particle_type", "chain"}, {"site", "1"}});
+  auto sel = MakeTrialSelectParticle({{"particle_type", "chain"}, {"site", "W1"}});
   sel->precompute(&sys);
   auto random = MakeRandomMT19937();
   sel->select(Select(), &sys, random.get(), NULL);

@@ -14,7 +14,7 @@ from feasst import scattering
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--xyz_file', type=str, default='post_process.xyz',
                         help='The xyz file to read configurations')
@@ -57,7 +57,7 @@ ThermoParams beta=1 chemical_potential=1
 Metropolis
 Scattering trials_per_update=1 trials_per_write=1 num_frequency=10 output_file={prefix}{sim:03d}_iq.csv
 ReadConfigFromFile input_file={xyz_file}
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 Run until=complete
 """.format(**params))
 

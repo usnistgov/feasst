@@ -1,6 +1,6 @@
 /**
 This is an example usage of the C++ interface of FEASST to implement a
-parallel prototype of the a single-component square well fluid.
+parallel prototype of a single-component square well fluid.
 In this parallel algorithm, a neighbor list is computed in parallel,
 and then each trial is accepted/rejected in serial, with updates
 to the neighbor list as needed.

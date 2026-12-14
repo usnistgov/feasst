@@ -8,8 +8,3 @@ This plugin contains basic software utilities.
    :maxdepth: 1
 
    doc/toc
-
-FEASST plugin dependencies
-============================
-
-* core

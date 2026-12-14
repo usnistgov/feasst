@@ -41,7 +41,7 @@ def analyze_header_file(filename):
                 ln = line[6:]
                 if ":" in ln:
                     idx = ln.index(":")
-                    l = ln[:idx]
+                    l = ln[:idx].strip()
                     #print('l', l)
                     targs.append(l)
                     targdes.append(ln[(idx+2):])
@@ -121,7 +121,7 @@ def analyze_header_file(filename):
             newr = newr[:-1]
             descript = descript.replace(result, newrs+newr)
         #descript += ':parent:'+str(parent)+':nback:'+str(nback)+':newrs:'+str(newrs)+':result:'+str(result)+":newr:"+str(newr)
-        descript = descript.replace('<a href="', '(https://feasst.nist.gov/').replace('.html">', '.html)').replace('</a>', '')
+        descript = descript.replace('<a href="', '(https://feasst.nist.gov/').replace('.html">', '.html)').replace('</a>', '').replace('\\@', '@')  # doxygen escape
         return descript
     descript = descript.replace('\n\n', '__TEMP1234__').replace('\n', ' ').replace('__TEMP1234__', '\n\n').replace('  ', ' ').replace('  ', ' ').replace('  ', ' ').replace('  ', ' ').replace('\n ', '\n')
     descript = href_to_http(descript, filename.parent)
@@ -219,7 +219,7 @@ for filename in sorted_files('../', 'particle/*.txt'):
 #particle_files = sorted(particle_files)
 #particle_files.sort(key=str.lower)
 particle_files = {k: particle_files[k] for k in sorted(particle_files)}
-frequent = ['atom_new.txt', 'lj_new.txt', 'spce_new.txt', 'tip4p.txt', 'hard_sphere.txt', 'dimer_mie_CO2.txt', 'dimer_mie_N2.txt', 'co2.txt', 'ethane.txt', 'atom2d.txt', 'janus.txt', 'mie.txt', 'mie_C1H4_methane.txt', 'mie_C2H6_ethane.txt' ]
+frequent = ['atom.txt', 'lj.txt', 'spce.txt', 'tip4p.txt', 'hard_sphere.txt', 'dimer_mie_CO2.txt', 'dimer_mie_N2.txt', 'co2.txt', 'ethane.txt', 'atom2d.txt', 'janus.txt', 'mie.txt', 'mie_C1H4_methane.txt', 'mie_C2H6_ethane.txt' ]
 for freq in reversed(frequent):
     if freq in particle_files:
         des = particle_files[freq]

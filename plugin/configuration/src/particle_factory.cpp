@@ -1,8 +1,13 @@
 #include <algorithm>
+#include <cmath>
+#include <map>
 #include <string>
 #include <iostream>
+#include <sstream>
 #include "utils/include/debug.h"
 #include "utils/include/utils.h"
+#include "utils/include/io.h"
+#include "utils/include/max_precision.h"
 #include "utils/include/serialize.h"
 #include "math/include/histogram.h"
 #include "math/include/utils_math.h"
@@ -182,19 +187,6 @@ void ParticleFactory::check_arrays_() const {
     "the particle indices in SiteArrays do not match the particles.");
 }
 
-// Return the index of the first site of each site type, in order.
-static std::vector<int> unique_site_indices(const std::vector<int>& site_types) {
-  std::vector<int> indices, types;
-  for (int index = 0; index < static_cast<int>(site_types.size()); ++index) {
-    const int type = site_types[index];
-    if (!find_in_list(type, types)) {
-      types.push_back(type);
-      indices.push_back(index);
-    }
-  }
-  return indices;
-}
-
 void ParticleFactory::add(const Particle& particle,
     const std::vector<Position>& positions,
     const std::vector<int>& site_types,
@@ -207,43 +199,21 @@ void ParticleFactory::add(const Particle& particle,
   ASSERT(static_cast<int>(site_types.size()) == particle.num_sites(),
     "the number of site types: " << site_types.size() << " does not match the "
     << "number of sites: " << particle.num_sites());
-  // compute types and also check none are skipped.
-  const int num_site_type = num_site_types();
-  const int num_particle_type = num_particle_types();
   Particle particle_copy = particle;
-  std::vector<Position> positions_copy;
-  std::vector<int> types_copy;
-  std::vector<std::string> names_copy;
-  std::vector<Properties> properties_copy;
+  std::vector<std::string> names_copy = site_names;
   if (unique_types_) {
-    for (const int index : unique_site_indices(site_types)) {
-      positions_copy.push_back(positions[index]);
-      types_copy.push_back(site_types[index]);
-      names_copy.push_back(site_names[index]);
-      properties_copy.push_back(site_properties[index]);
-    }
-    particle_copy.remove_non_unique_types(site_types);
     names_.push_back(name);
-  } else {
-    positions_copy = positions;
-    types_copy = site_types;
-    names_copy = site_names;
-    properties_copy = site_properties;
   }
   if (unique_particles_) {
-    for (int& type : types_copy) {
-      type += num_site_type;
-    }
-    particle_copy.set_type(num_particle_type);
-  }
-  if (!unique_types_ && !unique_particles_) {
+    particle_copy.set_type(num_particle_types());
+  } else {
     particle_copy.clear_names();
     std::fill(names_copy.begin(), names_copy.end(), std::string());
   }
   particles_.push_back(particle_copy);
-  append_to_arrays_(num() - 1, positions_copy, types_copy, names_copy,
-                    properties_copy);
-  if (unique_types_ || unique_particles_) {
+  append_to_arrays_(num() - 1, positions, site_types, names_copy,
+                    site_properties);
+  if (unique_particles_) {
     check_site_types();
   }
 }
@@ -375,41 +345,45 @@ void ParticleFactory::check_types(int * num_site_types,
 //  }
 }
 
-void ParticleFactory::rename_nonunique_(const std::vector<std::string>& names,
-    const std::string& original_name, const std::string& prop, const std::string& file_name,
-    const int max_warn, int * num_warn, std::string * name) {
-  DEBUG("name " << *name << " names " << feasst_str(names));
-  int num_attempts = 0;
-  while (find_in_list(*name, names)) {
-    DEBUG("renaming " << *name << " to: " << *name << "-");
-    if (num_attempts > 1e2) {
-      *name = *name + "-"; // faster than stoi + to_string
-    } else {
-      try {
-        int index = std::stoi(*name);
-        *name = std::to_string(index + 1);
-      } catch (...) {
-        *name = *name + "-";
-      }
-    }
-    ASSERT(num_attempts < 1e6, "error");
-    ++num_attempts;
-    if (*num_warn < max_warn && !find_in_list(*name, names)) {
-      std::string type = "name";
-      if (unique_types_) type = "type";
-      std::cout << "# Renamed " << prop << " " << type << ":" <<
-        original_name << "->" << *name << " for particle_type:" << num() - 1 <<
-        " in:" << file_name << std::endl;
-     *num_warn += 1;
-    }
-    if (*num_warn == max_warn) {
-      std::cout << "# ... and so on (suppressed following rename warnings)" << std::endl;
-      *num_warn += 1;
-    }
-  }
+namespace {
+
+// Return true if the name is an integer.
+bool is_integer(const std::string& name) {
+  if (name.empty()) return false;
+  const size_t start = name[0] == '-' ? 1 : 0;
+  return start < name.size() &&
+    name.find_first_not_of("0123456789", start) == std::string::npos;
 }
 
-void ParticleFactory::add(const std::string file_name, const std::string name) {
+// Return a description of the properties that differ, or empty if equal.
+std::string properties_difference(const Properties& existing,
+                                  const Properties& added) {
+  std::stringstream ss;
+  ss << MAX_PRECISION;
+  double value;
+  for (int index = 0; index < static_cast<int>(existing.names().size());
+       ++index) {
+    const std::string& name = existing.names()[index];
+    if (!added.value(name, &value)) {
+      ss << name << " is only in the existing site type. ";
+    } else if (value != existing.values()[index]) {
+      ss << name << ":" << existing.values()[index] << "(existing)!=" << value
+         << ". ";
+    }
+  }
+  for (const std::string& name : added.names()) {
+    if (!existing.value(name, &value)) {
+      ss << name << " is only in the added site type. ";
+    }
+  }
+  return ss.str();
+}
+
+}  // namespace
+
+std::vector<int> ParticleFactory::add(const std::string file_name,
+    const std::string name, const bool distinct_site_types,
+    const std::vector<int>& global_site_types) {
   ASSERT(unique_particles_,
     "only add particles by file for defining allowed types");
   const ParticleFactory file_particles = FileParticle().read(file_name);
@@ -422,72 +396,110 @@ void ParticleFactory::add(const std::string file_name, const std::string name) {
   file_particles.site_types(0, &types);
   file_particles.site_names(0, &site_names);
   file_particles.site_properties(0, &properties);
+  const int num_file_types = *std::max_element(types.begin(), types.end()) + 1;
+  std::vector<int> global(num_file_types, -1);
+  if (!unique_types_) {
+    if (global_site_types.empty()) {
+      for (int type = 0; type < num_file_types; ++type) {
+        global[type] = num_site_types() + type;
+      }
+    } else {
+      ASSERT(static_cast<int>(global_site_types.size()) == num_file_types,
+        "size error");
+      global = global_site_types;
+    }
+    for (int& type : types) type = global[type];
+    add(particle, positions, types, site_names, properties, name);
+    return global;
+  }
 
   DEBUG("Assign per-site properties from the data file:" << file_name);
-  if (unique_types_) {
-    std::vector<Position> unique_positions;
-    std::vector<int> unique_types;
-    std::vector<std::string> unique_names;
-    for (const int index : unique_site_indices(types)) {
-      unique_positions.push_back(positions[index]);
-      unique_types.push_back(types[index]);
-      unique_names.push_back(site_names[index]);
-    }
-    positions = unique_positions;
-    particle.remove_non_unique_types(types);
-    types = unique_types;
-    site_names = unique_names;
-    properties.resize(site_names.size());
-    FileParticle().read_properties(file_name, &particle, &site_names,
-                                   &properties);
+  ASSERT(global_site_types.empty(), "unique_types assigns the global types");
+  // The first site of each site type, in the order of the site types.
+  std::vector<int> unique_indices(num_file_types, -1);
+  for (int index = static_cast<int>(types.size()) - 1; index >= 0; --index) {
+    unique_indices[types[index]] = index;
   }
+  particle.remove_non_unique_types(types);
+  std::vector<std::string> type_names(num_file_types);
+  properties.assign(num_file_types, Properties());
+  FileParticle().read_properties(file_name, &particle, &type_names,
+                                 &properties);
 
-  add(particle, positions, types, site_names, properties, name);
-
-  if (unique_types_ || unique_particles_) {
-    DEBUG("Ensure all site, bond, angle and dihedral names are unique");
-    int num_warn = 0, max_warn = 2e0;
-    std::vector<std::string> snames, bnames, anames, dnames;
-    for (int pindex = 0; pindex < num(); ++pindex) {
-      Particle& particle = particles_[pindex];
-      DEBUG("particle.type() " << particle.type());
-      for (int isite = 0; isite < particle.num_sites(); ++isite) {
-        std::string * site_name =
-          &arrays_.name[arrays_.first_site[pindex] + isite];
-        std::string name = *site_name, original_name = name;
-        rename_nonunique_(snames, original_name, "Site", file_name, max_warn, &num_warn, &name);
-        *site_name = name;
-        snames.push_back(name);
-      }
-      for (int ibond = 0; ibond < particle.num_bonds(); ++ibond) {
-        Bond * bond = particle.get_bond(ibond);
-        std::string name = bond->name(), original_name = name;
-        rename_nonunique_(bnames, original_name, "Bond", file_name, max_warn, &num_warn, &name);
-        bond->set_name(name);
-        bnames.push_back(bond->name());
-      }
-      for (int iangle = 0; iangle < particle.num_angles(); ++iangle) {
-        Angle * angle = particle.get_angle(iangle);
-        std::string name = angle->name(), original_name = name;
-        rename_nonunique_(anames, original_name, "Angle", file_name, max_warn, &num_warn, &name);
-        angle->set_name(name);
-        anames.push_back(angle->name());
-      }
-      for (int idihedral = 0; idihedral < particle.num_dihedrals(); ++idihedral) {
-        Dihedral * dihedral = particle.get_dihedral(idihedral);
-        std::string name = dihedral->name(), original_name = name;
-        rename_nonunique_(dnames, original_name, "Dihedral", file_name, max_warn, &num_warn, &name);
-        dihedral->set_name(name);
-        dnames.push_back(dihedral->name());
-      }
+  DEBUG("Site types with the name of an existing type are that type.");
+  std::vector<Position> new_positions;
+  std::vector<int> new_types;
+  std::vector<std::string> new_names;
+  std::vector<Properties> new_properties;
+  int next_type = num_site_types();
+  bool has_zero = false;
+  std::vector<std::string> not_shared_names;
+  for (int file_type = 0; file_type < num_file_types; ++file_type) {
+    if (unique_indices[file_type] == -1) continue;
+    std::string type_name = type_names[file_type];
+    // Numbers are not names of chemistry, so they are never shared.
+    // This is deprecated, to move toward shared names.
+    const bool numeric = is_integer(type_name);
+    if (numeric && type_name == "0") has_zero = true;
+    const bool not_shared = numeric && site_type_index_(type_name) != -1;
+    if (not_shared && !distinct_site_types) {
+      not_shared_names.push_back(type_name);
+    }
+    const bool distinct = distinct_site_types || not_shared;
+    if (distinct) type_name += "@" + name;
+    const int existing = site_type_index_(type_name);
+    if (existing == -1) {
+      global[file_type] = next_type;
+      new_positions.push_back(positions[unique_indices[file_type]]);
+      new_types.push_back(next_type);
+      new_names.push_back(type_name);
+      new_properties.push_back(properties[file_type]);
+      ++next_type;
+    } else {
+      ASSERT(!distinct, "The site type:" << type_name <<
+        " of particle type:" << name << " in file:" << file_name <<
+        " already exists.");
+      const std::string diff = properties_difference(
+        arrays_.properties[existing], properties[file_type]);
+      ASSERT(diff.empty(), "The site type:" << type_name << " in file:" <<
+        file_name << " has different properties than the existing site type"
+        << " of the same name. " << diff << "Site types of the same name are"
+        << " the same type. Rename one of them or use the Configuration "
+        << "argument distinct_site_types=" << name);
+      global[file_type] = existing;
+      particle.remove_site(0);
     }
   }
+  if (has_zero || !not_shared_names.empty()) {
+    std::stringstream ss;
+    ss << "Deprecated numeric site type names in file:" << file_name << ". ";
+    if (!not_shared_names.empty()) {
+      ss << "The site types:" << feasst_str(not_shared_names) << " of "
+         << "particle type:" << name << " were not shared with the previous "
+         << "site types of the same number, but were named [number]@" << name
+         << ". ";
+    }
+    ss << "Site types are shared between particle types by name, but numbers "
+       << "are not, and this will be removed. Give the site types names "
+       << "(e.g., the chemistry), or use distinct_site_types.";
+    WARN(ss.str());
+  }
+  add(particle, new_positions, new_types, new_names, new_properties, name);
 
   DEBUG("Update model parameters only after the particle has been filtered.");
-  if (unique_types_) {
-    site_properties(num() - 1, &properties);
-    model_params_->add(properties);
+  model_params_->add(new_properties);
+  return global;
+}
+
+int ParticleFactory::site_type_index_(const std::string& site_type_name)
+    const {
+  for (int index = 0; index < static_cast<int>(arrays_.name.size());
+       ++index) {
+    if (arrays_.name[index] == site_type_name) {
+      return index;
+    }
   }
+  return -1;
 }
 
 ParticleFactory& ParticleFactory::unique_particles() {
@@ -657,24 +669,69 @@ void ParticleFactory::remove(const int particle_index) {
   rebuild_arrays_(old, old_index);
 }
 
+namespace {
+
+// Serialize the Particle and the site data that is usually the same for each
+// Particle of a type.
+void serialize_template(const Particle& particle, const SiteArrays& arrays,
+    const int first_site, std::ostream& ostr) {
+  particle.serialize(ostr);
+  for (int site = first_site; site < first_site + particle.num_sites();
+       ++site) {
+    feasst_serialize(arrays.type[site], ostr);
+    feasst_serialize(arrays.name[site], ostr);
+    feasst_serialize(static_cast<int>(arrays.is_anisotropic[site]), ostr);
+    arrays.properties[site].serialize(ostr);
+  }
+}
+
+bool is_zero(const double value) {
+  return value == 0. && !std::signbit(value);
+}
+
+}  // namespace
+
+// Each Particle and the site type, name, is_anisotropic and properties of its
+// sites are serialized once for each unique set, and then only the index of
+// the set for each particle. Only the sites that are not physical, and the
+// orientations that are not zero, are serialized.
 void ParticleFactory::serialize(std::ostream& ostr) const {
-  feasst_serialize_version(700, ostr);
-  feasst_serialize_fstobj(particles_, ostr);
+  feasst_serialize_version(701, ostr);
   feasst_serialize(dimension_, ostr);
+  std::map<std::string, int> template_index;
+  std::vector<std::string> templates;
+  std::vector<int> particle_template(num());
+  for (int particle = 0; particle < num(); ++particle) {
+    std::stringstream ss;
+    serialize_template(particles_[particle], arrays_,
+                       arrays_.first_site[particle], ss);
+    auto inserted = template_index.insert({ss.str(),
+      static_cast<int>(templates.size())});
+    if (inserted.second) templates.push_back(ss.str());
+    particle_template[particle] = inserted.first->second;
+  }
+  feasst_serialize(static_cast<int>(templates.size()), ostr);
+  for (const std::string& temp : templates) ostr << temp;
+  feasst_serialize(particle_template, ostr);
   feasst_serialize(arrays_.x, ostr);
   feasst_serialize(arrays_.y, ostr);
   feasst_serialize(arrays_.z, ostr);
-  feasst_serialize(arrays_.type, ostr);
-  feasst_serialize(std::vector<int>(arrays_.is_physical.begin(),
-                                    arrays_.is_physical.end()), ostr);
-  feasst_serialize(arrays_.name, ostr);
-  feasst_serialize(arrays_.phi, ostr);
-  feasst_serialize(arrays_.theta, ostr);
-  feasst_serialize(arrays_.psi, ostr);
-  feasst_serialize(std::vector<int>(arrays_.is_anisotropic.begin(),
-                                    arrays_.is_anisotropic.end()), ostr);
+  std::vector<int> not_physical, oriented;
+  std::vector<double> orientation;
+  for (int site = 0; site < static_cast<int>(arrays_.x.size()); ++site) {
+    if (!arrays_.is_physical[site]) not_physical.push_back(site);
+    if (!is_zero(arrays_.phi[site]) || !is_zero(arrays_.theta[site]) ||
+        !is_zero(arrays_.psi[site])) {
+      oriented.push_back(site);
+      orientation.push_back(arrays_.phi[site]);
+      orientation.push_back(arrays_.theta[site]);
+      orientation.push_back(arrays_.psi[site]);
+    }
+  }
+  feasst_serialize(not_physical, ostr);
+  feasst_serialize(oriented, ostr);
+  feasst_serialize(orientation, ostr);
   feasst_serialize(arrays_.cell, ostr);
-  feasst_serialize_fstobj(arrays_.properties, ostr);
   feasst_serialize(names_, ostr);
   feasst_serialize(unique_particles_, ostr);
   feasst_serialize(unique_types_, ostr);
@@ -683,31 +740,64 @@ void ParticleFactory::serialize(std::ostream& ostr) const {
 
 ParticleFactory::ParticleFactory(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 700, "unrecognized version: " << version);
-  feasst_deserialize_fstobj(&particles_, istr);
+  ASSERT(version == 701, "ParticleFactory changed in v0.26.0 to store each "
+    << "particle type once, and checkpoint files of older versions cannot be "
+    << "restarted. Version: " << version);
   feasst_deserialize(&dimension_, istr);
-  SiteArrays old;
-  feasst_deserialize(&old.x, istr);
-  feasst_deserialize(&old.y, istr);
-  feasst_deserialize(&old.z, istr);
-  feasst_deserialize(&old.type, istr);
-  std::vector<int> is_physical;
-  feasst_deserialize(&is_physical, istr);
-  old.is_physical.assign(is_physical.begin(), is_physical.end());
-  feasst_deserialize(&old.name, istr);
-  feasst_deserialize(&old.phi, istr);
-  feasst_deserialize(&old.theta, istr);
-  feasst_deserialize(&old.psi, istr);
-  std::vector<int> is_anisotropic;
-  feasst_deserialize(&is_anisotropic, istr);
-  old.is_anisotropic.assign(is_anisotropic.begin(), is_anisotropic.end());
-  feasst_deserialize(&old.cell, istr);
-  feasst_deserialize_fstobj(&old.properties, istr);
-  std::vector<int> old_index(old.x.size());
-  for (int index = 0; index < static_cast<int>(old_index.size()); ++index) {
-    old_index[index] = index;
+  int num_templates;
+  feasst_deserialize(&num_templates, istr);
+  std::vector<Particle> template_particles;
+  std::vector<SiteArrays> template_sites(num_templates);
+  for (SiteArrays& sites : template_sites) {
+    template_particles.push_back(Particle(istr));
+    for (int site = 0; site < template_particles.back().num_sites(); ++site) {
+      int type, is_anisotropic;
+      std::string name;
+      feasst_deserialize(&type, istr);
+      feasst_deserialize(&name, istr);
+      feasst_deserialize(&is_anisotropic, istr);
+      sites.type.push_back(type);
+      sites.name.push_back(name);
+      sites.is_anisotropic.push_back(is_anisotropic);
+      sites.properties.push_back(Properties(istr));
+    }
   }
-  rebuild_arrays_(old, old_index);
+  std::vector<int> particle_template;
+  feasst_deserialize(&particle_template, istr);
+  for (const int temp : particle_template) {
+    const SiteArrays& sites = template_sites[temp];
+    particles_.push_back(template_particles[temp]);
+    arrays_.first_site.push_back(static_cast<int>(arrays_.type.size()));
+    for (int site = 0; site < static_cast<int>(sites.type.size()); ++site) {
+      arrays_.type.push_back(sites.type[site]);
+      arrays_.particle.push_back(num() - 1);
+      arrays_.name.push_back(sites.name[site]);
+      arrays_.is_anisotropic.push_back(sites.is_anisotropic[site]);
+      arrays_.properties.push_back(sites.properties[site]);
+    }
+  }
+  feasst_deserialize(&arrays_.x, istr);
+  feasst_deserialize(&arrays_.y, istr);
+  feasst_deserialize(&arrays_.z, istr);
+  const int num_sites = static_cast<int>(arrays_.type.size());
+  ASSERT(static_cast<int>(arrays_.x.size()) == num_sites, "size error");
+  arrays_.is_physical.assign(num_sites, 1);
+  arrays_.phi.assign(num_sites, 0.);
+  arrays_.theta.assign(num_sites, 0.);
+  arrays_.psi.assign(num_sites, 0.);
+  std::vector<int> not_physical, oriented;
+  std::vector<double> orientation;
+  feasst_deserialize(&not_physical, istr);
+  feasst_deserialize(&oriented, istr);
+  feasst_deserialize(&orientation, istr);
+  for (const int site : not_physical) arrays_.is_physical[site] = 0;
+  for (int index = 0; index < static_cast<int>(oriented.size()); ++index) {
+    const int site = oriented[index];
+    arrays_.phi[site] = orientation[3*index];
+    arrays_.theta[site] = orientation[3*index + 1];
+    arrays_.psi[site] = orientation[3*index + 2];
+  }
+  feasst_deserialize(&arrays_.cell, istr);
   feasst_deserialize(&names_, istr);
   feasst_deserialize(&unique_particles_, istr);
   feasst_deserialize(&unique_types_, istr);
@@ -773,7 +863,7 @@ void ParticleFactory::set_model_param(const std::string name,
 
 void ParticleFactory::set_model_param(const std::string filename,
     std::vector<std::string> * site_type_names) {
-  model_params_->set(filename, site_type_names);
+  model_params_->set(filename, site_type_names, num() == 1);
 }
 
 void ParticleFactory::add_model_param(const std::string name,
@@ -795,41 +885,55 @@ void ParticleFactory::set_physical_constants(
   model_params_->set_physical_constants(constants);
 }
 
-int ParticleFactory::site_name_to_index(const std::string& site_name,
-    int * particle_index) const {
+int ParticleFactory::site_name_to_index(const int particle_type,
+    const std::string& name) const {
   ASSERT(unique_particles_, "only logical to use for unique_particles");
-  for (int pindex = 0; pindex < num(); ++pindex) {
-    const Particle& part = particles_[pindex];
+  ASSERT(particle_type >= -1 && particle_type < num(), "particle_type:" <<
+    particle_type << " is not in [-1, " << num() << ")");
+  if (name.empty()) {
+    ASSERT(num_sites() > 0, "no sites");
+    return 0;
+  }
+  int found = -1;
+  for (int ptype = 0; ptype < num(); ++ptype) {
+    if (particle_type != -1 && ptype != particle_type) continue;
+    const Particle& part = particles_[ptype];
+    int found_in_type = -1;
     for (int site_index = 0; site_index < part.num_sites(); ++site_index) {
-      if (this->site_name(pindex, site_index) == site_name) {
-        if (particle_index) *particle_index = pindex;
-        return site_index;
+      if (site_name(ptype, site_index) == name) {
+        ASSERT(found_in_type == -1, "The site name:" << name << " is not "
+          << "unique in particle type:" << ptype);
+        found_in_type = site_index;
       }
     }
+    if (found_in_type != -1) {
+      ASSERT(found == -1 || found == found_in_type, "The site name:" << name
+        << " has different indices in different particle types."
+        << " Provide the particle type.");
+      found = found_in_type;
+    }
   }
-  FATAL("Could not find a site_name: " << site_name);
+  if (found != -1) return found;
+  std::vector<std::string> names;
+  for (int ptype = 0; ptype < num(); ++ptype) {
+    if (particle_type != -1 && ptype != particle_type) continue;
+    std::vector<std::string> pnames;
+    site_names(ptype, &pnames);
+    names.insert(names.end(), pnames.begin(), pnames.end());
+  }
+  const int index = str_to_int(name, false);
+  ASSERT(num() == 1 && index >= 0 && index < num_sites(),
+    "Could not find a site:" << name << " among:" << feasst_str(names) <<
+    ". See the names in the particle file.");
+  WARN("Deprecated site index:" << name << ". Use the name:" <<
+    arrays_.name[index]);
+  return index;
 }
 
 const std::string& ParticleFactory::site_index_to_name(const int particle_type,
     const int site_index) const {
   ASSERT(unique_particles_, "only logical to use for unique_particles");
   return site_name(particle_type, site_index);
-}
-
-int ParticleFactory::site_type_to_particle_type(const int site_type) const {
-  ASSERT(unique_types_, "only logical to use for unique_types");
-  int particle_type = 0;
-  int prev = 0;
-  ASSERT(num() > 0, "No particles defined.");
-  for (int site = 0; site <= site_type; ++site) {
-    const int num_sites = particle(particle_type).num_sites();
-    if (site >= num_sites + prev) {
-      prev += num_sites;
-      ++particle_type;
-    }
-  }
-  ASSERT(particle_type < num(), "particle_type: " << particle_type);
-  return particle_type;
 }
 
 const Properties& ParticleFactory::site_type_properties(
@@ -847,15 +951,19 @@ const std::string& ParticleFactory::site_type_to_name(const int site_type) const
   return arrays_.name[site_type];
 }
 
-int ParticleFactory::site_type_name_to_index(const std::string& site_type_name) const {
+int ParticleFactory::site_type_name_to_index(
+    const std::string& site_type_name) const {
   ASSERT(unique_types_, "only logical to use for unique_types");
-  for (int index = 0; index < static_cast<int>(arrays_.name.size());
-       ++index) {
-    if (arrays_.name[index] == site_type_name) {
-      return index;
-    }
-  }
-  FATAL("site_type_name:" << site_type_name << " not found.");
+  const int index = site_type_index_(site_type_name);
+  if (index != -1) return index;
+  const int type = str_to_int(site_type_name, false);
+  ASSERT(num() == 1 && type >= 0 &&
+         type < static_cast<int>(arrays_.name.size()),
+    "Could not find a site_type_name:" << site_type_name << " among:" <<
+    feasst_str(arrays_.name) << ". See the names in the particle file(s).");
+  WARN("Deprecated site_type index:" << site_type_name << ". Use the name:" <<
+    arrays_.name[type]);
+  return type;
 }
 
 int ParticleFactory::name_to_index(const std::string& name) const {

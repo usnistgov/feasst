@@ -132,7 +132,10 @@ std::shared_ptr<ModelParam> ModelParams::select_(
 void ModelParams::set(const std::string& name,
                       const int site_type,
                       const double value) {
-  select_(name)->set(site_type, value);
+  std::shared_ptr<ModelParam> param = select_(name);
+  ASSERT(site_type >= 0 && site_type < param->size(), "site_type:" <<
+    site_type << " is not in [0, " << param->size() << ")");
+  param->set(site_type, value);
   mix();
 }
 
@@ -140,7 +143,12 @@ void ModelParams::set(const std::string& name,
     const int site_type1,
     const int site_type2,
     const double value) {
-  select_(name)->set_mixed(site_type1, site_type2, value);
+  std::shared_ptr<ModelParam> param = select_(name);
+  for (const int site_type : {site_type1, site_type2}) {
+    ASSERT(site_type >= 0 && site_type < param->size(), "site_type:" <<
+      site_type << " is not in [0, " << param->size() << ")");
+  }
+  param->set_mixed(site_type1, site_type2, value);
 }
 
 void ModelParams::set(const std::string& name, const std::string& filename,
@@ -180,7 +188,23 @@ void ModelParams::set(const std::string& name, const std::string& filename,
 }
 
 void ModelParams::set(const std::string& filename,
-    std::vector<std::string> * site_type_names) {
+    std::vector<std::string> * site_type_names, const bool allow_index) {
+  auto find_type = [&](const std::string& name, int * type) {
+    if (find_in_list(name, *site_type_names, type)) return true;
+    const int index = feasst::str_to_int(name, false);
+    if (index < 0 || index >= static_cast<int>(site_type_names->size())) {
+      return false;
+    }
+    if (!allow_index) {
+      WARN("Ignored site type " << name << " in " << filename << " because it "
+        << "is not one of the names:" << feasst_str(*site_type_names));
+      return false;
+    }
+    WARN("Deprecated site type index:" << name << " in " << filename <<
+      ". Use the name:" << (*site_type_names)[index]);
+    *type = index;
+    return true;
+  };
   std::ifstream file(filename.c_str());
   ASSERT(file.good(), "cannot find file " << filename.c_str());
   std::string line;
@@ -205,8 +229,7 @@ void ModelParams::set(const std::string& filename,
       bool found1 = false, found2 = false;
       if (static_cast<int>(vals.size()) == 3) {
         if (site_type_names) {
-          found1 = find_in_list(vals[1], *site_type_names, &site_type1);
-          //ASSERT(found, "Could not find site type name:" << vals[1]);
+          found1 = find_type(vals[1], &site_type1);
         } else {
           found1 = true;
           site_type1 = feasst::str_to_int(vals[1]);
@@ -217,10 +240,8 @@ void ModelParams::set(const std::string& filename,
         if (found1) param->set(site_type1, feasst::str_to_double(vals[2]));
       } else if (static_cast<int>(vals.size()) == 4) {
         if (site_type_names) {
-          found1 = find_in_list(vals[1], *site_type_names, &site_type1);
-          //ASSERT(found, "Could not find site type name:" << vals[1]);
-          found2 = find_in_list(vals[2], *site_type_names, &site_type2);
-          //ASSERT(found, "Could not find site type name:" << vals[2]);
+          found1 = find_type(vals[1], &site_type1);
+          found2 = find_type(vals[2], &site_type2);
         } else {
           site_type1 = feasst::str_to_int(vals[1]);
           site_type2 = feasst::str_to_int(vals[2]);

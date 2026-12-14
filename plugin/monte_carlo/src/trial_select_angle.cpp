@@ -26,9 +26,9 @@ FEASST_MAPPER(TrialSelectAngle,
 void TrialSelectAngle::precompute(System * system) {
   TrialSelectBond::precompute(system);
   const Configuration& conf = configuration(*system);
-  const int mobile_site = conf.site_name_to_index(mobile_site_name());
-  const int anchor_site = conf.site_name_to_index(anchor_site_name());
-  const int anchor_site2 = conf.site_name_to_index(anchor_site2_name_);
+  const int mobile_site = site_name_to_index(conf, mobile_site_name());
+  const int anchor_site = site_name_to_index(conf, anchor_site_name());
+  const int anchor_site2 = site_name_to_index(conf, anchor_site2_name_);
   const Particle& part = conf.particle_type(particle_type());
   const int angle_type = part.angle(mobile_site,
                                     anchor_site,

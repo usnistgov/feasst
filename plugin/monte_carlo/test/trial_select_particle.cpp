@@ -22,7 +22,7 @@ TEST(TrialSelectParticle, serialize) {
 TEST(TrialSelectParticle, exclude_perturbed) {
   System system;
   { auto config = MakeConfiguration({
-      {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"}});
+      {"particle_type", "lj:../particle/lj.txt,atom:../particle/atom.txt"}});
     config->add_particle_of_type(0);
     config->add_particle_of_type(0);
     config->add_particle_of_type(1);

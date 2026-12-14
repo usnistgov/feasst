@@ -18,7 +18,7 @@ For the benefits of using WangLandau for initialization and
 TransitionMatrix for production convergence, see the Appendix of :footcite:t:`shen_elucidating_2014`.
 \endrst
 
-  WLTM operates in the follow three stages.
+  WLTM operates in the following three stages.
 
   1. WangLandau only.
      With CriteriaWriter, WLTM writes both WangLandau and TransitionMatrix.
@@ -27,13 +27,13 @@ TransitionMatrix for production convergence, see the Appendix of :footcite:t:`sh
      zeros with the header of ln_prob_tm.
 
   2. When the WangLandau flatness reaches collect_flatness, the
-     CollectrionMatrix begins to update with each trial move, but the bias is
+     CollectionMatrix begins to update with each trial move, but the bias is
      still based off of WangLandau.
 
   3. When the WangLandau flatness reaches min_flatness, and the number of
      CollectionMatrix sweeps is greater than min_collect_sweeps, then the bias
      switches to TransitionMatrix.
-     Writh CriteriaWriter, the TransitionMatrix LnProbability appears as
+     With CriteriaWriter, the TransitionMatrix LnProbability appears as
      ln_prob, while the WangLandau bias appears as ln_prob_wl.
 
   The number of cycles is the number of CollectionMatrix sweeps, which begin in

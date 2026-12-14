@@ -12,7 +12,7 @@ typedef std::map<std::string, std::string> argtype;
 
 /**
   An Analyze/Modify of given name is forced to write to file.
-  This is convenient for example printing the very last update to FlatHistogram.
+  This is convenient, for example, to print the very last update of FlatHistogram.
  */
 class WriteStepper : public Action {
  public:
@@ -20,7 +20,7 @@ class WriteStepper : public Action {
   /** @name Arguments
     - analyze_name: The Analyze::class_name() to print to file.
       If empty, do nothing (default: empty).
-    - modify_name: The Modify::class_name() to print to file (default: empty).
+    - modify_name: The Modify::class_name() to print to file.
       If empty, do nothing (default: empty).
     - all: If true, write all steppers. If false, do nothing (default: false).
    */

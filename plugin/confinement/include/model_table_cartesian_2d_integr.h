@@ -16,7 +16,7 @@ class System;
 typedef std::map<std::string, std::string> argtype;
 
 /**
-  A tabular potential based on cartesian coordinates.
+  A tabular potential based on Cartesian coordinates.
   Assumes symmetry along the x, y planes and that the Domain has no tilt.
   Integration of material does not take periodicity into account.
   E.g., the shapes extend forever and are not periodic in the domain.

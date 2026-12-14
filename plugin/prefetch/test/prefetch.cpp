@@ -38,7 +38,7 @@ void run_prefetch(const int trials, const int trials_per) {
 //  mc->set(MakeRandomMT19937({{"seed", "1592943710"}}));
   mc->set(MakeRandomMT19937({{"seed", "1596650884"}}));
   mc->add(MakeConfiguration({{"cubic_side_length", "8"},
-                             {"particle_type", "lj:../particle/lj_new.txt"}}));
+                             {"particle_type", "lj:../particle/lj.txt"}}));
   mc->add(MakePotential(MakeLennardJones()));
   mc->add(MakePotential(MakeLongRangeCorrections()));
   mc->set(MakeThermoParams({{"beta", "1.2"}, {"chemical_potential", "1."}}));
@@ -125,7 +125,7 @@ void prefetch(System system, const int sync = 0, const std::string ptype = "lj")
 TEST(Prefetch, MUVT_LONG) {
   System sys;
   sys.add(MakeConfiguration({{"cubic_side_length", "8"},
-                             {"particle_type", "lj:../particle/lj_new.txt"}}));
+                             {"particle_type", "lj:../particle/lj.txt"}}));
   sys.add(MakePotential(MakeLennardJones()));
   sys.add(MakePotential(MakeLongRangeCorrections()));
   prefetch(sys);

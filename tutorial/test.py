@@ -12,12 +12,12 @@ write=f'trials_per_write=1e4 output_file={prefix}'
 
 mc = feasst.MonteCarlo()
 feasst.parse(mc, f"""RandomMT19937 seed=416974832
-Configuration cubic_side_length={length} particle_type=lj:/feasst/particle/lj_new.txt
+Configuration cubic_side_length={length} particle_type=lj:/feasst/particle/lj.txt
 Potential Model=LennardJones VisitModel=VisitModelCell
 ThermoParams beta={beta} chemical_potential=1
 Metropolis
 TrialTranslate tunable_param=2
-Checkpoint checkpoint_file={prefix}_checkpoint.fst num_hours=1 num_hours_terminate=117.5667
+Checkpoint checkpoint_file={prefix}_checkpoint.fst hours_per=1 max_hours=117.5667
 CheckEnergy trials_per_update=1e4 decimal_places=8
 Log {write}_eq.csv
 Movie {write}_eq.xyz

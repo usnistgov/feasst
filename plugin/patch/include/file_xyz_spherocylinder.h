@@ -56,7 +56,7 @@ class FileXYZSpherocylinder {
   //@{
   /** @name Arguments
     - expand_factor: represent spherocylinder as this many spheres (default: 10).
-    - group_index: print the coordinates of this group index only (default: 0).
+    - group: print the coordinates of this group name only (default: all particles).
     - append: append file output if set to true.
       Do not append if false (default: "false").
    */
@@ -94,6 +94,7 @@ class FileXYZSpherocylinder {
  private:
   int expand_factor_;
   int group_index_;
+  std::string group_;
   bool append_;
 };
 

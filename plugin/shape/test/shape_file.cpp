@@ -1,3 +1,4 @@
+#include <fstream>
 #include "utils/test/utils.h"
 #include "shape/include/shape_file.h"
 
@@ -14,6 +15,14 @@ TEST(ShapeFile, shape) {
 //  auto cube = MakeCuboid({{"cubic_side_length", "3"}});
 //  EXPECT_NEAR(cube->volume(), 27, NEAR_ZERO);
 //  EXPECT_NEAR(cube->surface_area(), 54, NEAR_ZERO);
+}
+
+TEST(ShapeFile, empty) {
+  std::ofstream("tmp/shape_empty.txt").close();
+  TRY(
+    MakeShapeFile({{"shape_file", "tmp/shape_empty.txt"}});
+    CATCH_PHRASE("is empty, but must be");
+  );
 }
 
 }  // namespace feasst

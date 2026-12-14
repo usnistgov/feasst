@@ -7,7 +7,7 @@ namespace feasst {
 TEST(MonteCarlo, TrialModel) {
   auto mc = MakeMonteCarlo({{
     //{"RandomMT19937", {{"seed", "123"}}},
-    {"Configuration", {{"particle_type", "../particle/lj_new.txt"},
+    {"Configuration", {{"particle_type", "../particle/lj.txt"},
       {"cubic_side_length", "8"}}},
     //{"Potential", {{"Model", "LennardJones"}}},
     {"Potential", {{"Model", "ModelExpanded"}, {"model_file", "../plugin/model_expanded/test/data/models.txt"}}},
@@ -17,7 +17,7 @@ TEST(MonteCarlo, TrialModel) {
     {"TrialAdd", {{"particle_type", "0"}}},
     {"Run", {{"until_num_particles", "20"}}},
     {"Remove", {{"name", "TrialAdd"}}},
-    {"Checkpoint", {{"num_hours", "0.0001"}, {"checkpoint_file", "tmp/merst"}}},
+    {"Checkpoint", {{"hours_per", "0.0001"}, {"checkpoint_file", "tmp/merst"}}},
     //{"Metropolis", {{}}},
     {"FlatHistogram", {{"Macrostate", "MacrostateModel"}, {"width", "1"}, {"max", "1"}, {"Bias", "WangLandau"}, {"min_flatness", "25"}}},
     {"TrialModel", {{}}},

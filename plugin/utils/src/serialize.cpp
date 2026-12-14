@@ -60,38 +60,27 @@ void feasst_deserialize_endcap(const std::string name, std::istream& istr) {
     << "but was found to be: " << read_name);
 }
 
+// With max_digits10, every value is read back exactly, including -0 and
+// subnormals, and inf and nan are written as words.
 void feasst_serialize(const double val, std::ostream& ostr) {
-  if (std::abs(val) < std::numeric_limits<double>::min()) {
-    ostr << "0 ";
-  } else {
-    ostr << MAX_PRECISION << val << " ";
-  }
+  ostr << MAX_PRECISION << val << " ";
 }
 
 void feasst_serialize(const float val, std::ostream& ostr) {
-  if (std::abs(val) < std::numeric_limits<float>::min()) {
-    ostr << "0 ";
-  } else {
-    ostr << MAX_FLOAT_PRECISION << val << " ";
-  }
+  ostr << MAX_FLOAT_PRECISION << val << " ";
 }
 
-void feasst_deserialize(double * val, std::istream& ostr) {
-  std::string valstr;
-  ostr >> valstr;
-  if (valstr == "inf") {
-    *val = 2*std::numeric_limits<double>::max();
-  } else {
-    try {
-      *val = std::stod(valstr);
-    } catch (...) {
-      *val = 2*std::numeric_limits<double>::max();
-    }
-  }
-}
-
-// Streams write inf and nan, but cannot read them. Instead, use strtof/strtod.
+// Streams write inf and nan, but cannot read them. Instead, use strtof/strtod,
+// which also read subnormals (std::stod throws for them).
 // As with streams, set the failbit if the value is not a number.
+void feasst_deserialize(double * val, std::istream& istr) {
+  std::string valstr;
+  istr >> valstr;
+  char * end;
+  *val = std::strtod(valstr.c_str(), &end);
+  if (valstr.empty() || *end != '\0') istr.setstate(std::ios::failbit);
+}
+
 void feasst_deserialize(float * val, std::istream& istr) {
   std::string valstr;
   istr >> valstr;
@@ -113,24 +102,19 @@ void feasst_deserialize(std::deque<double> * deque, std::istream& istr) {
   }
 }
 
+// max_digits10 is the precision needed to read back the same value.
 void feasst_serialize(long const double& val, std::ostream& ostr) {
-  ostr << std::setprecision(std::numeric_limits<long double>::digits10+2)
+  ostr << std::setprecision(std::numeric_limits<long double>::max_digits10)
        << val << " ";
 }
 
 
-void feasst_deserialize(long double * val, std::istream& ostr) {
+void feasst_deserialize(long double * val, std::istream& istr) {
   std::string valstr;
-  ostr >> valstr;
-  if (valstr == "inf") {
-    *val = 2*std::numeric_limits<long double>::max();
-  } else {
-    try {
-      *val = std::stold(valstr);
-    } catch (...) {
-      *val = 2*std::numeric_limits<long double>::max();
-    }
-  }
+  istr >> valstr;
+  char * end;
+  *val = std::strtold(valstr.c_str(), &end);
+  if (valstr.empty() || *end != '\0') istr.setstate(std::ios::failbit);
 }
 
 void feasst_serialize(const std::vector<double>& vector, std::ostream& ostr) {

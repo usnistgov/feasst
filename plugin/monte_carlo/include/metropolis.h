@@ -23,7 +23,7 @@ class Metropolis : public Criteria {
   //@{
   /** @name Arguments
     - trials_per_cycle: define a cycle as a number of trials
-      (as measured by number of calls to is_accepted) default: 1e9.
+      (as measured by number of calls to is_accepted) (default: 1e9).
       Cycles are not necessarily the number of particles, nor do cycles perturb
       each particle in order systematically.
     - Criteria arguments.

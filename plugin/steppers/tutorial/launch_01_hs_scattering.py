@@ -8,7 +8,7 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--num_particles', type=int, default=128, help='number of particles')
     parser.add_argument('--cubic_side_length', type=float, default=8,
@@ -55,9 +55,9 @@ Potential Model=HardSphere VisitModel=VisitModelCell min_length=max_cutoff
 ThermoParams beta=1 chemical_potential=-1
 Metropolis
 TrialTranslate tunable_param=0.2
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
-# grand canonical ensemble initalization
+# grand canonical ensemble initialization
 Run until_num_particles={num_particles} Trial=TrialAdd particle_type=fluid
 
 # canonical ensemble equilibration
@@ -71,7 +71,7 @@ Remove name=Log
 # canonical ensemble production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production}
 Log [write].txt
-Movie [write].xyz
+#Movie [write].xyz
 PairDistribution [write]_gr.csv trials_per_update=1000 dr=0.025
 Scattering [write]_iq.csv trials_per_update=100 num_frequency=10
 Run until=complete

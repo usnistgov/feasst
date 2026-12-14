@@ -14,11 +14,11 @@ class Position;
 class Random;
 
 /**
-  A three body bond is defined by three sites, 0 - 1 - 2.
+  A three-body bond is defined by three sites, 0 - 1 - 2.
   The relative vector r01 = r0 - r1 points from r1 to r0.
   The relative vector r21 = r2 - r1 points from r1 to r2.
 
-  Angle Property minimum_degrees sets the energy to NEAR_INFINITY at smaller
+  Angle Types parameter minimum_degrees sets the energy to NEAR_INFINITY at smaller
   angles.
 
   For random bond angles:

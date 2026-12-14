@@ -89,8 +89,8 @@ def run(sim):
         params["seed"] = random.randrange(int(1e9))
         file_name = "launch_run"+str(sim)+".txt"
         mc_lj(params, file_name=file_name)
-        syscode = subprocess.call("../../../build/bin/fst < " + file_name, shell=True, executable='/bin/bash')
-        #syscode = subprocess.call("../../../build/bin/fst < " + file_name + " > launch_run"+str(sim)+".log", shell=True, executable='/bin/bash')
+        syscode = subprocess.call("../../../build/bin/feasst < " + file_name, shell=True, executable='/bin/bash')
+        #syscode = subprocess.call("../../../build/bin/feasst < " + file_name + " > launch_run"+str(sim)+".log", shell=True, executable='/bin/bash')
     else:
         syscode = subprocess.call("../../../build/bin/rst checkpoint" + str(sim) + ".fst", shell=True, executable='/bin/bash')
     if syscode == 0:

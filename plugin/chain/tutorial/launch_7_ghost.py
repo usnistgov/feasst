@@ -13,7 +13,7 @@ from feasst import macrostate_distribution
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--beta', type=float, default=1./1.5, help='inverse temperature')
     parser.add_argument('--mu', type=float, default=-2.352321, help='chemical potential')
@@ -52,8 +52,9 @@ def parse():
     params['hours_terminate'] = 0.95*params['hours_terminate'] - 0.05 # terminate FEASST before SLURM
     params['num_sims'] = params['num_jobs']
     params['procs_per_sim'] = params['procs_per_job']
-    with open(params['prefix']+'_ghost_insertion.txt', 'w') as f:
-        f.write("""TrialGrowFile
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        with open(params['prefix']+'_ghost_insertion.txt', 'w') as f:
+            f.write("""TrialGrowFile
 
 particle_type=fluid add=true site=LJ1 num_steps=10
 """)
@@ -82,7 +83,7 @@ ThermoParams beta={beta} chemical_potential={mu_init}
 Metropolis
 TrialTranslate tunable_param 0.2
 CheckEnergy trials_per_update={tpc} decimal_places=4
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # gcmc initialization and nvt equilibration
 Let [write]=trials_per_write={tpc} output_file={prefix}n{job}s{sim:03d}
@@ -101,8 +102,8 @@ TrialTransfer weight=2 particle_type=fluid
 Log [write].csv
 Tune [write]_tune.csv multistate=true stop_after_cycle=1
 #To print trajectories for each macrostate in separate files, add the following arguments to the "Movie" lines below: multistate true multistate_aggregate false
-Movie [write]_eq.xyz stop_after_cycle=1
-Movie [write].xyz start_after_cycle=1
+#Movie [write]_eq.xyz stop_after_cycle=1
+#Movie [write].xyz start_after_cycle=1
 Energy [write]_en.csv multistate=true start_after_cycle=1
 GhostTrialGrow [write]_ghost.csv trials_per_update=10 grow_file={prefix}_ghost_insertion.txt multistate=true
 CriteriaWriter [write]_crit.csv

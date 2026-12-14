@@ -226,7 +226,7 @@ void MayerSampling::serialize(std::ostream& ostr) const {
 
 MayerSampling::MayerSampling(std::istream& istr) : Criteria(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 3251 && version <= 3254, "unrecognized verison: " << version);
+  ASSERT(version >= 3251 && version <= 3254, "unrecognized version: " << version);
   feasst_deserialize(&f12old_, istr);
   feasst_deserialize(&f12ref_, istr);
   feasst_deserialize(&trials_per_cycle_, istr);

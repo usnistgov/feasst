@@ -22,7 +22,7 @@ class ScatteringFFTW : public Analyze {
     - bins_per_side: if != -1, ignore bin spacing. (default: -1).
       Instead, set the number of bins per side.
       Powers of two are faster for FFTW (assumes cubic Domain).
-    - delta_rho: determines spacing of q values in 3D->1D integeration (default: 1).
+    - delta_rho: determines spacing of q values in 3D->1D integration (default: 1).
   */
   explicit ScatteringFFTW(argtype args = argtype());
   explicit ScatteringFFTW(argtype * args);

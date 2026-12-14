@@ -17,53 +17,47 @@ length Angstrom
 energy kJ/mol
 charge elementary
 
-Site Labels
-
-0 CH3
-1 CH2
-2 CH3
-
 Site Types
 
-0 sigma 3.75 epsilon 0.8148173365790174 cutoff 14.0 charge 0.0
-1 sigma 3.95 epsilon 0.3824652804350490 cutoff 14.0 charge 0.0
-2 sigma 3.75 epsilon 0.8148173365790174 cutoff 14.0 charge 0.0
+CH3a sigma 3.75 epsilon 0.8148173365790174 cutoff 14.0 charge 0.0
+CH2 sigma 3.95 epsilon 0.3824652804350490 cutoff 14.0 charge 0.0
+CH3b sigma 3.75 epsilon 0.8148173365790174 cutoff 14.0 charge 0.0
 
 Sites
 
-0	0	0	0	0
-1	1	1.54	0	0
-2	1	3.08	0	0
-3	1	4.62	0	0
-4	2	6.16	0	0
+CH3a1 CH3a 0 0 0
+CH2_1 CH2 1.54 0 0
+CH2_2 CH2 3.08 0 0
+CH2_3 CH2 4.62 0 0
+CH3b1 CH3b 6.16 0 0
 
 Bond Types
 
-0 RigidBond length 1.54 delta 0.000001
+CH3aCH2 RigidBond length 1.54 delta 0.000001
 
 Bonds
 
-0 0 0 1
-1 0 1 2
-2 0 2 3
-3 0 3 4
+CH3a1CH2_1 CH3aCH2 CH3a1 CH2_1
+CH2_1CH2_2 CH3aCH2 CH2_1 CH2_2
+CH2_2CH2_3 CH3aCH2 CH2_2 CH2_3
+CH2_3CH3b1 CH3aCH2 CH2_3 CH3b1
 
 Angle Types
 
-0 AngleHarmonic equilibrium_degrees 114 k_energy_per_radian_sq 0
+CH3aCH2CH2 AngleHarmonic equilibrium_degrees 114 k_energy_per_radian_sq 0
 
 Angles
 
-0 0 0 1 2
-1 0 1 2 3
-2 0 2 3 4
+CH3a1CH2_1CH2_2 CH3aCH2CH2 CH3a1 CH2_1 CH2_2
+CH2_1CH2_2CH2_3 CH3aCH2CH2 CH2_1 CH2_2 CH2_3
+CH2_2CH2_3CH3b1 CH3aCH2CH2 CH2_2 CH2_3 CH3b1
 
 Dihedral Types
 
-0 DihedralTraPPE c0 0. c1 2.951883663322944 c2 -0.5669632059318694 c3 6.579400558997022
+CH3aCH2CH2CH2 DihedralTraPPE c0 0. c1 2.951883663322944 c2 -0.5669632059318694 c3 6.579400558997022
 
 Dihedrals
 
-0 0 0 1 2 3
-1 0 1 2 3 4
+CH3a1CH2_1CH2_2CH2_3 CH3aCH2CH2CH2 CH3a1 CH2_1 CH2_2 CH2_3
+CH2_1CH2_2CH2_3CH3b1 CH3aCH2CH2CH2 CH2_1 CH2_2 CH2_3 CH3b1
 

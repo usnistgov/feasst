@@ -22,9 +22,9 @@ class SelectParticleAVBDivalent : public TrialSelect {
 
   /**
     args:
-    - target_site_name: name of target site (default: 0).
-    - site_name: name of site on particle_type to put in AV of target site
-      (default: 0).
+    - target_site: name of target site (default: the first site).
+    - site: name of site on particle_type to put in AV of target site
+      (default: the first site).
     - ghost: true if selecting a ghost (for adding).
     - neighbor_index: NeighborCriteria index contained in System (default: 0).
     - TrialSelect arguments.

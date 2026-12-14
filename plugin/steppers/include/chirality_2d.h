@@ -17,7 +17,7 @@ class Chirality2D : public Analyze {
     - group: group index in Configuration (default: 0).
     - bond1: index of the first bond (default: 0).
     - bond2: index of the second bond (default: 1).
-    - sign_error: error if chirality of sign and != 0 (default 0).
+    - sign_error: error if chirality of sign and != 0 (default: 0).
     - Stepper arguments.
    */
   explicit Chirality2D(argtype args = argtype());

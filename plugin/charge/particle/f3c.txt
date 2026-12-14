@@ -17,28 +17,28 @@
 
 Site Types
 
-0 sigma=3.5332 epsilon=0.7732032 cutoff=10 charge=-0.82 cutoff_outer=1
-1 sigma=0.9    epsilon=0.0418400 cutoff=10 charge=0.41  cutoff_outer=1
+O sigma=3.5332 epsilon=0.7732032 cutoff=10 charge=-0.82 cutoff_outer=1
+H sigma=0.9    epsilon=0.0418400 cutoff=10 charge=0.41  cutoff_outer=1
 
 Sites
 
-0 0  0                    0                    0
-1 1  1.0                  0                    0
-2 1 -0.333313247568237000 0.942816142731718000 0
+O1 O 0 0 0
+H1 H 1.0 0 0
+H2 H -0.333313247568237000 0.942816142731718000 0
 
 Bond Types
 
-0 BondHarmonic equilibrium_length=1 k_energy_per_length_sq=1046
+OH BondHarmonic equilibrium_length=1 k_energy_per_length_sq=1046
 
 Bonds
 
-0 0 0 1
-1 0 0 2
+O1H1 OH O1 H1
+O1H2 OH O1 H2
 
 Angle Types
 
-0 AngleHarmonic equilibrium_degrees=109.47 k_energy_per_radian_sq=251.04
+HOH AngleHarmonic equilibrium_degrees=109.47 k_energy_per_radian_sq=251.04
 
 Angles
 
-0 0 1 0 2
+H1O1H2 HOH H1 O1 H2

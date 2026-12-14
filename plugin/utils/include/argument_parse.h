@@ -14,7 +14,7 @@ class ArgumentParse {
  public:
   /// Construct with documentation to print when "-h" option is given.
   ArgumentParse(const char * header,
-    /// Add documention and default value for options.
+    /// Add documentation and default value for options.
     /// For each option, the first value is the option itself.
     /// The second is the documentation string.
     /// And the third (optional) is the default value.

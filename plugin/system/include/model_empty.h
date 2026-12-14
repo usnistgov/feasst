@@ -8,7 +8,7 @@
 namespace feasst {
 
 /**
-  This model is a place holder and will throw an exception if used to compute
+  This model is a placeholder and will throw an exception if used to compute
   the energy.
  */
 class ModelEmpty : public ModelOneBody {

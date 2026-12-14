@@ -25,7 +25,8 @@ class TrialSelectParticle : public TrialSelect {
    */
   /** @name Arguments
     - site: site name to select. If all sites, set to -1 (default).
-    - min_particles: do not select if less than min number of particles.
+      If empty, select the first site.
+    - min_particles: do not select if fewer than min number of particles.
       If -1, no constraint (default: -1).
       Note that this is the number of particles before the Trial.
     - max_particles: do not select if more than max number of particles.

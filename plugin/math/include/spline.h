@@ -53,7 +53,8 @@ class LinearSpline2D {
 };
 
 /**
-  Quadratic spline is a piece-wise quadratic polynomials with equal value and
+  Quadratic spline is a piece-wise quadratic polynomial
+ with equal value and
   equal derivative at each knot point.
 
   \f$ y = C_0 + C_1 x + C_2 x^2 \f$

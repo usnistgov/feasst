@@ -13,7 +13,7 @@ class Random;
 /**
   A cuboid is given by a center point and side lengths in each dimension.
   Not fully implemented.
-  Implement as the intersection of 3 perpendicular slabs
+  Implemented as the intersection of 3 perpendicular slabs.
  */
 class Cuboid : public Shape {
  public:

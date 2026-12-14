@@ -14,7 +14,7 @@ class TrialVolume;
 typedef std::map<std::string, std::string> argtype;
 
 /**
-  This class attempts to initialize a Gibbs simuilation.
+  This class attempts to initialize a Gibbs simulation.
   Here we refer to the low density as vapor and high density as liquid.
   The number of particles and volume in the liquid is N_L and V_L, while N_V and
   V_V are in the vapor.
@@ -45,9 +45,9 @@ typedef std::map<std::string, std::string> argtype;
 
   \f$V_L = N(1-f)/\rho_L\f$
 
-  \f$V_V = Nf/\rho_v\f$
+  \f$V_V = Nf/\rho_V\f$
 
-  and the low density Configuration is adjusted yield the predicted total
+  and the low density Configuration is adjusted to yield the predicted total
   volume.
 
   When all constraints pass within their given tolerance, the Criteria is set
@@ -60,7 +60,7 @@ class GibbsInitialize : public Modify {
     - particle_type: type of particle to consider density (default: 0).
     - fraction_particles_low_density: fractional amount of particles in the low
       density phase (default: 0.15).
-    - frac_part_low_dens_tol: tolerance on the fractional amount of particles
+    - fraction_particles_low_density_tolerance: tolerance on the fractional amount of particles
       in the low density phase (default: 0.05).
       When all tolerances are achieved, the Criteria is set to complete.
     - updates_density_equil: number of updates before computing average density

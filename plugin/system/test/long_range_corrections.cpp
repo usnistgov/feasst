@@ -29,7 +29,7 @@ TEST(LongRangeCorrections, LRC) {
 
 TEST(LongRangeCorrections, many_types) {
   auto config = MakeConfiguration({{"cubic_side_length", "8.5"},
-    {"particle_type", "atom:../particle/atom_new.txt,lj:../particle/lj_new.txt"},
+    {"particle_type", "atom:../particle/atom.txt,lj:../particle/lj.txt"},
     {"add_num_atom_particles", "4"},
     {"add_num_lj_particles", "3"}});
   ModelEmpty empty;
@@ -152,8 +152,8 @@ void expect_same_lrc(Configuration * config, LongRangeCorrections * lrc,
 
 TEST(LongRangeCorrections, same_as_all_pairs) {
   auto config = MakeConfiguration({{"cubic_side_length", "20"},
-    {"particle_type", "spce:../particle/spce_new.txt,"
-                      "lj:../particle/lj_new.txt,"
+    {"particle_type", "spce:../particle/spce.txt,"
+                      "lj:../particle/lj.txt,"
                       "chain:../particle/chain10_3types.txt"},
     {"add_num_spce_particles", "3"},
     {"add_num_lj_particles", "2"},
@@ -200,8 +200,8 @@ TEST(LongRangeCorrections, same_as_all_pairs_mie) {
 // again after the particle changes (with or without finalize).
 TEST(LongRangeCorrections, stored_counts) {
   auto config = MakeConfiguration({{"cubic_side_length", "20"},
-    {"particle_type", "spce:../particle/spce_new.txt,"
-                      "lj:../particle/lj_new.txt,"
+    {"particle_type", "spce:../particle/spce.txt,"
+                      "lj:../particle/lj.txt,"
                       "chain:../particle/chain10_3types.txt"},
     {"add_num_spce_particles", "3"},
     {"add_num_lj_particles", "2"},
@@ -293,8 +293,8 @@ void expect_same_selections(Configuration * config,
 // earlier stage of a trial), are counted again from their revisions.
 TEST(LongRangeCorrections, changes_without_finalize) {
   auto config = MakeConfiguration({{"cubic_side_length", "20"},
-    {"particle_type", "spce:../particle/spce_new.txt,"
-                      "lj:../particle/lj_new.txt,"
+    {"particle_type", "spce:../particle/spce.txt,"
+                      "lj:../particle/lj.txt,"
                       "chain:../particle/chain10_3types.txt"},
     {"add_num_spce_particles", "3"},
     {"add_num_lj_particles", "2"},
@@ -332,7 +332,7 @@ TEST(LongRangeCorrections, changes_without_finalize) {
 TEST(LongRangeCorrections, many_sites) {
   const int num = 50000;
   auto config = MakeConfiguration({{"cubic_side_length", "200"},
-    {"particle_type", "lj:../particle/lj_new.txt"},
+    {"particle_type", "lj:../particle/lj.txt"},
     {"add_num_lj_particles", str(num)}});
   LongRangeCorrections lrc;
   lrc.precompute(config.get(), config->get_model_params());

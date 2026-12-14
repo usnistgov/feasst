@@ -8,7 +8,7 @@
 namespace feasst {
 
 /**
-  Defines the macrostate to be the position of a site on a particule in a
+  Defines the macrostate to be the position of a site on a particle in a
   dimension.
  */
 class MacrostatePosition : public Macrostate {

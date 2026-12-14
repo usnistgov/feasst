@@ -24,12 +24,12 @@ TEST(GhostTrialMorph, serialize) {
 }
 
 // Two LJ particles at the potential minimum (U=-1).
-// With epsilon1=4, morphing either particle yields U=-sqrt(1*4)=-2.
+// With epsilonLJ@1=4, morphing either particle yields U=-sqrt(1*4)=-2.
 TEST(GhostTrialMorph, analytical) {
   MonteCarlo mc;
   mc.add(MakeConfiguration({{"cubic_side_length", "8"},
     {"particle_type", "../particle/lj.txt,../particle/lj.txt"},
-    {"epsilon1", "4"},
+    {"distinct_site_types", "1"}, {"epsilonLJ@1", "4"},
     {"add_num_0_particles", "2"}}));
   Configuration * config = mc.get_system()->get_configuration();
   Position disp({std::pow(2., 1./6.), 0., 0.});

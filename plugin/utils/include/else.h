@@ -9,7 +9,7 @@ namespace feasst {
 // The actual implementation of this class resides entirely within the arguments
 // utilities, but this empty class was created for documentation.
 /**
-  Else statements use the following lines until EndIf when the preceeding If is
+  Else statements use the following lines until EndIf when the preceding If is
   not true.
  */
 class Else {

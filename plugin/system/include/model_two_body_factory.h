@@ -9,8 +9,8 @@
 namespace feasst {
 
 /**
-  Contains a collection of two body models.
-  This allows the visitor to consider multiple two body models for each
+  Contains a collection of two-body models.
+  This allows the visitor to consider multiple two-body models for each
   pairwise interaction.
  */
 class ModelTwoBodyFactory : public ModelTwoBody {
@@ -72,6 +72,7 @@ class ModelTwoBodyFactory : public ModelTwoBody {
       PairTerms * terms) override;
 
   void precompute(Configuration * config, ModelParams * params) override;
+  void restore_derived(Configuration * config, ModelParams * params) override;
 
   // serialize
   std::shared_ptr<Model> create(std::istream& istr) const override {

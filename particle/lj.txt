@@ -2,8 +2,8 @@
 
 Site Types
 
-0 sigma 1.0 epsilon 1.0 cutoff 3.0
+LJ sigma=1.0 epsilon=1.0 cutoff=3.0
 
 Sites
 
-0 0 0.0 0.0 0.0
+LJ1 LJ 0.0 0.0 0.0

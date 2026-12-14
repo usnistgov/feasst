@@ -44,7 +44,12 @@ extensions = [
     'breathe',
     'nbsphinx',
     'sphinxcontrib.bibtex',
+    'sphinx_copybutton',
 ]
+
+# copy buttons on code blocks skip shell and Python prompts
+copybutton_prompt_text = r"\$ |>>> |\.\.\. "
+copybutton_prompt_is_regexp = True
 
 breathe_projects = {
     "FEASST":"../xml"
@@ -103,6 +108,7 @@ language = 'en'
 # This patterns also effect to html_static_path and html_extra_path
 # use to exclude tutorial but... exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'tutorial', 'test',
 exclude_patterns = ['.*', '_build', 'html', 'build', 'build-*', '_skbuild', 'Thumbs.db', 'test',
+  'README_html.rst',  # included in index.rst
   'extern',
   '**.ipynb_checkpoints']
   #'**.ipynb_checkpoints', 'build/_doctrees/nbsphinx']
@@ -201,7 +207,6 @@ html_baseurl = 'https://feasst.nist.gov/'
 # Custom sidebar templates, maps document names to template names.
 #html_sidebars = {}
 html_sidebars = { '**': ['globaltoc.html', 'relations.html', 'sourcelink.html'], }
-#html_sidebars = { '**': ['globaltoc.html', 'relations.html', 'sourcelink.html', 'searchbox.html'], }
 
 # Additional templates that should be rendered to pages, maps page names to
 # template names.

@@ -15,11 +15,14 @@ class TrialTransferAVBDivalent : public TrialFactoryNamed {
  public:
   //@{
   /** @name Arguments
+    Each particle must have only one site.
+    - particle_type: type of first particle.
     - particle_type_a: type of second added particle in AV of first.
-    - site_index_a: index of site in type a that defines AV (default: 0).
     - particle_type_b: type of third added particle in AV of first.
-    - site_index_b: index of site in type b that defines AV (default: 0).
-    - SelectParticleAVBDivalent arguments.
+    - neighbor_index: NeighborCriteria index contained in System (default: 0).
+      The site_type0 and site_type1 must be given, and different.
+    - TrialStage arguments, which apply to each of the three stages.
+      A reference potential (ref) is required to remove.
     - Trial arguments.
    */
   explicit TrialTransferAVBDivalent(argtype args = argtype());

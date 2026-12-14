@@ -53,7 +53,9 @@ GibbsInitialize::GibbsInitialize(argtype * args) : Modify(args) {
   particle_type_ = integer("particle_type", args, 0);
   updates_density_equil_ = integer("updates_density_equil", args, 1e7);
   updates_per_adjust_ = integer("updates_per_adjust", args, 2e7);
-  frac_part_low_dens_tol_ = dble("frac_part_low_dens_tol", args, 0.05);
+  rename_deprecated("GibbsInitialize", "frac_part_low_dens_tol",
+    "fraction_particles_low_density_tolerance", args);
+  frac_part_low_dens_tol_ = dble("fraction_particles_low_density_tolerance", args, 0.05);
 }
 GibbsInitialize::GibbsInitialize(argtype args) : GibbsInitialize(&args) {
   feasst_check_all_used(args);

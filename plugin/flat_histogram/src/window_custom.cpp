@@ -7,19 +7,9 @@
 namespace feasst {
 
 WindowCustom::WindowCustom(argtype args) : Window(&args) {
-  std::string start = "min";
-  int index = 0;
-  std::vector<double> segment;
-  std::stringstream key;
-  key << start << index;
-  while (used(key.str(), args)) {
-    segment.push_back(dble(key.str(), &args));
-    ++index;
-    key.str("");
-    key << start << index;
-    ASSERT(index < 1e8, "index(" << index << ") is very high. Infinite loop?");
-  }
-  segment.push_back(dble("max", &args));
+  std::vector<double> segment = parse_mins_("WindowCustom", &args);
+  ASSERT(Window::maximum() != -1, "WindowCustom requires max");
+  segment.push_back(max_value_());
   init_segment_(segment);
   feasst_check_all_used(args);
 }
@@ -49,8 +39,7 @@ void WindowCustom::init_segment_(std::vector<double> segment) {
   }
 
   // check arguments
-  ASSERT(Window::minimum() == 0, "do not use minimum: " << Window::minimum());
-  ASSERT(Window::maximum() == -1, "do not use maximum: " << Window::maximum());
+  ASSERT(Window::minimum() == 0, "WindowCustom: use mins instead of min");
   ASSERT(Window::num() == -1, "do not use num: " << Window::num());
 }
 

@@ -16,8 +16,7 @@ class MoviePatch : public AnalyzeWriteOnly {
   //@{
   /** @name Arguments
     - FileXYZPatch arguments.
-    - Stepper arguments.
-    - append is always set to true via Stepper:set_append().
+    - Stepper arguments (note that append is always set to true).
    */
   explicit MoviePatch(argtype args = argtype());
   explicit MoviePatch(argtype * args);

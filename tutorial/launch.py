@@ -16,14 +16,14 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--beta', type=float, default=1./0.9, help='inverse temperature')
     parser.add_argument('--num_particles', type=int, default=500, help='number of particles')
     parser.add_argument('--density_lower', type=float, default=0.001, help='lowest number density')
     parser.add_argument('--density_upper', type=float, default=0.009, help='highest number density')
     parser.add_argument('--tpc', type=int, default=int(1e4), help='trials per cycle')
-    parser.add_argument('--equilibration', type=int, default=int(1e1), help='number of cycles for equilibraiton')
+    parser.add_argument('--equilibration', type=int, default=int(1e1), help='number of cycles for equilibration')
     parser.add_argument('--production', type=int, default=int(1e1), help='number of cycles for production')
     parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
     parser.add_argument('--hours_terminate', type=float, default=5*24, help='hours until termination')
@@ -75,9 +75,9 @@ Potential VisitModel=LongRangeCorrections
 ThermoParams beta={beta} chemical_potential=-1
 Metropolis
 TrialTranslate tunable_param=2
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
-# grand canonical ensemble initalization
+# grand canonical ensemble initialization
 Run until_num_particles={num_particles} Trial=TrialAdd particle_type=lj
 
 # canonical ensemble equilibration
@@ -85,14 +85,14 @@ Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration}
 CheckEnergy trials_per_update={tpc} decimal_places=8
 Let [write]=trials_per_write={tpc} output_file={prefix}{sim:03d}
 Log [write]_eq.csv
-Movie [write]_eq.xyz
+#Movie [write]_eq.xyz
 Run until=complete Stepper=Tune
-Remove name=Log,Movie
+Remove name=Log
 
 # canonical ensemble production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production}
 Log [write].csv
-Movie [write].xyz
+#Movie [write].xyz
 Energy [write]_en.csv
 CPUTime [write]_cpu.csv
 ProfileCPU [write]_profile.csv

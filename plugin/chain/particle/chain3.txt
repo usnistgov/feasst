@@ -2,28 +2,28 @@
 
 Site Types
 
-0 epsilon 1 sigma 1 cutoff 3.0
-1 epsilon 1 sigma 1 cutoff 3.0
+M epsilon 1 sigma 1 cutoff 3.0
+E epsilon 1 sigma 1 cutoff 3.0
 
 Bond Types
 
-0 RigidBond length 1.0 delta 0.0001
+MM RigidBond length 1.0 delta 0.0001
 
 Angle Types
 
-0 AngleSquareWell min_degrees 0.0 max_degrees 180.0
+MME AngleSquareWell min_degrees 0.0 max_degrees 180.0
 
 Sites
 
-0 0 0.0 0.0 0.0
-1 0 1.0 0.0 0.0
-2 1 2.0 0.0 0.0
+M1 M 0.0 0.0 0.0
+M2 M 1.0 0.0 0.0
+E1 E 2.0 0.0 0.0
 
 Bonds
 
-0 0 0 1
-1 0 1 2
+M1M2 MM M1 M2
+M2E1 MM M2 E1
 
 Angles
 
-0 0 0 1 2
+M1M2E1 MME M1 M2 E1

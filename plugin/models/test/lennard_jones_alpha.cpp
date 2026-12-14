@@ -6,7 +6,7 @@
 namespace feasst {
 
 TEST(LennardJonesAlpha, analytical) {
-  auto config = MakeConfiguration({{"particle_type", "../particle/lj_new.txt"}});
+  auto config = MakeConfiguration({{"particle_type", "../particle/lj.txt"}});
   auto model1 = std::make_shared<LennardJones>();
   auto model2 = std::make_shared<LennardJonesAlpha>();
   ModelParams * params = config->get_model_params();

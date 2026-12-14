@@ -12,18 +12,7 @@ namespace feasst {
 WindowExponential::WindowExponential(argtype args) : Window(&args) {
   alpha_ = dble("alpha", &args, 1.5);
 
-  DEBUG("Reading optional mins");
-  std::string start = "min";
-  int index = 0;
-  std::stringstream key;
-  key << start << index;
-  while (used(key.str(), args)) {
-    partial_segment_.push_back(dble(key.str(), &args));
-    ++index;
-    key.str("");
-    key << start << index;
-    ASSERT(index < 1e8, "index(" << index << ") is very high. Infinite loop?");
-  }
+  partial_segment_ = parse_mins_("WindowExponential", &args);
   feasst_check_all_used(args);
 }
 

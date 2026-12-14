@@ -15,7 +15,7 @@ namespace feasst {
   particle.
 
   The purpose of this Analyze class is to enable computation of the Henry's Law constant for an adsorbate
-  particle in a static medium. (The medium could be a porous material, hard confinment,
+  particle in a static medium. (The medium could be a porous material, hard confinement,
   position-dependent potential, frozen configuration of other particles, etc.)
 
   Optionally, when the num_beta_taylor argument is specified (see below), HenryCoefficient
@@ -42,7 +42,7 @@ dictionary in the file header that stores relevant output:
 :math:`\textrm{cov} \left( K_j, K_l \right) = \frac{N_{mc}}{N_{mc}-1} \left( Q_{j+l} \frac{(j+l)! ~ (j+l)!}{j! ~ l!} - K_j \cdot K_l  \right)`
 
 where :math:`N_{mc}` is the number of test insertions (equal to `num_trials` in the output dictionary).
-The covariance matrix enable estimation of the uncertainty in an extrapolation function built from the Taylor-series expansion.
+The covariance matrix enables estimation of the uncertainty in an extrapolation function built from the Taylor-series expansion.
 
 References:
 
@@ -53,9 +53,11 @@ class HenryCoefficient : public Analyze {
  public:
   //@{
   /** @name Arguments
-    - num_beta_taylor: number of derivatives of second virial ratio with
-      respect to beta. (default: 0).
-    - write_precision: number of decimals in writing taylor coefficients
+    - num_beta_taylor: number of Taylor-series coefficients of the Henry
+      coefficient in beta (K_j and Q_j above) to collect and write
+      (default: 0).
+
+    - decimal_places: number of decimal places in writing Taylor coefficients
       (default: 8).
     - Stepper arguments.
    */

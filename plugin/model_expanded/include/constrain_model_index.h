@@ -11,6 +11,8 @@ typedef std::map<std::string, std::string> argtype;
 
 /**
   Constrain Model::model_index.
+  Constraints use minimum and maximum instead of min and max, which may be
+  Macrostate arguments in the same line.
  */
 class ConstrainModelIndex : public Constraint {
  public:

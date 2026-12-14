@@ -19,13 +19,13 @@ std::string str(const std::string& key, const argtype& args);
 
 /// Parse a text interface line.
 /// These typically begin with an object Name, then space-separated arguments.
-/// Each space seprated argument begins with the argument name, and equal sign
+/// Each space separated argument begins with the argument name, and equal sign
 /// and then the argument values.
 /// Backwards compatible with the old interface which uses a space instead of
 /// an equal sign.
 /// First, look for set_variable, to generate a list of variables to use for
 /// name substitution.
-/// Finally, replace any value beginnig with /feasst with the install_dir().
+/// Finally, replace any value beginning with /feasst with the install_dir().
 std::pair<std::string, argtype> parse_line(const std::string line,
   argtype * variables,
   bool * assign_to_list);

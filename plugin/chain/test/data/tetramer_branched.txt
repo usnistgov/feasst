@@ -16,14 +16,14 @@
 
 Site Types
 
-0 sigma 1.0 epsilon 1.0 cutoff 3.0
+M sigma 1.0 epsilon 1.0 cutoff 3.0
 
 Sites
 
-0 0 0.0 0.0 0.0
-1 0 1.0 0.0 0.0
-2 0 0.0 1.0 0.0
-3 0 0.0 0.0 1.0
+0 M 0.0 0.0 0.0
+1 M 1.0 0.0 0.0
+2 M 0.0 1.0 0.0
+3 M 0.0 0.0 1.0
 
 Bond Types
 

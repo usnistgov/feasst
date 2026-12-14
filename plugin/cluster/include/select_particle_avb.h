@@ -11,7 +11,8 @@ namespace feasst {
 typedef std::map<std::string, std::string> argtype;
 
 /**
-  Select a random particle as target, then selection another particle that has
+  Select a random particle as target, then select another particle
+ that has
   a site either inside or outside the aggregation volume (AV) of
   target_site.
   Inside selections may optionally set the anchor to a second target particle,
@@ -39,9 +40,10 @@ class SelectParticleAVB : public TrialSelect {
   /**
     args:
     - target_particle_type: type of target particle (default: 0).
-    - target_site: name of target site (default: 0).
+    - target_site: name of target site (default: the first site).
     - site: name of site on particle_type to put in AV of target site
-      (default: 0). This is the specific site name, not the site type name.
+      (default: the first site).
+      This is the specific site name, not the site type name.
     - neighbor_index: NeighborCriteria index contained in System (default: 0).
     - TrialSelect arguments.
    */

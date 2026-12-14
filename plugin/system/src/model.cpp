@@ -85,6 +85,8 @@ void Model::precompute(Configuration * config, ModelParams * params) {
   charge_index_ = params->index("charge");
 }
 
+void Model::restore_derived(Configuration * config, ModelParams * params) {}
+
 void Model::precompute(Configuration * config) {
   precompute(config, config->get_model_params());
 }

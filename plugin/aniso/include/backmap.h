@@ -10,7 +10,7 @@
 namespace feasst {
 
 /**
-  Write a backmapping trajector where anisotropic sites are converted into
+  Write a backmapping trajectory where anisotropic sites are converted into
   multi-site models.
  */
 class Backmap : public AnalyzeWriteOnly {
@@ -26,8 +26,9 @@ class Backmap : public AnalyzeWriteOnly {
     - sites: comma-separated list of names of anisotropic sites to backmap.
     - fstprts: comma-separated list of particle files to backmap anisotropic
       sites into, with same length as the sites argument.
-    - FileVMD, FileXYZ and Stepper arguments.
-    - append is always set to true via Stepper:set_append().
+    - FileVMD arguments.
+    - FileXYZ arguments.
+    - Stepper arguments (note that append is always set to true).
    */
   explicit Backmap(argtype args = argtype());
   explicit Backmap(argtype * args);

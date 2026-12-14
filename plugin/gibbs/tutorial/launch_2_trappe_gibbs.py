@@ -123,13 +123,13 @@ def sim_job_dependent_params(params):
     params['last_site'] = params['num_sites'] - 1
     params['vapor_cutoff'] = params['vapor_cutoffs'][sim]
     filepre = filename="{}{:03d}".format(params['prefix'], sim)
-    fstio.write_linear_grow_file(filename=filepre+"_vapor_grow_canonical.txt", num_sites=params['num_sites'], gce=0, conf="vapor", ref="noixn", num_steps=1, particle_type='trappe')
+    fstio.write_linear_grow_file(filename=filepre+"_vapor_grow_canonical.txt", num_sites=params['num_sites'], gce=0, config="vapor", ref="noixn", num_steps=1, particle_type='trappe')
     if params['xyz_vapor'] == '':
-        fstio.write_linear_grow_file(filename=filepre+"_vapor_grow_add.txt", num_sites=params['num_sites'], gce=2, conf="vapor", ref="noixn", num_steps=1, particle_type='trappe')
-    fstio.write_linear_grow_file(filename=filepre+"_liquid_grow_canonical.txt", num_sites=params['num_sites'], gce=0, conf="liquid", ref="dccb", num_steps=4, particle_type='trappe')
+        fstio.write_linear_grow_file(filename=filepre+"_vapor_grow_add.txt", num_sites=params['num_sites'], gce=2, config="vapor", ref="noixn", num_steps=1, particle_type='trappe')
+    fstio.write_linear_grow_file(filename=filepre+"_liquid_grow_canonical.txt", num_sites=params['num_sites'], gce=0, config="liquid", ref="dccb", num_steps=4, particle_type='trappe')
     if params['xyz_liquid'] == '':
-        fstio.write_linear_grow_file(filename=filepre+"_liquid_grow_add.txt", num_sites=params['num_sites'], gce=2, conf="liquid", ref="dccb", num_steps=4, particle_type='trappe')
-    fstio.write_linear_grow_file(filename=filepre+"_grow_gibbs.txt", num_sites=params['num_sites'], gce=3, conf="vapor", conf2="liquid", ref="dccb", num_steps=4, particle_type='trappe')
+        fstio.write_linear_grow_file(filename=filepre+"_liquid_grow_add.txt", num_sites=params['num_sites'], gce=2, config="liquid", ref="dccb", num_steps=4, particle_type='trappe')
+    fstio.write_linear_grow_file(filename=filepre+"_grow_gibbs.txt", num_sites=params['num_sites'], gce=3, config="vapor", config2="liquid", ref="dccb", num_steps=4, particle_type='trappe')
 
 def write_feasst_script(params, script_file):
     """ Write fst script for a single simulation with keys of params {} enclosed. """
@@ -164,7 +164,7 @@ For [config]:[param]=vapor:180,liquid:0.4
     EndFor
 EndFor
 CheckEnergy trials_per_update={tpc} decimal_places=4
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # gcmc initialization
 Let [write]=trials_per_write={tpc} output_file={prefix}{sim:03d}
@@ -187,17 +187,17 @@ TrialGibbsVolumeTransfer weight=0.006 tunable_param=3000 ref=noixn print_num_acc
 # decrease trials per due to infrequency of volume transfer attempts
 Log [write]_eq.csv
 For [config]=vapor,liquid
-    Movie [write]_[config]_eq.xyz config=[config]
+    #Movie [write]_[config]_eq.xyz config=[config]
 EndFor
 ProfileCPU [write]_eq_profile.csv
 # decrease trials per due to infrequency of volume transfer attempts
 Run until=complete Stepper=Tune trials_per_tune=20
-Remove name=GibbsInitialize,Log,Movie,Movie,ProfileCPU
+Remove name=GibbsInitialize,Log,ProfileCPU
 
 # gibbs ensemble production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Log [write].csv
-For [analyze]:[file]=Density:_dens.csv,Movie:.xyz,Energy:_en.csv,Volume:_vol.csv,ProfileCPU:_profile.csv,CPUTime:_cpu.csv
+For [analyze]:[file]=Density:_dens.csv,Energy:_en.csv,Volume:_vol.csv,ProfileCPU:_profile.csv,CPUTime:_cpu.csv
     For [config]=vapor,liquid
         [analyze] [write]_[config][file] config=[config]
     EndFor

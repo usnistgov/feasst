@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "utils/include/arguments.h"
 #include "utils/include/io.h"
 #include "utils/include/serialize.h"
@@ -15,6 +16,7 @@ namespace feasst {
 FileXYZ::FileXYZ(argtype * args) {
   group_index_ = 0;
   if (used("group_index", *args)) {
+    WARN("Deprecated FileXYZ::group_index->group (name)");
     group_index_ = integer("group_index", args);
     ASSERT(!used("group", *args),
       "cant specify both group_index and group name");
@@ -108,17 +110,32 @@ bool FileXYZ::load_frame(std::ifstream& xyz_file,
         config->add_particle_of_type(0);
       }
     } else {
-      int read_sites = 0;
-      while (read_sites < num_sites) {
-        int st = site_types[read_sites];
-        DEBUG("read_sites:" << read_sites << " st:" << st);
-        if (st == -1) {
-          st = config->site_type_name_to_index(site_type_names[read_sites]);
+      for (int site = 0; site < num_sites; ++site) {
+        if (site_types[site] == -1) {
+          site_types[site] =
+            config->site_type_name_to_index(site_type_names[site]);
         }
-        const int pt = config->site_type_to_particle_type(st);
-        DEBUG("read_sites:" << read_sites << " st:" << st << " pt:" << pt);
-        ASSERT(pt < npt,
-          "unrecognized particle type " << pt << " for site of type " << st);
+      }
+      // Add the particle type whose site types match the next sites.
+      int read_sites = 0;
+      std::vector<int> ptype_site_types;
+      while (read_sites < num_sites) {
+        int pt = -1;
+        for (int ptype = 0; ptype < npt; ++ptype) {
+          config->particle_types().site_types(ptype, &ptype_site_types);
+          const int nsites = static_cast<int>(ptype_site_types.size());
+          if (read_sites + nsites <= num_sites &&
+              std::equal(ptype_site_types.begin(), ptype_site_types.end(),
+                         site_types.begin() + read_sites)) {
+            ASSERT(pt == -1, "The sites beginning at site " << read_sites <<
+              " match particle types " << pt << " and " << ptype << ". Use "
+              << "the Configuration argument distinct_site_types.");
+            pt = ptype;
+          }
+        }
+        ASSERT(pt != -1, "No particle type matches the site types beginning "
+          << "at site " << read_sites);
+        DEBUG("read_sites:" << read_sites << " pt:" << pt);
         config->add_particle_of_type(pt);
         read_sites += config->particle_type(pt).num_sites();
       }

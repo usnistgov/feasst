@@ -255,7 +255,7 @@ void parallel(RandomBenchmark * random) {
 //int main() {
 //  srand(time(NULL));  // seed by time
 //  RandomBenchmark random;
-//  // intialize and seed random number generator.
+//  // initialize and seed random number generator.
 //  // std::cout << xyz[0][0] << std::endl;
 //  // std::cout << xyz[182][2] << std::endl;
 //  std::cout << en_all() << std::endl;

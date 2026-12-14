@@ -66,7 +66,7 @@ std::unique_ptr<MonteCarlo> test_spce_avb_grow_fh(std::shared_ptr<Bias> bias,
   mc->set(spce(spce_args));
   mc->get_system()->get_configuration()->add_particle_of_type(0);
   if (avb) {
-    auto ncrit = MakeNeighborCriteria({{"maximum_distance", "10"}, {"minimum_distance", "3.2"}, {"site_type0", "0"}, {"site_type1", "0"}, {"potential_index", "1"}});
+    auto ncrit = MakeNeighborCriteria({{"maximum_distance", "10"}, {"minimum_distance", "3.2"}, {"site_type0", "O"}, {"site_type1", "O"}, {"potential_index", "1"}});
     mc->add(ncrit);
     auto pot = MakePotential(
       MakeLennardJones(),
@@ -89,11 +89,11 @@ std::unique_ptr<MonteCarlo> test_spce_avb_grow_fh(std::shared_ptr<Bias> bias,
   if (avb) {
     mc->add(MakeTrialGrow(
       {
-        //{{"transfer", "true"}, {"particle_type", "0"}, {"weight", "4"}, {"site", "0"}},
+        //{{"transfer", "true"}, {"particle_type", "0"}, {"weight", "4"}, {"site", "O1"}},
         {{"default_num_steps", "2"}, {"default_reference_index", "0"},
-         {avb_type, "true"}, {"particle_type", "0"}, {"weight", "4"}, {"site", "0"}, {"neighbor_index", "0"}, {"target_particle_type", "0"}, {"target_site", "0"}},
-        {{"bond", "true"}, {"mobile_site", "1"}, {"anchor_site", "0"}},
-        {{"angle", "true"}, {"mobile_site", "2"}, {"anchor_site", "0"}, {"anchor_site2", "1"}}}));
+         {avb_type, "true"}, {"particle_type", "0"}, {"weight", "4"}, {"site", "O1"}, {"neighbor_index", "0"}, {"target_particle_type", "0"}, {"target_site", "O1"}},
+        {{"bond", "true"}, {"mobile_site", "H1"}, {"anchor_site", "O1"}},
+        {{"angle", "true"}, {"mobile_site", "H2"}, {"anchor_site", "O1"}, {"anchor_site2", "H1"}}}));
   }
   if (avb_type != "transfer_avb") {
     mc->add(MakeTrialTransfer({
@@ -152,8 +152,11 @@ std::unique_ptr<MonteCarlo> test_spce_avb_grow_fh(std::shared_ptr<Bias> bias,
   std::unique_ptr<FlatHistogram> fh = FlatHistogram().flat_histogram(mc->criteria());
   const LnProbability& lnpi = fh->bias().ln_prob();
   for (int macro = 0; macro < lnpi.size(); ++macro) {
-    EXPECT_NEAR(lnpi.value(macro), lnpi_srsw[macro][0],
-      15*lnpi_srsw[macro][1]);
+    if (macro > 0) {
+      EXPECT_NEAR(lnpi.delta(macro),
+        lnpi_srsw[macro][0] - lnpi_srsw[macro - 1][0],
+        15*std::max(lnpi_srsw[macro][1], lnpi_srsw[macro - 1][1]));
+    }
 //      if (bias->class_name() == "TransitionMatrix") {
       const double en_std = std::sqrt(std::pow(en_srsw[macro][1], 2) +
         std::pow(energy->energy().block_stdev(), 2));
@@ -184,7 +187,7 @@ TEST(TrialGrow, transfer_avb_spce) {
                         {"kmax_squared", "38"},
                         {"add_num_0_particles", "1"}});
   //system.get_configuration()->add_particle_of_type(0);
-  auto ncrit = MakeNeighborCriteria({{"maximum_distance", "10"}, {"minimum_distance", "2.5"}, {"site_type0", "0"}, {"site_type1", "0"}, {"potential_index", "1"}});
+  auto ncrit = MakeNeighborCriteria({{"maximum_distance", "10"}, {"minimum_distance", "2.5"}, {"site_type0", "O"}, {"site_type1", "O"}, {"potential_index", "1"}});
   system.add(ncrit);
   auto pot = MakePotential(MakeLennardJones(),
     MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighborCriteria())));
@@ -212,9 +215,9 @@ TEST(TrialGrow, transfer_avb_spce) {
   DEBUG("vol_av: " << vol_av);
   auto grow = MakeTrialGrow({
     {{"default_num_steps", "2"}, {"default_reference_index", "0"},
-     {"transfer_avb", "true"}, {"particle_type", "0"}, {"weight", "4"}, {"site", "0"}, {"neighbor_index", "0"}, {"target_particle_type", "0"}, {"target_site", "0"}},
-    {{"bond", "true"}, {"mobile_site", "1"}, {"anchor_site", "0"}},
-    {{"angle", "true"}, {"mobile_site", "2"}, {"anchor_site", "0"}, {"anchor_site2", "1"}}});
+     {"transfer_avb", "true"}, {"particle_type", "0"}, {"weight", "4"}, {"site", "O1"}, {"neighbor_index", "0"}, {"target_particle_type", "0"}, {"target_site", "O1"}},
+    {{"bond", "true"}, {"mobile_site", "H1"}, {"anchor_site", "O1"}},
+    {{"angle", "true"}, {"mobile_site", "H2"}, {"anchor_site", "O1"}, {"anchor_site2", "H1"}}});
   DEBUG("precompute");
   grow->precompute(metropolis.get(), &system);
   DEBUG("energy");
@@ -286,9 +289,9 @@ TEST(TrialGrow, transfer_avb_spce) {
   if (config.num_particles() != 3) return;
   auto avb4 = MakeTrialGrow({
     {{"default_num_steps", "1"}, {"default_reference_index", "0"},
-      {"regrow_avb4", "true"}, {"particle_type", "0"}, {"weight", "4"}, {"site", "0"}, {"neighbor_index", "0"}, {"target_particle_type", "0"}, {"target_site", "0"}},
-    {{"bond", "true"}, {"mobile_site", "1"}, {"anchor_site", "0"}},
-    {{"angle", "true"}, {"mobile_site", "2"}, {"anchor_site", "0"}, {"anchor_site2", "1"}}});
+      {"regrow_avb4", "true"}, {"particle_type", "0"}, {"weight", "4"}, {"site", "O1"}, {"neighbor_index", "0"}, {"target_particle_type", "0"}, {"target_site", "O1"}},
+    {{"bond", "true"}, {"mobile_site", "H1"}, {"anchor_site", "O1"}},
+    {{"angle", "true"}, {"mobile_site", "H2"}, {"anchor_site", "O1"}, {"anchor_site2", "H1"}}});
   avb4->precompute(metropolis.get(), &system);
   en_old = metropolis->current_energy();
   //accepted = avb4->attempt(metropolis.get(), &system, 0, ran.get());

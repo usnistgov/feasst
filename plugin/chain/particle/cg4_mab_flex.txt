@@ -21,27 +21,27 @@
 
 Site Types
 
-0 epsilon 0 sigma 1.5193 cutoff 1.5193
-1 epsilon 1 sigma 6.317 cutoff 6.717
-2 epsilon 1 sigma 5.959 cutoff 6.359
-3 epsilon 1 sigma 5.959 cutoff 6.359
+Hinge epsilon 0 sigma 1.5193 cutoff 1.5193
+Fc epsilon 1 sigma 6.317 cutoff 6.717
+Fab1 epsilon 1 sigma 5.959 cutoff 6.359
+Fab2 epsilon 1 sigma 5.959 cutoff 6.359
 
 Sites
 
-0 0 0 0 0
-1 1 1.143916068509  -1.288647742564 -3.869708505471
-2 2 -0.641101163030 -4.793842809930 3.299147771189
-3 3 -3.479503614010 3.374862925364  -0.422063969007
+Hinge1 Hinge 0 0 0
+Fc1 Fc 1.143916068509 -1.288647742564 -3.869708505471
+Fab1 Fab1 -0.641101163030 -4.793842809930 3.299147771189
+Fab2 Fab2 -3.479503614010 3.374862925364 -0.422063969007
 
 Bond Types
 
-0 BondSquareWell maximum 7.0 minimum 0.0
-1 BondSquareWell maximum 7.0 minimum 0.0
-2 BondSquareWell maximum 7.0 minimum 0.0
+HingeFc BondSquareWell maximum 7.0 minimum 0.0
+HingeFab1 BondSquareWell maximum 7.0 minimum 0.0
+HingeFab2 BondSquareWell maximum 7.0 minimum 0.0
 
 Bonds
 
-0 0 0 1
-1 1 0 2
-2 2 0 3
+Hinge1Fc1 HingeFc Hinge1 Fc1
+Hinge1Fab1 HingeFab1 Hinge1 Fab1
+Hinge1Fab2 HingeFab2 Hinge1 Fab2
 

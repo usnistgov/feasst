@@ -3,8 +3,8 @@
 
 Site Types
 
-0 sigma=1.884015 epsilon=28.68354547494609 cutoff=4.00329072108 gamma=1.207943 A_sw=7.111598 B_sw=1.991526 P_sw=4.011214 Q_sw=0
+MLmW sigma=1.884015 epsilon=28.68354547494609 cutoff=4.00329072108 gamma=1.207943 A_sw=7.111598 B_sw=1.991526 P_sw=4.011214 Q_sw=0
 
 Sites
 
-0 0 0.0 0.0 0.0
+MLmW1 MLmW 0.0 0.0 0.0

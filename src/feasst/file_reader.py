@@ -4,7 +4,9 @@ Obtain information from FEASST scripts, particle files, etc
 
 import copy
 import json
+import os
 import re
+import warnings
 from importlib.resources import files
 #import logging as log
 
@@ -34,6 +36,24 @@ def find_between(text: str, start: str, end: str):
         return text[start_idx:]
     return text[start_idx:end_idx]
 
+def renamed_particle_file(text: str):
+    """
+    Return the new name of the particle files [spce,lj,atom,rpm_plus,rpm_minus]_new.txt, which are deprecated.
+
+    >>> from feasst import file_reader
+    >>> file_reader.renamed_particle_file('../../particle/lj_new.txt')
+    '../../particle/lj.txt'
+    >>> file_reader.renamed_particle_file('../../particle/lj.txt')
+    '../../particle/lj.txt'
+    """
+    for base in ['spce', 'lj', 'atom', 'rpm_plus', 'rpm_minus']:
+        old = base + '_new.txt'
+        if text.endswith(old) and not os.path.exists(text):
+            warnings.warn(old+' is deprecated. Use '+base+'.txt instead.', DeprecationWarning,
+                          stacklevel=3)
+            return text[:-len(old)] + base + '.txt'
+    return text
+
 def feasst_path_replace(text: str):
     """
     If the path begins with "/feasst" then replace that with the installed site-packages package
@@ -41,8 +61,8 @@ def feasst_path_replace(text: str):
     """
     search = '/feasst'
     if text[:len(search)] == search:
-        return str(files('feasst').joinpath('data'+text[len(search):]))
-    return text
+        text = str(files('feasst').joinpath('data'+text[len(search):]))
+    return renamed_particle_file(text)
 
 def get_mc_stage(script: str, criteria=None):
     """
@@ -179,11 +199,11 @@ def get_particles(script: str):
 
     >>> from feasst import file_reader
     >>> file_reader.get_particles(r'''MonteCarlo
-    ... Configuration cubic_box_length=8 particle_type=lj_new.txt,atom_new.txt''')
-    ({'0': 'lj_new.txt', '1': 'atom_new.txt'}, {'0': 'lj_new.txt', '1': 'atom_new.txt'})
+    ... Configuration cubic_box_length=8 particle_type=lj.txt,atom.txt''')
+    ({'0': 'lj.txt', '1': 'atom.txt'}, {'0': 'lj.txt', '1': 'atom.txt'})
     >>> file_reader.get_particles(r'''MonteCarlo
-    ... Configuration cubic_box_length=8 particle_type=fluid:/feasst/particle/lj_new.txt''')
-    ({'fluid': 'lj_new.txt'}, {'fluid': '/feasst/particle/lj_new.txt'})
+    ... Configuration cubic_box_length=8 particle_type=fluid:/feasst/particle/lj.txt''')
+    ({'fluid': 'lj.txt'}, {'fluid': '/feasst/particle/lj.txt'})
     """
     particles = {}
     partdirs = {}
@@ -211,9 +231,9 @@ def get_lines_in_section(particle_file: str, section_title: str):
     For any particle_file beginning with /feasst, replace with site-packages data directory.
 
     >>> from feasst import file_reader
-    >>> file_reader.get_lines_in_section("/feasst/particle/lj_new.txt", 'Site Types')
+    >>> file_reader.get_lines_in_section("/feasst/particle/lj.txt", 'Site Types')
     ['LJ sigma=1.0 epsilon=1.0 cutoff=3.0']
-    >>> file_reader.get_lines_in_section("../../particle/spce_new.txt", 'Site Types')
+    >>> file_reader.get_lines_in_section("../../particle/spce.txt", 'Site Types')
     ['O cutoff=10 cutoff_outer=1 charge=-0.8476 sigma=3.16555789 epsilon=0.650169581', 'H cutoff=10 cutoff_outer=1 charge=0.4238 sigma=0 epsilon=0']
     """
     section_lines = []
@@ -238,9 +258,9 @@ def get_sites_in_particle(particle_file: str):
     Read the site type names from a particle file
 
     >>> from feasst import file_reader
-    >>> file_reader.get_sites_in_particle("../../particle/lj_new.txt")
+    >>> file_reader.get_sites_in_particle("../../particle/lj.txt")
     {'site_types': ['LJ'], 'params': ['sigma', 'epsilon', 'cutoff'], 'sites': ['LJ1'], 'bonds': [], 'angles': [], 'dihedrals': []}
-    >>> file_reader.get_sites_in_particle("../../particle/spce_new.txt")
+    >>> file_reader.get_sites_in_particle("../../particle/spce.txt")
     {'site_types': ['O', 'H'], 'params': ['cutoff', 'cutoff_outer', 'charge', 'sigma', 'epsilon'], 'sites': ['O1', 'H1', 'H2'], 'bonds': ['O1H1', 'O1H2'], 'angles': ['H1O1H2'], 'dihedrals': []}
     """
     sites = {'site_types': [], 'params': [], 'sites': [], 'bonds':[], 'angles': [], 'dihedrals': []}
@@ -276,10 +296,10 @@ def get_sites(script: str):
 
     >>> from feasst import file_reader
     >>> file_reader.get_sites(r'''MonteCarlo
-    ... Configuration cubic_box_length=8 particle_type=lj:../../particle/lj_new.txt,spce:../../particle/spce_new.txt''')[0]
+    ... Configuration cubic_box_length=8 particle_type=lj:../../particle/lj.txt,spce:../../particle/spce.txt''')[0]
     {'site_types': ['LJ', 'O', 'H'], 'params': ['sigma', 'epsilon', 'cutoff', 'cutoff_outer', 'charge'], 'sites': ['LJ1', 'O1', 'H1', 'H2'], 'bonds': ['O1H1', 'O1H2'], 'angles': ['H1O1H2'], 'dihedrals': []}
     >>> file_reader.get_sites(r'''MonteCarlo
-    ... Configuration cubic_box_length=8 particle_type=lj1:../../particle/lj_new.txt,lj2:../../particle/lj_new.txt,lj3:../../particle/lj_new.txt''')[0]
+    ... Configuration cubic_box_length=8 particle_type=lj1:../../particle/lj.txt,lj2:../../particle/lj.txt,lj3:../../particle/lj.txt''')[0]
     {'site_types': ['LJ', 'LJ-', 'LJ--'], 'params': ['sigma', 'epsilon', 'cutoff'], 'sites': ['LJ1', 'LJ1-', 'LJ1--'], 'bonds': [], 'angles': [], 'dihedrals': []}
     """
     particles = get_particles(script)

@@ -6,18 +6,17 @@ particle types:
 (5) blocks
 
 site types:
-0: O in OH particle type 0 (AV pair 1)
-1: H in OH particle type 0
-2: O in H2O particle type 1 (AV pair 1)
-3: H in H2O particle type 1
-4: Dummy in H2O particle type 1
-5: O in O- particle type 2 (AV pair 2)
-6: Dummy in O- particle type 2
-7: O in H3O particle type 3 (AV pair 2)
-8: H in H3O particle type 3
-9: framework
-10: framework
-11: framework
+Ohx: O in OH (AV pair 1)
+Hhx: H in OH
+Ow: O in H2O (AV pair 1)
+Hw: H in H2O
+Dw: Dummy in H2O
+Om: O in O- (AV pair 2)
+Dm: Dummy in O-
+Oh3: O in H3O (AV pair 2)
+Hh3: H in H3O
+Si, Of, Al: framework
+Blk: blocks
 
 Start with 1 OH, num_particles H2O and framework
 """
@@ -108,8 +107,8 @@ def sim_job_dependent_params(params):
         params['rxn']="""TrialMorph weight={weight} particle_type=OH,H2O particle_type_morph=O,H3O print_num_accepted=true reference_index=0""".format(**params)
         params['two_body_potential'] = """Potential Model=ModelTwoBodyFactory models=LennardJonesForceShift,ChargeScreened erfc_table_size=2e4""".format(**params)
     else:
-        params['rxn'] = """TrialRxVB weight={weight} target_particle_type=OH target_site=0 target_particle_type_morph=O particle_type=H2O site=2 particle_type_morph=H3O print_num_accepted=true reference_index=0""".format(**params)
-        params['two_body_potential'] = """NeighborCriteria site_type0=0 site_type1=2 site_type0_alt=5 site_type1_alt=7 maximum_distance={avb_outer} minimum_distance={avb_inner} potential_index=1
+        params['rxn'] = """TrialRxVB weight={weight} target_particle_type=OH target_particle_type_morph=O particle_type=H2O particle_type_morph=H3O print_num_accepted=true reference_index=0""".format(**params)
+        params['two_body_potential'] = """NeighborCriteria site_type0=Ohx site_type1=Ow site_type0_alt=Om site_type1_alt=Oh3 maximum_distance={avb_outer} minimum_distance={avb_inner} potential_index=1
 Potential Model=ModelTwoBodyFactory models=LennardJonesForceShift,ChargeScreened erfc_table_size=2e4 EnergyMap=EnergyMapNeighborCriteria""".format(**params)
 
 def write_feasst_script(params, script_file):
@@ -133,15 +132,15 @@ ZeroBackground
 RefPotential VisitModel=DontVisitModel
 ThermoParams beta={beta} chemical_potential={mu_init},{mu_init}
 Metropolis
-TrialTranslate weight_per_number_fraction=1 number_fraction_exclude_type0=4 particle_type=H2O
-TrialTranslate weight_per_number_fraction=1 number_fraction_exclude_type0=4 particle_type=H3O
-TrialParticlePivot weight_per_number_fraction=1 number_fraction_exclude_type0=4 particle_type=OH
-TrialParticlePivot weight_per_number_fraction=1 number_fraction_exclude_type0=4 particle_type=H2O
-TrialParticlePivot weight_per_number_fraction=1 number_fraction_exclude_type0=4 particle_type=O
-TrialParticlePivot weight_per_number_fraction=1 number_fraction_exclude_type0=4 particle_type=H3O
+TrialTranslate weight_per_number_fraction=1 number_fraction_exclude_type=framework particle_type=H2O
+TrialTranslate weight_per_number_fraction=1 number_fraction_exclude_type=framework particle_type=H3O
+TrialParticlePivot weight_per_number_fraction=1 number_fraction_exclude_type=framework particle_type=OH
+TrialParticlePivot weight_per_number_fraction=1 number_fraction_exclude_type=framework particle_type=H2O
+TrialParticlePivot weight_per_number_fraction=1 number_fraction_exclude_type=framework particle_type=O
+TrialParticlePivot weight_per_number_fraction=1 number_fraction_exclude_type=framework particle_type=H3O
 TrialSwapPosition weight=0.1 particle_types=H2O,H3O
 CheckEnergy trials_per_update={tpc} decimal_places=6
-Checkpoint checkpoint_file={prefix}{sim}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # write framework once for visualization
 Movie output_file={prefix}n{job}s{sim}_framework.xyz group=framework clear_file=true
@@ -161,16 +160,16 @@ ThermoParams beta={beta} chemical_potential=0,0,0,{mu}
 {rxn}
 Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration}
 Log [write]_eq.csv
-Movie [write]_eq.xyz group=mobile
+#Movie [write]_eq.xyz group=mobile
 NumParticles [write]_eq_num2.csv append=true rewrite_header=false particle_type=O
 NumParticles [write]_eq_num3.csv append=true rewrite_header=false particle_type=H3O
 Run until=complete
-Remove name=Tune,Log,Movie,NumParticles,NumParticles
+Remove name=Tune,Log,NumParticles,NumParticles
 
 # production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production}
 Log [write].csv
-Movie [write].xyz group=mobile
+#Movie [write].xyz group=mobile
 Energy [write]_en.csv append=true rewrite_header=false
 NumParticles [write]_num2.csv append=true rewrite_header=false particle_type=O
 NumParticles [write]_num3.csv append=true rewrite_header=false particle_type=H3O

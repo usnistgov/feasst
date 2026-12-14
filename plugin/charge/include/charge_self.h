@@ -8,11 +8,11 @@ namespace feasst {
 
 /**
   Compute the correction energy used to remove the spurious self-self
-  interaction that the Ewald summation includes
+  interaction that the Ewald summation includes,
 
-  \f$U = -q_i q_i \chi \frac{\alpha}{\sqrt{\pi}} \f$
+  \f$U = -q_i q_i \chi \frac{\alpha}{\sqrt{\pi}} \f$.
 
-  see ChargeScreened for details.
+  See ChargeScreened for details.
  */
 class ChargeSelf : public ModelOneBody {
  public:

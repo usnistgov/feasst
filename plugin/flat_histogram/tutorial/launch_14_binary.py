@@ -131,7 +131,7 @@ EndFor
 TrialMorph weight=0.5 particle_type=pt1 particle_type_morph=pt2 ref=noixn
 TrialMorph weight=0.5 particle_type=pt2 particle_type_morph=pt1 ref=noixn
 CheckEnergy trials_per_update={tpc} decimal_places=4
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # gcmc initialization and nvt equilibration
 TrialAdd particle_type=pt1
@@ -154,14 +154,14 @@ TrialAddRemove weight=2 particle_type=pt2
 Log [write].csv
 Tune [write]_tune.csv multistate=true stop_after_cycle=1
 #To print xyz for each macrostate in separate files, add the following arguments to the "Movie" lines below: multistate true multistate_aggregate false
-Movie [write]_eq.xyz stop_after_cycle=1
-Movie [write].xyz start_after_cycle=1
+#Movie [write]_eq.xyz stop_after_cycle=1
+#Movie [write].xyz start_after_cycle=1
 Energy [write]_en.csv multistate=true start_after_cycle=1
 ProfileCPU [write]_profile.csv
 NumParticles [write]_num0.csv particle_type=pt1 multistate=true start_after_cycle=1
 #HeatCapacity [write]_cv.csv multistate=true start_after_cycle=1
 CriteriaWriter [write]_crit.csv
-ExtensiveMoments [write]_ext.csv multistate=true start_after_cycle=1
+#ExtensiveMoments [write]_ext.csv multistate=true start_after_cycle=1
 CriteriaUpdater trials_per_update=1e5
 Run until=complete
 

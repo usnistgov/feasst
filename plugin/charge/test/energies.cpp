@@ -20,7 +20,7 @@ namespace feasst {
 // site types, from zero distance to the cutoff of 10.
 void compare_charge_energies(std::shared_ptr<ModelTwoBody> model) {
   auto config = MakeConfiguration({{"cubic_side_length", "30"},
-    {"particle_type", "spce:../particle/spce_new.txt"}});
+    {"particle_type", "spce:../particle/spce.txt"}});
   config->add_model_param("alpha", 5.6/30.);
   model->precompute(config.get(), config->get_model_params());
   const ModelParams& params = config->model_params();
@@ -60,7 +60,7 @@ TEST(ChargeScreened, energies) {
 // The arrays of squared distances and energies must not overlap.
 TEST(ModelTwoBody, energies_overlap) {
   auto config = MakeConfiguration({{"cubic_side_length", "30"},
-    {"particle_type", "spce:../particle/spce_new.txt"}});
+    {"particle_type", "spce:../particle/spce.txt"}});
   config->add_model_param("alpha", 5.6/30.);
   std::vector<std::shared_ptr<ModelTwoBody> > models = {
     MakeLennardJones(), MakeChargeScreened(),
@@ -106,7 +106,7 @@ void compare_pair_terms(std::shared_ptr<ModelTwoBody> model,
                         const bool exact = false,
                         const double cutoff = -1.) {
   auto config = MakeConfiguration({{"cubic_side_length", "30"},
-    {"particle_type", "spce:../particle/spce_new.txt"}});
+    {"particle_type", "spce:../particle/spce.txt"}});
   config->add_model_param("alpha", 5.6/30.);
   if (cutoff > 0.) {
     for (int type = 0; type < config->num_site_types(); ++type) {
@@ -174,7 +174,7 @@ TEST(ModelTwoBody, pair_terms) {
 // Models that are not given by PairTerms.
 TEST(ModelTwoBody, pair_terms_not_supported) {
   auto config = MakeConfiguration({{"cubic_side_length", "30"},
-    {"particle_type", "spce:../particle/spce_new.txt"}});
+    {"particle_type", "spce:../particle/spce.txt"}});
   config->add_model_param("alpha", 5.6/30.);
   const ModelParams& params = config->model_params();
   PairTerms terms;

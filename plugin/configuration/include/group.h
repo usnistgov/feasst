@@ -45,7 +45,7 @@ class Group : public PropertiedEntity {
    */
   //@{
 
-  /// Convert site type names to interger indexes for optimization.
+  /// Convert site type names to integer indexes for optimization.
   /// Otherwise, assumes name is index (and index is -1 if stoi fails).
   void name_to_index(const ParticleFactory& unique_types);
 

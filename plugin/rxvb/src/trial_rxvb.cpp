@@ -35,6 +35,11 @@ TrialRxVBHalf::TrialRxVBHalf(argtype * args) : Trial(args) {
   const std::string target_particle_type = str("target_particle_type", args);
   const std::string particle_type = str("particle_type", args);
   const int reference_index = integer("reference_index", args, -1);
+  const std::string site = str("site", args, "");
+  const std::string target_site = str("target_site", args, "");
+  const std::string site_morph = str("site_morph", args, site);
+  const std::string target_site_morph = str("target_site_morph", args,
+                                            target_site);
   DEBUG("args " << str(*args));
   args->insert({"target_particle_type_morph", target_particle_type_morph});
   args->insert({"particle_type_morph", particle_type_morph});
@@ -58,6 +63,8 @@ TrialRxVBHalf::TrialRxVBHalf(argtype * args) : Trial(args) {
     set_description("TrialRxVBforward");
     args->insert({"target_particle_type", target_particle_type});
     args->insert({"particle_type", particle_type});
+    if (!site.empty()) args->insert({"site", site});
+    if (!target_site.empty()) args->insert({"target_site", target_site});
     add_stage(
       std::make_shared<SelectParticleAVB>(args),
       std::make_shared<PerturbParticleType>(argtype({{"type", particle_type_morph}})),
@@ -73,6 +80,10 @@ TrialRxVBHalf::TrialRxVBHalf(argtype * args) : Trial(args) {
     set_description("TrialRxVBreverse");
     args->insert({"target_particle_type", target_particle_type_morph});
     args->insert({"particle_type", particle_type_morph});
+    if (!site_morph.empty()) args->insert({"site", site_morph});
+    if (!target_site_morph.empty()) {
+      args->insert({"target_site", target_site_morph});
+    }
     add_stage(
       std::make_shared<SelectParticleAVB>(args),
       std::make_shared<PerturbParticleType>(argtype({{"type", particle_type}})),

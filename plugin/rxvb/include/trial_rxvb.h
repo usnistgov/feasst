@@ -34,7 +34,7 @@ Particle B is in the AV if site_index_b in particle B is inside the AV
 
 Because the particle types change, this Trial is derived in the semi-grand
 canonical ensemble.
-The derivation of the acceptance criteria is dervied by a similar method as
+The derivation of the acceptance criteria is derived by a similar method as
 described in https://github.com/usnistgov/best-practices-mc:
 
 +-------------------------------------+----------------------------------------+
@@ -76,7 +76,7 @@ e^{-\beta\Delta U}`
 where :math:`N^{AV}_D` is the number of site_index_d of particle type D in the
 AV in the old configuration (before reaction).
 
-The reverse reaction reaction is implemented as follows:
+The reverse reaction is implemented as follows:
 
 C :math:`\rightarrow` A
 
@@ -106,6 +106,10 @@ class TrialRxVB : public TrialFactoryNamed {
       - particle_type and site (from TrialSelectParticle) defines particle in AV.
     - target_particle_type_morph: type of particle to change target
     - particle_type_morph: type of particle to change particle in AV
+    - target_site_morph: name of the site in target_particle_type_morph that
+      defines the AV of the reverse reaction (default: target_site).
+    - site_morph: name of the site in particle_type_morph in the AV of the
+      reverse reaction (default: site).
    */
   explicit TrialRxVB(argtype args = argtype());
   explicit TrialRxVB(argtype * args);

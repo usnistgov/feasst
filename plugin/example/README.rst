@@ -1,5 +1,5 @@
 ***********************************************
-Modify FEASST
+Write your own class or plugin
 ***********************************************
 
 This plugin contains example templates for creating your own custom FEASST Model, Action or Analyze.
@@ -7,7 +7,10 @@ Users can make their own class by copy-pasting and renaming a pair of header (.h
 Find an existing class that does something as close as possible to what you want to do, copy and rename it (as detailed below), make some changes and test it.
 If it turns out to be useful, you can become a developer/contributor by submitting a pull request on GitHub.
 
-Specifically, these are the steps required to copy and rename an existing class in FEASST.
+New class
+=========
+
+To copy and rename an existing class:
 
 1. Copy and paste this h file, and its corresponding cpp file with a new name. Replace ModelExample with NewName in the cpp and h files, and MODEL_EXAMPLE with NEW_NAME in the h file.
 
@@ -26,9 +29,12 @@ Specifically, these are the steps required to copy and rename an existing class 
    file from the current 5023 to something else (in both places).
 
 This process can be used on many FEASST classes, not just the ones in the example plugin.
-Get started by reading /path/to/feasst/plugin/example/model_example.h
+Get started by reading /path/to/feasst/plugin/example/include/model_example.h.
 
-In addition, use the example plugin as a template to create new plugins with the following steps:
+New plugin
+==========
+
+Use the example plugin as a template for a new plugin:
 
 1. Copy and rename the entire plugin.
 
@@ -39,7 +45,7 @@ In addition, use the example plugin as a template to create new plugins with the
 
 2. Remove the classes (.h and .cpp files) that you do not need and make sure the ones you need are renamed to something unique, as described in the previous steps 1-3 for making a new class detailed above.
 
-3. Add one class present in the new_plugin near the bottom of /path/to/feasst/dev/tools/depend.py. For example, if there is a class NewName in new_plugin, add the following line near all of the similar lines near the end of depend.py: "if 'new_plugin' in include_plugin: select_classes.append("NewName")
+3. Add one class of new_plugin to the plugin_classes list in /path/to/feasst/dev/tools/depend.py. For example, if there is a class NewName in new_plugin, add the line ``['new_plugin', "NewName"],`` next to the similar lines.
 
 4. Find "set(FEASST_PLUGINS ...)" in /path/to/feasst/CMakeLists.txt and add "new_plugin" to the semicolon-separated list, or use [cmake -DFEASST_PLUGINS="threads;utils;...;new_plugin" ..]
 

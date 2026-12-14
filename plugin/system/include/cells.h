@@ -107,6 +107,9 @@ class Cells {
   void build_neighbors_2D_();
   void build_neighbors_3D_();
 
+  /// Build neighbors for the dimension of num_.
+  void build_neighbors_();
+
   /// Build list of particles in cells.
   void build_particles_();
 };

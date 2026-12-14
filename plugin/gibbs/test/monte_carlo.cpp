@@ -87,8 +87,8 @@ TEST(MonteCarlo, gibbs_ensemble) {
 TEST(MonteCarlo, gibbs_adjust) {
   auto mc = MakeMonteCarlo({{
     {"Configuration", {{"name", "0"}, {"xyz_file", "../plugin/configuration/test/data/lj_sample_config_periodic4.xyz"},
-      {"particle_type", "lj:../particle/lj_new.txt"}, {"cutoff", "2"}}},
-    {"Configuration", {{"name", "1"}, {"cubic_side_length", "20"}, {"particle_type", "lj:../particle/lj_new.txt"}, {"add_num_lj_particles", "1"}}},
+      {"particle_type", "lj:../particle/lj.txt"}, {"cutoff", "2"}}},
+    {"Configuration", {{"name", "1"}, {"cubic_side_length", "20"}, {"particle_type", "lj:../particle/lj.txt"}, {"add_num_lj_particles", "1"}}},
     {"Potential", {{"Model", "LennardJones"}, {"config", "0"}}},
     {"Potential", {{"Model", "LennardJones"}, {"config", "1"}}},
     {"Potential", {{"VisitModel", "LongRangeCorrections"}, {"config", "0"}}},
@@ -121,9 +121,9 @@ TEST(MonteCarlo, gibbs_morph_binary) {
   auto mc = MakeMonteCarlo({{
     //{"RandomMT19937", {{"seed", "123"}}},
     {"Configuration", {{"name", "0"}, {"xyz_file", "../plugin/configuration/test/data/lj.xyz"},
-      {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"}, {"cutoff", "2"}}},
+      {"particle_type", "lj:../particle/lj.txt,atom:../particle/atom.txt"}, {"cutoff", "2"}}},
     {"Configuration", {{"name", "1"}, {"xyz_file", "../plugin/configuration/test/data/atom.xyz"},
-      {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"}, {"cutoff", "2"}}},
+      {"particle_type", "lj:../particle/lj.txt,atom:../particle/atom.txt"}, {"cutoff", "2"}}},
     {"Potential", {{"Model", "LennardJones"}, {"config", "0"}}},
     {"Potential", {{"Model", "LennardJones"}, {"config", "1"}}},
     {"Potential", {{"VisitModel", "LongRangeCorrections"}, {"config", "0"}}},
@@ -168,10 +168,10 @@ TEST(MonteCarlo, gibbs_morph_reference_is_full_potential) {
     auto mc = MakeMonteCarlo({{
       {"RandomMT19937", {{"seed", "123"}}},
       {"Configuration", {{"name", "c0"}, {"cubic_side_length", "5"},
-        {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"},
+        {"particle_type", "lj:../particle/lj.txt,atom:../particle/atom.txt"},
         {"cutoff", "2"}, {"epsilonA", "3"}}},
       {"Configuration", {{"name", "c1"}, {"cubic_side_length", "7"},
-        {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"},
+        {"particle_type", "lj:../particle/lj.txt,atom:../particle/atom.txt"},
         {"cutoff", "2"}, {"epsilonA", "3"}}},
       {"Potential", {{"config", "c0"}, {"Model", "LennardJones"}}},
       {"Potential", {{"config", "c1"}, {"Model", "LennardJones"}}},

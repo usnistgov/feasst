@@ -16,7 +16,7 @@ class Shape;
 class System;
 
 /**
-  A tabular potential based on cartesian coordinates.
+  A tabular potential based on Cartesian coordinates.
   Assumes symmetry along the x, y and z planes and that the Domain has no tilt.
   Integration of material does not take periodicity into account.
   E.g., the shapes extend forever and are not periodic in the domain.
@@ -39,8 +39,8 @@ class ModelTableCart3DIntegr : public ModelOneBody {
     - shape_file: ShapeFile that describes the shape.
     - ModelTableCart3DIntegr::compute_table::integration_args.
     - use_omp: use OpenMP to compute the table (default: false).
-    - node: for parallelization, see compute_table_omp (default: 0).
-    - num_node: for parallelization, see compute_table_omp (default: 1).
+    - job: for parallelization, see compute_table_omp (default: 0).
+    - num_jobs: for parallelization, see compute_table_omp (default: 1).
     - Table3D arguments.
     - Domain arguments.
 

@@ -564,21 +564,19 @@ if (USE_SPHINX)
     "${BINARY_BUILD_DIR}/conf.py"
     @ONLY)
 
+  # README.rst (GitHub), README_html.rst (docs) and README_pypi.md from one source
   configure_file(
     "${CMAKE_SOURCE_DIR}/dev/sphinx/README.rst.in"
-    "${CMAKE_SOURCE_DIR}/README.rst"
+    "${BINARY_BUILD_DIR}/README.rst.in"
     @ONLY)
-
-  # PyPI description: Markdown, because PyPI showed the reST README as raw text
-  configure_file(
-    "${CMAKE_SOURCE_DIR}/dev/sphinx/README_pypi.md.in"
-    "${CMAKE_SOURCE_DIR}/README_pypi.md"
-    @ONLY)
-
-  configure_file(
-    "${CMAKE_SOURCE_DIR}/dev/sphinx/README_html.rst.in"
-    "${CMAKE_SOURCE_DIR}/README_html.rst"
-    @ONLY)
+  find_package(Python 3.8 REQUIRED COMPONENTS Interpreter)
+  execute_process(
+    COMMAND ${Python_EXECUTABLE} ${CMAKE_SOURCE_DIR}/dev/tools/readme.py
+      ${BINARY_BUILD_DIR}/README.rst.in ${CMAKE_SOURCE_DIR}
+    RESULT_VARIABLE README_RESULT)
+  if (README_RESULT)
+    message(FATAL_ERROR "dev/tools/readme.py failed")
+  endif()
 
   # copy favicon, leave notice and extended layout
   configure_file(
@@ -587,6 +585,8 @@ if (USE_SPHINX)
     ${CMAKE_SOURCE_DIR}/dev/sphinx/_build/_static/leave_notice.js ${BINARY_BUILD_DIR}/_static/leave_notice.js COPYONLY)
   configure_file(
     ${CMAKE_SOURCE_DIR}/dev/sphinx/_build/_static/redirect_alert.js ${BINARY_BUILD_DIR}/_static/redirect_alert.js COPYONLY)
+  configure_file(
+    ${CMAKE_SOURCE_DIR}/dev/sphinx/_build/_static/feasst.css ${BINARY_BUILD_DIR}/_static/feasst.css COPYONLY)
   # used if these files cannot be loaded from NIST
   foreach (NIST_ASSET nist-combined.css nist_logo_centered_rev.svg)
     configure_file(
@@ -623,8 +623,6 @@ if (USE_SPHINX)
     ${CMAKE_SOURCE_DIR}/dev/sphinx/_build/_templates/boilerplate-header.html ${BINARY_BUILD_DIR}/_templates/boilerplate-header.html COPYONLY)
   configure_file(
     ${CMAKE_SOURCE_DIR}/dev/sphinx/_build/_templates/boilerplate-footer.html ${BINARY_BUILD_DIR}/_templates/boilerplate-footer.html COPYONLY)
-  configure_file(
-    ${CMAKE_SOURCE_DIR}/dev/sphinx/_build/_templates/searchbox.html ${BINARY_BUILD_DIR}/_templates/searchbox.html COPYONLY)
   configure_file(
     ${CMAKE_SOURCE_DIR}/dev/sphinx/refs.bib ${BINARY_BUILD_DIR}/refs.bib COPYONLY)
 

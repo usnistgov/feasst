@@ -11,7 +11,7 @@ from feasst import compare
 from feasst import fstio
 from feasst import macrostate_distribution
 
-def parse(fstprt='/feasst/particle/lj_new.txt',
+def parse(fstprt='/feasst/particle/lj.txt',
           fstprt_half='half.txt',
           beta=1./1.5,
           beta_mu=-1.568214,
@@ -110,7 +110,7 @@ ThermoParams beta={beta} chemical_potential={mu_init}
 Metropolis
 {nvt_trials}
 CheckEnergy trials_per_update={tpc} decimal_places=4
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # gcmc initialization and nvt equilibration
 {init_trials}
@@ -131,8 +131,8 @@ Remove name=Tune,Log
 Log [write].csv
 Tune [write]_tune.csv multistate=true stop_after_cycle=1
 #To print xyz for each macrostate in separate files, add the following arguments to the "Movie" lines below: multistate true multistate_aggregate false
-Movie [write]_eq.xyz stop_after_cycle=1
-Movie [write].xyz start_after_cycle=1
+#Movie [write]_eq.xyz stop_after_cycle=1
+#Movie [write].xyz start_after_cycle=1
 Energy [write]_en.csv multistate=true start_after_cycle=1
 ProfileCPU [write]_profile.csv
 HeatCapacity [write]_cv.csv multistate=true start_after_cycle=1

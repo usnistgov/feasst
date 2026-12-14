@@ -2,15 +2,15 @@
 
 Site Types
 
-0 sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1
-1 sigma=0.0 epsilon=0.0 cutoff=0.0
-2 sigma=1.0 epsilon=1.0 cutoff=3.0
+A sigma=1.0 epsilon=1.0 cutoff=3.0 anisotropic=1
+B sigma=0.0 epsilon=0.0 cutoff=0.0
+C sigma=1.0 epsilon=1.0 cutoff=3.0
 
 Sites
 
-0 0 0.0 0.0 0.0
-1 1 1.0 0.0 0.0
-2 2 2.0 0.0 0.0
+0 A 0.0 0.0 0.0
+1 B 1.0 0.0 0.0
+2 C 2.0 0.0 0.0
 
 Bond Types
 

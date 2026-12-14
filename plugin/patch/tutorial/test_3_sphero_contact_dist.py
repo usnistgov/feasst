@@ -59,7 +59,7 @@ def write_feasst_script(params, script_file):
         myfile.write("""
 MonteCarlo
 Configuration cubic_side_length={cubic_side_length} particle_type=0:{prefix}.txt \
-    group=centers centers_site_type=0 \
+    group=centers centers_site_type=C \
     add_num_0_particles=2 xyz_file={prefix}_init.xyz
 Potential Model=HardSphere VisitModelInner=Spherocylinder group=centers
 TwoParticleContact output_file={prefix}_dist.txt tolerance=1e-6 dimension=0

@@ -51,7 +51,7 @@ void TrialGrow::build_(std::vector<argtype> * args, const bool check) {
   ASSERT(num_args > 0, "TrialGrow requires args.size: " << num_args << " > 0");
   double weight = dble("weight", &(*args)[0], -1.);
   double weight_per_number_fraction = dble("weight_per_number_fraction", &(*args)[0], -1.);
-  std::vector<int> nfe_types = parse_number_fraction_exclude_type_(&(*args)[0]);
+  const std::vector<std::string> nfe_types = parse_number_fraction_exclude_type_(&(*args)[0]);
   ASSERT(weight < 0 || weight_per_number_fraction < 0,
     "TrialGrow cannot have both weight and weight_per_number_fraction arguments.");
   const std::string default_print_num_accepted  = str("print_num_accepted", &(*args)[0], "false");

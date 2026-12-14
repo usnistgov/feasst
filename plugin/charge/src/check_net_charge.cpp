@@ -9,8 +9,10 @@
 namespace feasst {
 
 CheckNetCharge::CheckNetCharge(argtype args) : AnalyzeUpdateOnly(&args) {
-  minimum_ = dble("minimum", &args, 0.);
-  maximum_ = dble("maximum", &args, 0.);
+  rename_deprecated("CheckNetCharge", "minimum", "min", &args);
+  rename_deprecated("CheckNetCharge", "maximum", "max", &args);
+  minimum_ = dble("min", &args, 0.);
+  maximum_ = dble("max", &args, 0.);
   feasst_check_all_used(args);
 }
 

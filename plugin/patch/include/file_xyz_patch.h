@@ -56,7 +56,7 @@ class FileXYZPatch {
  public:
   //@{
   /** @name Arguments
-    - group_index: print the coordinates of this group index only (default: 0).
+    - group: print the coordinates of this group name only (default: all particles).
     - append: append file output if set to true.
       Do not append if false (default: "false").
    */
@@ -93,6 +93,7 @@ class FileXYZPatch {
   //@}
  private:
   int group_index_;
+  std::string group_;
   bool append_;
 };
 

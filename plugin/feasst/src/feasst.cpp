@@ -143,7 +143,9 @@ std::unique_ptr<MonteCarlo> restart(const std::string& filename, bool resume = t
     try {
       MakeCheckpoint({{"checkpoint_file", filename}})->read_unique(mc);
     } catch (const CustomException& e) {
-      std::cout << "# Could not find checkpoint file:" << filename << std::endl
+      // A backup exists only with Checkpoint writes_per_backup != 0.
+      if (!file_exists(filename + ".bak")) throw;
+      std::cout << "# Could not read checkpoint file:" << filename << std::endl
                 << "# Attempting to read backup file:" << filename << ".bak"
                 << std::endl;
       MakeCheckpoint({{"checkpoint_file", filename+".bak"}})->read_unique(mc);
@@ -231,7 +233,7 @@ void print_usage(std::ostream& out) {
     "name of a class followed by its arguments. For example:\n\n"
     "MonteCarlo\n"
     "RandomMT19937 seed=123\n"
-    "Configuration cubic_side_length=8 particle_type=lj:/feasst/particle/lj_new.txt\n"
+    "Configuration cubic_side_length=8 particle_type=lj:/feasst/particle/lj.txt\n"
     "Potential Model=LennardJones\n"
     "ThermoParams beta=1 chemical_potential=-1\n"
     "Metropolis\n"

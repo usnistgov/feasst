@@ -161,16 +161,16 @@ TEST(MonteCarlo, TrialGrow) {
        {"transfer", "true"},
        {"regrow", "true"},
        {"particle_type", "0"},
-       {"site", "0"},
+       {"site", "O1"},
        {"weight", "100"}},
       {{"bond", "true"},
-       {"mobile_site", "1"},
-       {"anchor_site", "0"},
+       {"mobile_site", "H1"},
+       {"anchor_site", "O1"},
        {"num_steps", "5"}},
       {{"angle", "true"},
-       {"mobile_site", "2"},
-       {"anchor_site", "0"},
-       {"anchor_site2", "1"}}};
+       {"mobile_site", "H2"},
+       {"anchor_site", "O1"},
+       {"anchor_site2", "H1"}}};
     }
     mc.add(MakeTrialGrow(grow_args));
     EXPECT_EQ(4, mc.trial(0).stage(0).rosenbluth().num());
@@ -225,20 +225,20 @@ std::unique_ptr<MonteCarlo> cg7mab2(const std::string& data, const int num, cons
     mc->add(MakeTrialGrow({
       //{{"particle_type", "0"}, {"site", "0"}, {"weight", "4"}, {"regrow", "1"}},
       //{{"bond", "1"}, {"mobile_site", "2"}, {"anchor_site", "0"}},
-      {{"particle_type", "0"}, {"weight", "4"}, {"bond", "1"}, {"mobile_site", "1"}, {"anchor_site", "0"}},
-      {{"angle", "1"}, {"mobile_site", "2"}, {"anchor_site", "1"}, {"anchor_site2", "0"}},
-      {{"branch", "1"}, {"mobile_site", "3"}, {"mobile_site2", "5"}, {"anchor_site", "0"}, {"anchor_site2", "1"}},
-      {{"angle", "1"}, {"mobile_site", "4"}, {"anchor_site", "3"}, {"anchor_site2", "0"}},
-      {{"angle", "1"}, {"mobile_site", "6"}, {"anchor_site", "5"}, {"anchor_site2", "0"}}}));
+      {{"particle_type", "0"}, {"weight", "4"}, {"bond", "1"}, {"mobile_site", "H1"}, {"anchor_site", "Hinge1"}},
+      {{"angle", "1"}, {"mobile_site", "H2"}, {"anchor_site", "H1"}, {"anchor_site2", "Hinge1"}},
+      {{"branch", "1"}, {"mobile_site", "V22"}, {"mobile_site2", "V21"}, {"anchor_site", "Hinge1"}, {"anchor_site2", "H1"}},
+      {{"angle", "1"}, {"mobile_site", "V12"}, {"anchor_site", "V22"}, {"anchor_site2", "Hinge1"}},
+      {{"angle", "1"}, {"mobile_site", "V11"}, {"anchor_site", "V21"}, {"anchor_site2", "Hinge1"}}}));
   } else {
     mc->add(MakeTrialGrow({
       //{{"particle_type", "0"}, {"site", "0"}, {"weight", "4"}, {"regrow", "1"}},
       //{{"bond", "1"}, {"mobile_site", "2"}, {"anchor_site", "0"}},
-      {{"particle_type", "0"}, {"weight", "4"}, {"bond", "1"}, {"mobile_site", "2"}, {"anchor_site", "0"}},
-      {{"angle", "1"}, {"mobile_site", "1"}, {"anchor_site", "2"}, {"anchor_site2", "0"}},
-      {{"branch", "1"}, {"mobile_site", "4"}, {"mobile_site2", "6"}, {"anchor_site", "0"}, {"anchor_site2", "2"}},
-      {{"angle", "1"}, {"mobile_site", "3"}, {"anchor_site", "4"}, {"anchor_site2", "0"}},
-      {{"angle", "1"}, {"mobile_site", "5"}, {"anchor_site", "6"}, {"anchor_site2", "0"}}}));
+      {{"particle_type", "0"}, {"weight", "4"}, {"bond", "1"}, {"mobile_site", "H2"}, {"anchor_site", "Hinge1"}},
+      {{"angle", "1"}, {"mobile_site", "H1"}, {"anchor_site", "H2"}, {"anchor_site2", "Hinge1"}},
+      {{"branch", "1"}, {"mobile_site", "V12"}, {"mobile_site2", "V11"}, {"anchor_site", "Hinge1"}, {"anchor_site2", "H2"}},
+      {{"angle", "1"}, {"mobile_site", "V22"}, {"anchor_site", "V12"}, {"anchor_site2", "Hinge1"}},
+      {{"angle", "1"}, {"mobile_site", "V21"}, {"anchor_site", "V11"}, {"anchor_site2", "Hinge1"}}}));
   }
 //  mc->add(MakeLogAndMovie({{"trials_per_write", str(trials_per)}, {"output_file", "tmp/" + data}}));
   mc->add(MakeCheckEnergy({{"trials_per_update", str(trials_per)}, {"tolerance", str(1e-9)}}));
@@ -533,10 +533,10 @@ void test_b2_cg4_flex(const bool mayer_intra) {
     if (ptype == "1") param = "1";
     mc.add(MakeTrialGrow({
       {{"default_reference_index", "0"}, {"default_new_only", "true"},
-       {"particle_type", ptype}, {"translate", "true"}, {"site", "0"}, {"tunable_param", param}},
-      {{"bond", "true"}, {"mobile_site", "1"}, {"anchor_site", "0"}, {"potential_acceptance", str(pot_acc)}},
-      {{"bond", "true"}, {"mobile_site", "2"}, {"anchor_site", "0"}, {"potential_acceptance", str(pot_acc)}},
-      {{"bond", "true"}, {"mobile_site", "3"}, {"anchor_site", "0"}, {"potential_acceptance", str(pot_acc)}}}));
+       {"particle_type", ptype}, {"translate", "true"}, {"site", "Hinge1"}, {"tunable_param", param}},
+      {{"bond", "true"}, {"mobile_site", "Fc1"}, {"anchor_site", "Hinge1"}, {"potential_acceptance", str(pot_acc)}},
+      {{"bond", "true"}, {"mobile_site", "Fab1"}, {"anchor_site", "Hinge1"}, {"potential_acceptance", str(pot_acc)}},
+      {{"bond", "true"}, {"mobile_site", "Fab2"}, {"anchor_site", "Hinge1"}, {"potential_acceptance", str(pot_acc)}}}));
   }
   std::string trials_per = "1e4";
   mc.add(MakeLog({{"trials_per_write", trials_per}, {"output_file", "tmp/cg4.txt"}}));
@@ -646,8 +646,8 @@ TEST(MonteCarlo, RigidBondAngleDihedral) {
         {"anchor_site", "D1"}});
       perturb = MakePerturbDistance();
     } else if (data == "../particle/trimer_0.4L.txt") {
-      select = MakeTrialSelectAngle({{"particle_type", "fluid"}, {"mobile_site", "2"},
-        {"anchor_site", "0"}, {"anchor_site2", "1"}});
+      select = MakeTrialSelectAngle({{"particle_type", "fluid"}, {"mobile_site", "B2"},
+        {"anchor_site", "A1"}, {"anchor_site2", "B1"}});
       perturb = MakePerturbDistanceAngle();
     } else if (data == "../plugin/chain/test/data/tetramer_rigid.txt") {
       select = MakeTrialSelectDihedral({{"particle_type", "fluid"}, {"mobile_site", "3"},
@@ -931,18 +931,18 @@ TEST(MonteCarlo, water) {
   mc->set(MakeMetropolis());
   mc->add(MakeTrialGrow({
     {{"angle", "true"},
-     {"mobile_site", "1"},
-     {"anchor_site", "0"},
-     {"anchor_site2", "2"},
+     {"mobile_site", "H1"},
+     {"anchor_site", "O1"},
+     {"anchor_site2", "H2"},
      {"weight", "1"},
      {"enable_tunable", "true"},
      {"tunable_param", "5"},
      {"particle_type", "0"}}}));
   mc->add(MakeTrialGrow({
     {{"angle", "true"},
-     {"mobile_site", "2"},
-     {"anchor_site", "0"},
-     {"anchor_site2", "1"},
+     {"mobile_site", "H2"},
+     {"anchor_site", "O1"},
+     {"anchor_site2", "H1"},
      {"weight", "1"},
      {"enable_tunable", "true"},
      {"tunable_param", "5"},
@@ -950,7 +950,7 @@ TEST(MonteCarlo, water) {
   mc->add(MakeTrialParticlePivot({{"particle_type", "0"}}));
   mc->add(MakeTrialCrankshaftSmall({
     {"particle_type", "0"},
-    {"site", "0"},
+    {"site", "O1"},
     {"anchor_site0", "1"},
     {"anchor_site1", "2"},
     {"weight", "1."},
@@ -999,16 +999,16 @@ TEST(MonteCarlo, angle_square_well) {
                              {"cutoff", "10"},
                              {"add_num_0_particles", "1"},
                              {"group0", "end"},
-                             {"end_site_type", "1"}}));
+                             {"end_site_type", "E"}}));
   mc->add(MakePotential(MakeLennardJones(),
                         MakeVisitModelCutoffOuter()));
   mc->set(MakeThermoParams({{"beta", "1"}, {"chemical_potential", "-1"}}));
   mc->set(MakeMetropolis());
   mc->add(MakeTrialGrow({
     {{"angle", "true"},
-     {"mobile_site", "2"},
-     {"anchor_site", "1"},
-     {"anchor_site2", "0"},
+     {"mobile_site", "E1"},
+     {"anchor_site", "M2"},
+     {"anchor_site2", "M1"},
      {"weight", "1"},
      {"particle_type", "0"}}}));
   const std::string trials_per = "1e0";
@@ -1032,8 +1032,8 @@ TEST(MonteCarlo, lj_position_swap) {
   mc->set(MakeMetropolis());
   mc->add(MakeTrialGrow({
     {{"position_swap", "true"},
-     {"mobile_site", "0"},
-     {"mobile_site2", "0"},
+     {"mobile_site", "LJ1"},
+     {"mobile_site2", "LJ1"},
      {"particle_type", "0"},
      {"particle_type2", "1"},
      {"weight", "4"}}}));
@@ -1285,7 +1285,7 @@ TEST(MonteCarlo, trial_grow_translate_ewald) {
       {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1"}}},
       {"Metropolis", {{}}},
     }}, true);
-    auto grow = MakeTrialGrow({{{"particle_type", "0"}, {"translate", "true"}, {"site", "0"},
+    auto grow = MakeTrialGrow({{{"particle_type", "0"}, {"translate", "true"}, {"site", "RPM+1"},
       {"num_steps", num_steps}, {"reference_index", "0"}}});
     if (num_steps == "1") {
       mc->add(grow);

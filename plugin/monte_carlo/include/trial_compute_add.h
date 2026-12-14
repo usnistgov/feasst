@@ -13,7 +13,7 @@ namespace feasst {
 Attempt to add a particle.
 
 The derivation of the acceptance criteria follows a similar procedure as
-descibed in TrialComputeMove, except with the following differences.
+described in TrialComputeMove, except with the following differences.
 
 \rst
 The limiting distribution in the grand canonical ensemble is

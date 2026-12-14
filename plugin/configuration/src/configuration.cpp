@@ -4,6 +4,7 @@
 #include "utils/include/utils.h"
 #include "utils/include/debug.h"
 #include "utils/include/io.h"
+#include "utils/include/file.h"
 #include "utils/include/serialize.h"
 #include "math/include/constants.h"
 #include "math/include/table.h"
@@ -38,6 +39,11 @@ Configuration::Configuration(argtype * args) {
   set_physical_constants(MakeCODATA2014()->deserialize(ss));
 
   DEBUG("parse types");
+  std::vector<std::string> distinct;
+  const std::string distinct_str = feasst::str("distinct_site_types", args, "");
+  if (!distinct_str.empty()) {
+    distinct = split(distinct_str, ',');
+  }
   std::string start;
   // if only one particle type, allow drop the subscript
   start.assign("particle_type");
@@ -54,7 +60,8 @@ Configuration::Configuration(argtype * args) {
       if (value.substr(0, 7) == "/feasst") {
         value.replace(0, 7, install_dir());
       }
-      add_particle_type(value, name);
+      if (name.empty()) name = std::to_string(num_particle_types());
+      add_particle_type(value, name, find_in_list(name, distinct));
     }
   } else {
     int type = num_particle_types();
@@ -62,12 +69,18 @@ Configuration::Configuration(argtype * args) {
     key << start << type;
     while (used(key.str(), *args)) {
       WARN("Deprecated Configuration::particle_type[i]->particle_type");
-      add_particle_type(feasst::str(key.str(), args));
+      add_particle_type(feasst::str(key.str(), args), "",
+        find_in_list(std::to_string(type), distinct));
       ++type;
       ASSERT(type < 1e8, "type(" << type << ") is very high. Infinite loop?");
       key.str("");
       key << start << type;
     }
+  }
+
+  for (const std::string& name : distinct) {
+    ASSERT(find_in_list(name, type_to_name_), "distinct_site_types:" << name
+      << " is not a particle type name among:" << feasst_str(type_to_name_));
   }
 
   DEBUG("parse adding particles of type");
@@ -148,8 +161,8 @@ Configuration::Configuration(argtype * args) {
       }
       if (args->size() != 0) {
         for (int site_type = 0; site_type < num_site_types(); ++site_type) {
-          std::string param_arg = param + site_type_to_name(site_type);
-          if (used(param_arg, *args)) {
+          std::string param_arg;
+          if (find_model_param_arg(param, {site_type}, *args, &param_arg)) {
             DEBUG("overriding:" << param_arg);
             set_model_param(param, site_type, dble(param_arg, args));
           }
@@ -158,9 +171,8 @@ Configuration::Configuration(argtype * args) {
       if (args->size() != 0) {
         for (int site1 = 0; site1 < num_site_types(); ++site1) {
           for (int site2 = site1; site2 < num_site_types(); ++site2) {
-            std::string param_arg = param + site_type_to_name(site1) + "_" +
-                                            site_type_to_name(site2);
-            if (used(param_arg, *args)) {
+            std::string param_arg;
+            if (find_model_param_arg(param, {site1, site2}, *args, &param_arg)) {
               DEBUG("overriding:" << param_arg);
               set_model_param(param, site1, site2, dble(param_arg, args));
             }
@@ -195,17 +207,30 @@ Configuration::Configuration(argtype * args) {
 }
 
 void Configuration::add_particle_type(const std::string file_name,
-    std::string name) {
+    std::string name, const bool distinct_site_types) {
   if (name.empty()) {
     name = std::to_string(num_particle_types());
     DEBUG("setting default name for part:" << file_name << " as: " << name);
   }
   ASSERT(!find_in_list(name, type_to_name_), "particle type name:" << name
     << " already exists in Configuration. Particle names must be unique.");
+  // These were renamed when they replaced the files without "_new".
+  for (const std::string base : {"spce", "lj", "atom", "rpm_plus", "rpm_minus"}) {
+    const std::string old = base + "_new.txt";
+    if (file_name.size() >= old.size() && !file_exists(file_name) &&
+        file_name.substr(file_name.size() - old.size()) == old) {
+      const std::string renamed =
+        file_name.substr(0, file_name.size() - old.size()) + base + ".txt";
+      WARN("Deprecated particle file " << old << "->" << base << ".txt");
+      add_particle_type(renamed, name, distinct_site_types);
+      return;
+    }
+  }
   DEBUG("adding type: " << file_name << " of name: " << name);
   ASSERT(particles_->num() == 0, "types cannot be added after particles");
-  particle_types_->add(file_name);
-  unique_types_->add(file_name, name);
+  const std::vector<int> site_types =
+    unique_types_->add(file_name, name, distinct_site_types);
+  particle_types_->add(file_name, name, false, site_types);
   ghosts_.push_back(std::make_shared<Select>());
   ASSERT(ghosts_.back()->is_group_empty(), "no ghosts in brand new type");
   type_to_file_.push_back(file_name);
@@ -1170,10 +1195,6 @@ void Configuration::check_dimensions() const {
     << domain_->dimension());
 }
 
-int Configuration::site_type_to_particle_type(const int site_type) const {
-  return unique_types().site_type_to_particle_type(site_type);
-}
-
 const Properties& Configuration::site_type_properties(
     const int site_type) const {
   return unique_types().site_type_properties(site_type);
@@ -1181,17 +1202,12 @@ const Properties& Configuration::site_type_properties(
 
 std::vector<std::vector<int> >
     Configuration::num_site_types_per_particle_type() const {
-  int prev = 0;
-  std::vector<std::vector<int> > nstppt(num_particle_types());
+  std::vector<std::vector<int> > nstppt(num_particle_types(),
+    std::vector<int>(num_site_types(), 0));
   for (int ptype = 0; ptype < num_particle_types(); ++ptype) {
-    const int num_site_types = unique_types().particle(ptype).num_sites();
-    std::vector<int> st(num_site_types+prev);
-    for (int stype = 0; stype < num_site_types; ++stype) {
-      st[stype + prev] += particle_types().num_sites_of_type(ptype,
-                                                             stype + prev);
+    for (int site = 0; site < particle_type(ptype).num_sites(); ++site) {
+      ++nstppt[ptype][particle_types().site_type(ptype, site)];
     }
-    prev += num_site_types;
-    nstppt[ptype] = st;
   }
   return nstppt;
 }
@@ -1415,8 +1431,9 @@ const std::string& Configuration::site_type_to_name(const int site_type) const {
   return unique_types().site_type_to_name(site_type);
 }
 
-int Configuration::site_name_to_index(const std::string& site_name) const {
-  return particle_types().site_name_to_index(site_name);
+int Configuration::site_name_to_index(const int particle_type,
+    const std::string& site_name) const {
+  return particle_types().site_name_to_index(particle_type, site_name);
 }
 
 int Configuration::site_type_name_to_index(const std::string& site_type_name) const {
@@ -1426,6 +1443,30 @@ int Configuration::site_type_name_to_index(const std::string& site_type_name) co
 const std::string& Configuration::site_index_to_name(const int particle_index,
     const int site_index) const {
   return particle_types().site_index_to_name(particle_index, site_index);
+}
+
+bool Configuration::find_model_param_arg(const std::string& param,
+    const std::vector<int>& site_types, const argtype& args,
+    std::string * arg) const {
+  std::string name_arg = param, index_arg = param, separator;
+  for (const int type : site_types) {
+    name_arg += separator + site_type_to_name(type);
+    index_arg += separator + feasst::str(type);
+    separator = "_";
+  }
+  *arg = name_arg;
+  if (used(name_arg, args)) return true;
+  // With one particle type, an index can only be what used to be the name.
+  if (num_particle_types() != 1 || !used(index_arg, args)) return false;
+  for (const int type : site_types) {
+    std::vector<std::string> names;
+    site_type_names(&names);
+    if (site_type_to_name(type) != feasst::str(type) &&
+        find_in_list(feasst::str(type), names)) return false;
+  }
+  WARN("Deprecated " << index_arg << "->" << name_arg);
+  *arg = index_arg;
+  return true;
 }
 
 int Configuration::particle_name_to_type(const std::string& name) const {

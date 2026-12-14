@@ -15,7 +15,7 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--beta', type=float, default=1., help='inverse temperature')
     parser.add_argument('--mu', type=float, default=-1, help='chemical potential')
@@ -47,8 +47,9 @@ def parse():
     params['hours_terminate'] = 0.95*params['hours_terminate'] - 0.05 # terminate FEASST before SLURM
     params['num_sims'] = params['num_jobs']
     params['procs_per_sim'] = params['procs_per_job']
-    with open(params['prefix']+'_shape_file.txt', 'w') as file1:
-        file1.write("""HalfSpace dimension 0 intersection -0.5 direction 1""".format(**params))
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        with open(params['prefix']+'_shape_file.txt', 'w') as file1:
+            file1.write("""HalfSpace dimension 0 intersection -0.5 direction 1""".format(**params))
     return params, args
 
 def write_feasst_script(params, script_file):
@@ -63,7 +64,7 @@ Potential Model=ModelHardShape shape_file={prefix}_shape_file.txt
 ThermoParams beta={beta} chemical_potential={mu}
 AlwaysReject
 TrialAdd particle_type=fluid new_only=true
-HenryCoefficient trials_per_write={tpc} output_file={prefix}.csv write_precision=12 num_beta_taylor=4
+HenryCoefficient trials_per_write={tpc} output_file={prefix}.csv decimal_places=12 num_beta_taylor=4
 Run num_trials=1e6
 """.format(**params))
 

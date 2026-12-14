@@ -70,7 +70,7 @@ void ModelLJShape::serialize(std::ostream& ostr) const {
 ModelLJShape::ModelLJShape(std::istream& istr)
   : ModelOneBody(istr), ShapedEntity(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 1412 && version <= 1413, "unrecognized verison: " << version);
+  ASSERT(version >= 1412 && version <= 1413, "unrecognized version: " << version);
   feasst_deserialize(&alpha_, istr);
   feasst_deserialize(&delta_, istr);
   feasst_deserialize(&disable_shift_, istr);

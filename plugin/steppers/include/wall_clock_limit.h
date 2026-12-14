@@ -7,7 +7,7 @@
 namespace feasst {
 
 /**
-  Terminate the simulation after a given number of CPU hours in order to
+  Terminate the simulation after a given number of wall clock hours in order to
   prevent fragmented checkpoint files.
   Thanks to Joshua Anderson for suggesting this.
  */

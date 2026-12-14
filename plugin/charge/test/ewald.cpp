@@ -63,27 +63,14 @@ TEST(Ewald, ewald) {
 
   // serialize
   auto ewald2 = test_serialize<Ewald, VisitModel>(*ewald);
-  model.compute(&config, ewald2.get());
-  ewald2->finalize(Select(), &config);
-  EXPECT_NEAR(ewald2->energy(), en, 1e-12);
-}
-
-TEST(Ewald, serialize_eik) {
-  Configuration config = spce_sample1();
-  auto ewald = MakeEwald({
-    {"alpha", str(5.6/config.domain().inscribed_sphere_diameter())},
-    {"kmax_squared", "27"}
-  });
-  ewald->precompute(&config, config.get_model_params());
-  ModelEmpty model;
-  model.compute(&config, ewald.get());
-  ewald->finalize(config.selection_of_all(), &config);
-  auto ewald2 = test_serialize<Ewald, VisitModel>(*ewald);
-  const Ewald& ewald3 = static_cast<const Ewald&>(*ewald2);
+  Ewald& ewald3 = static_cast<Ewald&>(*ewald2);
+  EXPECT_TRUE(ewald3.eik().empty());
+  ewald3.restore_derived(&config, config.get_model_params());
   ASSERT_FALSE(ewald->eik().empty());
   EXPECT_EQ(ewald->eik(), ewald3.eik());
+  EXPECT_EQ(ewald->struct_fact_real(), ewald3.struct_fact_real());
 
-  // eik and eik_new store 6 values per site instead of all of them.
+  // eik are not serialized.
   int num_eik = 0;
   for (const std::vector<std::vector<double> >& eik_part : ewald->eik()) {
     for (const std::vector<double>& eik_site : eik_part) {
@@ -95,7 +82,7 @@ TEST(Ewald, serialize_eik) {
   std::istringstream iss(ss.str());
   const int num_words = std::distance(std::istream_iterator<std::string>(iss),
                                       std::istream_iterator<std::string>());
-  EXPECT_LT(num_words, num_eik/2);
+  EXPECT_LT(num_words, num_eik/4);
 }
 
 TEST(Ewald, system) {
@@ -169,6 +156,8 @@ TEST(Ewald, synchronize) {
   s1.potential(0).visit_model().serialize(ss);
   //INFO(ss.str());
   Ewald ewald1(ss);
+  ewald1.restore_derived(s1.get_configuration(),
+                         s1.get_configuration()->get_model_params());
 //  INFO(s1.potential(0).visit_model().manual_data().dble_3D().size());
 //  INFO(ewald1.manual_data().dble_3D().size());
 //  std::stringstream ss2;
@@ -219,7 +208,7 @@ TEST(Ewald, srsw_ref_config) {
     {"xz", "-2.6146722824297473"},
     {"yz", "-4.692615336756641"},
     {"xyz_file", "../plugin/charge/test/data/spce_triclinic_sample_periodic1.xyz"},
-    {"particle_type", "../particle/spce_new.txt"},
+    {"particle_type", "../particle/spce.txt"},
     {"cutoff", "10"}}));
   system.add(MakePotential(MakeLennardJones()));
   system.add(MakePotential(MakeLongRangeCorrections()));
@@ -246,7 +235,7 @@ TEST(Ewald, struct_fact_rows) {
   for (const bool zero_charge : {false, true}) {
     auto config = MakeConfiguration({{"side_length", "20,21,22"},
       {"xy", "1."}, {"xz", "-1.5"}, {"yz", "0.8"},
-      {"particle_type", "spce:../particle/spce_new.txt"},
+      {"particle_type", "spce:../particle/spce.txt"},
       {"add_num_spce_particles", "10"}});
     RandomMT19937 random(argtype({{"seed", "123"}}));
     for (int part = 0; part < config->num_particles(); ++part) {

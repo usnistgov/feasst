@@ -24,7 +24,7 @@ class Histogram {
  public:
   //@{
   /** @name Arguments
-    - width: constant bin width (optional)
+    - width: constant bin width (optional).
     - max: the center of the last bin. Required if width is given, and
       otherwise not used. (max - min) must be a multiple of width.
     - min: the center of the first bin. Only used with width (default: 0).

@@ -10,7 +10,7 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--beta', type=float, default=1./0.9, help='inverse temperature')
     parser.add_argument('--num_particles', type=int, default=500, help='number of particles')
@@ -18,7 +18,7 @@ def parse():
                         help='dictionary with a list of pressures to simulate')
     parser.add_argument('--initial_cubic_side_length', type=int, default=20, help='cubic periodic boundary length')
     parser.add_argument('--tpc', type=int, default=int(1e3), help='trials per cycle')
-    parser.add_argument('--equilibration', type=int, default=int(1e1), help='number of cycles for equilibraiton')
+    parser.add_argument('--equilibration', type=int, default=int(1e1), help='number of cycles for equilibration')
     parser.add_argument('--production', type=int, default=int(1e1), help='number of cycles for production')
     parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
     parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
@@ -72,7 +72,7 @@ Potential VisitModel=LongRangeCorrections
 ThermoParams beta={beta} chemical_potential=-1
 Metropolis
 TrialTranslate tunable_param=2
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 CheckEnergy trials_per_update={tpc} decimal_places=4
 
 # gcmc initialization
@@ -86,15 +86,15 @@ ThermoParams beta={beta} pressure={pressure}
 Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration}
 TrialVolume weight=0.005 tunable_param=0.2 tunable_target_acceptance=0.5
 Log [write]_eq.csv
-Movie [write]_eq.xyz
+#Movie [write]_eq.xyz
 Density [write]_density_eq.csv
 Run until=complete Stepper=Tune trials_per_tune=20
-Remove name=Log,Movie,Density
+Remove name=Log,Density
 
 # npt production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production}
 Log [write].csv
-Movie [write].xyz
+#Movie [write].xyz
 Energy [write]_en.csv
 Density [write]_density.csv
 Volume [write]_volume.csv

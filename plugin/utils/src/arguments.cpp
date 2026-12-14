@@ -122,6 +122,18 @@ std::string str(const arglist& args) {
   return out.str();
 }
 
+void rename_deprecated(const std::string& class_name,
+    const std::string& old_key, const std::string& new_key, argtype * args) {
+  auto old = args->find(old_key);
+  if (old == args->end()) return;
+  WARN("Deprecated " << class_name << "::" << old_key << "->" << new_key);
+  ASSERT(!used(new_key, *args), class_name << ": use " << new_key <<
+    " instead of " << old_key << ", not both.");
+  const std::string value = old->second;
+  args->erase(old);
+  args->insert({new_key, value});
+}
+
 void feasst_check_all_used(const argtype& args) {
   if (args.size() != 0) {
     ASSERT(args.size() == 1 && args.begin()->first.empty() &&

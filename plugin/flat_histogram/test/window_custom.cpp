@@ -8,7 +8,7 @@ namespace feasst {
 TEST(WindowCustom, window) {
   //WindowCustom windows({5, 100, 150, 200});
   WindowCustom win1({5, 98, 148, 200}, {{"overlap", "3"}});
-  WindowCustom win2({{"min0", "5"}, {"min1", "98"}, {"min2", "148"}, {"max", "200"}, {"overlap", "3"}});
+  WindowCustom win2({{"mins", "5,98,148"}, {"max", "200"}, {"overlap", "3"}});
   for (const WindowCustom& win : {win1, win2}) {
     std::vector<double> segment = win.segment();
     EXPECT_EQ(segment.size(), 4);
@@ -26,6 +26,7 @@ TEST(WindowCustom, window) {
     EXPECT_EQ(bounds[2][0], 148);
     EXPECT_EQ(bounds[2][1], 200);
   }
+  // deprecated min[i]
   WindowCustom win3({{"min0", "0"}, {"min1", "1"}, {"max", "1"}, {"overlap", "0"}});
   std::vector<std::vector<int> > bounds = win3.boundaries();
   EXPECT_EQ(bounds.size(), 2);

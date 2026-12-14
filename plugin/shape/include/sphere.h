@@ -19,7 +19,7 @@ class Sphere : public Shape {
   /** @name Arguments
     - radius: Set the radius of the sphere (default: 1).
     - center: comma-separated values for the positions in each dimension.
-      (default: a three dimensional origin is assumed, e.g., center=0,0,0).
+      (default: a three-dimensional origin, i.e., center=0,0,0).
    */
   explicit Sphere(argtype args = argtype());
   explicit Sphere(argtype * args);

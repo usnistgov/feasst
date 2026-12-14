@@ -41,57 +41,57 @@
 
 Site Types
 
-0 epsilon 1 sigma 1.5200 cutoff 1.5200
-1 epsilon 1 sigma 5.3283 cutoff 5.3283
-2 epsilon 1 sigma 4.5405 cutoff 4.5405
-3 epsilon 1 sigma 4.4130 cutoff 4.4130
-4 epsilon 1 sigma 4.6319 cutoff 4.6319
-5 epsilon 1 sigma 4.4130 cutoff 4.4130
-6 epsilon 1 sigma 4.6319 cutoff 4.6319
+Hinge epsilon 1 sigma 1.5200 cutoff 1.5200
+H1 epsilon 1 sigma 5.3283 cutoff 5.3283
+H2 epsilon 1 sigma 4.5405 cutoff 4.5405
+V22 epsilon 1 sigma 4.4130 cutoff 4.4130
+V12 epsilon 1 sigma 4.6319 cutoff 4.6319
+V21 epsilon 1 sigma 4.4130 cutoff 4.4130
+V11 epsilon 1 sigma 4.6319 cutoff 4.6319
 
 Sites
 
-0 0 0 0 0 0 0 0
-1 1 -0.906714 -2.829756  0.174039
-2 2 -1.855155 -5.789736  0.356087
-3 3 -1.291753  2.344171  2.130568
-4 4 -2.588972  4.698262  4.270153
-5 5  2.833531  1.102502 -2.829584
-6 6  5.287789  2.057432 -5.280422
+Hinge1 Hinge 0 0 0 0 0 0
+H1 H1 -0.906714 -2.829756 0.174039
+H2 H2 -1.855155 -5.789736 0.356087
+V22 V22 -1.291753 2.344171 2.130568
+V12 V12 -2.588972 4.698262 4.270153
+V21 V21 2.833531 1.102502 -2.829584
+V11 V11 5.287789 2.057432 -5.280422
 
 Bond Types
 
-0 RigidBond length 3.113545752835420000 delta 0.0001
-1 RigidBond length 3.435453968374820000 delta 0.0001
-2 RigidBond length 3.597482242529290000 delta 0.0001
-3 RigidBond length 6.090110029845180000 delta 0.0001
-4 RigidBond length 6.856430936450300000 delta 0.0001
-5 RigidBond length 7.750909487091100000 delta 0.0001
+H2H1 RigidBond length 3.113545752835420000 delta 0.0001
+V22V12 RigidBond length 3.435453968374820000 delta 0.0001
+V21V11 RigidBond length 3.597482242529290000 delta 0.0001
+H2Hinge RigidBond length 6.090110029845180000 delta 0.0001
+HingeV12 RigidBond length 6.856430936450300000 delta 0.0001
+HingeV11 RigidBond length 7.750909487091100000 delta 0.0001
 
 Bonds
 
-0 0 2 1
-1 1 3 4
-2 2 5 6
-3 3 2 0
-4 4 0 4
-5 5 0 6
+H2H1 H2H1 H2 H1
+V22V12 V22V12 V22 V12
+V21V11 V21V11 V21 V11
+H2Hinge1 H2Hinge H2 Hinge1
+Hinge1V12 HingeV12 Hinge1 V12
+Hinge1V11 HingeV11 Hinge1 V11
 
 Angle Types
 
-0 RigidAngle degrees 0.0 delta 0.01
-1 RigidAngle degrees 0.0 delta 0.01
-2 RigidAngle degrees 0.0 delta 0.01
-3 RigidAngle degrees 120.0 delta 0.01
-4 RigidAngle degrees 120.0 delta 0.01
-5 RigidAngle degrees 120.0 delta 0.01
+HingeH2H1 RigidAngle degrees 0.0 delta 0.01
+HingeV12V22 RigidAngle degrees 0.0 delta 0.01
+HingeV11V21 RigidAngle degrees 0.0 delta 0.01
+H2HingeV12 RigidAngle degrees 120.0 delta 0.01
+H2HingeV11 RigidAngle degrees 120.0 delta 0.01
+V12HingeV11 RigidAngle degrees 120.0 delta 0.01
 
 Angles
 
-0 0 0 2 1
-1 1 0 4 3
-2 2 0 6 5
-3 3 2 0 4
-4 4 2 0 6
-5 5 4 0 6
+Hinge1H2H1 HingeH2H1 Hinge1 H2 H1
+Hinge1V12V22 HingeV12V22 Hinge1 V12 V22
+Hinge1V11V21 HingeV11V21 Hinge1 V11 V21
+H2Hinge1V12 H2HingeV12 H2 Hinge1 V12
+H2Hinge1V11 H2HingeV11 H2 Hinge1 V11
+V12Hinge1V11 V12HingeV11 V12 Hinge1 V11
 

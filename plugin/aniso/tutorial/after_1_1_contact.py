@@ -23,7 +23,7 @@ def generate_domain_pair(params):
     return """MonteCarlo
 Configuration cubic_side_length=2e2 {particles} cutoff=0 set_cutoff_min_to_sigma=true {vis_extra}
 Potential Model=HardSphere VisitModel=VisitModelCell min_length=max_sigma energy_cutoff=1e100
-TabulateTwoRigidBody3D proc={sim} num_proc={num_sims} input_orientation_file={orientation_file} num_z=-1 output_table_file={prefix}{sim}_{domain1}_{domain2}_table.txt {contact_xyz_file} contact_xyz_index={contact_xyz_index}
+TabulateTwoRigidBody3D processor={sim} num_processors={num_sims} input_orientation_file={orientation_file} num_z=-1 output_table_file={prefix}{sim}_{domain1}_{domain2}_table.txt {contact_xyz_file} contact_xyz_index={contact_xyz_index}
 """.format(**params)
 
 def write_feasst_script(params, script_file):
@@ -103,7 +103,7 @@ if __name__ == '__main__':
             #subprocess.check_call('pdb2pqr30 --titration-state-method=propka --with-ph='+str(prms['pH'])+' --ff=PARSE '+domain+'.pdb '+domain+'.pqr --drop-water > '+domain+'.log 2>&1', shell=True, executable='/bin/bash')
             mol=domain+'j'+str(prms['job'])
             subprocess.check_call('cp '+domain+'.pqr '+mol+'.pqr', shell=True, executable='/bin/bash')
-            coarse_grain_pdb.write_fstprt(mol)
+            coarse_grain_pdb.write_fstprt(mol, site_type_prefix=domain)
 
     fstio.run_simulations(params=prms,
                           sim_job_dependent_params=None,

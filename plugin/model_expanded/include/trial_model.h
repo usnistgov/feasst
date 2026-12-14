@@ -13,9 +13,9 @@ typedef std::map<std::string, std::string> argtype;
 Attempt to change the Model::model_index by plus or minus one.
 
 The derivation of the acceptance criteria follows a similar procedure as
-descibed in TrialComputeMove, except with the following differences.
+described in TrialComputeMove, except with the following differences.
 
-The limiting distribution in the canonical canonical ensemble is
+The limiting distribution in the canonical ensemble is
 
 :math:`\pi_i \propto e^{-\beta U_i}`
 
@@ -26,9 +26,9 @@ The transition probabilities are as follows.
 |                                     |                                        |
 |[reverse event]                      |[reverse probability, :math:`\pi_{no}`] |
 +-------------------------------------+----------------------------------------+
-|Select increase of decrease          |:math:`1/2`                             |
+|Select increase or decrease          |:math:`1/2`                             |
 |                                     |                                        |
-|[Select increase of decrease]        |:math:`[1/2]`                           |
+|[Select increase or decrease]        |:math:`[1/2]`                           |
 +-------------------------------------+----------------------------------------+
 |Accept                               |:math:`min(1, \chi)`                    |
 |                                     |                                        |
@@ -38,7 +38,7 @@ The transition probabilities are as follows.
 Application of local detailed balance yields the acceptance probability,
 :math:`\chi`.
 
-:math:`\frac{e^{-\beta U_0}}{2}min(1, \chi) =
+:math:`\frac{e^{-\beta U_o}}{2}min(1, \chi) =
 \frac{e^{-\beta U_n}}{2} min(1, 1/\chi)`
 
 :math:`\chi = e^{-\beta(U_n - U_o)}`

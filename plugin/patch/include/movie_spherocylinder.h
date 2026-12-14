@@ -16,8 +16,7 @@ class MovieSpherocylinder : public AnalyzeWriteOnly {
   //@{
   /** @name Arguments
     - FileXYZSpherocylinder arguments.
-    - Stepper arguments.
-    - append is always set to true via Stepper:set_append().
+    - Stepper arguments (note that append is always set to true).
    */
   explicit MovieSpherocylinder(argtype args = argtype());
   explicit MovieSpherocylinder(argtype * args);

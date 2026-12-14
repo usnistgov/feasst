@@ -11,6 +11,7 @@ import random
 import json
 import socket
 import shlex
+import signal
 import subprocess
 from multiprocessing import Pool
 import multiprocessing
@@ -18,17 +19,28 @@ from itertools import repeat
 import numpy as np
 from pathlib import Path
 import itertools
+import warnings
+from feasst import file_reader
 
 def run_feasst(exe, out_file=None, in_file=None, text=None):
     """
     Run the feasst executable without a shell and return its exit code.
     exe may include arguments (e.g., 'mpirun -n 4 feasst').
     Input is the file in_file or the string text; stdout goes to out_file (default: the terminal).
+    The exit code is negative if terminated by a signal (e.g., segmentation fault), which is also printed.
+
+    >>> from feasst import fstio
+    >>> fstio.run_feasst("sh -c 'kill -SEGV $$'")
+    Error: sh was terminated by SIGSEGV
+    -11
     """
     inp = open(in_file, 'r') if in_file else None
     out = open(out_file, 'w') if out_file else None
     try:
-        return subprocess.run(shlex.split(exe), stdin=inp, input=text, stdout=out, text=True).returncode
+        code = subprocess.run(shlex.split(exe), stdin=inp, input=text, stdout=out, text=True).returncode
+        if code < 0:
+            print('Error:', shlex.split(exe)[0], 'was terminated by', signal.Signals(-code).name, flush=True)
+        return code
     except FileNotFoundError:
         print('feasst executable not found:', exe)
         return 127  # same as the shell
@@ -39,7 +51,7 @@ def run_feasst(exe, out_file=None, in_file=None, text=None):
 
 def submit(queue_command):
     """Submit queue_command (e.g., sbatch ...) without a shell and return the job id, the last word it prints."""
-    output = subprocess.run(shlex.split(queue_command), check=True, capture_output=True, text=True).stdout
+    output = subprocess.run(shlex.split(queue_command), check=True, stdout=subprocess.PIPE, text=True).stdout
     return output.strip().splitlines()[-1].split()[-1]
 
 def dict_to_argparse(dictionary):
@@ -92,17 +104,17 @@ def read_checkpoint(filename):
     assert(len(checkpoint) == 1)  # checkpoint files should have only one line
     return checkpoint[0]
 
-def all_sims_complete(filename, num_sims):
+def _all_sims_complete(filename, num_sims):
     """
     See if the sim_id_file of a job has as many different simulations as given.
     If no file is present, also consider the simulation incomplete.
 
     >>> from feasst import fstio
-    >>> all_sims_complete('tests/lj_sim_ids.txt', 8)
+    >>> _all_sims_complete('tests/lj_sim_ids.txt', 8)
     True
-    >>> all_sims_complete('tests/lj_sim_ids2.txt', 8)
+    >>> _all_sims_complete('tests/lj_sim_ids2.txt', 8)
     False
-    >>> all_sims_complete('tests/not_a_file.txt', 1)
+    >>> _all_sims_complete('tests/not_a_file.txt', 1)
     False
     """
     if not os.path.isfile(filename):
@@ -116,17 +128,17 @@ def all_sims_complete(filename, num_sims):
         return True
     return False
 
-def sims_in_job(params):
+def _sims_in_job(params):
     """
     Return the indices of the simulations in the current job.
 
     >>> from feasst import fstio
-    >>> fstio.sims_in_job({'num_sims': 4, 'num_jobs': 2, 'job': 1})
+    >>> fstio._sims_in_job({'num_sims': 4, 'num_jobs': 2, 'job': 1})
     range(2, 4)
     """
-    return list(split(range(params['num_sims']), params['num_jobs']))[params['job']]
+    return list(_split(range(params['num_sims']), params['num_jobs']))[params['job']]
 
-def deprecate_warning(params, old_key, new_key):
+def _deprecate_warning(params, old_key, new_key):
     if old_key in params:
         print('feasst.fstio', old_key, 'is deprecated. Use', new_key)
         if new_key in params:
@@ -162,8 +174,8 @@ def slurm_single_job(params):
     if not 'max_restarts' in params:
         params['max_restarts'] = '0'
     params['queue_command'] = "sbatch --array={queue_task}-{max_restarts}%1 {prefix}_slurm.txt".format(**params)
-    deprecate_warning(params, old_key='procs_per_node', new_key='procs_per_job')
-    deprecate_warning(params, old_key='node', new_key='job')
+    _deprecate_warning(params, old_key='procs_per_node', new_key='procs_per_job')
+    _deprecate_warning(params, old_key='node', new_key='job')
     if params['scratch'] == None or params['scratch'] == 'None':
         params['scratch_slurm_preamble'] = ''
         params['scratch_slurm_postamble'] = ''
@@ -263,7 +275,7 @@ def sync_scratch(original_dir=None):
         raise RuntimeError('rsync from scratch failed with code '+str(proc.returncode))
 
 @contextlib.contextmanager
-def original_directory():
+def _original_directory():
     """If running in scratch, copy the files to the original directory and work there until exit."""
     original_dir = os.environ.get('FEASST_ORIGINAL_DIR')
     if original_dir is None:
@@ -283,7 +295,7 @@ def slurm_single_node(params):
     print('feasst.fstio.slurm_single_node is deprecated. Use feasst.fstio.slurm_single_job.')
     slurm_single_job(params)
 
-def server(params, args, sim_job_dependent_params, write_feasst_script):
+def _server(params, args, sim_job_dependent_params, write_feasst_script):
     if 'port' not in params:
         params['port'] = 54321
     if 'buffer_size' not in params:
@@ -295,18 +307,18 @@ def server(params, args, sim_job_dependent_params, write_feasst_script):
             text="Server port {server_port} buffer_size {buffer_size}\n".format(**params),
             out_file="{prefix}{sim:03d}_fstout.txt".format(**params))
     else:
-        syscode = seed_param_write_run(params['sim'], params, args, sim_job_dependent_params, write_feasst_script)
+        syscode = _seed_param_write_run(params['sim'], params, args, sim_job_dependent_params, write_feasst_script)
     return syscode
 
-def reseed(params):
+def _reseed(params):
     #print('reseeding?', 'seed' in params)
     if 'seed' in params:
         if params['seed'] == -1:
             params['seed'] = random.randrange(int(1e9))
             #print('reseeding', params['seed'])
 
-def seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feasst_script):
-    reseed(params)
+def _seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feasst_script):
+    _reseed(params)
     if sim_job_dependent_params:
         sim_job_dependent_params(params)
     file_name = "{}{:03d}".format(params['prefix'],sim)
@@ -314,17 +326,19 @@ def seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feas
     syscode = run_feasst(params['feasst_exe'], in_file=file_name+'_fstin.txt', out_file=file_name+'_fstout.txt')
     return syscode
 
-def result_file(prefix):
+def _result_file(prefix):
     """Return the name of the file with the result of post_process."""
     return str(prefix) + '_result.json'
 
-def write_result(params, status, message='', seconds=0.):
-    """Write the status (PASS, FAIL or NO TEST) of the simulations for dev/tools/lnch_tutorials.py."""
-    with open(result_file(params['prefix']), 'w', encoding='utf-8') as file1:
+def _write_result(params, status, message='', seconds=0., mode='w'):
+    """
+    Write the status (PASS, FAIL, NO TEST or DID NOT FINISH) of the simulations for dev/tools/lnch_tutorials.py.
+    """
+    with open(_result_file(params['prefix']), mode, encoding='utf-8') as file1:
         file1.write(json.dumps({'status': status, 'message': message, 'seconds': round(seconds, 3),
                                 'script': params.get('script', '')}, indent=2))
 
-def run_post_process(post_process, params):
+def _run_post_process(post_process, params):
     """
     Run post_process, if given, and write whether it raised an exception to [prefix]_result.json.
 
@@ -332,16 +346,16 @@ def run_post_process(post_process, params):
     >>> from feasst import fstio
     >>> params = {'prefix': os.path.join(tempfile.mkdtemp(), 'lj')}
     >>> def status():
-    ...     with open(fstio.result_file(params['prefix'])) as file1:
+    ...     with open(fstio._result_file(params['prefix'])) as file1:
     ...         result = json.load(file1)
     ...     return result['status'], result['message']
-    >>> fstio.run_post_process(lambda params: None, params)
+    >>> fstio._run_post_process(lambda params: None, params)
     >>> status()
     ('PASS', '')
-    >>> fstio.run_post_process(None, params)
+    >>> fstio._run_post_process(None, params)
     >>> status()
     ('NO TEST', '')
-    >>> fstio.run_post_process(lambda params: 1/0, params)
+    >>> fstio._run_post_process(lambda params: 1/0, params)
     Traceback (most recent call last):
     ...
     ZeroDivisionError: division by zero
@@ -349,17 +363,17 @@ def run_post_process(post_process, params):
     ('FAIL', 'ZeroDivisionError: division by zero')
     """
     if post_process is None:
-        write_result(params, 'NO TEST')
+        _write_result(params, 'NO TEST')
         return
     start = time.time()
     try:
         post_process(params)
     except BaseException as err:
-        write_result(params, 'FAIL', (type(err).__name__+': '+str(err)).strip(), time.time() - start)
+        _write_result(params, 'FAIL', (type(err).__name__+': '+str(err)).strip(), time.time() - start)
         raise
-    write_result(params, 'PASS', '', time.time() - start)
+    _write_result(params, 'PASS', '', time.time() - start)
 
-def restart_status(file_name, params, args):
+def _restart_status(file_name, params, args):
     """
     Return what to do when the queue restarts a simulation:
     'restart' from its checkpoint, 'start' if it never started (e.g., the node was too slow),
@@ -376,7 +390,7 @@ def restart_status(file_name, params, args):
     ...     Path(prefix+name).touch()
     ...     os.utime(prefix+name, (seconds, seconds))
     >>> def status(queue_task=0):
-    ...     return fstio.restart_status(prefix+'000', {'prefix': prefix, 'queue_task': queue_task}, Namespace(queue_id=7))
+    ...     return fstio._restart_status(prefix+'000', {'prefix': prefix, 'queue_task': queue_task}, Namespace(queue_id=7))
     >>> touch('000_checkpoint.fst', 50)
     >>> touch('000_fstout.txt', 50)
     >>> touch('_params7.json', 100)
@@ -404,41 +418,67 @@ def restart_status(file_name, params, args):
         return 'fail'
     return 'start'
 
-def complete_job(params, post_process):
-    """Remove the sim_id_file of the job. If there are none left from any job, then post process."""
-    Path(prefix_job_to_sim_id_file(params['prefix'], params['job'])).unlink(missing_ok=True)
-    if not any(Path(prefix_job_to_sim_id_file(params['prefix'], job)).is_file()
-               for job in range(params['num_jobs'])):
-        run_post_process(post_process, params)
+def _claim_post_process(params):
+    """
+    Return True only for the first caller, because jobs that end together may all find that they are the last.
+    The claim is the creation of the result file, which is removed when the simulations are submitted or restarted.
+    """
+    try:
+        _write_result(params, 'DID NOT FINISH', 'post_process started but did not finish', mode='x')
+    except FileExistsError:
+        return False
+    return True
 
-def run_single(sim, params, args, sim_job_dependent_params, write_feasst_script, post_process):
+def _complete_job(params, post_process):
+    """
+    Remove the sim_id_file of the job. If there are none left from any job, then post process once.
+
+    >>> import os, tempfile
+    >>> from pathlib import Path
+    >>> from feasst import fstio
+    >>> params = {'prefix': os.path.join(tempfile.mkdtemp(), 'lj'), 'num_jobs': 2}
+    >>> for job in range(2):
+    ...     Path(fstio._prefix_job_to_sim_id_file(params['prefix'], job)).touch()
+    >>> def post_process(params):
+    ...     print('post_process by job', params['job'])
+    >>> fstio._complete_job(dict(params, job=1), post_process)
+    >>> fstio._complete_job(dict(params, job=0), post_process)
+    post_process by job 0
+    >>> fstio._complete_job(dict(params, job=1), post_process) # ended together with job 0
+    """
+    Path(_prefix_job_to_sim_id_file(params['prefix'], params['job'])).unlink(missing_ok=True)
+    if not any(Path(_prefix_job_to_sim_id_file(params['prefix'], job)).is_file()
+               for job in range(params['num_jobs'])) and _claim_post_process(params):
+        _run_post_process(post_process, params)
+
+def _run_single(sim, params, args, sim_job_dependent_params, write_feasst_script, post_process):
     """ Run a single simulation. If all simulations are complete, run PostProcess. """
     file_name = "{}{:03d}".format(params['prefix'], sim)
     status = 'start'
     if args.queue_task > 0:
-        status = restart_status(file_name, params, args)
+        status = _restart_status(file_name, params, args)
         print(file_name, 'restart status:', status, flush=True)
     if status == 'start':
         params['sim'] = sim
-        syscode = seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feasst_script)
+        syscode = _seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feasst_script)
     elif status == 'restart':
         syscode = run_feasst(params['feasst_exe'], text="Restart checkpoint_file={}_checkpoint.fst\n".format(file_name))
     else:
         print('Error:', file_name, 'stopped before writing a checkpoint.', flush=True)
         syscode = 1
     if syscode == 0: # if simulation finishes with no errors, write to sim id file
-        with original_directory():
+        with _original_directory():
             with open(params['sim_id_file'], 'a', encoding='utf-8') as file1:
                 file1.write(str(sim)+'\n')
-            if all_sims_complete(prefix_job_to_sim_id_file(params['prefix'], params['job']), len(sims_in_job(params))):
-                complete_job(params, post_process)
+            if _all_sims_complete(_prefix_job_to_sim_id_file(params['prefix'], params['job']), len(_sims_in_job(params))):
+                _complete_job(params, post_process)
 
 #        # if all sims are complete, post process or test once (by removing sim id file)
-#        if all_sims_complete(prefix_job_to_sim_id_file(params['prefix'], params['job']), params['procs_per_job']):
+#        if _all_sims_complete(_prefix_job_to_sim_id_file(params['prefix'], params['job']), params['procs_per_job']):
 #            removed = False
 #            try:
 #                for job in range(params['num_jobs']):
-#                    os.remove(prefix_job_to_sim_id_file(params['prefix'], job))
+#                    os.remove(_prefix_job_to_sim_id_file(params['prefix'], job))
 #                removed = True
 #            except FileNotFoundError:
 #                pass
@@ -446,18 +486,18 @@ def run_single(sim, params, args, sim_job_dependent_params, write_feasst_script,
 #                post_process(params)
     return syscode
 
-def split(a, n):
+def _split(a, n):
     """
     From https://stackoverflow.com/questions/2130016/splitting-a-list-into-n-parts-of-approximately-equal-length
 
     >>> from feasst import fstio
-    >>> list(fstio.split(range(11), 3))
+    >>> list(fstio._split(range(11), 3))
     [range(0, 4), range(4, 8), range(8, 11)]
     """
     k, m = divmod(len(a), n)
     return (a[i*k+min(i, m):(i+1)*k+min(i+1, m)] for i in range(n))
 
-def read_write_params(args, params):
+def _read_write_params(args, params):
     #print('queue id', args.queue_id)
     if args.queue_id != -1: # if run from queue
         #print('args.queue_task', args.queue_task)
@@ -471,7 +511,7 @@ def read_write_params(args, params):
             file1.write(json.dumps(params, indent=2))
     return params
 
-def prefix_job_to_sim_id_file(prefix, job):
+def _prefix_job_to_sim_id_file(prefix, job):
     return str(prefix) + 'j' + str(job) + '_sim_ids.txt'
 
 def run_simulations(params, queue_function, args, write_feasst_script=None, client=None, sim_job_dependent_params=None, sim_node_dependent_params=None, post_process=None):
@@ -510,21 +550,24 @@ def run_simulations(params, queue_function, args, write_feasst_script=None, clie
         if sim_job_dependent_params:
             print('do not use both sim_node_dependent_params and sim_job_dependent_params')
         sim_job_dependent_params = sim_node_dependent_params
-    deprecate_warning(params, old_key='procs_per_node', new_key='procs_per_job')
-    deprecate_warning(params, old_key='node', new_key='job')
-    deprecate_warning(params, old_key='num_nodes', new_key='num_jobs')
+    _deprecate_warning(params, old_key='procs_per_node', new_key='procs_per_job')
+    _deprecate_warning(params, old_key='node', new_key='job')
+    _deprecate_warning(params, old_key='num_nodes', new_key='num_jobs')
     if args.run_type == 0: # run directly
         #print('getting params')
-        params = read_write_params(args, params)
+        params = _read_write_params(args, params)
         #if params['num_jobs'] > 1:
         #    print('Warning: requested num_jobs:', params['num_jobs'], ', but running interactively (e.g., --run_type 0 as default) will only run the first job. This means that post_process will return an error if it does not have all the required files.')
-        params['sim_id_file'] = prefix_job_to_sim_id_file(params['prefix'], params['job'])
+        params['sim_id_file'] = _prefix_job_to_sim_id_file(params['prefix'], params['job'])
+        if args.queue_id == -1 or args.queue_task > 0: # from a previous run, or before a restart
+            with _original_directory():
+                Path(_result_file(params['prefix'])).unlink(missing_ok=True)
         #print('have params', params['beta'])
         if client is None:
             #print('Run text interface')
             with Pool(params['procs_per_job']) as pool:
-                sims = sims_in_job(params)
-                codes = pool.starmap(run_single, zip(sims, repeat(params), repeat(args),
+                sims = _sims_in_job(params)
+                codes = pool.starmap(_run_single, zip(sims, repeat(params), repeat(args),
                                                      repeat(sim_job_dependent_params),
                                                      repeat(write_feasst_script),
                                                      repeat(post_process)))
@@ -532,7 +575,7 @@ def run_simulations(params, queue_function, args, write_feasst_script=None, clie
                     sys.exit(1)
         else:
             #print('Run in server client mode')
-            sims = sims_in_job(params)
+            sims = _sims_in_job(params)
             #procs = list()
             seed = 0
             #print('beta', params['beta'])
@@ -543,7 +586,7 @@ def run_simulations(params, queue_function, args, write_feasst_script=None, clie
             for s in sims:
                 params['sim'] = s
                 #print('s', s)
-                proc = multiprocessing.Process(target=server, args=(params, args, sim_job_dependent_params, write_feasst_script))
+                proc = multiprocessing.Process(target=_server, args=(params, args, sim_job_dependent_params, write_feasst_script))
                 proc.start()
                 server_procs.append(proc)
             time.sleep(1) # wait for servers to start before connecting client
@@ -560,22 +603,23 @@ def run_simulations(params, queue_function, args, write_feasst_script=None, clie
             for proc in server_procs:
                 proc.terminate()
             if any(proc.exitcode != 0 for proc in client_procs):
-                with original_directory():
-                    write_result(params, 'FAIL', 'a client exited with an error')
+                with _original_directory():
+                    _write_result(params, 'FAIL', 'a client exited with an error')
                 sys.exit(1)
-            with original_directory():
-                complete_job(params, post_process)
+            with _original_directory():
+                _complete_job(params, post_process)
 
     elif args.run_type == 1: # queue
         queue_id_file = params['prefix']+ '_queue_ids.txt'
         with open(queue_id_file, 'w') as file1:
             file1.close() # empty file contents
-        Path(result_file(params['prefix'])).unlink(missing_ok=True) # from a previous run
+        Path(_result_file(params['prefix'])).unlink(missing_ok=True) # from a previous run
+        for job in range(params['num_jobs']): # before any job is submitted, because the last to complete finds none
+            with open(_prefix_job_to_sim_id_file(params['prefix'], job), 'w') as file1:
+                file1.close() # clear file, then append sim id when complete
         for job in range(params['num_jobs']):
             params['job'] = job
-            params['sim_id_file'] = """{prefix}j{job}_sim_ids.txt""".format(**params)
-            with open(params['sim_id_file'], 'w') as file1:
-                file1.close() # clear file, then append sim id when complete
+            params['sim_id_file'] = _prefix_job_to_sim_id_file(params['prefix'], job)
             queue_function(params)
             queue_id = submit(params['queue_command'])
             with open(queue_id_file, 'a') as file1:
@@ -583,7 +627,7 @@ def run_simulations(params, queue_function, args, write_feasst_script=None, clie
             with open(params['prefix']+'_params'+queue_id+'.json', 'w') as file1:
                 file1.write(json.dumps(params, indent=2))
     elif args.run_type == 2: # post process
-        run_post_process(post_process, params)
+        _run_post_process(post_process, params)
     else:
         assert False  # unrecognized run_type
 
@@ -609,9 +653,9 @@ python {script} """.format(**params)+dict_to_argparse(args)+"""
 echo "Time is $(date)"
 """.format(**params))
 
-def run_multiple(sim, params, args, sim_job_dependent_params, write_feasst_script, post_process):
+def _run_multiple(sim, params, args, sim_job_dependent_params, write_feasst_script, post_process):
     params['sim'] = sim
-    syscode = seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feasst_script)
+    syscode = _seed_param_write_run(sim, params, args, sim_job_dependent_params, write_feasst_script)
     if syscode == 0: # if simulation finishes with no errors, write to sim id file
         with open(params['sim_id_file'], 'a', encoding='utf-8') as file1:
             file1.write(str(sim)+'\n')
@@ -620,12 +664,12 @@ def run_multiple_simulations(params, queue_function, args, write_feasst_script=N
     if 'feasst_exe' not in params:
         params['feasst_exe'] = 'feasst'
     if args.run_type == 0: # run directly
-        params['sim_id_file'] = prefix_job_to_sim_id_file(params['prefix'], params['job'])
+        params['sim_id_file'] = _prefix_job_to_sim_id_file(params['prefix'], params['job'])
         if client:
             assert False, 'not implemented'
         with Pool(params['procs_per_job']) as pool:
-            sims = sims_in_job(params)
-            codes = pool.starmap(run_multiple, zip(sims, repeat(params), repeat(args),
+            sims = _sims_in_job(params)
+            codes = pool.starmap(_run_multiple, zip(sims, repeat(params), repeat(args),
                                                repeat(sim_job_dependent_params),
                                                repeat(write_feasst_script),
                                                repeat(post_process)))
@@ -648,8 +692,8 @@ def run_multiple_simulations(params, queue_function, args, write_feasst_script=N
             time.sleep(5)
             all_complete = True
             for job in range(params['num_jobs']):
-                sim_id_file = prefix_job_to_sim_id_file(params['prefix'], job)
-                if not all_sims_complete(sim_id_file, len(sims_in_job(dict(params, job=job)))):
+                sim_id_file = _prefix_job_to_sim_id_file(params['prefix'], job)
+                if not _all_sims_complete(sim_id_file, len(_sims_in_job(dict(params, job=job)))):
                     all_complete = False
             if all_complete:
                 post_process(params)
@@ -742,7 +786,7 @@ def num_sites_in_fstprt(fstprt_file, feasst_install=""):
             print('feasst_install:', feasst_install, 'should be used given as the path to the',
                   'feasst build directory in order to convert /feasst in the fstprt_file')
         fstprt_file = feasst_install + '..' + fstprt_file[7:]
-    with open(fstprt_file, 'r') as file1:
+    with open(file_reader.renamed_particle_file(fstprt_file), 'r') as file1:
         lines = file1.read().splitlines()
     num_sites = 0
     phase = 0
@@ -765,7 +809,7 @@ def num_sites_in_fstprt(fstprt_file, feasst_install=""):
     return num_sites
 
 # For use in function below only
-def write_bond_(btype, file1, descript, num_steps_override=-1):
+def _write_bond(btype, file1, descript, num_steps_override=-1):
     import copy
     if num_steps_override > 0:
         descript = copy.deepcopy(descript)
@@ -783,7 +827,7 @@ def write_bond_(btype, file1, descript, num_steps_override=-1):
         print('unrecognized bond type', btype)
     return True
 
-def write_linear_grow_file(filename, num_sites=None, gce=0, ref="", num_steps=4, base_weight=1, conf=0, conf2=-1, particle_type=0, angle=True, dihedral=True, particle_file=None, feasst_install=None):
+def write_linear_grow_file(filename, num_sites=None, gce=0, ref="", num_steps=4, base_weight=1, config=None, config2=None, particle_type=0, angle=True, dihedral=True, particle_file=None, feasst_install=None, **kwargs):
     """
     Write TrialGrowFile input files for linear chain particles.
 
@@ -804,12 +848,13 @@ def write_linear_grow_file(filename, num_sites=None, gce=0, ref="", num_steps=4,
         The number of steps to be used for (dual-cut) configurational bias.
     :param float base_weight:
         The weight used for determining the probability of attempting a trial.
-    :param int conf:
-        The configuration name for the trial (see System).
-    :param int conf2:
-        The second configuration name for the trial used with gibbs transfers only.
-    :param int particle_type:
-        Type of particle in configuration.
+    :param str config:
+        The Configuration name for the trial. If None, use the default Configuration.
+    :param str config2:
+        The second Configuration name, required for Gibbs particle transfers (gce=3).
+    :param str particle_type:
+        The particle type name in the Configuration.
+        If a particle file is given in Configuration without a name, the names are 0, 1, etc.
     :param bool angle:
         True if there are angle potentials present in the linear chain.
     :param bool dihedral:
@@ -835,20 +880,34 @@ def write_linear_grow_file(filename, num_sites=None, gce=0, ref="", num_steps=4,
     '\\n'
     >>> lines[2]
     'particle_type=0 weight=1 transfer=true site=2 num_steps=4 ref=noixn\\n'
-    >>> fstio.write_linear_grow_file("grow_grand_canonical.txt", gce=1, ref="dccb", num_steps=4, particle_file='../../particle/spce_new.txt')
+    >>> fstio.write_linear_grow_file("grow_grand_canonical.txt", gce=1, ref="dccb", num_steps=4, particle_file='../../particle/spce.txt')
     >>> with open('grow_grand_canonical.txt') as file1:
     ...     lines = file1.readlines()
     >>> lines[2]
     'particle_type=0 weight=1 transfer=true site=H2 num_steps=4 ref=dccb\\n'
     """
+    for old, new in [('conf', 'config'), ('conf2', 'config2')]:
+        if old in kwargs:
+            warnings.warn('feasst.fstio.write_linear_grow_file '+old+' is deprecated. Use '+new+'.',
+                          DeprecationWarning, stacklevel=2)
+    if 'conf' in kwargs:
+        conf = kwargs.pop('conf')
+        config = None if conf == 0 else conf
+    if 'conf2' in kwargs:
+        conf2 = kwargs.pop('conf2')
+        config2 = None if conf2 == -1 else conf2
+    if kwargs:
+        raise TypeError('write_linear_grow_file got unexpected arguments: '+', '.join(kwargs))
+    if gce == 3 and config2 is None:
+        raise ValueError('write_linear_grow_file requires config2 for Gibbs transfers (gce=3).')
     descript = {'ref':'', 'num_steps':'', 'weight':base_weight, 'conf':'',
-                'particle_type':particle_type, 'conf2':conf2, 'rept_weight':base_weight/4.}
+                'particle_type':particle_type, 'conf2':config2, 'rept_weight':base_weight/4.}
     if ref != "":
         descript['ref'] = ' ref='+str(ref)
     if num_steps > 1:
         descript['num_steps'] = ' num_steps='+str(num_steps)
-    if conf != 0:
-        descript['conf'] = ' config='+str(conf)
+    if config is not None:
+        descript['conf'] = ' config='+str(config)
     site_names = list()
     if particle_file != None:
         if num_sites == None:
@@ -859,7 +918,7 @@ def write_linear_grow_file(filename, num_sites=None, gce=0, ref="", num_steps=4,
                 print('feasst_install:', feasst_install, 'should be used given as the path to the',
                       'feasst build directory in order to convert /feasst in the particle_file')
             particle_file = feasst_install + '..' + particle_file[7:]
-        with open(particle_file, 'r') as file1:
+        with open(file_reader.renamed_particle_file(particle_file), 'r') as file1:
             lines = file1.readlines()
         iline = 0
         while lines[iline] != 'Sites\n':
@@ -901,33 +960,33 @@ def write_linear_grow_file(filename, num_sites=None, gce=0, ref="", num_steps=4,
                                 file1.write("""particle_type={particle_type} weight={weight} transfer=true site={site0}{num_steps}{ref}{conf}\n""".format(**descript))
                             wrote = True
                         elif site == 1:
-                            wrote = write_bond_('bond', file1, descript)
+                            wrote = _write_bond('bond', file1, descript)
                         elif site == 2:
                             if angle:
-                                wrote = write_bond_('angle', file1, descript)
+                                wrote = _write_bond('angle', file1, descript)
                             else:
-                                wrote = write_bond_('bond', file1, descript)
+                                wrote = _write_bond('bond', file1, descript)
                         else:
                             if dihedral:
-                                wrote = write_bond_('dihedral', file1, descript)
+                                wrote = _write_bond('dihedral', file1, descript)
                             else:
-                                wrote = write_bond_('bond', file1, descript)
+                                wrote = _write_bond('bond', file1, descript)
 
 #                    # reptation (must have num_steps 1)
 #                    elif trial_type == 0 and gce == 0:
 #                        if site == num_sites - 1:
 #                            if num_sites == 2:
-#                                wrote = write_bond_('bond', file1, descript, num_steps_override=1)
+#                                wrote = _write_bond('bond', file1, descript, num_steps_override=1)
 #                            elif num_sites == 3:
 #                                if angle:
-#                                    wrote = write_bond_('angle', file1, descript, num_steps_override=1)
+#                                    wrote = _write_bond('angle', file1, descript, num_steps_override=1)
 #                                else:
-#                                    wrote = write_bond_('bond', file1, descript, num_steps_override=1)
+#                                    wrote = _write_bond('bond', file1, descript, num_steps_override=1)
 #                            elif num_sites > 3:
 #                                if dihedral:
-#                                    wrote = write_bond_('dihedral', file1, descript, num_steps_override=1)
+#                                    wrote = _write_bond('dihedral', file1, descript, num_steps_override=1)
 #                                else:
-#                                    wrote = write_bond_('bond', file1, descript, num_steps_override=1)
+#                                    wrote = _write_bond('bond', file1, descript, num_steps_override=1)
 #                            else:
 #                                print('unrecognized num_sites', num_sites)
 #                                assert False
@@ -945,17 +1004,17 @@ def write_linear_grow_file(filename, num_sites=None, gce=0, ref="", num_steps=4,
                                 file1.write('particle_type='+str(descript['particle_type'])+' weight='+str(descript['weight']/(trial_type-2))+descript['conf']+' ')
                                 wrote = True
                             if site == 1:
-                                wrote = write_bond_('bond', file1, descript)
+                                wrote = _write_bond('bond', file1, descript)
                             elif site == 2:
                                 if angle:
-                                    wrote = write_bond_('angle', file1, descript)
+                                    wrote = _write_bond('angle', file1, descript)
                                 else:
-                                    wrote = write_bond_('bond', file1, descript)
+                                    wrote = _write_bond('bond', file1, descript)
                             elif site != 0:
                                 if dihedral:
-                                    wrote = write_bond_('dihedral', file1, descript)
+                                    wrote = _write_bond('dihedral', file1, descript)
                                 else:
-                                    wrote = write_bond_('bond', file1, descript)
+                                    wrote = _write_bond('bond', file1, descript)
 
                 if wrote:
                     file1.write("\n")
@@ -1018,16 +1077,16 @@ class cd:
     def __exit__(self, etype, value, traceback):
         os.chdir(self._saved_path)
 
-def write_if_file_DNE(filename, content):
+def _write_if_file_DNE(filename, content):
     """
     Write to a file if that file does not exist. Otherwise, do nothing.
 
     >>> from feasst import fstio
-    >>> file1 = fstio.write_if_file_DNE('does_not_exist', 'content')
+    >>> file1 = fstio._write_if_file_DNE('does_not_exist', 'content')
     >>> with open('does_not_exist', 'r', encoding='utf-8') as file1:
     ...     file1.readlines()
     ['content']
-    >>> file1 = fstio.write_if_file_DNE('tests/gr.csv', 'content')
+    >>> file1 = fstio._write_if_file_DNE('tests/gr.csv', 'content')
     >>> with open('tests/gr.csv', 'r', encoding='utf-8') as file1:
     ...     file1.readlines()[1][:5]
     '0.025'
@@ -1036,6 +1095,16 @@ def write_if_file_DNE(filename, content):
         return
     with open(filename, 'w') as file1:
         file1.write(content)
+
+
+_PRIVATE = {'sims_in_job': '_sims_in_job', 'deprecate_warning': '_deprecate_warning', 'reseed': '_reseed', 'result_file': '_result_file', 'write_result': '_write_result', 'run_post_process': '_run_post_process', 'restart_status': '_restart_status', 'claim_post_process': '_claim_post_process', 'complete_job': '_complete_job', 'run_single': '_run_single', 'run_multiple': '_run_multiple', 'split': '_split', 'read_write_params': '_read_write_params', 'prefix_job_to_sim_id_file': '_prefix_job_to_sim_id_file', 'seed_param_write_run': '_seed_param_write_run', 'write_bond_': '_write_bond', 'write_if_file_DNE': '_write_if_file_DNE', 'original_directory': '_original_directory', 'all_sims_complete': '_all_sims_complete', 'server': '_server'}
+
+def __getattr__(name):
+    """Deprecated public names of internal helpers (v0.26.0): warn and return the private version."""
+    if name in _PRIVATE:
+        warnings.warn('feasst.fstio.'+name+' is internal and deprecated.', DeprecationWarning, stacklevel=2)
+        return globals()[_PRIVATE[name]]
+    raise AttributeError("module 'feasst.fstio' has no attribute '"+name+"'")
 
 if __name__ == "__main__":
     import doctest

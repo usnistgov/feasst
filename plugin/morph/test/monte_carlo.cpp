@@ -17,6 +17,7 @@
 #include "flat_histogram/include/transition_matrix.h"
 #include "flat_histogram/include/ln_probability.h"
 #include "flat_histogram/include/wang_landau.h"
+#include "flat_histogram/test/ln_prob_utils.h"
 #include "steppers/include/criteria_writer.h"
 #include "steppers/include/energy.h"
 #include "steppers/include/criteria_updater.h"
@@ -82,8 +83,8 @@ std::unique_ptr<MonteCarlo> test_morph_expanded_lj(
   auto mc = std::make_unique<MonteCarlo>();
   mc->add(MakeConfiguration({{"cubic_side_length", "8"},
                             {"particle_type", "../particle/lj.txt,../particle/atom.txt"},
-                            {"sigma1", "0.5"},
-                            {"cutoff1", "1"},
+                            {"sigmaA", "0.5"},
+                            {"cutoffA", "1"},
                             {"add_num_0_particles", "1"}}));
   mc->add(MakePotential(MakeLennardJones()));
   mc->add(MakePotential(MakeLongRangeCorrections()));
@@ -136,9 +137,9 @@ TEST(MonteCarlo, TrialMorphExpanded_2_lj_LONG) {
   INFO("here1");
   const LnProbability lnpi = FlatHistogram().flat_histogram(mc->criteria())->bias().ln_prob().reduce(2);
   INFO("here1");
-  EXPECT_NEAR(lnpi.value(0), -13.9933350923078, 0.05);
-  EXPECT_NEAR(lnpi.value(1), -6.41488235897456, 0.05);
-  EXPECT_NEAR(lnpi.value(2), -0.00163919230786818, 0.005);
+  expect_delta_ln_prob(lnpi,
+    {-13.9933350923078, -6.41488235897456, -0.00163919230786818},
+    {0.05, 0.05});
   EXPECT_NEAR(mc->analyzers().back()->analyzers()[0]->accumulator().average(),
               -0.000605740233333333, 1e-8);
   EXPECT_NEAR(mc->analyzers().back()->analyzers()[2]->accumulator().average(),
@@ -235,11 +236,10 @@ TEST(MonteCarlo, TrialMorphExpanded_LONG) {
 
   // Note: LRCs are disabled but these values assume LRCs
   // copied from flat_histogram/test/monte_carlo.cpp
-  EXPECT_NEAR(lnpi.value(0), -14.037373358321800000, 0.75);
-  EXPECT_NEAR(lnpi.value(1), -10.050312091655200000, 0.6);
-  EXPECT_NEAR(lnpi.value(2), -6.458920624988570000, 0.55);
-  EXPECT_NEAR(lnpi.value(3), -3.145637424988510000, 0.55);
-  EXPECT_NEAR(lnpi.value(4), -0.045677458321876000, 0.55);
+  expect_delta_ln_prob(lnpi,
+    {-14.0373733583218, -10.0503120916552, -6.45892062498857, -3.14563742498851,
+     -0.045677458321876},
+    {0.75, 0.6, 0.55, 0.55});
 
 //  EXPECT_NEAR(energy_av2(0, mc), -0.000605740233333333, 1e-8);
   EXPECT_NEAR(energy_av2(4, *mc), -0.030574223333333334, 0.03);

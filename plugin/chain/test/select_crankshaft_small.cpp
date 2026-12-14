@@ -18,7 +18,7 @@ TEST(SelectCrankshaftSmall, serialize) {
   auto config = MakeConfiguration({{"cubic_side_length", "20"}, {"particle_type", "../particle/chain10.txt"}});
   System sys;
   sys.add(config);
-  sel = MakeSelectCrankshaftSmall({{"site", "0"}, {"site1", "3"}, {"site2", "4"}, {"anchor_site0", "1"}, {"anchor_site1", "2"}});
+  sel = MakeSelectCrankshaftSmall({{"site", "M1"}, {"site1", "M4"}, {"site2", "M5"}, {"anchor_site0", "1"}, {"anchor_site1", "2"}});
   sel->precompute(&sys);
   SelectCrankshaftSmall sel2 = test_serialize(*sel);
   EXPECT_EQ(sel2.mobile().num_sites(), 3);

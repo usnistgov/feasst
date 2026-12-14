@@ -10,7 +10,7 @@ from feasst import physical_constants
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/spce_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/spce.txt',
                         help='FEASST particle definition')
     parser.add_argument('--temperature', type=float, default=500, help='temperature in Kelvin')
     parser.add_argument('--num_particles', type=int, default=500, help='number of particles')
@@ -19,7 +19,7 @@ def parse():
                         help='dictionary with a list of pressures in units of atm.')
     parser.add_argument('--initial_cubic_side_length', type=int, default=25, help='cubic periodic boundary length')
     parser.add_argument('--tpc', type=int, default=int(1e4), help='trials per cycle')
-    parser.add_argument('--equilibration', type=int, default=int(2e1), help='number of cycles for equilibraiton')
+    parser.add_argument('--equilibration', type=int, default=int(2e1), help='number of cycles for equilibration')
     parser.add_argument('--production', type=int, default=int(2e1), help='number of cycles for production')
     parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
     parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
@@ -51,7 +51,7 @@ def parse():
     return params, args
 
 def sim_job_dependent_params(params):
-    """ Set parameters that depent upon the sim or job here. """
+    """ Set parameters that depend upon the sim or job here. """
     params['pressure'] = params['pressures']['pressure'][params['sim']]
     # convert atm to energy/volume units (kJ/mol/A^3)
     params['pressure'] *= 101325/1e3/1e30*physical_constants.AvogadroConstant().value()
@@ -72,7 +72,7 @@ ThermoParams beta={beta} chemical_potential=10
 Metropolis
 TrialTranslate tunable_param=2
 TrialParticlePivot weight=0.5 particle_type=spce tunable_param=0.5
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 CheckEnergy trials_per_update={tpc} decimal_places=4
 
 # gcmc initialization
@@ -87,15 +87,15 @@ Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration}
 TrialVolume weight=0.05 tunable_param=0.2 tunable_target_acceptance=0.5
 Tune trials_per_tune=20
 Log [write]_eq.csv
-Movie [write]_eq.xyz
+#Movie [write]_eq.xyz
 Density [write]_density_eq.csv
 Run until=complete
-Remove name=Tune,Log,Movie,Density
+Remove name=Tune,Log,Density
 
 # npt production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production}
 Log [write].csv
-Movie [write].xyz start_after_cycle=1
+#Movie [write].xyz start_after_cycle=1
 Energy [write]_en.csv
 Volume [write]_volume.csv
 Density [write]_density.csv

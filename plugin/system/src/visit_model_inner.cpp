@@ -107,7 +107,7 @@ VisitModelInner::VisitModelInner(std::istream& istr) {
   istr >> class_name_;
   const int version = feasst_deserialize_version(istr);
   ASSERT(version >= 8177 && version <= 8179,
-    "unrecognized verison: " << version);
+    "unrecognized version: " << version);
   feasst_deserialize(&energy_, istr);
   feasst_deserialize(&cutoff_index_, istr);
   feasst_deserialize(&cutoff_outer_index_, istr);

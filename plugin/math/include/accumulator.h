@@ -28,7 +28,7 @@ typedef std::map<std::string, std::string> argtype;
  * blocking method.
  * Flyvbjerg, Error estimates on averages of correlated data,
  * http://dx.doi.org/10.1063/1.457480
- * Also, see Frenkel and Smit, Understanding Molecular Simulations, Appendix D
+ * Also, see Frenkel and Smit, Understanding Molecular Simulation, Appendix D
  * and Case study 4 (pages 98-100, Figure 4.4).
  */
 class Accumulator {
@@ -38,7 +38,7 @@ class Accumulator {
     args:
     - num_moments: maximum number of moments (default: 5).
     - max_block_operations: maximum number of blocking operations (default: 6).
-    - block_file: If not empty (default empty), output the block standard
+    - block_file: If not empty (default: empty), output the block standard
       deviation as a function of block sizes.
    */
   explicit Accumulator(argtype args = argtype());

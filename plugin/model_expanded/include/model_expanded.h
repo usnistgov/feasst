@@ -8,8 +8,8 @@
 namespace feasst {
 
 /**
-  Contains a collection of two body models.
-  This allows the visitor to consider multiple two body models for each
+  Contains a collection of two-body models.
+  This allows the visitor to consider multiple two-body models for each
   pairwise interaction.
  */
 class ModelExpanded : public ModelTwoBodyFactory {

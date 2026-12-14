@@ -14,9 +14,9 @@ fixed amount.
 \rst
 
 The derivation of the acceptance criteria follows a similar procedure as
-descibed in TrialComputeMove, except with the following differences.
+described in TrialComputeMove, except with the following differences.
 
-The limiting distribution in the canonical canonical ensemble is
+The limiting distribution in the canonical ensemble is
 
 :math:`\pi_i \propto e^{-\beta U_i}`
 
@@ -27,9 +27,9 @@ The transition probabilities are as follows.
 |                                     |                                        |
 |[reverse event]                      |[reverse probability, :math:`\pi_{no}`] |
 +-------------------------------------+----------------------------------------+
-|Select increase of decrease          |:math:`1/2`                             |
+|Select increase or decrease          |:math:`1/2`                             |
 |                                     |                                        |
-|[Select increase of decrease]        |:math:`[1/2]`                           |
+|[Select increase or decrease]        |:math:`[1/2]`                           |
 +-------------------------------------+----------------------------------------+
 |Accept                               |:math:`min(1, \chi)`                    |
 |                                     |                                        |

@@ -16,7 +16,7 @@ TEST(ModelLJShape, half_space) {
   });
   ModelLJShape model(std::make_shared<HalfSpace>(half_space));
   auto config = MakeConfiguration({{"cubic_side_length", "8"},
-    {"particle_type", "atom:../particle/atom_new.txt"},
+    {"particle_type", "atom:../particle/atom.txt"},
     {"add_num_atom_particles", "1"}});
   ModelParams model_params = config->model_params();
   model.precompute(config.get(), &model_params);
@@ -62,7 +62,7 @@ TEST(ModelLJShape, wall_sigma) {
   ModelLJShape model(std::make_shared<HalfSpace>(half_space),
     {{"wall_sigma", "5"}, {"wall_epsilon", "6"}});
   auto config = MakeConfiguration({{"cubic_side_length", "8"},
-    {"particle_type", "atom:../particle/atom_new.txt"},
+    {"particle_type", "atom:../particle/atom.txt"},
     {"add_num_atom_particles", "1"}});
   ModelParams model_params = config->model_params();
   model.precompute(config.get(), &model_params);

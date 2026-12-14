@@ -24,8 +24,8 @@ def mc_lj(params=params, file_name="launch.txt"):
     with open(file_name, "w") as myfile: myfile.write("""
 # first, initialize multiple clones into windows
 CollectionMatrixSplice hours_per={hours_per_adjust} ln_prob_file=lj_lnpi.txt bounds_file=lj_bounds.txt num_adjust_per_write=10 min_window_size={min_window_size} ln_prob_file_append=true
-WindowExponential maximum={max_particles} minimum={min_particles} num={procs_per_node} overlap=0 alpha=2.25 min_size={min_window_size}
-Checkpoint checkpoint_file=lj_checkpoint.fst num_hours={hours_per_checkpoint} num_hours_terminate={num_hours_terminate}
+WindowExponential max={max_particles} min={min_particles} num={procs_per_node} overlap=0 alpha=2.25 min_size={min_window_size}
+Checkpoint checkpoint_file=lj_checkpoint.fst hours_per={hours_per_checkpoint} max_hours={num_hours_terminate}
 
 # begin description of each MC clone
 RandomMT19937 seed={seed}
@@ -38,7 +38,7 @@ Metropolis
 TrialTranslate weight=1 tunable_param=0.2 tunable_target_acceptance=0.25
 Tune
 CheckEnergy trials_per_update={trials_per} tolerance=1e-8
-#Checkpoint checkpoint_file=lj_checkpoint[sim_index].fst num_hours={hours_per_checkpoint}
+#Checkpoint checkpoint_file=lj_checkpoint[sim_index].fst hours_per={hours_per_checkpoint}
 
 # gcmc initialization and nvt equilibration
 TrialAdd particle_type=lj

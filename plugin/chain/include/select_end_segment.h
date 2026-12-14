@@ -25,7 +25,7 @@ class SelectEndSegment : public SelectSegment {
 
   void precompute(System * system) override;
 
-  /// Select all sites between a random endpoint and a randomly selectioned site in a randomly selected particle in group.
+  /// Select all sites between a random endpoint and a randomly selected site in a randomly selected particle in group.
   /// Return true if the endpoint is at the beginning.
   bool random_end_segment_in_particle(const Configuration& config,
       const int max_length,

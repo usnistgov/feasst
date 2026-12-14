@@ -111,6 +111,9 @@ class Ewald : public VisitModel {
   /// Process tolerance arguments and initialize wave vectors.
   void precompute(Configuration * config, ModelParams * params) override;
 
+  /// Recompute the wave vectors and eik, which are not serialized.
+  void restore_derived(Configuration * config, ModelParams * params) override;
+
   /// Compute interactions of entire group in configuration from scratch.
   /// This is not optimized for smaller perturbations to the configuration.
   void compute(
@@ -297,7 +300,7 @@ class Ewald : public VisitModel {
   bool finalizable_ = false;
 
   /// Return the sum of the squared charge.
-  /// If Configuraiton has no particles but num_sites != 0, assume first particle type.
+  /// If Configuration has no particles but num_sites != 0, assume first particle type.
   double sum_squared_charge_(const Configuration& config, const int num_sites);
 
   /// Return the Fourier root mean squared accuracy for a given dimension.
@@ -334,13 +337,10 @@ class Ewald : public VisitModel {
     const double eikrz1, const double eikiz1,
     double * eik) const;
 
-  // Serialize eik, storing only the eik with kx, ky and kz = 1 of each site
-  // for which eik_by_recursion_ reproduces the rest exactly.
-  void serialize_eik_(
-    const std::vector<std::vector<std::vector<double> > >& eik,
-    std::ostream& ostr) const;
-  void deserialize_eik_(std::istream& istr,
-    std::vector<std::vector<std::vector<double> > > * eik) const;
+  // Set all eik of a site at position x, y, z.
+  void eik_of_position_(const double x, const double y, const double z,
+    const double ux, const double uy, const double uz,
+    const double vy, const double vz, const double wz, double * eik) const;
 };
 
 inline std::shared_ptr<Ewald> MakeEwald(argtype args = argtype()) {

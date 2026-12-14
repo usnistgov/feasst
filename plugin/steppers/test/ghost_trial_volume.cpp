@@ -25,7 +25,7 @@ TEST(GhostTrialVolume, arguments) {
     CATCH_PHRASE("cannot both be given");
   );
   TRY(
-    GhostTrialVolume obj({{"delta_volume_fraction", "0"}});
+    GhostTrialVolume obj(argtype({{"delta_volume_fraction", "0"}}));
     CATCH_PHRASE("must be nonzero");
   );
 }
@@ -38,7 +38,7 @@ std::vector<double> ideal_gas_pressure(const argtype& args) {
   auto mc = std::make_unique<MonteCarlo>();
   mc->begin(arglist({{
     {"Configuration", {{"cubic_side_length", "10"},
-      {"particle_type", "lj:../particle/lj_new.txt"},
+      {"particle_type", "lj:../particle/lj.txt"},
       {"add_num_lj_particles", "10"}}},
     {"Potential", {{"Model", "IdealGas"}}},
     {"ThermoParams", {{"beta", "2"}}},

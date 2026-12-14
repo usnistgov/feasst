@@ -24,7 +24,7 @@ class Server;
 
   where the squared_distance is the square of the distance between the centers
   of two sites, the types are the types of the sites (see Configuration), the
-  s1, s2 are the spherical coordinate angles as descirbed in the Position class,
+  s1, s2 are the spherical coordinate angles as described in the Position class,
   and e1, e2, e3 are the Euler angles.
  */
 class VisitModelInnerServer : public VisitModelInner {

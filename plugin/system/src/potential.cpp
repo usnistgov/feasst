@@ -24,6 +24,7 @@ Potential::Potential(argtype * args) {
   cache_ = std::make_shared<Cache>();
   // parse group_index
   if (used("group_index", *args)) {
+    WARN("Deprecated Potential::group_index->group (name)");
     group_index_ = integer("group_index", args, 0);
     ASSERT(!used("group", *args), "group and group_index cannot both be used");
   } else {
@@ -239,16 +240,15 @@ void Potential::precompute(Configuration * config) {
         }
       }
       for (int site_type = 0; site_type < config->num_site_types(); ++site_type) {
-        std::string param_arg = param + config->site_type_to_name(site_type);
-        if (used(param_arg, args)) {
+        std::string param_arg;
+        if (config->find_model_param_arg(param, {site_type}, args, &param_arg)) {
           set_model_param(param, site_type, dble(param_arg, &args), *config);
         }
       }
       for (int site1 = 0; site1 < config->num_site_types(); ++site1) {
         for (int site2 = site1; site2 < config->num_site_types(); ++site2) {
-          std::string param_arg = param + config->site_type_to_name(site1) + "_"
-                                        + config->site_type_to_name(site2);
-          if (used(param_arg, args)) {
+          std::string param_arg;
+          if (config->find_model_param_arg(param, {site1, site2}, args, &param_arg)) {
             set_model_param(param, site1, site2, dble(param_arg, &args), *config);
           }
         }
@@ -265,15 +265,30 @@ void Potential::precompute(Configuration * config) {
   if (table_size_ > 0) {
     ASSERT(model_->num_body() == 2, "tables are only implemented for two "
       << "body simulations");
-    auto table = MakeModelTwoBodyTable({{"hard_sphere_threshold",
-                                         str(table_hs_threshold_)}});
-    table->precompute(config, params);
-    table->set(*params,
-      table_size_,
-      model_);
-    model_ = table;
+    tabulated_model_ = model_;
+    tabulated_size_ = table_size_;
+    build_table_(config, params);
     // set table size to zero to prevent recomputing
     table_size_ = 0;
+  }
+}
+
+void Potential::build_table_(Configuration * config, ModelParams * params) {
+  auto table = MakeModelTwoBodyTable({{"hard_sphere_threshold",
+                                       str(table_hs_threshold_)}});
+  table->precompute(config, params);
+  table->set(*params, tabulated_size_, tabulated_model_.get());
+  model_ = table;
+}
+
+void Potential::restore_derived(Configuration * config) {
+  ModelParams * params = get_model_params(config);
+  visit_model_->restore_derived(config, params);
+  if (tabulated_model_) {
+    tabulated_model_->restore_derived(config, params);
+    if (!model_) build_table_(config, params);
+  } else {
+    model_->restore_derived(config, params);
   }
 }
 
@@ -282,11 +297,18 @@ void Potential::check(const Configuration& config) const {
 }
 
 void Potential::serialize(std::ostream& ostr) const {
-  feasst_serialize_version(433, ostr);
+  feasst_serialize_version(434, ostr);
   feasst_serialize(group_index_, ostr);
   feasst_serialize(group_, ostr);
   feasst_serialize_fstdr(visit_model_, ostr);
-  feasst_serialize_fstdr(model_, ostr);
+  // Instead of a table, serialize the model it was built from.
+  // System restores the table after deserialization.
+  feasst_serialize(tabulated_size_, ostr);
+  if (tabulated_model_) {
+    feasst_serialize_fstdr(tabulated_model_, ostr);
+  } else {
+    feasst_serialize_fstdr(model_, ostr);
+  }
   feasst_serialize(stored_energy_, ostr);
   feasst_serialize(model_params_override_, ostr);
   if (model_params_override_) {
@@ -303,11 +325,18 @@ void Potential::serialize(std::ostream& ostr) const {
 
 Potential::Potential(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 432 && version <= 433, "version mismatch: " << version);
+  ASSERT(version == 434, "Potential changed in v0.26.0 to not store tables, "
+    << "and checkpoint files of older versions cannot be restarted. "
+    << "Version: " << version);
   feasst_deserialize(&group_index_, istr);
   feasst_deserialize(&group_, istr);
   feasst_deserialize_fstdr(&visit_model_, istr);
-  feasst_deserialize_fstdr(&model_, istr);
+  feasst_deserialize(&tabulated_size_, istr);
+  if (tabulated_size_ > 0) {
+    feasst_deserialize_fstdr(&tabulated_model_, istr);
+  } else {
+    feasst_deserialize_fstdr(&model_, istr);
+  }
   feasst_deserialize(&stored_energy_, istr);
   feasst_deserialize(&model_params_override_, istr);
   if (model_params_override_) {
@@ -318,10 +347,8 @@ Potential::Potential(std::istream& istr) {
   feasst_deserialize(&table_size_, istr);
   feasst_deserialize(&table_hs_threshold_, istr);
   feasst_deserialize(&override_args_, istr);
-  if (version >= 433) {
-    feasst_deserialize(&config_, istr);
-    feasst_deserialize(&configuration_index_, istr);
-  }
+  feasst_deserialize(&config_, istr);
+  feasst_deserialize(&configuration_index_, istr);
 }
 
 void Potential::set_model_params(const Configuration& config) {
@@ -362,7 +389,11 @@ void Potential::finalize(const Select& select, Configuration * config) {
   visit_model_->finalize(select, config);
 }
 
-const Model& Potential::model() const { return const_cast<Model&>(*model_); }
+const Model& Potential::model() const {
+  ASSERT(model_, "The table was not restored after deserialization. "
+    << "See System::restore_derived.");
+  return const_cast<Model&>(*model_);
+}
 
 void Potential::set_model_index(const int index) {
   model_->set_model_index(index);

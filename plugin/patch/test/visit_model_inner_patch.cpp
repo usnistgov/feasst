@@ -34,7 +34,7 @@ TEST(VisitModelInnerPatch, patch_one) {
   visit.set_inner(patch);
   visit.precompute(&config);
   //patch->set_patch_angle(1, 90.);
-  config.add(MakeGroup({{"site_type", "0"}}));
+  config.add(MakeGroup({{"site_type", "C"}}));
   visit.compute(&model, &config, 1);
   EXPECT_NEAR(-3., visit.energy(), NEAR_ZERO);
 
@@ -48,14 +48,14 @@ TEST(VisitModelInnerPatch, patch_one_2body) {
   { auto config = MakeConfiguration({{"cubic_side_length", "10"},
       {"particle_type", "janus:../plugin/patch/particle/janus.txt"},
       {"add_num_janus_particles", "2"},
-      {"patch_angle1", "5"}});
-    config->add(MakeGroup({{"site_type", "0"}}));
+      {"patch_angleP", "5"}});
+    config->add(MakeGroup({{"site_type", "C"}}));
     system.add(config);
   }
 
   system.add(MakePotential(MakeSquareWell(),
                        MakeVisitModel(std::make_shared<VisitModelInnerPatch>()),
-                       {{"group_index", "1"}}));  // optimization: loop centers
+                       {{"group", "1"}}));  // optimization: loop centers
   system.precompute();
 
   PerturbAnywhere anywhere;

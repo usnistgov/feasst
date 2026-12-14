@@ -201,7 +201,7 @@ void AnalyzeFactory::set_timer() {
 
 AnalyzeFactory::AnalyzeFactory(std::istream& istr) : Analyze(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 1640, "unrecognized verison: " << version);
+  ASSERT(version == 1640, "unrecognized version: " << version);
   feasst_deserialize_fstdr(&analyzers_, istr);
   feasst_deserialize(timer_, istr);
 }

@@ -18,7 +18,7 @@ typedef std::map<std::string, std::string> argtype;
 /**
   Utility functions for serialization of objects into human-readable character
   streams.
-  Each serialization function has an accompying deserialization function which
+  Each serialization function has an accompanying deserialization function which
   performs the inverse operation.
 
   Deserialization functions take a pointer to the object, including when the
@@ -426,7 +426,7 @@ void feasst_serialize(const std::map<std::string, std::shared_ptr<T> >& map,
   }
 }
 
-/// Deerialize a map of shared pointers of feasst objects
+/// Deserialize a map of shared pointers of feasst objects
 template <typename T>
 void feasst_deserialize(std::map<std::string, std::shared_ptr<T> > * map,
     std::istream& istr) {

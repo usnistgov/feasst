@@ -34,14 +34,6 @@ bool is_identical(const double value1, const double value2) {
   return std::memcmp(&value1, &value2, sizeof(double)) == 0;
 }
 
-// Return true if feasst_deserialize(double) reads back exactly the value
-// written by feasst_serialize(double), which writes -0 and subnormals as 0.
-bool is_serialized_exactly(const double value) {
-  return !std::isnan(value) &&
-    (std::abs(value) >= std::numeric_limits<double>::min() ||
-     (value == 0. && !std::signbit(value)));
-}
-
 }  // namespace
 
 ModelParam * ModelParam::registered_() const {
@@ -68,7 +60,8 @@ void ModelParam::serialize_mixed_(std::ostream& ostr) const {
     }
   }
   for (const double value : values_) {
-    if (!is_serialized_exactly(value)) {
+    // nan are read back, but not bit by bit.
+    if (std::isnan(value)) {
       rule = NULL;
     }
   }

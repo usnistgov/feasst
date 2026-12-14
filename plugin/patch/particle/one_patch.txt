@@ -2,18 +2,18 @@
 
 Site Types
 
-0 sigma 1.0 epsilon 1.0 cutoff 1.5
-1 sigma 0.0 epsilon 1.0 cutoff 1.5 director 1
+C sigma 1.0 epsilon 1.0 cutoff 1.5
+P sigma 0.0 epsilon 1.0 cutoff 1.5 director 1
 
 Sites
 
-0 0 0.0 0.0 0.0
-1 1 0.0 0.0 1.0
+C1 C 0.0 0.0 0.0
+P1 P 0.0 0.0 1.0
 
 Bond Types
 
-0 RigidBond length 1.0 delta 0.0001
+CP RigidBond length 1.0 delta 0.0001
 
 Bonds
 
-0 0 0 1
+C1P1 CP C1 P1

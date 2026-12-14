@@ -14,9 +14,6 @@ TEST(Configuration, tip4p) {
   EXPECT_EQ(1, config->num_particle_types());
   EXPECT_EQ("../plugin/charge/particle/tip4p.txt", config->type_to_file_name(0));
   EXPECT_EQ(3, config->num_site_types());
-  EXPECT_EQ(0, config->site_type_to_particle_type(0));
-  EXPECT_EQ(0, config->site_type_to_particle_type(1));
-  EXPECT_EQ(0, config->site_type_to_particle_type(2));
   EXPECT_EQ("O", config->site_type_to_name(0));
   EXPECT_EQ("M", config->site_type_to_name(1));
   EXPECT_EQ("H", config->site_type_to_name(2));

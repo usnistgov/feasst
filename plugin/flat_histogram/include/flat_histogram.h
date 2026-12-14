@@ -20,7 +20,7 @@ typedef std::map<std::string, std::string> argtype;
 
 /**
   Flat histogram acceptance criteria uses a bias to improve sampling and attempt
-  to recover the free energy of the system as a function of the give macrostate.
+  to recover the free energy of the system as a function of the given macrostate.
 
   The Macrostate must be defined before the bias.
 

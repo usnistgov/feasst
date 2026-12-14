@@ -69,6 +69,13 @@ void ModelTwoBodyFactory::precompute(Configuration * config, ModelParams * param
   }
 }
 
+void ModelTwoBodyFactory::restore_derived(Configuration * config,
+    ModelParams * params) {
+  for (const std::shared_ptr<Model>& model : models_) {
+    model->restore_derived(config, params);
+  }
+}
+
 double ModelTwoBodyFactory::energy(
     const double squared_distance,
     const int type1,

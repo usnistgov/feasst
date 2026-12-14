@@ -15,7 +15,7 @@ class TrialStage;
 typedef std::map<std::string, std::string> argtype;
 
 /**
-  Attempt to transfer volome from one configuration to another,
+  Attempt to transfer volume from one configuration to another,
   and vice versa.
  */
 class ComputeGibbsVolumeTransfer : public TrialCompute {

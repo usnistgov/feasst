@@ -63,7 +63,7 @@ Metropolis
 TrialTranslate tunable_param 0.2
 Checkpoint file_name {prefix}{sim}_checkpoint.fst num_hours {hours_checkpoint} num_hours_terminate {hours_terminate}
 
-# grand canonical ensemble initalization
+# grand canonical ensemble initialization
 TrialAdd particle_type 0
 Run until_num_particles {num_particles}
 Remove name TrialAdd

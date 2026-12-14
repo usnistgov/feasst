@@ -6,40 +6,34 @@
 #length Angstrom
 #energy kJ/mol
 #charge elementary
-#
-#Site Labels
-#
-#0 O
-#1 H
-#2 D
 
 Site Types
 
-0 sigma=3.16555789 epsilon=0.650169581 cutoff=6.5 charge=-0.8476 cutoff_outer=1
-1 sigma=0          epsilon=0           cutoff=6.5 charge=0.4238  cutoff_outer=1
-2 sigma=0          epsilon=0           cutoff=6.5 charge=0       cutoff_outer=1
+Ow sigma=3.16555789 epsilon=0.650169581 cutoff=6.5 charge=-0.8476 cutoff_outer=1
+Hw sigma=0          epsilon=0           cutoff=6.5 charge=0.4238  cutoff_outer=1
+Dw sigma=0          epsilon=0           cutoff=6.5 charge=0       cutoff_outer=1
 
 Sites
 
-0 0  0                    0                    0
-1 1  1.0                  0                    0
-2 1 -0.333313247568237000 0.942816142731718000 0
-3 2  1		  	  1 		       0
+Ow1 Ow 0 0 0
+Hw1 Hw 1.0 0 0
+Hw2 Hw -0.333313247568237000 0.942816142731718000 0
+Dw1 Dw 1 1 0
 
 Bond Types
 
-0 RigidBond length=1.0 delta=0.0001
+OwHw RigidBond length=1.0 delta=0.0001
 
 Bonds
 
-0 0 0 1
-1 0 0 2
+Ow1Hw1 OwHw Ow1 Hw1
+Ow1Hw2 OwHw Ow1 Hw2
 
 Angle Types
 
-0 RigidAngle degrees=109.47 delta=0.01
+HwOwHw RigidAngle degrees=109.47 delta=0.01
 
 Angles
 
-0 0 1 0 2
+Hw1Ow1Hw2 HwOwHw Hw1 Ow1 Hw2
 

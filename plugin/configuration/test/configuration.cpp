@@ -1,3 +1,4 @@
+#include <fstream>
 #include "utils/test/utils.h"
 #include "configuration/include/configuration.h"
 #include "configuration/test/config_utils.h"
@@ -36,72 +37,63 @@ TEST(Configuration, type_to_file_name) {
     EXPECT_EQ("../particle/lj.txt", config.type_to_file_name(4));
     EXPECT_EQ("4", config.particle_type_to_name(4));
 
-    EXPECT_EQ(6, config.num_site_types());
-    EXPECT_EQ(0, config.site_type_to_particle_type(0));
-    EXPECT_EQ(1, config.site_type_to_particle_type(1));
-    EXPECT_EQ(2, config.site_type_to_particle_type(2));
-    EXPECT_EQ(2, config.site_type_to_particle_type(3));
-    EXPECT_EQ(3, config.site_type_to_particle_type(4));
-    EXPECT_EQ(4, config.site_type_to_particle_type(5));
+    // lj.txt is loaded three times but has one site type, LJ.
+    EXPECT_EQ(4, config.num_site_types());
     const std::vector<std::vector<int> > nstppt =
       config.num_site_types_per_particle_type();
     EXPECT_EQ(5, static_cast<int>(nstppt.size()));
-    EXPECT_EQ(1, nstppt[0][0]);
-    EXPECT_EQ(0, nstppt[1][0]);
-    EXPECT_EQ(1, nstppt[1][1]);
-    EXPECT_EQ(0, nstppt[2][0]);
-    EXPECT_EQ(0, nstppt[2][1]);
-    EXPECT_EQ(1, nstppt[2][2]);
-    EXPECT_EQ(2, nstppt[2][3]);
-    EXPECT_EQ(1, nstppt[3][4]);
-    EXPECT_EQ(1, nstppt[4][5]);
+    EXPECT_EQ(std::vector<int>({1, 0, 0, 0}), nstppt[0]);
+    EXPECT_EQ(std::vector<int>({0, 1, 0, 0}), nstppt[1]);
+    EXPECT_EQ(std::vector<int>({0, 0, 1, 2}), nstppt[2]);
+    EXPECT_EQ(std::vector<int>({0, 1, 0, 0}), nstppt[3]);
+    EXPECT_EQ(std::vector<int>({0, 1, 0, 0}), nstppt[4]);
+    EXPECT_EQ(0, config.unique_type(3).num_sites());
+    EXPECT_EQ(1, config.particle_types().site_type(4, 0));
 
     EXPECT_NEAR(config.unique_types().site_arrays().x[3], 1., NEAR_ZERO);
-    EXPECT_EQ("0", config.site_type_to_name(0));
-    EXPECT_EQ("1", config.site_type_to_name(1));
-    EXPECT_EQ("1", config.site_index_to_name(1, 0));
-    if (spce == "spce.txt" ||
-        spce == "../plugin/configuration/test/data/spce.txt.old") {
-      EXPECT_EQ("4", config.site_type_to_name(4));
-      EXPECT_EQ("5", config.site_type_to_name(5));
-    } else {
-      EXPECT_EQ("2", config.site_type_to_name(4));
-      EXPECT_EQ("3", config.site_type_to_name(5));
-    }
-    EXPECT_EQ(config.particle_types().site_name(0, 0), "0");
-    EXPECT_EQ(config.unique_types().site_name(0, 0), "0");
-    EXPECT_EQ(config.particle_types().site_name(1, 0), "1");
-    EXPECT_EQ(config.unique_types().site_name(1, 0), "1");
-    if (spce == "spce.txt" ||
-        spce == "../plugin/configuration/test/data/spce.txt.old") {
-      EXPECT_EQ("2", config.site_type_to_name(2));
-      EXPECT_EQ("3", config.site_type_to_name(3));
-      EXPECT_EQ(config.particle_types().site_name(2, 0), "2");
-      EXPECT_EQ(config.particle_types().site_name(2, 1), "3");
-      EXPECT_EQ(config.particle_types().site_name(2, 2), "4");
-      EXPECT_EQ(config.unique_types().site_name(2, 0), "2");
-      EXPECT_EQ(config.unique_types().site_name(2, 1), "3");
+    EXPECT_EQ("A", config.site_type_to_name(0));
+    EXPECT_EQ("LJ", config.site_type_to_name(1));
+    EXPECT_EQ("LJ1", config.site_index_to_name(1, 0));
+    EXPECT_EQ(config.particle_types().site_name(0, 0), "A1");
+    EXPECT_EQ(config.unique_types().site_name(0, 0), "A");
+    EXPECT_EQ(config.particle_types().site_name(1, 0), "LJ1");
+    EXPECT_EQ(config.unique_types().site_name(1, 0), "LJ");
+    EXPECT_EQ(config.particle_types().site_name(3, 0), "LJ1");
+    EXPECT_EQ(config.particle_types().site_name(4, 0), "LJ1");
+    EXPECT_EQ(config.site_name_to_index(4, "LJ1"), 0);
+    EXPECT_EQ(config.site_name_to_index(-1, "LJ1"), 0);
+    EXPECT_EQ(config.site_type_name_to_index("LJ"), 1);
+    if (spce == "../plugin/configuration/test/data/spce.txt.old") {
+      EXPECT_EQ("0", config.site_type_to_name(2));
+      EXPECT_EQ("1", config.site_type_to_name(3));
+      EXPECT_EQ(config.particle_types().site_name(2, 0), "0");
+      EXPECT_EQ(config.particle_types().site_name(2, 1), "1");
+      EXPECT_EQ(config.particle_types().site_name(2, 2), "2");
+      EXPECT_EQ(config.unique_types().site_name(2, 0), "0");
+      EXPECT_EQ(config.unique_types().site_name(2, 1), "1");
       EXPECT_EQ(config.particle_type(2).bond(0).name(), "0");
       EXPECT_EQ(config.particle_type(2).bond(1).name(), "1");
       EXPECT_EQ(config.unique_type(2).bond(0).name(), "0");
       EXPECT_EQ(config.particle_type(2).angle(0).name(), "0");
       EXPECT_EQ(config.unique_type(2).angle(0).name(), "0");
-      EXPECT_EQ(config.particle_types().site_name(3, 0), "5");
-      EXPECT_EQ(config.particle_types().site_name(4, 0), "6");
     } else if (spce ==  "../plugin/configuration/test/data/spce.txt.new") {
       EXPECT_EQ("O", config.site_type_to_name(2));
       EXPECT_EQ("H", config.site_type_to_name(3));
       EXPECT_EQ("H2", config.site_index_to_name(2, 2));
       EXPECT_EQ(config.particle_types().site_name(2, 0), "O1");
-      EXPECT_EQ(config.site_name_to_index("O1"), 0);
+      EXPECT_EQ(config.site_name_to_index(2, "O1"), 0);
       TRY(
-        config.site_name_to_index("OX1");
+        config.site_name_to_index(2, "OX1");
+        CATCH_PHRASE("Could not find");
+      );
+      TRY(
+        config.site_name_to_index(1, "O1");
         CATCH_PHRASE("Could not find");
       );
       EXPECT_EQ(config.particle_types().site_name(2, 1), "H1");
-      EXPECT_EQ(config.site_name_to_index("H1"), 1);
+      EXPECT_EQ(config.site_name_to_index(2, "H1"), 1);
       EXPECT_EQ(config.particle_types().site_name(2, 2), "H2");
-      EXPECT_EQ(config.site_name_to_index("H2"), 2);
+      EXPECT_EQ(config.site_name_to_index(2, "H2"), 2);
       EXPECT_EQ(config.unique_types().site_name(2, 0), "O");
       EXPECT_EQ(config.site_type_name_to_index("O"), 2);
       EXPECT_EQ(config.unique_types().site_name(2, 1), "H");
@@ -112,17 +104,121 @@ TEST(Configuration, type_to_file_name) {
       EXPECT_EQ(config.unique_type(2).bond(0).name(), "OH");
       EXPECT_EQ(config.particle_type(2).angle(0).name(), "H1O1H2");
       EXPECT_EQ(config.unique_type(2).angle(0).name(), "HOH");
-      EXPECT_EQ(config.particle_types().site_name(3, 0), "2");
-      EXPECT_EQ(config.particle_types().site_name(4, 0), "3");
-      EXPECT_EQ(config.site_type_name_to_index("2"), 4);
-      EXPECT_EQ(config.site_type_name_to_index("3"), 5);
     }
   }
 }
 
+// spce, lj and atom.txt once had numbers for names, and others named *_new.txt.
+TEST(Configuration, deprecated_site_index) {
+  std::ofstream("tmp/spce_params.txt") << "epsilon 0 0.25\n";
+  Configuration config({{"cubic_side_length", "20"},
+    {"particle_type", "water:../particle/spce_new.txt"},
+    {"sigma0", "3"}, {"cutoff0_1", "7"}, {"group", "oxygen"},
+    {"oxygen_site_type", "0"}, {"add_num_water_particles", "1"},
+    {"model_param_file", "tmp/spce_params.txt"}});
+  EXPECT_EQ("../particle/spce.txt", config.type_to_file_name(0));
+  EXPECT_EQ(1, config.group_select(1).num_sites());
+  EXPECT_EQ(1, config.site_type_name_to_index("1"));
+  EXPECT_EQ(2, config.site_name_to_index(0, "2"));
+  EXPECT_EQ(0, config.site_name_to_index(0, ""));
+  EXPECT_EQ(3, config.model_params().select("sigma").value(0));
+  EXPECT_EQ(0.25, config.model_params().select("epsilon").value(0));
+  EXPECT_EQ(7, config.model_params().select("cutoff").mixed_value(0, 1));
+  TRY(
+    config.site_type_name_to_index("2");
+    CATCH_PHRASE("Could not find a site_type_name:2");
+  );
+  // ambiguous with more than one particle type
+  Configuration two(argtype({{"particle_type",
+    "../particle/lj.txt,../particle/spce.txt"}}));
+  TRY(
+    two.site_type_name_to_index("0");
+    CATCH_PHRASE("Could not find a site_type_name:0");
+  );
+  TRY(
+    Configuration({{"particle_type", "../particle/lj.txt,../particle/lj.txt"},
+                   {"sigma1", "2"}});
+    CATCH_PHRASE("unused argument");
+  );
+}
+
+TEST(Configuration, shared_site_types) {
+  // The same site type name in another file with the same properties is shared.
+  Configuration config(argtype({{"particle_type",
+    "lj:../particle/lj.txt,spce:../particle/spce.txt,lj2:../particle/lj.txt"}}));
+  EXPECT_EQ(3, config.num_site_types());
+  EXPECT_EQ(1, config.particle_types().site_type(1, 0));
+  EXPECT_EQ(0, config.particle_types().site_type(2, 0));
+  EXPECT_EQ(0, config.unique_type(2).num_sites());
+
+  // Different properties are an error.
+  std::ofstream("tmp/lj_eps2.txt") <<
+    "Site Types\n\nLJ sigma=1 epsilon=2 cutoff=3\n\n"
+    "Sites\n\nLJ1 LJ 0 0 0\n";
+  TRY(
+    Configuration(argtype({{"particle_type",
+      "a:../particle/lj.txt,b:tmp/lj_eps2.txt"}}));
+    CATCH_PHRASE("epsilon:1(existing)!=2");
+  );
+
+  // Unless the second is distinct.
+  Configuration distinct({{"particle_type",
+    "a:../particle/lj.txt,b:tmp/lj_eps2.txt,c:../particle/lj.txt"},
+    {"distinct_site_types", "b,c"}, {"sigmaLJ@c", "1.5"}});
+  EXPECT_EQ(3, distinct.num_site_types());
+  EXPECT_EQ("LJ@b", distinct.site_type_to_name(1));
+  EXPECT_EQ(2, distinct.site_type_name_to_index("LJ@c"));
+  EXPECT_EQ(2, distinct.model_params().select("epsilon").value(1));
+  EXPECT_EQ(1.5, distinct.model_params().select("sigma").value(2));
+  EXPECT_EQ(1, distinct.model_params().select("sigma").value(0));
+  TRY(
+    Configuration({{"particle_type", "a:../particle/lj.txt"},
+                   {"distinct_site_types", "b"}});
+    CATCH_PHRASE("distinct_site_types:b is not a particle type name");
+  );
+
+  // A distinct name may not already exist.
+  std::ofstream("tmp/lj_at.txt") <<
+    "Site Types\n\nLJ@b sigma=1 epsilon=1 cutoff=3\n\n"
+    "Sites\n\nLJ1 LJ@b 0 0 0\n";
+  TRY(
+    Configuration({{"particle_type", "a:tmp/lj_at.txt,b:../particle/lj.txt"},
+                   {"distinct_site_types", "b"}});
+    CATCH_PHRASE("already exists");
+  );
+
+  // Numeric names are not shared, even with the same properties (deprecated).
+  std::ofstream("tmp/numeric3.txt") << "Site Types\n\n"
+    "0 sigma=1 epsilon=1 cutoff=3\n1 sigma=1 epsilon=1 cutoff=3\n"
+    "2 sigma=0 epsilon=0 cutoff=0\n\nSites\n\n0 0 0 0 0\n1 1 1 0 0\n"
+    "2 2 2 0 0\n";
+  std::ofstream("tmp/numeric2.txt") << "Site Types\n\n"
+    "0 sigma=1 epsilon=1 cutoff=3\n1 sigma=0 epsilon=0 cutoff=0\n\n"
+    "Sites\n\n0 0 0 0 0\n1 1 1 0 0\n";
+  Configuration numeric(argtype({{"particle_type", "a:tmp/numeric3.txt,"
+    "b:tmp/numeric2.txt,c:tmp/numeric2.txt,d:tmp/numeric2.txt"}}));
+  EXPECT_EQ(9, numeric.num_site_types());
+  EXPECT_EQ("0@b", numeric.site_type_to_name(3));
+  EXPECT_EQ("1@b", numeric.site_type_to_name(4));
+  EXPECT_EQ("0@c", numeric.site_type_to_name(5));
+  EXPECT_EQ("0@d", numeric.site_type_to_name(7));
+  EXPECT_EQ(0, numeric.model_params().select("sigma").value(4));
+  EXPECT_EQ(5, numeric.particle_types().site_type(2, 0));
+  EXPECT_EQ(7, numeric.particle_types().site_type(3, 0));
+
+  // Site names are local to the particle type.
+  EXPECT_EQ(0, config.site_name_to_index(2, "LJ1"));
+  EXPECT_EQ(2, config.site_name_to_index(1, "H2"));
+  TRY(
+    config.site_name_to_index(2, "H2");
+    CATCH_PHRASE("Could not find a site:H2");
+  );
+  EXPECT_EQ(2, config.site_name_to_index(-1, "H2"));
+}
+
 TEST(Configuration, coordinates_and_wrapping) {
   auto config = MakeConfiguration({{"cubic_side_length", "5"},
-    {"particle_type", "atom:../particle/atom_new.txt"},
+    {"particle_type", "atom:../particle/atom.txt"},
     {"add_num_atom_particles", "2"}});
   Position pos;
   pos.set_to_origin_3D();
@@ -159,7 +255,7 @@ TEST(Configuration, coordinates_and_wrapping) {
 }
 
 TEST(Configuration, particle_types_lj) {
-  auto config = MakeConfiguration({{"particle_type", "lj:../particle/lj_new.txt"}});
+  auto config = MakeConfiguration({{"particle_type", "lj:../particle/lj.txt"}});
   config->check();
   EXPECT_EQ(1, config->particle_types().num());
   EXPECT_EQ(1, config->particle_types().num());
@@ -177,7 +273,7 @@ TEST(Configuration, particle_types_lj) {
 }
 
 TEST(Configuration, particle_types_spce) {
-  auto config = MakeConfiguration({{"particle_type", "spce:../particle/spce_new.txt"}});
+  auto config = MakeConfiguration({{"particle_type", "spce:../particle/spce.txt"}});
   config->check();
   EXPECT_EQ(2, config->particle_types().num_site_types());
   EXPECT_EQ(3, config->particle_types().num_sites());
@@ -221,7 +317,7 @@ TEST(Configuration, bonds_spce) {
 
 TEST(Configuration, order) {
   auto config = MakeConfiguration({{"cubic_side_length", "7"},
-                                   {"particle_type", "spce:../particle/spce_new.txt"}});
+                                   {"particle_type", "spce:../particle/spce.txt"}});
   config->add_particle_of_type(0);
   TRY(
     config->add_particle_type("../particle/lj.txt");
@@ -236,13 +332,13 @@ TEST(Configuration, group) {
     config_err.add(MakeGroup({{"site_type", "0"}}));
     CATCH_PHRASE("add groups after particle types");
   );
-  config->add_particle_type("../particle/spce_new.txt", "spce");
+  config->add_particle_type("../particle/spce.txt", "spce");
   TRY(
     Configuration config_err(*config);
     config_err.add(MakeGroup({{"site_type", "Hello"}}));
-    CATCH_PHRASE("site_type_name:Hello not found");
+    CATCH_PHRASE("Could not find a site_type_name:Hello");
   );
-  config->add_particle_type("../particle/lj_new.txt", "lj");
+  config->add_particle_type("../particle/lj.txt", "lj");
   config->add(MakeGroup({{"site_type", "O"}, {"particle_type", "spce"}}), "O");
   config->add(MakeGroup({{"site_type", "LJ"}, {"particle_type", "lj"}}), "LJ");
   config->add(MakeGroup({{"site_type", "H"}, {"particle_type", "spce"}}), "H");
@@ -297,7 +393,7 @@ TEST(Configuration, group) {
 TEST(Configuration, group_as_arg) {
   auto config = MakeConfiguration({
     {"xyz_file", "../plugin/configuration/test/data/lj_sample_config_periodic4.xyz"},
-    {"particle_type", "lj:../particle/lj_new.txt"},
+    {"particle_type", "lj:../particle/lj.txt"},
     {"group", "first"}, {"first_particle_type", "lj"}});
   EXPECT_EQ(2, config->num_groups());
 }
@@ -425,7 +521,7 @@ TEST(Configuration, dihedrals) {
 }
 
 TEST(Configuration, set_param) {
-  auto config = MakeConfiguration({{"particle_type", "spce:../particle/spce_new.txt"},
+  auto config = MakeConfiguration({{"particle_type", "spce:../particle/spce.txt"},
     {"sigmaH", "0.1"},
     {"epsilonO", "5.2"},
     {"cutoff", "2.3"},
@@ -443,7 +539,7 @@ TEST(Configuration, set_param) {
 }
 
 TEST(Configuration, particle_with_different_params) {
-  auto config = MakeConfiguration({{"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt,spce:../particle/spce_new.txt"}});
+  auto config = MakeConfiguration({{"particle_type", "lj:../particle/lj.txt,atom:../particle/atom.txt,spce:../particle/spce.txt"}});
   EXPECT_EQ(config->model_params().select("charge").value(0), 0.);
   EXPECT_EQ(config->model_params().select("charge").value(1), 0.);
   EXPECT_EQ(config->model_params().select("charge").value(2), -0.8476);
@@ -500,8 +596,8 @@ TEST(Configuration, site_name_order) {
                                    {"add_num_spce_particles", "1"}});
   EXPECT_EQ(config->unique_types().site_name(0, 0), "H");
   EXPECT_EQ(config->unique_types().site_name(0, 1), "O");
-  EXPECT_EQ(config->unique_types().site_type(0, 0), 1);
-  EXPECT_EQ(config->unique_types().site_type(0, 1), 0);
+  EXPECT_EQ(config->unique_types().site_type(0, 0), 0);
+  EXPECT_EQ(config->unique_types().site_type(0, 1), 1);
   EXPECT_EQ(config->model_params().select("sigma").value(0), 0);
   EXPECT_EQ(config->model_params().select("sigma").value(1), 3.16555789);
   EXPECT_EQ(config->particle_types().site_name(0, 0), "O1");

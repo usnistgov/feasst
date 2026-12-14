@@ -8,8 +8,8 @@
 namespace feasst {
 
 /**
-  Periodically print the status of the Syste, Criteria and Trials in a one-line
-  comma separated value format with headers.
+  Periodically print the status of the System, Criteria and Trials in a one-line
+  comma-separated value format with headers.
 
   This log file is designed more for checking status than computing ensemble
   averages.
@@ -19,7 +19,7 @@ namespace feasst {
   The ordering of the columns may change at any time.
   Thus, do not assume a particular order when analyzing the log file.
   Instead, use the headers to specify columns.
-  For example, the pandas module in python is ideal for this task.
+  For example, the pandas module in Python is ideal for this task.
 
   By default, the first number printed for a Trial is its Trial::acceptance.
  */

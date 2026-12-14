@@ -14,7 +14,7 @@ class Table1D;
 
   \f$U = q_i q_j \chi erfc(\alpha r)/r\f$
 
-  where \f$erfc\f$ is the complimentary error function,
+  where \f$erfc\f$ is the complementary error function,
   \f$r\f$ is the separation distance,
   and \f$\chi\f$ is the charge conversion factor assuming the following units:
     1. length: Angstroms
@@ -33,7 +33,7 @@ class ChargeScreened : public ModelTwoBody {
       (default: 0).
       Disable table if this value is less than or equal to zero.
       This table does not depend on site type, so may use less memory than the
-      generate Potential::table_size.
+      general Potential::table_size.
    */
   explicit ChargeScreened(argtype args = argtype());
   explicit ChargeScreened(argtype * args);
@@ -65,6 +65,7 @@ class ChargeScreened : public ModelTwoBody {
       PairTerms * terms) override;
 
   void precompute(Configuration * config, ModelParams * params) override;
+  void restore_derived(Configuration * config, ModelParams * params) override;
 
   /// Return the erfc table.
   const Table1D * erfc(const double distance_squared) const {
@@ -85,6 +86,7 @@ class ChargeScreened : public ModelTwoBody {
   double hard_sphere_threshold_sq_;
   int erfc_table_size_;
   std::shared_ptr<Table1D> erfc_;
+  bool has_erfc_ = false;  // temporary: restore erfc_ after deserialization
   void init_erfc_(const double cutoff);
 };
 

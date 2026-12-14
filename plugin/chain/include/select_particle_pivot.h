@@ -10,7 +10,7 @@ namespace feasst {
 typedef std::map<std::string, std::string> argtype;
 
 /**
-  Random selection a whole particle of given type to pivot.
+  Randomly select a whole particle of given type to pivot.
   Exclude the pivot site from the mobile selection for optimized energy calc.
  */
 class SelectParticlePivot : public TrialSelect {

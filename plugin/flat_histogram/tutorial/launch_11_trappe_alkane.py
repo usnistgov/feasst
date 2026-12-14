@@ -58,8 +58,9 @@ TrialGrowFile grow_file {prefix}_grow_canonical.txt""".format(**params)
     params['init_trials'] = """TrialGrowFile grow_file={prefix}_grow_grand_canonical.txt""".format(**params)
     params['init_remove'] = "Remove name_contains=add,remove"
     params['muvt_trials'] = """TrialGrowFile grow_file={prefix}_grow_grand_canonical.txt""".format(**params)
-    fstio.write_linear_grow_file(filename=params['prefix']+"_grow_canonical.txt", num_sites=params['num_sites'], gce=0, ref="dccb", num_steps=4, base_weight=2, particle_type='trappe')
-    fstio.write_linear_grow_file(filename=params['prefix']+"_grow_grand_canonical.txt", num_sites=params['num_sites'], gce=1, ref="dccb", num_steps=4, base_weight=2, particle_type='trappe')
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        fstio.write_linear_grow_file(filename=params['prefix']+"_grow_canonical.txt", num_sites=params['num_sites'], gce=0, ref="dccb", num_steps=4, base_weight=2, particle_type='trappe')
+        fstio.write_linear_grow_file(filename=params['prefix']+"_grow_grand_canonical.txt", num_sites=params['num_sites'], gce=1, ref="dccb", num_steps=4, base_weight=2, particle_type='trappe')
     return params, args
 
 def post_process(params):

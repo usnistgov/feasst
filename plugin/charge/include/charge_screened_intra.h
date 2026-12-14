@@ -8,11 +8,11 @@ namespace feasst {
 
 /**
   Compute the correction energy used to remove the spurious intra-particle
-  interactions that the Ewald summation includes
+  interactions that the Ewald summation includes,
 
-  \f$U = -q_i q_j \chi erf(\alpha r)/r\f$
+  \f$U = -q_i q_j \chi erf(\alpha r)/r\f$.
 
-  see ChargeScreened for details.
+  See ChargeScreened for details.
  */
 class ChargeScreenedIntra : public ModelTwoBody {
  public:

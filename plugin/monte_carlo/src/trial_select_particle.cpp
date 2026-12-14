@@ -14,7 +14,6 @@ TrialSelectParticle::TrialSelectParticle(argtype * args) : TrialSelect(args) {
   class_name_ = "TrialSelectParticle";
   load_coordinates_ = boolean("load_coordinates", args, true);
   site_name_ = str("site", args, "-1");
-  ASSERT(!site_name_.empty(), "Empty site_name.");
   DEBUG("site_name_ " << site_name_);
   min_particles_ = integer("min_particles", args, -1);
   max_particles_ = integer("max_particles", args, -1);
@@ -35,7 +34,7 @@ void TrialSelectParticle::precompute(System * system) {
   if (site_name_ == "-1") {
     site_ = -1;
   } else {
-    site_ = conf.site_name_to_index(site_name_);
+    site_ = site_name_to_index(conf, site_name_);
     get_mobile()->clear();
     get_mobile()->add_site(0, site_);
     site_vec_ =  {site_};

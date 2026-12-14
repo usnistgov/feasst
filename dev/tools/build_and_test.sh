@@ -7,15 +7,19 @@ python3 -m venv feasst_test_env
 source feasst_test_env/bin/activate
 python3 -m pip install --upgrade pip
 pip install numpy jupyter matplotlib pandas scipy wheel biopandas
-CMAKE_BUILD_PARALLEL_LEVEL=12 CMAKE_ARGS="-DUSE_PYBIND11=ON" pip install ..
+echo "" > summary_build.log
+CMAKE_BUILD_PARALLEL_LEVEL=12 CMAKE_ARGS="-DUSE_PYBIND11=ON" pip install .. >> summary_build.log 2>&1 || echo "FAILED pip install" >> summary_build.log
 #module load mpi/openmpi-x86_64 # sudo dnf install openmpi-devel
-cmake -DUSE_PIP=OFF -DUSE_GTEST=ON -DUSE_HEADER_CHECK=ON -DUSE_PYBIND11=OFF .. #-DUSE_SWIG=ON
+cmake -DUSE_PIP=OFF -DUSE_GTEST=ON -DUSE_HEADER_CHECK=ON -DUSE_PYBIND11=OFF .. >> summary_build.log 2>&1 || echo "FAILED cmake" >> summary_build.log #-DUSE_SWIG=ON
 #make feasst -j12
-make install -j12
+make install -j12 >> summary_build.log 2>&1 || echo "FAILED make install" >> summary_build.log
 #pip install ../
 #cp _core*so feasst_test_env/lib/python*/site-packages/feasst/
 echo "" > summary_long.log
 echo "" > summary.log
+
+echo "********** build **********" >> summary.log
+grep -E "error:|FAILED" summary_build.log >> summary.log
 
 python3 ../dev/tools/unittest_parallel.py --build . --prefix "valgrind --error-exitcode=1" --gtest_filter=-*LONG*:*NOVALGRIND* > summary_valgrind.log 2>&1
 cat summary_valgrind.log >> summary_long.log

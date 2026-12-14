@@ -48,12 +48,12 @@ void TrialGrowLinear::precompute(Criteria * criteria, System * system) {
   int config = integer("configuration_index", &config_args, 0);
   const std::string config_name = str("config", &config_args, "");
   if (!config_name.empty()) config = system->configuration_index(config_name);
-  const int num_sites =
-    system->configuration(config).particle_type(type).num_sites();
+  const Configuration& conf = system->configuration(config);
+  const int num_sites = conf.particle_type(type).num_sites();
 
   // put the first site anywhere
   argtype first_args = tmp_args;
-  first_args.insert({"site", "0"});
+  first_args.insert({"site", conf.site_index_to_name(type, 0)});
   add_stage(
     std::make_shared<TrialSelectParticle>(&first_args),
     std::make_shared<PerturbAnywhere>(),
@@ -63,8 +63,8 @@ void TrialGrowLinear::precompute(Criteria * criteria, System * system) {
   // for the rest, grow based on bond length only
   for (int site = 1; site < num_sites; ++site) {
     argtype args = tmp_args;
-    args.insert(std::pair<std::string, std::string>("mobile_site", str(site)));
-    args.insert(std::pair<std::string, std::string>("anchor_site", str(site - 1)));
+    args.insert({"mobile_site", conf.site_index_to_name(type, site)});
+    args.insert({"anchor_site", conf.site_index_to_name(type, site - 1)});
     add_stage(
       std::make_shared<TrialSelectBond>(&args),
       std::make_shared<PerturbDistance>(&args),

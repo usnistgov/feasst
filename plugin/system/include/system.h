@@ -22,7 +22,7 @@ typedef std::map<std::string, std::string> argtype;
   System is a facade design pattern in order to constrain and/or simplify
   the interface with multiple configurations and multiple lists of potentials.
   The typing and grouping of multiple configurations should be the same, but
-  the domain and particle which physically exist may be different.
+  the domain and particles which physically exist may be different.
   There are three types of potentials.
 
   1. The first is without optimizations.
@@ -80,7 +80,7 @@ class System {
   int dimension(const int config = 0) const;
 
   //@}
-  /** @name Potentails
+  /** @name Potentials
     Store and retrieve a list of potentials.
    */
   //@{
@@ -206,7 +206,7 @@ class System {
 
   //@}
   /** @name ThermoParams
-    Store and retreive the thermodynamic parameters such as temperature, pressure, etc.
+    Store and retrieve the thermodynamic parameters such as temperature, pressure, etc.
    */
   //@{
 
@@ -266,7 +266,7 @@ class System {
   /// Set cache to load energy calculations.
   void load_cache(const bool load);
 
-  /// Set cache to unload energy calclatuions.
+  /// Set cache to unload energy calculations.
   void unload_cache(const System& system);
 
   void synchronize_(const System& system, const std::vector<std::shared_ptr<Select> >& perturbed);
@@ -288,6 +288,8 @@ class System {
   explicit System(std::istream& sstr);
 
  private:
+  void restore_derived_();
+
   // The first index is the config, and the second (if available) is ref
   std::vector<std::shared_ptr<Configuration> > configurations_;
   std::vector<std::shared_ptr<BondVisitor> > bonds_;

@@ -9,7 +9,7 @@
 namespace feasst {
 
 /**
-  Translate the positions of the selection uniformly random within postivie
+  Translate the positions of the selection uniformly at random within the positive
   and negative tunable parameter values.
   The tunable parameter must be within the bounds of 2*NEAR_ZERO and half
   of Domain::max_side_length.

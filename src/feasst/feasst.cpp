@@ -55,7 +55,7 @@ Give the lines of a text interface script to parse, then read the output files:
     import feasst
     mc = feasst.MonteCarlo()
     feasst.parse(mc, """RandomMT19937 seed=123
-    Configuration cubic_side_length=8 particle_type=lj:/feasst/particle/lj_new.txt
+    Configuration cubic_side_length=8 particle_type=lj:/feasst/particle/lj.txt
     Potential Model=LennardJones
     ThermoParams beta=1 chemical_potential=-1
     Metropolis
@@ -109,10 +109,6 @@ Documentation and tutorials: https://feasst.nist.gov
 
     py::class_<feasst::Particle>(m, "Particle")
         .def("num_sites", &feasst::Particle::num_sites);
-
-    m.def("parse", &parse, R"pbdoc(
-        Parse a single line with the text interface format.
-    )pbdoc");
 
     py::class_<feasst::Shape> shape(m, "Shape");
     shape.def("integrate", static_cast<double (feasst::Shape::*)(const feasst::Position&, feasst::Random*, feasst::argtype)>(&feasst::Shape::integrate));

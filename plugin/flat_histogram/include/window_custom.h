@@ -15,9 +15,10 @@ class WindowCustom : public Window {
  public:
   //@{
   /** @name Arguments
-    - min[i]: minimum macrostate value of the i-th window.
+    - mins: comma-separated list of the minimum macrostate value of each
+      window.
     - max: maximum of the largest window.
-    - Window arguments.
+    - Window arguments, except min and num.
    */
   explicit WindowCustom(argtype args = argtype());
 

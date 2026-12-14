@@ -7,14 +7,23 @@
 namespace feasst {
 
 Checkpoint::Checkpoint(argtype args) {
-  num_hours_ = dble("num_hours", &args, 1.);
-  num_hours_terminate_ = dble("num_hours_terminate", &args, -1);
+  rename_deprecated("Checkpoint", "num_hours", "hours_per", &args);
+  rename_deprecated("Checkpoint", "num_hours_terminate", "max_hours", &args);
+  num_hours_ = dble("hours_per", &args, 1.);
+  num_hours_terminate_ = dble("max_hours", &args, -1);
   checkpoint_file_ = str("checkpoint_file", &args, "");
   if (used("file_name", args)) {
     WARN("Checkpoint::file_name renamed to checkpoint_file.");
     checkpoint_file_ = str("file_name", &args);
   }
-  writes_per_backup_ = integer("writes_per_backup", &args, -1);
+  writes_per_backup_ = integer("writes_per_backup", &args, 0);
+  if (writes_per_backup_ < 0) {
+    WARN("Checkpoint::writes_per_backup=" << writes_per_backup_ << " (a "
+      << "backup with .bak appended) is deprecated, and is now 0 (no backup), "
+      << "because the previous checkpoint is replaced only after the new one "
+      << "is written completely.");
+    writes_per_backup_ = 0;
+  }
   first_hours_ = cpu_hours();
   feasst_check_all_used(args);
 }
@@ -32,7 +41,7 @@ bool Checkpoint::write_(const std::string& contents,
     std::remove(tmp_file.c_str());
     return false;
   }
-  file_backup(checkpoint_file_, append_backup);
+  if (!append_backup.empty()) file_backup(checkpoint_file_, append_backup);
   if (std::rename(tmp_file.c_str(), checkpoint_file_.c_str()) != 0) {
     WARN("Failed to rename checkpoint " << tmp_file << " to "
       << checkpoint_file_);
@@ -58,6 +67,7 @@ Checkpoint::Checkpoint(std::istream& istr) {
   feasst_deserialize(&num_hours_, istr);
   feasst_deserialize(&num_hours_terminate_, istr);
   feasst_deserialize(&writes_per_backup_, istr);
+  if (writes_per_backup_ < 0) writes_per_backup_ = 0;
   feasst_deserialize(&previous_backup_, istr);
   if (version >= 224) {
     feasst_deserialize(&writes_since_backup_, istr);

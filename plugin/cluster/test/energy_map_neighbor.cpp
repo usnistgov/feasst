@@ -322,7 +322,7 @@ TEST(EnergyMapNeighbor, optimized) {
   for (const std::string tilt : {"0", "2"}) {
     auto config = MakeConfiguration({{"cubic_side_length", "21"},
       {"xy", tilt}, {"xz", tilt}, {"yz", tilt}, {"cutoff", "5"},
-      {"particle_type", "spce:../particle/spce_new.txt"},
+      {"particle_type", "spce:../particle/spce.txt"},
       {"add_num_spce_particles", "20"}});
     config->add(MakeNeighborCriteria({{"maximum_distance", "4"}}));
     for (int part = 0; part < config->num_particles(); ++part) {

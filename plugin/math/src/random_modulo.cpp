@@ -52,8 +52,8 @@ void RandomModulo::serialize(std::ostream& ostr) const {
 RandomModulo::RandomModulo(std::istream& istr)
   : Random(istr) {
   ASSERT(class_name_ == "RandomModulo", "name: " << class_name_);
-  const int verison = feasst_deserialize_version(istr);
-  ASSERT(verison == 5935, "version");
+  const int version = feasst_deserialize_version(istr);
+  ASSERT(version == 5935, "version");
   feasst_deserialize(&M_, istr);
   feasst_deserialize(&a_, istr);
   feasst_deserialize(&X_, istr);

@@ -24,7 +24,7 @@ namespace feasst {
  */
 class CustomException : public std::exception {
  public:
-  /// Instantiate an exeption with a user-defined error message.
+  /// Instantiate an exception with a user-defined error message.
   explicit CustomException(std::stringstream& m);
   CustomException(const CustomException&);
   ~CustomException() throw();

@@ -12,7 +12,7 @@ namespace feasst {
 
 TEST(VisitModelCell, cells) {
   auto config = MakeConfiguration({{"cubic_side_length", "7"},
-    {"particle_type", "spce:../particle/spce_new.txt"},
+    {"particle_type", "spce:../particle/spce.txt"},
     {"add_num_spce_particles", "1"}});
   config->add(MakeGroup({{"site_type", "O"}}));
 

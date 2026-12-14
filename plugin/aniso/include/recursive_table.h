@@ -20,7 +20,7 @@ class RecursiveTable : public VisitModelInnerTable {
  public:
   //@{
   /** @name Arguments
-    - input_file: comma-separted format with values of site1-site2:filename,
+    - input_file: comma-separated format with values of site1-site2:filename,
       where site1 and site2 are the site names for the pair interaction.
     - VisitModelInnerTable arguments.
    */

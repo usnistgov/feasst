@@ -15,8 +15,13 @@ namespace feasst {
 FEASST_MAPPER(EndToEndDistance,);
 
 EndToEndDistance::EndToEndDistance(argtype * args) : Analyze(args) {
-  group_index_ = integer("group_index", args, 0);
-  ASSERT(group_index_ >= 0, "group_index: " << group_index_);
+  if (used("group_index", *args)) {
+    WARN("Deprecated EndToEndDistance::group_index->group (name)");
+    group_index_ = integer("group_index", args);
+  } else {
+    group_index_ = 0;
+    group_ = str("group", args, "");
+  }
 }
 EndToEndDistance::EndToEndDistance(argtype args) : EndToEndDistance(&args) {
   feasst_check_all_used(args);
@@ -24,6 +29,9 @@ EndToEndDistance::EndToEndDistance(argtype args) : EndToEndDistance(&args) {
 
 void EndToEndDistance::initialize(MonteCarlo * mc) {
   Analyze::initialize(mc);
+  if (!group_.empty()) {
+    group_index_ = configuration(mc->system()).group_index(group_);
+  }
   printer(header(*mc), output_file(mc->criteria()));
 }
 

@@ -13,7 +13,7 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--plot_table', type=int, default=0, help='0: no plot, 1: plot')
     parser.add_argument('--radius', type=float, default=3, help='radius of cylindrical cavity')
@@ -47,21 +47,22 @@ def parse():
     params['hours_terminate'] = 0.95*params['hours_terminate'] - 0.05 # terminate FEASST before SLURM
     params['num_sims'] = params['num_jobs']
     params['procs_per_sim'] = params['procs_per_job']
-    with open(params['prefix']+'_shape.txt', 'w') as file1:
-        file1.write("Sphere radius=3 center=0,0,0")
+    radius = 3
     def user_potential(r, # distance from inner surface, not radial distance from center
                        radius):
         return 1./np.power(r, 3) - 1./np.power(radius, 3)
-    with open(params['prefix']+'_table.txt', 'w') as file1:
-        file1.write("site_types=LJ\n")
-        radius = 3
-        dr = 0.01
-        r = np.arange(dr, radius+dr/2, 0.01)
-        file1.write("999999999 ")
-        values = user_potential(r, radius)
-        for v in values:
-            file1.write(str(v)+" ")
-        file1.write("\n")
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        with open(params['prefix']+'_shape.txt', 'w') as file1:
+            file1.write("Sphere radius=3 center=0,0,0")
+        with open(params['prefix']+'_table.txt', 'w') as file1:
+            file1.write("site_types=LJ\n")
+            dr = 0.01
+            r = np.arange(dr, radius+dr/2, 0.01)
+            file1.write("999999999 ")
+            values = user_potential(r, radius)
+            for v in values:
+                file1.write(str(v)+" ")
+            file1.write("\n")
     if args.plot_table == 1:
         # check the energy interpolated from the table against the analytical value
         dists = np.arange(0.5, params['radius'], 0.033)
@@ -117,7 +118,7 @@ Potential Model=ModelTableSphere1D radius=3 center=0,0,0 table_file={prefix}_tab
 ThermoParams beta={beta} chemical_potential={mu}
 AlwaysReject
 TrialAdd particle_type=fluid new_only=true
-HenryCoefficient trials_per_write={tpc} output_file={prefix}.csv write_precision=12 num_beta_taylor=4
+HenryCoefficient trials_per_write={tpc} output_file={prefix}.csv decimal_places=12 num_beta_taylor=4
 Run num_trials=1e6
 """.format(**params))
 

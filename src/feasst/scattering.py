@@ -98,11 +98,24 @@ def intensity(gr_file, num_density, iq_file=None, pqs=None, skip=1, rdf_shift=0.
     iprm = file_reader.commented_json_line_to_dict(lines[0])
     num_site_types = iprm['num_site_types']
 
+    # gr and intra columns of each site type pair, in the order written,
+    # because the column names contain site type names, not indices.
+    columns = [c for c in rdf.columns[1:] if not c.startswith('Unnamed')]
+    gcol, hcol = dict(), dict()
+    index = 0
+    for itype in range(num_site_types):
+      for jtype in range(itype, num_site_types):
+        gcol[(itype, jtype)] = columns[index]
+        hcol[(itype, jtype)] = columns[index + 1]
+        assert gcol[(itype, jtype)][0] == 'g' and hcol[(itype, jtype)][0] == 'h', \
+            'PairDistribution requires print_intra=true for intensity'
+        index += 2
+
     # shift
     if rdf_shift > 0 and rdf_shift < 1:
       for itype in range(num_site_types):
         for jtype in range(itype, num_site_types):
-          gij = 'g' + str(itype) + '-' + str(jtype)
+          gij = gcol[(itype, jtype)]
           cut = int((1-rdf_shift)*len(rdf[gij]))
           rdf[gij] /= np.average(rdf[gij][cut:])
 
@@ -146,8 +159,8 @@ def intensity(gr_file, num_density, iq_file=None, pqs=None, skip=1, rdf_shift=0.
               factor = pqi*pqj*sqrinvqr
               if itype == jtype:
                 factor *= 2
-              iq_intra_acc += factor*rdf['h'+str(itype)+'-'+str(jtype)].values[gr_index]
-              iq_inter_acc += factor*(rdf['g'+str(itype)+'-'+str(jtype)].values[gr_index] - 1)*ideal_num
+              iq_intra_acc += factor*rdf[hcol[(itype, jtype)]].values[gr_index]
+              iq_inter_acc += factor*(rdf[gcol[(itype, jtype)]].values[gr_index] - 1)*ideal_num
         iq_q[skip_index] = q
         iq_intra[skip_index] = iq_intra_acc
         iq_inter[skip_index] = iq_inter_acc

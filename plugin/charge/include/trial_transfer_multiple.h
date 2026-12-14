@@ -17,6 +17,7 @@ class TrialTransferMultiple : public TrialFactoryNamed {
   /** @name Arguments
     - particle_types: comma-separated list of particle names to transfer.
     - TrialStage arguments.
+      A reference potential (ref) is required if more than one particle.
    */
   explicit TrialTransferMultiple(argtype args = argtype());
   explicit TrialTransferMultiple(argtype * args);

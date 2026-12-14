@@ -2,15 +2,24 @@
 Tutorials
 ==========
 
-The quickest way to get started with FEASST is to find a tutorial that is closest to what you would like to accomplish.
-After verifying that you can reproduce the expected result, use the :doc:`../plugin/text_interface` documentation to better understand and modify the classes and arguments.
-In most tutorials, a Python script is used to generate a text file based on input arguments to a formatted string.
-The generated text file will be easier to understand than the Python script, and the text files can be run directly as `/path/to/feasst/build/bin/fst < input.txt`.
-Include the text file when you :doc:`../CONTACT` us with issues.
+Each tutorial is a complete, tested simulation that you can reproduce and adapt.
+Many compare their results with published values or the `NIST Standard Reference Simulation Website <https://www.nist.gov/programs-projects/nist-standard-reference-simulation-website>`_.
 
-The following tutorials are also located in the code repository with the same path as the html (e.g., in /path/to/feasst/plugin/[name]/tutorial/).
+How to use the tutorials
+========================
 
-Basic tutorials:
+#. Start with the first two tutorials below: a Lennard-Jones fluid, and an HPC script with checkpointed restarts.
+#. Find the tutorial closest to what you would like to accomplish.
+#. Find its code at the same path in the source as its web page (e.g., ``tutorial/launch.html`` is ``tutorial/launch.py``). See ``python launch.py --help`` for options (e.g., ``--hours_terminate``).
+#. Reproduce its expected result. The Python script writes a text input file, which is easier to read and runs directly with ``feasst < input.txt``.
+#. Modify it with the :doc:`../plugin/text_interface` documentation, or ``feasst-menu --search`` and ``feasst-menu --doc``.
+#. Before trusting a new model, compare the energy of a reference configuration (e.g., :doc:`Lennard-Jones <../plugin/monte_carlo/tutorial/tutorial_0_ref_configs>`, :doc:`SPC/E <../plugin/charge/tutorial/tutorial_0_spce_ref_config>`) with a trusted source, and check the :doc:`particle files <../particle/README>`.
+#. :doc:`../CONTACT` us with the text input file if something goes wrong.
+
+FEASST may also be used as a :doc:`Python module <../README_python>` or :doc:`C++ library <../plugin/README>`.
+
+Getting started
+===============
 
 .. toctree::
    :glob:
@@ -18,51 +27,87 @@ Basic tutorials:
    tutorial.ipynb
    launch
 
-Build and test models:
+Ensembles and Monte Carlo basics
+================================
 
 .. toctree::
    :glob:
 
    ../plugin/monte_carlo/tutorial/tutorial*
-   ../plugin/charge/tutorial/tutorial*
-   ../plugin/models/tutorial/tutorial*
-   ../plugin/example/tutorial/tutorial*
+   ../plugin/gibbs/tutorial/tutorial*
+   ../plugin/morph/tutorial/tutorial*
 
-Flat-histogram simulations:
+Free energies and phase equilibria (flat histogram)
+===================================================
 
 .. toctree::
    :glob:
 
    ../plugin/flat_histogram/tutorial/tutorial*
 
-Others:
+Models and reference energies
+=============================
+
+.. toctree::
+   :glob:
+
+   ../plugin/models/tutorial/tutorial*
+   ../plugin/charge/tutorial/tutorial*
+   ../plugin/many_body/tutorial/tutorial*
+
+Molecules and polymers
+======================
+
+.. toctree::
+   :glob:
+
+   ../plugin/chain/tutorial/tutorial*
+   ../plugin/cluster/tutorial/tutorial*
+
+Adsorption, confinement and reactions
+=====================================
 
 .. toctree::
    :glob:
 
    ../plugin/confinement/tutorial/tutorial*
-   ../plugin/chain/tutorial/tutorial*
-   ../plugin/cluster/tutorial/tutorial*
-   ../plugin/steppers/tutorial/tutorial*
+   ../plugin/rxvb/tutorial/tutorial*
+
+Virial coefficients and anisotropic particles
+=============================================
+
+.. toctree::
+   :glob:
+
+   ../plugin/mayer/tutorial/tutorial*
+   ../plugin/aniso/tutorial/tutorial*
+   ../plugin/patch/tutorial/tutorial*
+
+Expanded ensembles
+==================
+
+.. toctree::
+   :glob:
+
    ../plugin/beta_expanded/tutorial/tutorial*
    ../plugin/egce/tutorial/tutorial*
-   ../plugin/mayer/tutorial/tutorial*
-   ../plugin/prefetch/tutorial/tutorial*
-   ../plugin/aniso/tutorial/tutorial*
+
+Analysis and performance
+========================
+
+.. toctree::
+   :glob:
+
+   ../plugin/steppers/tutorial/tutorial*
    ../plugin/fftw/tutorial/tutorial*
-   ../plugin/morph/tutorial/tutorial*
-   ../plugin/gibbs/tutorial/tutorial*
    ../plugin/netcdf/tutorial/tutorial*
+   ../plugin/prefetch/tutorial/tutorial*
 
-Text file interface
-======================
+Extend FEASST
+=============
 
-The above tutorials feature the :doc:`../plugin/text_interface` of FEASST, which is the recommended interface for most users.
-The :doc:`../plugin/text_interface` comprises the names of many classes and their constructor arguments.
-Thus, most users will want to search the :doc:`../plugin/text_interface` documentation for these classes.
+.. toctree::
+   :glob:
 
-Python and C++ interface
-===============================
-
-FEASST may also be called directly in Python and C++ using the :doc:`../README_python` and :doc:`../plugin/README`.
-
+   ../plugin/example/tutorial/tutorial*
+   ../plugin/server/tutorial/tutorial*

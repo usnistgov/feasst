@@ -67,7 +67,7 @@ MayerSampling ljb2(const int trials, const int num_beta_taylor = 0) {
   MonteCarlo mc;
   { // initialize system
     auto config = MakeConfiguration({{"cubic_side_length", "1000"},
-                                     {"particle_type", "lj:../particle/lj_new.txt"},
+                                     {"particle_type", "lj:../particle/lj.txt"},
                                      {"add_num_lj_particles", "2"}});
     config->set_model_param("cutoff", 0, config->domain().side_length(0)/2.);
     mc.add(config);
@@ -161,7 +161,7 @@ TEST(MayerSampling, square_well_BENCHMARK_LONG) {
   auto mc = MakeMonteCarlo({{
     {"RandomMT19937", {{"seed", "123"}}},
     {"Configuration", {{"cubic_side_length", "1e10"}, {"periodic", "false,false,false"},
-      {"particle_type", "fluid:../particle/lj_new.txt"}, {"add_num_fluid_particles", "2"},
+      {"particle_type", "fluid:../particle/lj.txt"}, {"add_num_fluid_particles", "2"},
       {"group", "first"}, {"first_particle_index", "0"}, {"cutoff", str(cutoff)}}},
     {"Potential", {{"Model", "SquareWell"}}},
     {"RefPotential", {{"ref", "hs"}, {"Model", "HardSphere"}, {"sigma", "0"},
@@ -169,7 +169,7 @@ TEST(MayerSampling, square_well_BENCHMARK_LONG) {
     {"ThermoParams", {{"beta", str(beta)}}},
     {"MayerSampling", {{"trials_per_cycle", tpc}, {"cycles_to_complete", "10"}}},
     {"TrialTranslate", {{"new_only", "true"}, {"ref", "hs"}, {"tunable_param", "1"}, {"group", "first"}}},
-    {"Checkpoint", {{"checkpoint_file", "tmp/sqw_checkpoint.fst"}, {"num_hours", "1"}, {"num_hours_terminate", "1"}}},
+    {"Checkpoint", {{"checkpoint_file", "tmp/sqw_checkpoint.fst"}, {"hours_per", "1"}, {"max_hours", "1"}}},
     {"CheckEnergy", {{"trials_per_update", tpc}, {"decimal_places", "4"}}},
     {"Log", {{"trials_per_write", tpc}, {"output_file", "tmp/sqw_eq.csv"}}},
     {"Movie", {{"trials_per_write", tpc}, {"output_file", "tmp/sqw_eq.xyz"}}},
@@ -292,20 +292,11 @@ TEST(MayerSampling, trimer_LONG) {
     config->add_particle_of_type(0);
     config->add_particle_of_type(1);
     const double rwca = std::pow(2, 1./6.);
+    EXPECT_EQ(2, config->num_site_types());
     config->set_model_param("cutoff", 0, 1, rwca);
-    config->set_model_param("cutoff", 0, 3, rwca);
-    config->set_model_param("cutoff", 1, 2, rwca);
-    config->set_model_param("cutoff", 2, 3, rwca);
     EXPECT_NEAR(config->model_params().select("cutoff").mixed_values()[0][0], 3, 1e-14);
     EXPECT_NEAR(config->model_params().select("cutoff").mixed_values()[0][1], rwca, 1e-14);
-    EXPECT_NEAR(config->model_params().select("cutoff").mixed_values()[0][2], 3, 1e-14);
-    EXPECT_NEAR(config->model_params().select("cutoff").mixed_values()[0][3], rwca, 1e-14);
     EXPECT_NEAR(config->model_params().select("cutoff").mixed_values()[1][1], rwca, 1e-14);
-    EXPECT_NEAR(config->model_params().select("cutoff").mixed_values()[1][2], rwca, 1e-14);
-    EXPECT_NEAR(config->model_params().select("cutoff").mixed_values()[1][3], rwca, 1e-14);
-    EXPECT_NEAR(config->model_params().select("cutoff").mixed_values()[2][2], 3, 1e-14);
-    EXPECT_NEAR(config->model_params().select("cutoff").mixed_values()[2][3], rwca, 1e-14);
-    EXPECT_NEAR(config->model_params().select("cutoff").mixed_values()[3][3], rwca, 1e-14);
     mc.add(config);
   }
   mc.add(MakePotential(MakeLennardJonesForceShift()));
@@ -318,8 +309,6 @@ TEST(MayerSampling, trimer_LONG) {
     }
   }
   params.set("sigma", 0, 0, 1.);
-  params.set("sigma", 0, 2, 1.);
-  params.set("sigma", 2, 2, 1.);
   ref->set(params);
   mc.add_to_reference(ref);
   mc.set(MakeThermoParams({{"beta", str(1./0.815)}}));

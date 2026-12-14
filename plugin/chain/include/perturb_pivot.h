@@ -13,7 +13,7 @@ class PerturbPivot : public PerturbRotate {
 
   /// Rotate the selected particles using the tuning parameter.
   /// Set the pivot to the anchor.
-  /// Dont rotate the particle positions.
+  /// Do not rotate the particle positions.
   void move(const bool is_position_held, System * system, TrialSelect * select,
     Random * random, Acceptance * acceptance) override;
   std::shared_ptr<Perturb> create(std::istream& istr) const override;

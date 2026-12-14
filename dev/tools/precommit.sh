@@ -5,7 +5,7 @@
 #   dev/tools/precommit.sh --clean     # the same, from an empty .precommit/
 #
 # 1. generated: feasst.h and menu.json are up to date (else they are regenerated: review and git add them)
-# 2. headers:   each header compiles alone
+# 2. headers:   each header compiles alone, and no constructor call is ambiguous in g++ 11
 # 3. build:     without precompiled headers, which hide missing includes; any warning is an error
 # 4. tests:     the fast unittests
 # 5. python:    the bindings in src/feasst/feasst.cpp compile, link, import and run a short simulation
@@ -78,6 +78,7 @@ EOF
 if check configure configure; then
   check generated python3 dev/tools/check_generated.py --build_dir .precommit
   check headers python3 dev/tools/check_headers.py
+  check ambiguous python3 dev/tools/check_ambiguous.py
   if check build build; then
     check tests python3 dev/tools/unittest_parallel.py --build "$dir"
     check python python_bindings

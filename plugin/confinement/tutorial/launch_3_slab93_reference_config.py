@@ -12,7 +12,7 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--xy_side_length', type=float, default=9,
                         help='periodic boundary length in x and y (confined z)')
@@ -45,10 +45,11 @@ def parse():
     params['num_sims'] = params['num_jobs']
     params['procs_per_sim'] = params['procs_per_job']
     params['half_z_side_length'] = params['z_side_length']/2.
-    with open(params['prefix']+'_shape_file.txt', 'w') as file1:
-        file1.write("""Slab dimension 2 bound0 -{half_z_side_length} bound1 {half_z_side_length}""".format(**params))
-    with open(params['prefix']+'.xyz', 'w') as file1:
-        file1.write("""1
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        with open(params['prefix']+'_shape_file.txt', 'w') as file1:
+            file1.write("""Slab dimension 2 bound0 -{half_z_side_length} bound1 {half_z_side_length}""".format(**params))
+        with open(params['prefix']+'.xyz', 'w') as file1:
+            file1.write("""1
     -1 8 8 8 0 0 0
     0 0 0 {z_particle_position}""".format(**params))
     return params, args

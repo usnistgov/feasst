@@ -36,9 +36,9 @@ typedef std::vector<std::pair<std::string, argtype> > arglist;
 // HWH consider a constructor-based initialization of MonteCarlo..
 // HWH something where order doesn't need to be enforced?
 /**
-  MonteCarlo contains Trials which perturb the System by generating the
-  probability of acceptance through Criteria that are accepted based on a
-  Random number generator.
+  MonteCarlo contains Trials, which perturb the System.
+  The Criteria then use the probability of acceptance of each Trial, and a
+  Random number generator, to accept or reject it.
   Between trials, MonteCarlo also contains classes that Analyze or Modify.
  */
 class MonteCarlo {

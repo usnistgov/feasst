@@ -24,7 +24,7 @@ class Movie : public AnalyzeWriteOnly {
  public:
   //@{
   /** @name Arguments
-    - FileXYZ arguments (e.g., group_index).
+    - FileXYZ arguments (e.g., group).
     - FileVMD arguments (e.g., min_sigma).
     - Stepper arguments (note that append is always set to true).
    */

@@ -12,12 +12,12 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--beta', type=float, default=1., help='inverse temperature')
     parser.add_argument('--tpc', type=int, default=int(1e5), help='trials per cycle')
     parser.add_argument('--equilibration_cycles', type=int, default=int(1e2),
-                        help='number of cycles for equilibraiton')
+                        help='number of cycles for equilibration')
     parser.add_argument('--production_cycles', type=int, default=int(3e2),
                         help='number of cycles for production')
     parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
@@ -51,7 +51,7 @@ def parse():
     return params, args
 
 def sim_job_dependent_params(params):
-    """ Set parameters that depent upon the sim or job here. """
+    """ Set parameters that depend upon the sim or job here. """
 
 def write_feasst_script(params, script_file):
     """ Write fst script for a single simulation with keys of params {} enclosed. """
@@ -72,7 +72,7 @@ For [config]:[param]=vapor:2.0,liquid:0.1
     TrialTranslate tunable_param=[param] config=[config]
 EndFor
 CheckEnergy trials_per_update={tpc} decimal_places=6
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # fill both boxes with particles
 Let [write]=trials_per_write={tpc} output_file={prefix}{sim:03d}
@@ -91,18 +91,18 @@ TrialGibbsParticleTransfer weight=0.5 particle_type=fluid ref=noixn print_num_ac
 TrialGibbsVolumeTransfer weight=0.01 tunable_param=10. tunable_target_acceptance=0.5 ref=noixn print_num_accepted=true configs=vapor,liquid
 Log [write]_eq.csv
 For [config]=vapor,liquid
-    Movie [write]_[config]_eq.xyz config=[config]
+    #Movie [write]_[config]_eq.xyz config=[config]
 EndFor
 ProfileCPU [write]_eq_profile.csv
 # a new tune is required when new Trials are introduced
 # decrease trials per due to infrequency of volume transfer attempts
 Run until=complete Stepper=Tune trials_per_tune=20
-Remove name=GibbsInitialize,Log,Movie,Movie,ProfileCPU
+Remove name=GibbsInitialize,Log,ProfileCPU
 
 # gibbs ensemble production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Log [write].csv
-For [analyze]:[file]=Density:_dens.csv,Movie:.xyz,Energy:_en.csv,Volume:_vol.csv,ProfileCPU:_profile.csv,CPUTime:_cpu.csv
+For [analyze]:[file]=Density:_dens.csv,Energy:_en.csv,Volume:_vol.csv,ProfileCPU:_profile.csv,CPUTime:_cpu.csv
     For [config]=vapor,liquid
         [analyze] [write]_[config][file] config=[config]
     EndFor

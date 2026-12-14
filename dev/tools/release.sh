@@ -12,7 +12,9 @@
 # to resume after the last finished step, e.g., after fixing a tool or network problem.
 # A fix to the code needs a new commit and a fresh run (new .devN).
 #
-# Before running: write the release notes in dev/sphinx/README_html.rst.in and commit.
+# Before running: write the change log section "vOLD to vVERSION" in plugin/change_log.rst (changes that
+# may affect older scripts, then brief "New features") and commit. It becomes the GitHub release notes
+# (dev/tools/release_notes.py), after the one-line release message.
 # Optional: podman (sudo apt install podman) lets it build and test on other distros (test_containers.sh).
 # Work happens in worktrees .release (code) and .release-pages (nist-pages); your checkout is untouched.
 # They are kept for inspection; the next run offers to remove them.
@@ -125,6 +127,8 @@ else
 fi
 cd .release
 docs=("assets/feasst-$new-html.tar.gz#Documentation (HTML, tar.gz)" "assets/feasst-$new-html.zip#Documentation (HTML, zip)")
+notes() { printf '%s\n\n' "$msg"; python3 dev/tools/release_notes.py "$new"; }
+python3 dev/tools/release_notes.py "$new" > /dev/null || die "write the change log for $new in plugin/change_log.rst and commit"
 
 build_test() {
   mkdir -p build
@@ -247,7 +251,8 @@ review() {
   ls -lh dist/ assets/
   echo "Will run (steps not yet done):"
   echo "  git push $remote HEAD:refs/heads/$code_ref <pages>:refs/heads/$pages_ref ${tp}v$new ${tp}html-v$new"
-  echo "  gh release create ${tp}v$new assets/feasst-$new-html.{tar.gz,zip} (labeled Documentation) --repo $gh_repo --notes \"$msg\" $gh_flags   # as $gh_user"
+  echo "  gh release create ${tp}v$new assets/feasst-$new-html.{tar.gz,zip} (labeled Documentation) --repo $gh_repo --notes-file - $gh_flags   # as $gh_user"
+  echo "Release notes:"; notes | sed 's/^/  | /'
   [[ -n $tp ]] || echo "  twine upload --repository pypi dist/*"
   if [[ -z $tp ]]; then read -rp "PUBLISH to usnistgov, GitHub release and pypi. Type the version to continue: " a; [[ $a == "$new" ]] || die aborted
   else confirm "Push dry run?"; fi
@@ -260,7 +265,7 @@ push() {
 
 gh_release() {
   GH_TOKEN=$token gh release create "${tp}v$new" "${docs[@]}" --repo "$gh_repo" --title "FEASST $new" \
-    --notes "$msg" --verify-tag $gh_flags
+    --notes-file <(notes) --verify-tag $gh_flags
 }
 
 pypi() {
@@ -270,7 +275,7 @@ pypi() {
 
 run_step build_test "Build and unit test" build_test
 run_step bump "Bump version" bump
-run_step interface "Public interface changes since $old (document in plugin/text_interface)" interface
+run_step interface "Public interface changes since $old (document in plugin/change_log.rst)" interface
 run_step html "Build html (log: .release/build-html/html.log)" html
 run_step pages "Commit html to nist-pages" pages
 run_step tag "Tag code" tag

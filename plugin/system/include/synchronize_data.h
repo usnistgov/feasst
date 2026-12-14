@@ -11,7 +11,7 @@ namespace feasst {
 typedef std::vector<std::vector<std::vector<std::vector<double> > > > vec4;
 
 /**
-  This is a generic data container used to synchronized derived classes from
+  This is a generic data container used to synchronize derived classes from
   base classes.
  */
 class SynchronizeData {

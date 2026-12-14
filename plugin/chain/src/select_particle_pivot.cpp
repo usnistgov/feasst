@@ -25,7 +25,7 @@ void SelectParticlePivot::precompute(System * system) {
   TrialSelect::precompute(system);
   const Configuration& conf = configuration(*system);
   if (!pivot_site_name_.empty()) {
-    pivot_site_ = conf.site_name_to_index(pivot_site_name_);
+    pivot_site_ = site_name_to_index(conf, pivot_site_name_);
   }
   ASSERT(is_particle_type_set(), "required particle_type as argument");
   ASSERT(particle_type() >= 0, "particle_type required and must be >= 0");

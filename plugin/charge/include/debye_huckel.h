@@ -14,7 +14,7 @@ namespace feasst {
 
   where \f$r\f$ is the separation distance,
   \f$\kappa\f$ is the inverse of the Debye screening length,
-  \f$\epsilon\f$ is the dilectric constant (dimensionless),
+  \f$\epsilon\f$ is the dielectric constant (dimensionless),
   and \f$\chi\f$ is the charge conversion factor assuming the following units:
     1. length: Angstroms
     2. energy: kJ/mol

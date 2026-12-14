@@ -14,8 +14,8 @@ class CheckNetCharge : public AnalyzeUpdateOnly {
  public:
   //@{
   /** @name Arguments
-    - minimum: minimum acceptable charge (default: 0).
-    - maximum: maximum acceptable charge (default: 0).
+    - min: minimum acceptable charge (default: 0).
+    - max: maximum acceptable charge (default: 0).
     - Stepper arguments.
    */
   explicit CheckNetCharge(argtype args = argtype());

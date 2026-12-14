@@ -26,22 +26,25 @@ ChargeScreened::ChargeScreened(argtype args) : ChargeScreened(&args) {
 void ChargeScreened::serialize(std::ostream& ostr) const {
   ostr << class_name_ << " ";
   serialize_model_(ostr);
-  feasst_serialize_version(4616, ostr);
+  feasst_serialize_version(4617, ostr);
   feasst_serialize(alpha_, ostr);
   feasst_serialize(conversion_factor_, ostr);
   feasst_serialize(hard_sphere_threshold_sq_, ostr);
   feasst_serialize(erfc_table_size_, ostr);
-  feasst_serialize(erfc_, ostr);
+  // the table is rebuilt by restore_derived instead of serialized.
+  feasst_serialize(static_cast<bool>(erfc_) || has_erfc_, ostr);
 }
 
 ChargeScreened::ChargeScreened(std::istream& istr) : ModelTwoBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 4616, "unrecognized verison: " << version);
+  ASSERT(version == 4617, "ChargeScreened changed in v0.26.0 to not store " <<
+    "the erfc table, and checkpoint files of older versions cannot be " <<
+    "restarted. Version: " << version);
   feasst_deserialize(&alpha_, istr);
   feasst_deserialize(&conversion_factor_, istr);
   feasst_deserialize(&hard_sphere_threshold_sq_, istr);
   feasst_deserialize(&erfc_table_size_, istr);
-  feasst_deserialize(&erfc_, istr);
+  feasst_deserialize(&has_erfc_, istr);
 }
 
 double ChargeScreened::energy(
@@ -142,6 +145,13 @@ void ChargeScreened::precompute(Configuration * config, ModelParams * params) {
   alpha_ = params->property("alpha");
   conversion_factor_ = params->constants().charge_conversion();
   init_erfc_(params->select("cutoff").mixed_max());
+}
+
+void ChargeScreened::restore_derived(Configuration * config,
+    ModelParams * params) {
+  if (has_erfc_ && !erfc_) {
+    init_erfc_(params->select("cutoff").mixed_max());
+  }
 }
 
 void ChargeScreened::init_erfc_(const double cutoff) {

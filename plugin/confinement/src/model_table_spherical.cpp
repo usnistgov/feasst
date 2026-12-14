@@ -46,7 +46,7 @@ void ModelTableSphere1D::serialize(std::ostream& ostr) const {
 
 ModelTableSphere1D::ModelTableSphere1D(std::istream& istr) : ModelOneBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 2675 && version <= 2675, "unrecognized verison: " << version);
+  ASSERT(version >= 2675 && version <= 2675, "unrecognized version: " << version);
   feasst_deserialize(sphere_, istr);
   feasst_deserialize(&tables_, istr);
 }

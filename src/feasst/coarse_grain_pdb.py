@@ -112,13 +112,21 @@ Sites
                      str(subset['y_coord'].values[index] - r_com[1]) + " " +
                      str(subset['z_coord'].values[index] - r_com[2]) + "\n")
 
-def write_fstprt(mol):
+def write_fstprt(mol, site_type_prefix=None):
     """
     Write a fstprt file that is an all-atom representation of the protein using
     AutoDock parameters.
 
     :param str mol: the name of the mol.pqr file.
+    :param str site_type_prefix: If not None, name the site types [site_type_prefix][index]
+        (e.g., 4lyt0), and the reference site type in [mol]_with_ref.txt REF.
+        Site types are shared between particle types by name, so use a different
+        prefix for each molecule. If None, the site types are numbers, which are deprecated.
     """
+    def type_name(index):
+        if site_type_prefix is None:
+            return str(index)
+        return site_type_prefix + str(index)
     myfile = open(mol+".txt.log", 'w')
     # list the epsilon (kcal/mol) and radius, r (A) for each atom type, and alternate labels
     atoms = {
@@ -220,18 +228,23 @@ Site Types
 
 """.format(**params))
     for iat, at in enumerate(atom_type):
-        myfile.write(str(iat)+ " charge "  + str(at['q']) + " epsilon " + str(at['eps']*v_s) + " sigma " + str(at['sig']) + ' cutoff 200\n')
+        myfile.write(type_name(iat)+ " charge "  + str(at['q']) + " epsilon " + str(at['eps']*v_s) + " sigma " + str(at['sig']) + ' cutoff 200\n')
 
     myfile.write("\n\nSites\n\n")
 
     for atom in range(len(df)):
-        myfile.write(str(atom) + " " + str(df['type'][atom]) + " " + str(df[5][atom]-cmx) + " " + str(df[6][atom]-cmy) + " " + str(df[7][atom]-cmz) + '\n')
+        myfile.write(str(atom) + " " + type_name(df['type'][atom]) + " " + str(df[5][atom]-cmx) + " " + str(df[6][atom]-cmy) + " " + str(df[7][atom]-cmz) + '\n')
 
     # write a fstprt file with a reference site at the beginning for mayer sampling
     myfile = open(mol+'_with_ref.txt', 'w')
+    def with_ref_name(index):
+        if site_type_prefix is None:
+            return str(index)
+        return type_name(index - 1)
     params = {
       'num_sites': len(df)+1,
       'num_site_types': len(atom_type)+1,
+      'ref': '0' if site_type_prefix is None else 'REF',
     }
     myfile.write("""# FEASST particle file
 
@@ -241,16 +254,16 @@ Site Types
 
 Site Types
 
-0 charge 0 epsilon 0 sigma 0 cutoff 0
+{ref} charge 0 epsilon 0 sigma 0 cutoff 0
 """.format(**params))
     for iat, at in enumerate(atom_type):
-        myfile.write(str(iat+1)+ " charge "  + str(at['q']) + " epsilon " + str(at['eps']*v_s) + " sigma " + str(at['sig']) + ' cutoff 200\n')
+        myfile.write(with_ref_name(iat+1)+ " charge "  + str(at['q']) + " epsilon " + str(at['eps']*v_s) + " sigma " + str(at['sig']) + ' cutoff 200\n')
 
     myfile.write("\n\nSites\n\n")
 
-    myfile.write("0 0 0 0 0\n")
+    myfile.write("0 " + params['ref'] + " 0 0 0\n")
     for atom in range(len(df)):
-        myfile.write(str(atom+1) + " " + str(df['type'][atom]+1) + " " + str(df[5][atom]-cmx) + " " + str(df[6][atom]-cmy) + " " + str(df[7][atom]-cmz) + '\n')
+        myfile.write(str(atom+1) + " " + with_ref_name(df['type'][atom]+1) + " " + str(df[5][atom]-cmx) + " " + str(df[6][atom]-cmy) + " " + str(df[7][atom]-cmz) + '\n')
 if __name__ == "__main__":
     import doctest
     doctest.testmod()

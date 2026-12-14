@@ -32,6 +32,7 @@
 #include "flat_histogram/include/macrostate_num_particles.h"
 #include "flat_histogram/include/transition_matrix.h"
 #include "flat_histogram/include/wang_landau.h"
+#include "flat_histogram/test/ln_prob_utils.h"
 #include "charge/include/check_net_charge.h"
 #include "charge/test/charge_utils.h"
 #include "charge/include/charge_screened.h"
@@ -74,7 +75,7 @@ std::unique_ptr<MonteCarlo> rpm_egce(const int min = 0,
     MakeMacrostateNumParticles(
       Histogram({{"width", "1"}, {"max", str(max)}, {"min", str(min)}})),
     MakeTransitionMatrix({{"min_sweeps", "100"}}),
-    MakeAEqualB({{"extra_A", "1"}}));
+    MakeAEqualB({{"extra", "1"}}));
   mc->set(criteria);
   mc->add(MakeCriteriaUpdater({{"trials_per_update", str(trials_per)}}));
   mc->add(MakeCriteriaWriter({{"trials_per_write", str(trials_per)},
@@ -84,7 +85,7 @@ std::unique_ptr<MonteCarlo> rpm_egce(const int min = 0,
   mc->add(MakeTune());
   // mc->add(MakeCheckProperties({{"trials_per", str(trials_per)}}));
   // mc->add(MakeCPUTime({{"trials_per", str(5*trials_per)}}));
-  mc->add(MakeCheckNetCharge({{"maximum", "1."}, {"minimum", str(-NEAR_ZERO)}}));
+  mc->add(MakeCheckNetCharge({{"max", "1."}, {"min", str(-NEAR_ZERO)}}));
   if (energy) {
     mc->add(MakeEnergy({
       {"output_file", "tmp/rpm_egce_energy"},
@@ -121,9 +122,9 @@ TEST(MonteCarlo, rpm_egce_fh_LONG) {
     mc2->criteria().serialize(ss);
     FlatHistogram fh(ss);
     LnProbability lnpi3 = fh.bias().ln_prob().reduce(2);
-    EXPECT_NEAR(lnpi3.value(0), -1.2994315780357, 0.15);
-    EXPECT_NEAR(lnpi3.value(1), -1.08646312498868, 0.15);
-    EXPECT_NEAR(lnpi3.value(2), -0.941850889679828, 0.15);
+    expect_delta_ln_prob(lnpi3,
+      {-1.2994315780357, -1.08646312498868, -0.941850889679828},
+      {0.15, 0.15});
     const std::vector<std::shared_ptr<Analyze> >& en = mc2->analyzers().back()->analyzers();
     EXPECT_NEAR(en[0]->accumulator().average(), 0, 1e-14);
     EXPECT_NEAR(en[1]->accumulator().average(), -0.115474, 1e-6);
@@ -145,10 +146,9 @@ TEST(MonteCarlo, rpm_egce_fh_min1_VERY_LONG) {
   mc->criteria().serialize(ss);
   FlatHistogram fh(ss);
   const LnProbability& lnpi = fh.bias().ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -5.05, 0.2);
-  EXPECT_NEAR(lnpi.value(1), -0.77327, 0.2);
-  EXPECT_NEAR(lnpi.value(2), -3.55107, 0.2);
-  EXPECT_NEAR(lnpi.value(3), -0.686417, 0.2);
+  expect_delta_ln_prob(lnpi,
+    {-5.05, -0.77327, -3.55107, -0.686417},
+    {0.2, 0.2, 0.2});
   const std::vector<std::shared_ptr<Analyze> >& en = mc->analyzers().back()->analyzers();
   EXPECT_NEAR(en[0]->accumulator().average(), -0.115474, 1e-6);
   EXPECT_NEAR(en[1]->accumulator().average(), -0.939408, 0.03);
@@ -163,8 +163,8 @@ TEST(MonteCarlo, rpm_egce_avb_fh_LONG) {
   // mc->set(MakeRandomMT19937({{"seed", "1346867550"}}));
   mc->add(MakeNeighborCriteria({{"maximum_distance", "3"},
                                {"minimum_distance", "1"},
-                               {"site_type0", "0"},
-                               {"site_type1", "1"},
+                               {"site_type0", "RPM+"},
+                               {"site_type1", "RPM-"},
                                {"potential_index", "1"}}));
   mc->set(1, MakePotential(MakeModelTwoBodyFactory(MakeHardSphere(),
                                                   MakeChargeScreened()),
@@ -187,10 +187,9 @@ TEST(MonteCarlo, rpm_egce_avb_fh_LONG) {
   mc->criteria().serialize(ss);
   FlatHistogram fh(ss);
   const LnProbability& lnpi = fh.bias().ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -5.05, 0.1);
-  EXPECT_NEAR(lnpi.value(1), -0.77327, 0.1);
-  EXPECT_NEAR(lnpi.value(2), -3.55107, 0.1);
-  EXPECT_NEAR(lnpi.value(3), -0.686417, 0.1);
+  expect_delta_ln_prob(lnpi,
+    {-5.05, -0.77327, -3.55107, -0.686417},
+    {0.1, 0.1, 0.1});
   const std::vector<std::shared_ptr<Analyze> >& en = mc->analyzers().back()->analyzers();
   EXPECT_NEAR(en[0]->accumulator().average(), -0.115474, 1e-6);
   EXPECT_NEAR(en[1]->accumulator().average(), -0.939408, 0.02);
@@ -237,8 +236,8 @@ std::unique_ptr<MonteCarlo> dival_egce(
   mc->add(MakeTune());
   const double charge_minus = mc->configuration().model_params().select("charge").value(1);
   mc->add(MakeCheckNetCharge({{"trials_per_update", str(trials_per)},
-                             {"maximum", str(-charge_minus)},
-                             {"minimum", str(charge_minus)}}));
+                             {"max", str(-charge_minus)},
+                             {"min", str(charge_minus)}}));
   if (energy) {
     mc->add(MakeEnergy({
       {"output_file", "tmp/dival_egce_energy"},
@@ -255,20 +254,10 @@ void compare_lnpi(const MonteCarlo& mc, const int min) {
   const LnProbability lnpi =
     FlatHistogram().flat_histogram(mc.criteria())->bias().ln_prob().reduce(3, shift);
   INFO(feasst_str(lnpi.values()));
-  int index = 0;
-  if (min != 1) {
-    EXPECT_NEAR(lnpi.value(index), -6.6615, 0.12);
-    ++index;
-  }
-  EXPECT_NEAR(lnpi.value(index), -3.6256, 0.12);
-  ++index;
-  EXPECT_NEAR(lnpi.value(index), -2.1046, 0.12);
-  ++index;
-  EXPECT_NEAR(lnpi.value(index), -1.3685, 0.12);
-  ++index;
-  EXPECT_NEAR(lnpi.value(index), -1.1371, 0.12);
-  ++index;
-  EXPECT_NEAR(lnpi.value(index), -1.2911, 0.12);
+  std::vector<double> ref = {-6.6615, -3.6256, -2.1046, -1.3685, -1.1371,
+                             -1.2911};
+  if (min == 1) ref.erase(ref.begin());
+  expect_delta_ln_prob(lnpi, ref, std::vector<double>(ref.size() - 1, 0.12));
 }
 
 void compare_lnpi_en(const MonteCarlo& mc, const int min) {
@@ -345,8 +334,8 @@ TEST(MonteCarlo, rpm_egce_avb_divalent_LONG) {
     MakeAHalfB({{"extra", "1"}})));
   mc->add(MakeNeighborCriteria({{"maximum_distance", "7.5"},
                                {"minimum_distance", "1"},
-                               {"site_type0", "0"},
-                               {"site_type1", "1"},
+                               {"site_type0", "RPM+"},
+                               {"site_type1", "RPM-"},
                                {"potential_index", "1"}}));
   mc->add(MakeTrialTransferAVB({
     {"neighbor_index", "0"},
@@ -371,8 +360,8 @@ TEST(MonteCarlo, rpm_egce_divalent_avb_and_not) {
                           MakeVisitModel(MakeVisitModelInner(MakeEnergyMapNeighbor()))));
   mc->add(MakeNeighborCriteria({{"maximum_distance", "7.5"},
                                {"minimum_distance", "1"},
-                               {"site_type0", "0"},
-                               {"site_type1", "1"},
+                               {"site_type0", "RPM+"},
+                               {"site_type1", "RPM-"},
                                {"potential_index", "1"}}));
   mc->add(MakeTrialTransfer({{"particle_type", "0"}}));
   mc->add(MakeTrialTransfer({{"particle_type", "1"}}));
@@ -407,8 +396,8 @@ TEST(MonteCarlo, rpm_divalent_avb_VERY_LONG) {
   mc->add(MakeTrialTranslate({{"weight", "0.25"}, {"tunable_param", "0.1"}}));
   mc->add(MakeNeighborCriteria({{"maximum_distance", "4"},
                                {"minimum_distance", "1"},
-                               {"site_type0", "0"},
-                               {"site_type1", "1"},
+                               {"site_type0", "RPM+"},
+                               {"site_type1", "RPM-"},
                                {"potential_index", "1"}}));
   mc->add(MakeTrialTransferAVBDivalent({
     {"neighbor_index", "0"},
@@ -419,12 +408,10 @@ TEST(MonteCarlo, rpm_divalent_avb_VERY_LONG) {
     {"reference_index", "0"}}));
   mc->run_until_complete();
   const LnProbability lnpi = FlatHistogram().flat_histogram(mc->criteria())->bias().ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -6.7005955776549158, 0.14);
-  EXPECT_NEAR(lnpi.value(1), -3.6523345299136007, 0.07);
-  EXPECT_NEAR(lnpi.value(2), -2.1178631459398805, 0.04);
-  EXPECT_NEAR(lnpi.value(3), -1.3652342629553453, 0.02);
-  EXPECT_NEAR(lnpi.value(4), -1.1336431696116527, 0.02);
-  EXPECT_NEAR(lnpi.value(5), -1.289634124762612, 0.02);
+  expect_delta_ln_prob(lnpi,
+    {-6.7005955776549158, -3.6523345299136007, -2.1178631459398805,
+     -1.3652342629553453, -1.1336431696116527, -1.289634124762612},
+    {0.14, 0.07, 0.04, 0.02, 0.02});
   const std::vector<std::shared_ptr<Analyze> >& en =
     mc->analyzers().back()->analyzers();
   EXPECT_NEAR(en[0]->accumulator().average(), 0, 1e-14);
@@ -444,8 +431,8 @@ TEST(MonteCarlo, rpm_divalent_morph_LONG) {
   { Configuration * config = mc->get_system()->get_configuration();
     const double q_plus = config->model_params().select("charge").value(0);
     const double q_minus = config->model_params().select("charge").value(1);
-    config->add_particle_type("../plugin/charge/particle/rpm_plus.txt");
-    config->add_particle_type("../plugin/charge/particle/rpm_minus.txt");
+    config->add_particle_type("../plugin/charge/particle/rpm_plus.txt", "", true);
+    config->add_particle_type("../plugin/charge/particle/rpm_minus.txt", "", true);
     config->set_model_param("charge", 2, 0.5*q_plus);
     config->set_model_param("charge", 3, 0.5*q_minus);
     config->set_model_param("cutoff", 2, 7.5);
@@ -484,12 +471,10 @@ TEST(MonteCarlo, rpm_divalent_morph_LONG) {
 //  EXPECT_NEAR(lnpi.value(3), -1.35573, 0.1);
 //  EXPECT_NEAR(lnpi.value(4), -1.16195, 0.1);
 //  EXPECT_NEAR(lnpi.value(5), -1.34209, 0.1);
-  EXPECT_NEAR(lnpi.value(0), -6.7005955776549158, 0.09);
-  EXPECT_NEAR(lnpi.value(1), -3.6523345299136007, 0.06);
-  EXPECT_NEAR(lnpi.value(2), -2.1178631459398805, 0.03);
-  EXPECT_NEAR(lnpi.value(3), -1.3652342629553453, 0.03);
-  EXPECT_NEAR(lnpi.value(4), -1.1336431696116527, 0.025);
-  EXPECT_NEAR(lnpi.value(5), -1.289634124762612, 0.025);
+  expect_delta_ln_prob(lnpi,
+    {-6.7005955776549158, -3.6523345299136007, -2.1178631459398805,
+     -1.3652342629553453, -1.1336431696116527, -1.289634124762612},
+    {0.09, 0.06, 0.03, 0.03, 0.025});
   const std::vector<std::shared_ptr<Analyze> >& en =
     mc->analyzers().back()->analyzers();
 //  EXPECT_NEAR(en[0]->accumulator().average(), 0, 1e-14);
@@ -529,9 +514,9 @@ TEST(MonteCarlo, lj_fh_trial_grow_liquid_LONG) {
   const std::string ref = "0";
 //  const std::string ns = "1";
 //  const std::string ref = "-1";
-  mc.add(MakeTrialGrow({{{"particle_type", "0"}, {"translate", "true"}, {"tunable_param", "1"}, {"site", "0"}, {"num_steps", ns}, {"reference_index", ref}}}));
+  mc.add(MakeTrialGrow({{{"particle_type", "0"}, {"translate", "true"}, {"tunable_param", "1"}, {"site", "LJ1"}, {"num_steps", ns}, {"reference_index", ref}}}));
   mc.add(MakeTrialTransfer({{"particle_type", "0"}, {"weight", "4"}}));
-  //mc.add(MakeTrialGrow({{{"particle_type", "0"}, {"transfer", "true"}, {"weight", "4"}, {"site", "0"}, {"num_steps", ns}, {"reference_index", ref}}}));
+  //mc.add(MakeTrialGrow({{{"particle_type", "0"}, {"transfer", "true"}, {"weight", "4"}, {"site", "LJ1"}, {"num_steps", ns}, {"reference_index", ref}}}));
   //mc.add(MakeTrialTranslate());
   const std::string trials_per = "1e3";
   mc.add(MakeCheckEnergy({{"trials_per_update", trials_per}}));
@@ -545,12 +530,10 @@ TEST(MonteCarlo, lj_fh_trial_grow_liquid_LONG) {
     {"multistate", "true"}}));
   mc.run_until_complete();
   const LnProbability lnpi = FlatHistogram().flat_histogram(mc.criteria())->bias().ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -4.92194963175925, 0.025);
-  EXPECT_NEAR(lnpi.value(1), -4.03855513175926, 0.02);
-  EXPECT_NEAR(lnpi.value(2), -3.15822813175925, 0.02);
-  EXPECT_NEAR(lnpi.value(3), -2.28019483175925, 0.015);
-  EXPECT_NEAR(lnpi.value(4), -1.40647303175926, 0.006);
-  EXPECT_NEAR(lnpi.value(5), -0.535594831759248, 0.007);
+  expect_delta_ln_prob(lnpi,
+    {-4.92194963175925, -4.03855513175926, -3.15822813175925, -2.28019483175925,
+     -1.40647303175926, -0.535594831759248},
+    {0.025, 0.02, 0.02, 0.015, 0.007});
   EXPECT_NEAR(energy_av467(0, mc), -1.381223800E+02, 0.5);
   EXPECT_NEAR(energy_av467(1, mc), -1.408257000E+02, 0.5);
   EXPECT_NEAR(energy_av467(2, mc), -1.435426000E+02, 0.5);

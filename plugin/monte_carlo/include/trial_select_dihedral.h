@@ -26,7 +26,7 @@ class TrialSelectDihedral : public TrialSelectAngle {
  public:
   //@{
   /** @name Arguments
-    - anchor_site3 : name of third anchor site.
+    - anchor_site3: name of third anchor site.
    */
   explicit TrialSelectDihedral(argtype args = argtype());
   explicit TrialSelectDihedral(argtype * args);

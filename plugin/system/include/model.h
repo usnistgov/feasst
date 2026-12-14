@@ -73,6 +73,9 @@ class Model {
 
   virtual void precompute(Configuration * config, ModelParams * params);
 
+  /// Rebuild the data derived by precompute, which is not serialized.
+  virtual void restore_derived(Configuration * config, ModelParams * params);
+
   /// If no ModelParams given to precompute, use the ones in Configuration
   void precompute(Configuration * config);
 

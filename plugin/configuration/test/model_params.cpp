@@ -87,12 +87,12 @@ TEST(ModelParams, serialize_mixed) {
   EXPECT_EQ(1.2345, params2.select("sigma").mixed_value(0, 2));
   EXPECT_EQ(1.5, params2.select("sigma").mixed_value(1, 2));
 
-  // A value of -0 is serialized as 0, so all mixed values are stored.
+  // A value of -0 is serialized exactly, so the mixed values are not stored.
   params2.set("charge", 1, -0.);
   std::stringstream ss3;
   params2.select("charge").serialize(ss3);
   EXPECT_EQ(0, static_cast<int>(
-    ss3.str().find("charge 4796 3 -0.84760000000000002 0 0 0 3 3 ")));
+    ss3.str().find("charge 4796 3 -0.84760000000000002 -0 0 1 0 0 1 0 ")));
   std::stringstream ss4;
   params2.serialize(ss4);
   ModelParams params3(ss4);

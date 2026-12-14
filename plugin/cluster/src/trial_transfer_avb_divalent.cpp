@@ -15,11 +15,11 @@ TrialTransferAVBDivalent::TrialTransferAVBDivalent(argtype * args) : TrialFactor
   auto trial_add = MakeTrialAddAVBDivalent(orig_args);
   trial_add->set_weight(trial_add->weight()/2.);
   add(trial_add);
-  auto trial_remove = MakeTrialRemoveAVBDivalent(orig_args);
+  auto trial_remove = std::make_shared<TrialRemoveAVBDivalent>(args);
   trial_remove->set_weight(trial_remove->weight()/2.);
   add(trial_remove);
 }
 TrialTransferAVBDivalent::TrialTransferAVBDivalent(argtype args) : TrialTransferAVBDivalent(&args) {
-  // feasst_check_all_used(args);
+  feasst_check_all_used(args);
 }
 }  // namespace feasst

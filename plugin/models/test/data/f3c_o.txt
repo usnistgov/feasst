@@ -7,8 +7,8 @@
 
 Site Types
 
-0 sigma 3.5532 epsilon 0.1848 charge -0.82 cutoff 10.0
+O sigma 3.5532 epsilon 0.1848 charge -0.82 cutoff 10.0
 
 Sites
 
-0 0 0.0 0.0 0.0
+O1 O 0.0 0.0 0.0

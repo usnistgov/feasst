@@ -20,7 +20,7 @@ void Coulomb::serialize(std::ostream& ostr) const {
 
 Coulomb::Coulomb(std::istream& istr) : ModelTwoBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 1634, "unrecognized verison: " << version);
+  ASSERT(version == 1634, "unrecognized version: " << version);
   feasst_deserialize(&conversion_factor_, istr);
 }
 

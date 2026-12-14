@@ -171,7 +171,7 @@ void Position::serialize(std::ostream& sstr) const {
 
 Position::Position(std::istream& sstr) {
   const int version = feasst_deserialize_version(sstr);
-  ASSERT(version == 3914, "unrecognized verison: " << version);
+  ASSERT(version == 3914, "unrecognized version: " << version);
   feasst_deserialize(&coord_, sstr);
 }
 

@@ -15,7 +15,7 @@ class RadiusOfGyration : public Analyze {
  public:
   //@{
   /** @name Arguments
-    - group_index: index of the Configuration::group (default: 0).
+    - group: name of the group in the Configuration (default: all particles).
     - print_histogram: if true, print histogram (default: false).
     - Histogram arguments.
     - Stepper arguments.
@@ -56,6 +56,7 @@ class RadiusOfGyration : public Analyze {
   //@}
  private:
   int group_index_;
+  std::string group_;  // resolved to group_index_ in initialize, not serialized
   Accumulator rg_e_, rg_e2_;
   std::shared_ptr<Histogram> hist_;
 };

@@ -75,7 +75,7 @@ class LongRangeCorrections : public VisitModel {
  public:
   LongRangeCorrections() { class_name_ = "LongRangeCorrections"; }
 
-  /// Determinte if the Mie potential is used based on presence of ModelParam
+  /// Determine if the Mie potential is used based on presence of ModelParam
   /// mie_lambda_a and mie_lambda_r.
   void precompute(Configuration * config, ModelParams * params) override;
 

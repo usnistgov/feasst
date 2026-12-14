@@ -89,7 +89,7 @@ Metropolis
 TrialTranslate weight=0.5 tunable_param=0.2
 TrialParticlePivot weight=0.5 particle_type=pt1 tunable_param=0.5
 CheckEnergy trials_per_update={tpc} decimal_places=6
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # gcmc initialization and nvt equilibration
 Let [write]=trials_per_write={tpc} output_file={prefix}j{job:03d}s{sim:03d}
@@ -111,8 +111,8 @@ FlatHistogram Macrostate=MacrostateNumParticles particle_type=pt1 width=1 max={m
 TrialMorph particle_type=pt1 particle_type_morph=pt2 ref=noixn
 Log [write].csv
 Tune [write]_tune.csv multistate=true stop_after_cycle=1
-Movie [write]_eq.xyz stop_after_cycle=1
-Movie [write].xyz start_after_cycle=1
+#Movie [write]_eq.xyz stop_after_cycle=1
+#Movie [write].xyz start_after_cycle=1
 Energy [write]_en.csv multistate=true start_after_cycle=1
 CriteriaWriter [write]_crit.csv
 CriteriaUpdater trials_per_update=1e5

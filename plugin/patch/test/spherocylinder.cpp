@@ -33,7 +33,7 @@ TEST(Spherocylinder, patch_one) {
   visit.set_inner(patch);
   visit.precompute(&config);
   //patch->set_patch_angle(1, 90.);
-  config.add(MakeGroup({{"site_type", "0"}}));
+  config.add(MakeGroup({{"site_type", "C"}}));
   visit.compute(&model, &config, 1);
   EXPECT_NEAR(-1., visit.energy(), NEAR_ZERO);
 
@@ -47,7 +47,7 @@ TEST(Spherocylinder, patch_one_2body) {
   system.add(MakeConfiguration({{"cubic_side_length", "10"},
     {"particle_type", "cyl:../plugin/patch/particle/spherocylinder.txt"},
     {"add_num_cyl_particles", "2"},
-    {"group0", "centers"}, {"centers_site_type", "0"}}));
+    {"group0", "centers"}, {"centers_site_type", "C"}}));
 
   system.add(MakePotential(MakeSquareWell(),
                        MakeVisitModel(std::make_shared<Spherocylinder>()),

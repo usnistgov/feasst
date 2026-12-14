@@ -75,7 +75,7 @@ class Matrix {
   Matrix multiply(const Matrix& matrix) const;
 
   /// Multiply self with another matrix, m2 (e.g., self*m2).
-  /// This is the optimized verison.
+  /// This is the optimized version.
   void multiply(const Matrix& matrix, Matrix * result,
     Position* tmp1, Position* tmp2) const;
 
@@ -145,7 +145,7 @@ class RotationMatrix : public Matrix {
   /// Set a 2D rotation matrix
   void set_2d(const double radian_angle);
 
-  /// Check square matrix, unit derminant, in addition to Matrix::check.
+  /// Check square matrix, unit determinant, in addition to Matrix::check.
   void check() const override;
 
   virtual ~RotationMatrix() {}

@@ -34,8 +34,8 @@ TEST(TrialGrow, angle_distribution_LONG) {
   mc.set(MakeMetropolis());
   mc.add(MakeTrialGrow({
     {{"default_reference_index", "0"}, {"default_num_steps", "4"},
-     {"bond", "true"}, {"particle_type", "0"}, {"mobile_site", "1"}, {"anchor_site", "0"}},
-    {{"angle", "true"}, {"mobile_site", "2"}, {"anchor_site", "0"}, {"anchor_site2", "1"}}}));
+     {"bond", "true"}, {"particle_type", "0"}, {"mobile_site", "H1"}, {"anchor_site", "O1"}},
+    {{"angle", "true"}, {"mobile_site", "H2"}, {"anchor_site", "O1"}, {"anchor_site2", "H1"}}}));
   mc.add(MakeMovie({{"output_file", "tmp/ang"}}));
   mc.add(MakeEnergy());
   mc.attempt(1e5);

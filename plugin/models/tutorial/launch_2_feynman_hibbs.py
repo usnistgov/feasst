@@ -13,7 +13,7 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
         help='FEASST particle definition')
     parser.add_argument('--beta', type=float, default=1./0.9, help='inverse temperature')
     parser.add_argument('--num_particles', type=int, default=50, help='number of particles')
@@ -68,9 +68,9 @@ Potential Model=ModelTwoBodyFactory models=LennardJones,TwoBodyAlpha \
 ThermoParams beta={beta} chemical_potential=-1
 Metropolis
 TrialTranslate tunable_param=2
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
-# grand canonical ensemble initalization
+# grand canonical ensemble initialization
 Run until_num_particles={num_particles} Trial=TrialAdd particle_type=lj
 
 # canonical ensemble equilibration
@@ -84,21 +84,17 @@ Remove name=Log
 # canonical ensemble production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Log [write].csv
-Movie [write].xyz
+#Movie [write].xyz
 Energy [write]_en.csv
 CPUTime [write]_cpu.txt
 Run until=complete
 """.format(**params))
-
-def post_process(params):
-    # test not implemented
-    assert True
 
 if __name__ == '__main__':
     parameters, arguments = parse()
     fstio.run_simulations(params=parameters,
                           sim_job_dependent_params=None,
                           write_feasst_script=write_feasst_script,
-                          post_process=post_process,
+                          post_process=None,
                           queue_function=fstio.slurm_single_job,
                           args=arguments)

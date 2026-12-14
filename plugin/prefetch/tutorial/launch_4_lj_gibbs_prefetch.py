@@ -22,7 +22,7 @@ def parse():
     parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
     parser.add_argument('--num_jobs', type=int, default=8, help='Number of jobs in queue')
     parser.add_argument('--procs_per_job', type=int, default=4, help='number of processors per job')
-    parser.add_argument('--procs_per_sim', type=int, default=4, help='number of processors per simuilation')
+    parser.add_argument('--procs_per_sim', type=int, default=4, help='number of processors per simulation')
     parser.add_argument('--run_type', '-r', type=int, default=0, help='0: run, 1: submit to queue, 2: post-process')
     parser.add_argument('--seed', type=int, default=-1, help='Random number generator seed. If -1, assign random seed to each sim.')
     parser.add_argument('--max_restarts', type=int, default=0, help='Number of restarts in queue')
@@ -48,7 +48,7 @@ def parse():
     return params, args
 
 def sim_job_dependent_params(params):
-    """ Set parameters that depent upon the sim or job here. """
+    """ Set parameters that depend upon the sim or job here. """
     exp_vapor_dens = 0.012370852011749
     exp_liquid_dens = 0.7629707597552141
     num_total = 600
@@ -91,7 +91,7 @@ Metropolis
 For [config]:[param]:[weight]=vapor:7:{vapor_weight},liquid:0.2:1
     TrialTranslate weight=[weight] tunable_param=[param] tunable_target_acceptance={acceptance} config=[config]
 EndFor
-#Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+#Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # fill both boxes with particles
 Let [write]=trials_per_write={tpc} output_file={prefix}{sim:03d}

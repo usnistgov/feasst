@@ -64,21 +64,21 @@ ThermoParams beta={beta}
 MayerSampling trials_per_cycle={tpc} cycles_to_complete={equilibration_cycles}
 TrialTranslate new_only=true ref=hs tunable_param=1 group=first
 #TrialRotate new_only=true ref=hs tunable_param=40
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 CheckEnergy trials_per_update={tpc} decimal_places=4
 
 # tune trial parameters
 Let [write]=trials_per_write={tpc} output_file={prefix}{sim:03d}
 Log [write]_eq.csv
-Movie [write]_eq.xyz
+#Movie [write]_eq.xyz
 CriteriaWriter [write]_b2_eq.csv
 Tune
 Run until=complete
-Remove name=Tune,CriteriaWriter,Log,Movie
+Remove name=Tune,CriteriaWriter,Log
 
 # production
 Log [write].csv
-Movie [write].xyz
+#Movie [write].xyz
 CriteriaWriter [write]_b2.csv
 MayerSampling trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Run until=complete

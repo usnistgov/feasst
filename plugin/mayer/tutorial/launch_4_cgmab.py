@@ -139,7 +139,7 @@ def parse():
     return params, args
 
 def sim_job_dependent_params(params):
-    """ Set parameters that depent upon the sim or job here. """
+    """ Set parameters that depend upon the sim or job here. """
     if params['sim'] == 0: params['domain'] = 'fc'
     if params['sim'] == 1: params['domain'] = 'fab1'
     if params['sim'] == 2: params['domain'] = 'fab2'
@@ -164,7 +164,7 @@ ThermoParams beta=1
 MayerSampling trials_per_cycle={tpc} cycles_to_complete={equilibration_cycles}
 TrialTranslate new_only=true ref=hs tunable_param=1 group=first
 TrialRotate new_only=true ref=hs tunable_param=40
-Checkpoint checkpoint_file={prefix}_{domain}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}_{domain}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 CheckEnergy trials_per_update={tpc} decimal_places=4
 
 # tune trial parameters

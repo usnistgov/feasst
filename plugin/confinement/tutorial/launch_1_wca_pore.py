@@ -16,7 +16,7 @@ from feasst import macrostate_distribution
 def parse():
     # Parse arguments from command line or change their default values.
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--pore', type=str, default='/feasst/plugin/confinement/particle/porel4.txt',
                         help='FEASST particle definition')
@@ -91,7 +91,7 @@ Let [AVB_args]=particle_type=fluid site=LJ1 target_particle_type=fluid target_si
 TrialAVB2 weight=0.1 [AVB_args]
 TrialAVB4 weight=0.1 [AVB_args]
 CheckEnergy trials_per_update={tpc} decimal_places=4
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # write the pore xyz for visualization
 Movie output_file={prefix}j{job:03d}s{sim:03d}_pore.xyz group=pore clear_file=true
@@ -116,8 +116,8 @@ TrialTransferAVB weight=0.2 ref=dccb num_steps=4 [AVB_args]
 Log [write].csv
 Tune [write]_tune.csv multistate=true stop_after_cycle=1
 #To print trajectories for each macrostate in separate files, add the following arguments to the "Movie" lines below: multistate true multistate_aggregate false
-Movie [write]_eq.xyz stop_after_cycle=1 group=fluid
-Movie [write].xyz start_after_cycle=1 group=fluid
+#Movie [write]_eq.xyz stop_after_cycle=1 group=fluid
+#Movie [write].xyz start_after_cycle=1 group=fluid
 Energy [write]_en.csv multistate=true start_after_cycle=1
 ProfileCPU [write]_profile.csv
 CriteriaWriter [write]_crit.csv

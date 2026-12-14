@@ -2,8 +2,8 @@
 
 Site Types
 
-0 sigma 1.0 epsilon 1.0 cutoff 3.0
+A sigma=1.0 epsilon=1.0 cutoff=3.0
 
 Sites
 
-0 0 0.0 0.0 0.0
+A1 A 0.0 0.0 0.0

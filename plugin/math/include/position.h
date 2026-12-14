@@ -200,7 +200,7 @@ class Position {
     or http://trappe.oit.umn.edu/torsion.html.
 
     In this convention, a syn-periplanar (cis) configuration corresponds to 0,
-    while a anti-periplaner (trans) corresponds to PI.
+    while an anti-periplanar (trans) corresponds to PI.
    */
   double torsion_angle_radians(const Position& rj, const Position& rk,
     const Position& rl) const;
@@ -250,7 +250,7 @@ inline std::shared_ptr<Position> MakePosition(const int dimension) {
   return std::make_shared<Position>(dimension);
 }
 
-/// Given the relative orientaiton of one anisotropic rigid body and an
+/// Given the relative orientation of one anisotropic rigid body and an
 /// isotropic particle based on the polar and azimuthal angle of spherical
 /// coordinates, return the scaled coordinates from 0-1.
 /// If 3d, two angles means probe is isotropic, and s2max = PI
@@ -258,7 +258,7 @@ inline std::shared_ptr<Position> MakePosition(const int dimension) {
 void scaled_relative_orientation(const double stheta, const double sphi,
   const int dimen, double * s1, double * s2);
 
-/// Given the relative orientaiton of two rigid bodies based on the polar and
+/// Given the relative orientation of two rigid bodies based on the polar and
 /// azimuthal angle of spherical coordinates, and three Euler angles,
 /// return the scaled coordinates from 0-1.
 void scaled_relative_orientation(const double stheta, const double sphi,
@@ -266,8 +266,8 @@ void scaled_relative_orientation(const double stheta, const double sphi,
   double * s1, double * s2, double * e1,
   double * e2, double *e3);
 
-/// Given the relative orientaiton of one anisotropic 2D rigid body and an
-/// isotropic particle based on the polar angle in 2d polar coodinates,
+/// Given the relative orientation of one anisotropic 2D rigid body and an
+/// isotropic particle based on the polar angle in 2d polar coordinates,
 /// return the scaled coordinates from 0-1.
 void scaled_relative_orientation(const double stheta, double * s1);
 

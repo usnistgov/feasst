@@ -6,27 +6,33 @@ FEASST: Free Energy and Advanced Sampling Simulation Toolkit
 
 .. include:: README_html.rst
 
-Contents:
-
-.. image:: dev/sphinx/feasst.png
-   :align: right
-
 .. toctree::
+   :caption: Use FEASST
+   :hidden:
 
-   README_html
    tutorial/README
    plugin/text_interface
    particle/README
-   plugin/example/README
    README_python
+   plugin/change_log
+
+.. toctree::
+   :caption: Develop
+   :hidden:
+
    plugin/README
-   CONTACT
+   plugin/example/README
    dev/sphinx/CONTRIBUTING
-   dev/sphinx/ACKNOWLEDGEMENT
+
+.. toctree::
+   :caption: About
+   :hidden:
+
    dev/sphinx/CITATION
+   dev/sphinx/ACKNOWLEDGEMENT
+   CONTACT
 
 Index
 ==================
 
 * :ref:`genindex`
-

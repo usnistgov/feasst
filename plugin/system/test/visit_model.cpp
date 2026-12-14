@@ -98,7 +98,7 @@ TEST(VisitModel, check_unoptimized) {
   for (const std::string tilt : {"0", "2"}) {
     auto config = MakeConfiguration({{"cubic_side_length", "14"},
       {"xy", tilt}, {"xz", tilt}, {"yz", tilt}, {"cutoff", "3"},
-      {"particle_type", "spce:../particle/spce_new.txt"},
+      {"particle_type", "spce:../particle/spce.txt"},
       {"add_num_spce_particles", "40"}});
     config->add(MakeGroup({{"site_type", "O"}}));
     RandomMT19937 random(argtype({{"seed", "123"}}));
@@ -116,7 +116,7 @@ TEST(VisitModel, check_unoptimized) {
         std::make_shared<VisitModel>(),
         std::make_shared<VisitModelCutoffOuter>(),
         MakeVisitModelCell({{"min_length", "max_cutoff"},
-                            {"cell_group_index", str(group)}})};
+                            {"cell_group", str(group)}})};
       for (std::shared_ptr<VisitModel> visit : visitors) {
         visit->precompute(config.get(), params);
         visit->compute(&model, *params, config.get(), group);
@@ -161,7 +161,7 @@ TEST(VisitModel, visit_pairs) {
         auto config = MakeConfiguration({{"side_length", "8,9,10"},
           {"xy", tilt}, {"xz", tilt}, {"yz", tilt},
           {"periodic", periodics[0] + "," + periodics[1] + "," + periodics[2]},
-          {"particle_type", "lj:../particle/lj_new.txt"},
+          {"particle_type", "lj:../particle/lj.txt"},
           {"add_num_lj_particles", "40"}});
         EXPECT_EQ(config->domain().is_tilted(), tilt != "0");
         EXPECT_EQ(config->domain().periodic(dim), periodic == "true");

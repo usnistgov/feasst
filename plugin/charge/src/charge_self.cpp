@@ -21,7 +21,7 @@ void ChargeSelf::serialize(std::ostream& ostr) const {
 
 ChargeSelf::ChargeSelf(std::istream& istr) : ModelOneBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 8833, "unrecognized verison: " << version);
+  ASSERT(version == 8833, "unrecognized version: " << version);
   feasst_deserialize(&alpha_, istr);
   feasst_deserialize(&conversion_factor_, istr);
 }

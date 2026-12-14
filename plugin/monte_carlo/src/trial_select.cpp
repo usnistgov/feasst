@@ -42,6 +42,7 @@ TrialSelect::TrialSelect(argtype * args) {
       "cant specify both particle type and group index");
   } else {
     if (used("group_index", *args)) {
+      WARN("Deprecated TrialSelect::group_index->group (name)");
       group_index_ = integer("group_index", args);
       ASSERT(!used("group", *args),
         "cant specify both group_index and group name");
@@ -58,6 +59,12 @@ TrialSelect::TrialSelect(argtype * args) {
 int TrialSelect::particle_type() const {
   ASSERT(is_particle_type_set_, "particle type not specified");
   return particle_type_;
+}
+
+int TrialSelect::site_name_to_index(const Configuration& config,
+    const std::string& site_name) const {
+  return config.site_name_to_index(
+    is_particle_type_set_ ? particle_type_ : -1, site_name);
 }
 
 void TrialSelect::precompute(System * system) {

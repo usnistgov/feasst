@@ -256,7 +256,7 @@ void System::serialize(std::ostream& sstr) const {
 
 System::System(std::istream& sstr) {
   const int version = feasst_deserialize_version(sstr);
-  ASSERT(version == 7349, "unrecognized verison: " << version);
+  ASSERT(version == 7349, "unrecognized version: " << version);
   feasst_deserialize(&configurations_, sstr);
   feasst_deserialize(&bonds_, sstr);
   feasst_deserialize_fstobj(&unoptimized_, sstr);
@@ -265,6 +265,20 @@ System::System(std::istream& sstr) {
   feasst_deserialize_fstobj(&references_, sstr);
   feasst_deserialize(&thermo_params_, sstr);
   feasst_deserialize_endcap("System", sstr);
+  restore_derived_();
+}
+
+void System::restore_derived_() {
+  for (int config_index = 0; config_index < num_configurations(); ++config_index) {
+    Configuration * config = configurations_[config_index].get();
+    unoptimized_[config_index].restore_derived(config);
+    optimized_[config_index].restore_derived(config);
+    if (num_references(config_index) > 0) {
+      for (PotentialFactory& ref : references_[config_index]) {
+        ref.restore_derived(config);
+      }
+    }
+  }
 }
 
 const PotentialFactory& System::potentials(const int config) const {

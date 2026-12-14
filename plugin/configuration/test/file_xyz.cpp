@@ -47,7 +47,8 @@ TEST(FileXYZ, load_frame) {
 
 TEST(FileXYZ, multicomponent) {
   auto config = MakeConfiguration({
-    {"particle_type", "lj:../particle/lj_new.txt,spce:../particle/spce.txt,lj2:../particle/lj_new.txt"},
+    {"particle_type", "lj:../particle/lj.txt,spce:../particle/spce.txt,lj2:../particle/lj.txt"},
+    {"distinct_site_types", "lj2"},
     {"xyz_file", "../plugin/configuration/test/data/multicomponent.xyz"}});
   EXPECT_EQ(config->num_particles(), 3);
   EXPECT_EQ(config->particle(0).type(), 0);
@@ -57,7 +58,7 @@ TEST(FileXYZ, multicomponent) {
 }
 
 TEST(FileXYZ, multicomponent2) {
-  auto config = MakeConfiguration({{"particle_type", "LJ:../particle/lj_new.txt,SPCE:../particle/spce_new.txt"},
+  auto config = MakeConfiguration({{"particle_type", "LJ:../particle/lj.txt,SPCE:../particle/spce.txt"},
                                    {"xyz_file", "../plugin/configuration/test/data/multicomponent2.xyz"}});
   EXPECT_EQ(config->num_particles_of_type(0), 2);
   EXPECT_EQ(config->num_particles_of_type(1), 1);

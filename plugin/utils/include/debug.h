@@ -33,7 +33,7 @@ namespace feasst {
   Set the VERBOSE_LEVEL during installation with:
   "cmake -DFEASST_VERBOSE_LEVEL=3 .."
 
-  The VERBOSE_LEVEL is set in utils/include/defintions.h
+  The VERBOSE_LEVEL is set in utils/include/definitions.h
 */
 // HWH update verbose levels: per trial, per energy calc, per interaction
 // HWH also verbosity levels for each plugin and classes.

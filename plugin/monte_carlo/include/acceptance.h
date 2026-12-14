@@ -11,8 +11,8 @@ namespace feasst {
 class Select;
 
 /**
-  This object contains information necessary for Criteria to make a decision on
-  whether or not to accept or reject a trial.
+  This object contains information necessary for Criteria to decide whether
+  to accept or reject a trial.
  */
 class Acceptance {
  public:

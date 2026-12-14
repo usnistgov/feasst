@@ -65,9 +65,11 @@ ModelTableCart3DIntegr::ModelTableCart3DIntegr(argtype *args) {
   const bool use_omp = boolean("use_omp", args, false);
   DEBUG("use_omp " << use_omp);
   if (use_omp) {
-    const int node = integer("node", args, 0);
-    const int num_node = integer("num_node", args, 1);
-    compute_table_omp(shape.get(), *domain, random.get(), args, site_type, node, num_node);
+    rename_deprecated("ModelTableCart3DIntegr", "node", "job", args);
+    rename_deprecated("ModelTableCart3DIntegr", "num_node", "num_jobs", args);
+    const int job = integer("job", args, 0);
+    const int num_jobs = integer("num_jobs", args, 1);
+    compute_table_omp(shape.get(), *domain, random.get(), args, site_type, job, num_jobs);
   } else {
     compute_table(shape.get(), *domain, random.get(), args, site_type);
   }
@@ -130,7 +132,7 @@ void ModelTableCart3DIntegr::serialize(std::ostream& ostr) const {
 ModelTableCart3DIntegr::ModelTableCart3DIntegr(std::istream& istr)
   : ModelOneBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 6937 && version <= 6938, "unrecognized verison: " << version);
+  ASSERT(version >= 6937 && version <= 6938, "unrecognized version: " << version);
   feasst_deserialize(&tables_, istr);
   feasst_deserialize(&site_types_, istr);
   if (version >= 6938) {

@@ -3,7 +3,7 @@
 
 Site Types
 
-0 sigma=1 epsilon=1 cutoff=1
+M sigma=1 epsilon=1 cutoff=1
 
 Bond Types
 
@@ -19,10 +19,10 @@ Dihedral Types
 
 Sites
 
-0 0 0.0 0.0 0.0
-1 0 1.0 0.0 0.0
-2 0 1.0 1.0 0.0
-3 0 1.0 1.0 -1.0
+0 M 0.0 0.0 0.0
+1 M 1.0 0.0 0.0
+2 M 1.0 1.0 0.0
+3 M 1.0 1.0 -1.0
 
 Bonds
 

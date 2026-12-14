@@ -55,8 +55,8 @@ def write_feasst_script(params, script_file):
         myfile.write("""
 MonteCarlo
 Configuration cubic_side_length={cubic_side_length} particle_type=\
-reactant1:/feasst/particle/lj_new.txt,product1:/feasst/particle/lj_new.txt,\
-reactant2:/feasst/particle/lj_new.txt,product2:/feasst/particle/lj_new.txt add_num_reactant2_particles=1
+reactant1:/feasst/particle/lj.txt,product1:/feasst/particle/lj.txt,\
+reactant2:/feasst/particle/lj.txt,product2:/feasst/particle/lj.txt add_num_reactant2_particles=1
 Potential Model=LennardJones
 Potential VisitModel=LongRangeCorrections
 RefPotential VisitModel=DontVisitModel ref=noixn
@@ -68,7 +68,7 @@ For [pt]=reactant1,reactant2,product1,product2
 #TrialParticlePivot particle_type=[pt] weight_per_number_fraction 0.125
 EndFor
 CheckEnergy trials_per_update={tpc} decimal_places=6
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # initialize number of particles
 Let [write]=trials_per_write={tpc} output_file={prefix}n{job}s{sim:03d}
@@ -88,23 +88,19 @@ Remove name=Tune
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Log [write].csv
 Tune [write]_tune.csv
-Movie [write]_eq.xyz
-Movie [write].xyz
+#Movie [write]_eq.xyz
+#Movie [write].xyz
 Energy [write]_en.csv
 ProfileCPU [write]_profile.csv trials_per_update=5e3
 NumParticles [write]_n.csv particle_type=reactant2
 Run until=complete
 """.format(**params))
 
-def post_process(params):
-    """ Placeholder """
-    assert True
-
 if __name__ == '__main__':
     parameters, arguments = parse()
     fstio.run_simulations(params=parameters,
                           sim_job_dependent_params=None,
                           write_feasst_script=write_feasst_script,
-                          post_process=post_process,
+                          post_process=None,
                           queue_function=fstio.slurm_single_job,
                           args=arguments)

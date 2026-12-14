@@ -57,28 +57,28 @@ def write_feasst_script(params, script_file):
 MonteCarlo
 RandomMT19937 seed={seed}
 Configuration cubic_side_length=500 particle_type=cylinder:/feasst/plugin/patch/particle/one_patch.txt add_num_cylinder_particles=2 \
-    group=first,centers first_particle_index=0 centers_site_type=0
+    group=first,centers first_particle_index=0 centers_site_type=C
 Potential Model=IdealGas VisitModelInner=SolidOfRevolutionTable table_file={table_file} group=centers
-RefPotential ref=hs Model=HardSphere group=centers sigma=0 sigma0=1
+RefPotential ref=hs Model=HardSphere group=centers sigma=0 sigmaC=1
 ThermoParams beta=1
 MayerSampling trials_per_cycle={tpc} cycles_to_complete={equilibration_cycles}
 TrialTranslate new_only=true ref=hs tunable_param=1 group=first
 TrialRotate new_only=true ref=hs tunable_param=40
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 CheckEnergy trials_per_update={tpc} decimal_places=4
 
 # tune trial parameters
 Let [write]=trials_per_write {tpc} output_file {prefix}{sim:03d}
 Log [write]_eq.csv
-Movie [write]_eq.xyz
+#Movie [write]_eq.xyz
 CriteriaWriter [write]_b2_eq.csv
 Tune
 Run until=complete
-Remove name=Tune,CriteriaWriter,Log,Movie
+Remove name=Tune,CriteriaWriter,Log
 
 # production
 Log [write].csv
-Movie [write].xyz
+#Movie [write].xyz
 CriteriaWriter [write]_b2.csv
 MayerSampling trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Run until=complete

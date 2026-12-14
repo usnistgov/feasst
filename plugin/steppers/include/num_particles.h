@@ -15,9 +15,10 @@ class NumParticles : public Analyze {
   /** @name Arguments
     - particle_type: particle type name from Configuration.
       If empty, sum all particles (default: empty).
-    - group: index of group from configuration.
-      If -1, sum all particles (default: -1).
+    - group: name of a group in the Configuration.
+      If empty, sum all particles (default: empty).
       Can only be specified if particle_type is empty.
+      An index (e.g., 0) is an error unless a group has that name.
     - Stepper arguments.
    */
   explicit NumParticles(argtype args = argtype());
@@ -49,7 +50,8 @@ class NumParticles : public Analyze {
  private:
   int particle_type_;
   std::string particle_type_name_;
-  int group_;
+  std::string group_name_;
+  int group_ = -1;
 };
 
 inline std::shared_ptr<NumParticles> MakeNumParticles(

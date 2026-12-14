@@ -63,7 +63,7 @@ class NeighborCriteria {
    */
   //@{
 
-  /// Convert site type names to intergers for optimization.
+  /// Convert site type names to integers for optimization.
   /// Otherwise, assumes name is index (and index is -1 if stoi fails).
   void name_to_index(const ParticleFactory& unique_types);
 

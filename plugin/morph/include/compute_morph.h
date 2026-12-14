@@ -22,7 +22,7 @@ To avoid trivial morphs, the particle type of :math:`i` cannot be equal
 to the type of :math:`z_i`.
 
 The derivation of the acceptance criteria follows a similar procedure as
-descibed in TrialComputeAdd and ComputeAddMultiple.
+described in TrialComputeAdd and ComputeAddMultiple.
 
 +-------------------------------------+----------------------------------------+
 |Forward event                        |Probability, :math:`\pi_{on}`           |

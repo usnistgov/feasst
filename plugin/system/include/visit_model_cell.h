@@ -30,9 +30,7 @@ class VisitModelCell : public VisitModel {
       as a floating point number (default: "max_cutoff").
       If "max_sigma" then use the largest mixed sigma value.
       If "max_cutoff" then use the largest mixed cutoff value.
-    - cell_group_index: compute cells only in given group index (default: 0).
-    - cell_group: as above, but use the name of the group, not the index.
-      Do not use at the same time as cell_group_index (default: "").
+    - cell_group: compute cells only in the group of this name (default: all particles).
     - VisitModel arguments.
    */
   explicit VisitModelCell(argtype args);

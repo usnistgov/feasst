@@ -53,11 +53,11 @@
 
 Site Types
 
-0 sigma=2.757 epsilon=0.2338775189860325 cutoff=14.0 charge=0.6512 cutoff_outer=1.149
-1 sigma=3.033 epsilon=0.669372441999663 cutoff=14.0 charge=-0.3256 cutoff_outer=1.149
+Cepm sigma=2.757 epsilon=0.2338775189860325 cutoff=14.0 charge=0.6512 cutoff_outer=1.149
+Oepm sigma=3.033 epsilon=0.669372441999663 cutoff=14.0 charge=-0.3256 cutoff_outer=1.149
 
 Sites
 
-0 0  0     0 0
-1 1 -1.149 0 0
-2 1  1.149 0 0
+Cepm1 Cepm 0 0 0
+Oepm1 Oepm -1.149 0 0
+Oepm2 Oepm 1.149 0 0

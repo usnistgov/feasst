@@ -15,7 +15,7 @@ class EndToEndDistance : public Analyze {
  public:
   //@{
   /** @name Arguments
-    - group_index: index of the Configuration::group (default: 0).
+    - group: name of the group in the Configuration (default: all particles).
     - Stepper arguments.
    */
   explicit EndToEndDistance(argtype args = argtype());
@@ -47,6 +47,7 @@ class EndToEndDistance : public Analyze {
   //@}
  private:
   int group_index_;
+  std::string group_;  // resolved to group_index_ in initialize, not serialized
 };
 
 inline std::shared_ptr<EndToEndDistance> MakeEndToEndDistance(argtype args = argtype()) {

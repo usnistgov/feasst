@@ -75,7 +75,7 @@ Substituting the probability distribution and transition probabilities yields
 :math:`\frac{\min(1, \chi)}{\min(1, 1/\chi)} = \exp[-\beta(U_n - U_o)] =
 \exp(-\beta\Delta U)`
 
-The left hand side is :math:`\chi` for both cases of :math:`\chi <= 1`
+The left-hand side is :math:`\chi` for both cases of :math:`\chi \le 1`
 and :math:`\chi > 1`. Thus,
 
 :math:`\chi = \exp(-\beta\Delta U)`

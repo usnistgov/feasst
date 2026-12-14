@@ -2,7 +2,7 @@
 Many Body
 **************
 
-This plugin contains many body potentials.
+This plugin contains many-body potentials.
 
 .. toctree::
    :maxdepth: 1

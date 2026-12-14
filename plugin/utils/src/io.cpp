@@ -40,12 +40,12 @@ std::string feasst_str(const std::vector<int>& vec,
 }
 
 std::vector<std::string> split(const std::string& str_to_split,
-    const char delimitor) {
+    const char delimiter) {
   std::vector<std::string> values;
   std::stringstream ss(str_to_split);
   while (ss.good()) {
     std::string substr;
-    std::getline(ss, substr, delimitor);
+    std::getline(ss, substr, delimiter);
     if (!substr.empty()) values.push_back(substr);
   }
   return values;

@@ -14,7 +14,7 @@ class Position;
 class Random;
 
 /**
-  A four body bond is defined by four sites, i - j - k - l.
+  A four-body bond is defined by four sites, i - j - k - l.
  */
 class BondFourBody {
  public:

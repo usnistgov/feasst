@@ -15,8 +15,8 @@ def parse():
     parser.add_argument('--beta', type=float, default=1./250.0, help='inverse temperature (K)')
     parser.add_argument('--pressure', type=float, default=3.03975, help='pressure (MPa)')
     parser.add_argument('--tpc', type=int, default=int(1e4), help='trials per cycle')
-    parser.add_argument('--equil_npt', type=int, default=int(1e1), help='number of cycles for np equilibraiton')
-    parser.add_argument('--equil', type=int, default=int(1e2), help='number of cycles for Gibbs equilibraiton')
+    parser.add_argument('--equil_npt', type=int, default=int(1e1), help='number of cycles for np equilibration')
+    parser.add_argument('--equil', type=int, default=int(1e2), help='number of cycles for Gibbs equilibration')
     parser.add_argument('--production_cycles', type=int, default=int(1e2),help='number of cycles for production')
     parser.add_argument('--hours_checkpoint', type=float, default=0.25, help='hours per checkpoint')
     parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
@@ -49,13 +49,13 @@ def parse():
     return params, args
 
 def sim_job_dependent_params(params):
-    """ Set parameters that depent upon the sim or job here. """
+    """ Set parameters that depend upon the sim or job here. """
     for ptype, fstprt in enumerate([params['pt1'], params['pt2'], params['pt3']]):
         ptype_name = 'pt'+str(ptype+1)
         prepend = "{}{:03d}_p{}".format(params['prefix'], params['sim'], ptype+1)
-        fstio.write_linear_grow_file(prepend+"_vapor_grow_add.txt", particle_type=ptype_name, gce=2, conf="vapor", ref="noixn", num_steps=1, particle_file=fstprt, feasst_install='../../../build/')
-        fstio.write_linear_grow_file(prepend+"_liquid_grow_add.txt", particle_type=ptype_name, gce=2, conf="liquid", ref="dccb", num_steps=params['num_dccb'], particle_file=fstprt, feasst_install='../../../build/')
-        fstio.write_linear_grow_file(prepend+"_grow_gibbs.txt", particle_type=ptype_name, gce=3, conf="vapor", conf2="liquid", ref="dccb", num_steps=params['num_dccb'], particle_file=fstprt, feasst_install='../../../build/')
+        fstio.write_linear_grow_file(prepend+"_vapor_grow_add.txt", particle_type=ptype_name, gce=2, config="vapor", ref="noixn", num_steps=1, particle_file=fstprt, feasst_install='../../../build/')
+        fstio.write_linear_grow_file(prepend+"_liquid_grow_add.txt", particle_type=ptype_name, gce=2, config="liquid", ref="dccb", num_steps=params['num_dccb'], particle_file=fstprt, feasst_install='../../../build/')
+        fstio.write_linear_grow_file(prepend+"_grow_gibbs.txt", particle_type=ptype_name, gce=3, config="vapor", config2="liquid", ref="dccb", num_steps=params['num_dccb'], particle_file=fstprt, feasst_install='../../../build/')
 
 def write_feasst_script(params, script_file):
     """ Write fst script for a single simulation with keys of params {} enclosed. """
@@ -83,7 +83,7 @@ For [config]=vapor,liquid
         TrialParticlePivot particle_type=pt[pt] tunable_param=0.5 config=[config]
     EndFor
 EndFor
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # fill both boxes with particles
 Let [write]=trials_per_write={tpc} output_file={prefix}{sim:03d}
@@ -100,7 +100,7 @@ Remove name=Tune,Log
 Metropolis trials_per_cycle={tpc} cycles_to_complete={equil_npt}
 For [config]=vapor,liquid
     TrialVolume weight=0.005 tunable_param=0.2 tunable_target_acceptance=0.5 ref=noixn config=[config]
-    Movie [write]_[config]_npt.xyz config=[config]
+    #Movie [write]_[config]_npt.xyz config=[config]
 EndFor
 Log [write]_npt.csv
 ProfileCPU [write]_npt_profile.csv
@@ -108,7 +108,7 @@ CheckEnergy trials_per_update={tpc} decimal_places=8
 # a new tune is required when new Trials are introduced
 # decrease trials per due to infrequency of volume transfer attempts
 Run until=complete Stepper=Tune trials_per_tune=20
-Remove name=Log,Movie,Movie,ProfileCPU
+Remove name=Log,ProfileCPU
 
 # Gibbs equilibration
 Metropolis trials_per_cycle={tpc} cycles_to_complete={equil}
@@ -116,17 +116,17 @@ For [pt]=1,2,3
     TrialGrowFile grow_file={prefix}{sim:03d}_p[pt]_grow_gibbs.txt
 EndFor
 For [config]=vapor,liquid
-    Movie [write]_[config]_eq.xyz config=[config]
+    #Movie [write]_[config]_eq.xyz config=[config]
 EndFor
 ProfileCPU [write]_eq_profile.csv
 Run until=complete Stepper=Log [write]_eq.csv
-Remove name=Movie,Movie,ProfileCPU
+Remove name=ProfileCPU
 
 # Gibbs ensemble production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Log [write].csv
 For [config]=vapor,liquid
-    For [analyze]:[file]=Density:_dens.csv,Movie:.xyz,Energy:_en.csv,Volume:_vol.csv
+    For [analyze]:[file]=Density:_dens.csv,Energy:_en.csv,Volume:_vol.csv
         [analyze] [write]_[config][file] config=[config]
     EndFor
     For [pt]=1,2,3

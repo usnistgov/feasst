@@ -9,13 +9,18 @@
 namespace feasst {
 
 FEASST_MAPPER(TrialSwapSites, argtype({{"particle_type", "0"},
-  {"site_type1", "0"}, {"site_type2", "1"}}));
+  {"site_type0", "0"}, {"site_type1", "1"}}));
 
 TrialSwapSites::TrialSwapSites(argtype * args) : Trial(args) {
   class_name_ = "TrialSwapSites";
   set_description("TrialSwapSites");
-  const int site_type1 = integer("site_type1", args);
-  const int site_type2 = integer("site_type2", args);
+  // The old site_type1 was the first site type, so rename it first.
+  if (used("site_type2", *args)) {
+    rename_deprecated("TrialSwapSites", "site_type1", "site_type0", args);
+    rename_deprecated("TrialSwapSites", "site_type2", "site_type1", args);
+  }
+  const int site_type1 = integer("site_type0", args);
+  const int site_type2 = integer("site_type1", args);
   ASSERT(site_type1 != site_type2, "site types should not match: " <<
     site_type1 << " " << site_type2);
   const std::string part_type = str("particle_type", args);

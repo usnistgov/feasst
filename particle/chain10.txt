@@ -3,33 +3,33 @@
 
 Site Types
 
-0 epsilon=1 sigma=1.0 cutoff=3.0
+M epsilon=1 sigma=1.0 cutoff=3.0
 
 Bond Types
 
-0 RigidBond length=1.0 delta=0.0001
+MM RigidBond length=1.0 delta=0.0001
 
 Sites
 
-0 0 0.0 0.0 0.0
-1 0 1.0 0.0 0.0
-2 0 2.0 0.0 0.0
-3 0 3.0 0.0 0.0
-4 0 4.0 0.0 0.0
-5 0 5.0 0.0 0.0
-6 0 6.0 0.0 0.0
-7 0 7.0 0.0 0.0
-8 0 8.0 0.0 0.0
-9 0 9.0 0.0 0.0
+M1 M 0.0 0.0 0.0
+M2 M 1.0 0.0 0.0
+M3 M 2.0 0.0 0.0
+M4 M 3.0 0.0 0.0
+M5 M 4.0 0.0 0.0
+M6 M 5.0 0.0 0.0
+M7 M 6.0 0.0 0.0
+M8 M 7.0 0.0 0.0
+M9 M 8.0 0.0 0.0
+M10 M 9.0 0.0 0.0
 
 Bonds
 
-0 0 0 1
-1 0 1 2
-2 0 2 3
-3 0 3 4
-4 0 4 5
-5 0 5 6
-6 0 6 7
-7 0 7 8
-8 0 8 9
+M1M2 MM M1 M2
+M2M3 MM M2 M3
+M3M4 MM M3 M4
+M4M5 MM M4 M5
+M5M6 MM M5 M6
+M6M7 MM M6 M7
+M7M8 MM M7 M8
+M8M9 MM M8 M9
+M9M10 MM M9 M10

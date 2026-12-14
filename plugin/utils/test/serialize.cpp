@@ -1,4 +1,5 @@
 #include <cmath>
+#include <cstring>
 #include <deque>
 #include <limits>
 #include <sstream>
@@ -68,19 +69,49 @@ TEST(Serialize, float_precision) {
   }
 }
 
-TEST(Serialize, zero) {
-  const double zero = 1e-320;
+// Every value is read back bit by bit, including -0 and subnormals, except
+// the payload of nan.
+template <typename T>
+void test_exact_round_trip() {
+  const T inf = std::numeric_limits<T>::infinity();
+  const std::vector<T> values = {0, -T(0), std::numeric_limits<T>::denorm_min(),
+    -3*std::numeric_limits<T>::denorm_min(), std::numeric_limits<T>::min(),
+    std::numeric_limits<T>::max(), inf, -inf, T(1)/T(3), T(0.1)};
   std::stringstream ss;
-  feasst_serialize(zero, ss);
-  DEBUG(ss.str());
-  double zero2;
-  feasst_deserialize(&zero2, ss);
-  DEBUG(zero2);
-  EXPECT_EQ(zero, zero);
+  for (const T value : values) feasst_serialize(value, ss);
+  feasst_serialize(std::numeric_limits<T>::quiet_NaN(), ss);
+  feasst_serialize(T(7), ss);
+  for (const T value : values) {
+    T value2;
+    feasst_deserialize(&value2, ss);
+    EXPECT_EQ(0, std::memcmp(&value, &value2, sizeof(T))) << value;
+  }
+  T value2;
+  feasst_deserialize(&value2, ss);
+  EXPECT_TRUE(std::isnan(value2));
+  feasst_deserialize(&value2, ss);
+  EXPECT_EQ(T(7), value2);
+  EXPECT_FALSE(ss.fail());
+}
 
-  const double z = 0;
-  feasst_serialize(z, ss);
-  //INFO(ss.str());
+TEST(Serialize, exact_round_trip) {
+  test_exact_round_trip<double>();
+  test_exact_round_trip<float>();
+}
+
+// Valgrind emulates long double with only double precision.
+TEST(Serialize, exact_round_trip_long_double_NOVALGRIND) {
+  const long double values[] = {-0.L,
+    std::numeric_limits<long double>::denorm_min(), 1.L/3.L,
+    std::numeric_limits<long double>::infinity()};
+  for (const long double value : values) {
+    std::stringstream ss;
+    feasst_serialize(value, ss);
+    long double value2;
+    feasst_deserialize(&value2, ss);
+    EXPECT_EQ(value, value2);
+    EXPECT_EQ(std::signbit(value), std::signbit(value2));
+  }
 }
 
 TEST(Serialize, argtype) {
@@ -137,7 +168,7 @@ TEST(Serialize, template_deserialize_beyond_2GB) {
 
 TEST(Serialize, shared_ptr) {
   std::vector<std::vector<std::shared_ptr<Checkpoint> > > vec(2), vec2;
-  vec[1] = {nullptr, MakeCheckpoint({{"num_hours", "3"}})};
+  vec[1] = {nullptr, MakeCheckpoint({{"hours_per", "3"}})};
   std::stringstream ss;
   feasst_serialize(vec, ss);
   feasst_serialize_sp(std::make_shared<double>(2.5), ss);

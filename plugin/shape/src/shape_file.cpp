@@ -30,10 +30,11 @@ ShapeFile::ShapeFile(argtype * args) : Shape() {
   std::string line;
   std::getline(file, line);
   DEBUG(line);
+  ASSERT(!line.empty(), "The first line of " << shape_file <<
+    " is empty, but must be the name and arguments of a Shape.");
   std::pair<std::string, argtype> parsed_line = parse_line(line, NULL, NULL);
   DEBUG(parsed_line.first);
   DEBUG(str(parsed_line.second));
-  if (line.empty()) return;
 
   // print every shape available in factory
   for (const auto& mp : deserialize_map()) {

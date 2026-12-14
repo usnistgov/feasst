@@ -34,7 +34,7 @@ typedef std::map<std::string, std::string> argtype;
 
   For more inspiration, take a look at other existing ModelTwoBody, such as
   LennardJones or LennardJonesCutShift, or the models plugin.
-  Sometimes it is easiest to find an existing model that is the more similar to
+  Sometimes it is easiest to find an existing model that is the most similar to
   what you need, and copy/rename those files instead.
 
 \rst
@@ -69,7 +69,7 @@ class ModelExample : public ModelTwoBody {
   //@{
   /** @name Arguments
     - num_discretized_steps: convert the continuous ramp potential into a number
-      of dicontinuous, discretized steps.
+      of discontinuous, discretized steps.
       If 0, then use the linear ramp potential (default: 0).
 
     Use this comment to describe and add any user arguments (or delete if no
@@ -108,7 +108,7 @@ class ModelExample : public ModelTwoBody {
       const int type2,
       const ModelParams& model_params) override;
 
-  /// Serialization is the flatening of an object into a stream of characters
+  /// Serialization is the flattening of an object into a stream of characters
   /// which may be saved to file and later deserialized back into the object.
   void serialize(std::ostream& ostr) const override;
 

@@ -31,7 +31,7 @@ TEST(ZeroBackground, optimized) {
     MonteCarlo mc;
     mc.set(MakeRandomMT19937({{"seed", "123"}}));
     auto config = MakeConfiguration({{"cubic_side_length", "13"},
-      {"particle_type", "lj:../particle/lj_new.txt"},
+      {"particle_type", "lj:../particle/lj.txt"},
       {"add_num_lj_particles", "30"}});
     // place the particles on a lattice, so that they do not overlap.
     for (int part = 0; part < config->num_particles(); ++part) {

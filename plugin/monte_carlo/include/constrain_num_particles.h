@@ -8,7 +8,9 @@
 namespace feasst {
 
 /**
-  Constrain the number of the number of particles.
+  Constrain the number of particles.
+  Constraints use minimum and maximum instead of min and max, which may be
+  Macrostate arguments in the same line.
  */
 class ConstrainNumParticles : public Constraint {
  public:

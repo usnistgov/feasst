@@ -39,18 +39,19 @@ void FileVMDPatch::get_params(const Configuration& config,
     DEBUG("cpa " << cpa);
 
     // find first bond of site of type to get sigma
-    int ptype = 0;
-    int prev_sts = 0;
-    while (prev_sts + config.unique_type(ptype).num_sites() < site_type) {
-      prev_sts += config.unique_type(ptype).num_sites();
-      ++ptype;
+    int ptype = 0, site_index = -1;
+    for (; ptype < config.num_particle_types() && site_index == -1; ++ptype) {
+      for (int site = 0; site < config.particle_type(ptype).num_sites();
+           ++site) {
+        if (config.particle_types().site_type(ptype, site) == site_type) {
+          site_index = site;
+          break;
+        }
+      }
     }
+    --ptype;
+    ASSERT(site_index != -1, "site_type:" << site_type << " not found");
     DEBUG("ptype " << ptype);
-    DEBUG("prev_sts " << prev_sts);
-    int site_index = 0;
-    while (config.particle_types().site_type(ptype, site_index) != site_type) {
-      ++site_index;
-    }
     DEBUG("site_index " << site_index);
     *center_index = config.particle_type(ptype).bond_neighbors(site_index)[0];
     DEBUG("center_index " << *center_index);
@@ -69,7 +70,13 @@ void FileVMDPatch::get_params(const Configuration& config,
 }
 
 FileXYZPatch::FileXYZPatch(argtype * args) {
-  group_index_ = integer("group_index", args, 0);
+  if (used("group_index", *args)) {
+    WARN("Deprecated FileXYZPatch::group_index->group (name)");
+    group_index_ = integer("group_index", args);
+  } else {
+    group_index_ = 0;
+    group_ = str("group", args, "");
+  }
   append_ = boolean("append", args, false);
 }
 FileXYZPatch::FileXYZPatch(argtype args) : FileXYZPatch(&args) {
@@ -124,8 +131,9 @@ void FileXYZPatch::write(const std::string file_name,
   } else {
     file->open(file_name, std::ofstream::app);
   }
+  const int group_index = group_.empty() ? group_index_ : config.group_index(group_);
   const Domain& domain = config.domain();
-  (*file.get()) << config.group_select(group_index_).num_sites() << std::endl
+  (*file.get()) << config.group_select(group_index).num_sites() << std::endl
     << "-1 ";
   (*file.get()) << std::setprecision(num_places);
   for (int dim = 0; dim < domain.dimension(); ++dim) {
@@ -136,7 +144,7 @@ void FileXYZPatch::write(const std::string file_name,
     << domain.yz() << " "
     << std::endl;
   PrinterXYZPatch printer(file);
-  VisitConfiguration().loop(config, &printer, group_index_);
+  VisitConfiguration().loop(config, &printer, group_index);
 }
 
 void FileXYZPatch::write_for_vmd(const std::string file_name,
@@ -148,15 +156,17 @@ void FileXYZPatch::write_for_vmd(const std::string file_name,
 }
 
 void FileXYZPatch::serialize(std::ostream& ostr) const {
-  feasst_serialize_version(6908, ostr);
+  feasst_serialize_version(6909, ostr);
   feasst_serialize(group_index_, ostr);
+  feasst_serialize(group_, ostr);
   feasst_serialize(append_, ostr);
 }
 
 FileXYZPatch::FileXYZPatch(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 6908, "version mismatch: " << version);
+  ASSERT(version == 6909, "FileXYZPatch changed, and old checkpoints cannot be restarted.");
   feasst_deserialize(&group_index_, istr);
+  feasst_deserialize(&group_, istr);
   feasst_deserialize(&append_, istr);
 }
 }  // namespace feasst

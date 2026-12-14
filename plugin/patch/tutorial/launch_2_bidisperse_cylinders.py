@@ -21,7 +21,7 @@ def parse():
     parser.add_argument('--cubic_side_length', type=int, default=30, help='cubic periodic boundary length')
     parser.add_argument('--tpc', type=int, default=int(1e4), help='trials per cycle')
     parser.add_argument('--equilibration', type=int, default=int(1e1),
-                        help='number of cycles for equilibraiton')
+                        help='number of cycles for equilibration')
     parser.add_argument('--production', type=int, default=int(1e2),
                         help='number of cycles for production')
     parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
@@ -51,21 +51,23 @@ def parse():
     params['procs_per_sim'] = 1
     params['num_sims'] = params['num_jobs']*params['procs_per_job']
 
-    for size in ['small', 'large']:
-        hard_spherocylinder(length=params[size+'_cylinder_length'],
-                            diameter=params[size+'_cylinder_diameter'],
-                            file_name=params['prefix'] + '_' + size + '.txt')
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        for size in ['small', 'large']:
+            hard_spherocylinder(length=params[size+'_cylinder_length'],
+                                diameter=params[size+'_cylinder_diameter'],
+                                file_name=params['prefix'] + '_' + size + '.txt',
+                                suffix=size)
 
-    # write initial config of two parallel large cylinders
-    with open(params['prefix'] + '_init.xyz', 'w') as f:
-        xyz_params = {'cubic_side_length': params['cubic_side_length'],
-                      'half_separation': 2}
-        f.write("""4
+        # write initial config of two parallel large cylinders
+        with open(params['prefix'] + '_init.xyz', 'w') as f:
+            xyz_params = {'cubic_side_length': params['cubic_side_length'],
+                          'half_separation': 2}
+            f.write("""4
 -1 {cubic_side_length} {cubic_side_length} {cubic_side_length} 0 0 0
-0 -{half_separation} 0 0
-1 -{half_separation} 0 1
-0  {half_separation} 0 0
-1  {half_separation} 0 1""".format(**xyz_params))
+Clarge -{half_separation} 0 0
+Dlarge -{half_separation} 0 1
+Clarge  {half_separation} 0 0
+Dlarge  {half_separation} 0 1""".format(**xyz_params))
     return params, args
 
 def write_feasst_script(params, script_file):
@@ -76,7 +78,7 @@ MonteCarlo
 RandomMT19937 seed={seed}
 Configuration cubic_side_length={cubic_side_length} \
     particle_type=small:{prefix}_small.txt,large:{prefix}_large.txt \
-    group=centers centers_site_type=0,2 \
+    group=centers centers_site_type=Csmall,Clarge \
     add_num_large_particles=2 xyz_file={prefix}_init.xyz
 Potential Model=HardSphere VisitModelInner=Spherocylinder group=centers
 ThermoParams beta=1 chemical_potential=-1,-1
@@ -84,7 +86,7 @@ Metropolis
 TrialTranslate tunable_param=2 particle_type=small
 TrialTranslate tunable_param=0.1 particle_type=large dimension=0
 TrialRotate tunable_param=40 particle_type=small
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 CheckEnergy trials_per_update={tpc} decimal_places=6
 
 # gcmc initialization
@@ -94,27 +96,24 @@ Run until_num_particles={num_particles} Trial=TrialAdd particle_type=small Stepp
 
 # nvt equilibration
 Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration}
-Movie [write]_eq.xyz
+#Movie [write]_eq.xyz
 Run until=complete Stepper=Log [write]_eq.txt
-Remove name=Tune,Movie
+Remove name=Tune
 
 # nvt production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production}
 Log [write].txt
-Movie [write].xyz
-MovieSpherocylinder [write]c.xyz
+#Movie [write].xyz
+#MovieSpherocylinder [write]c.xyz
 Energy [write]_en.txt
 Run until=complete
 """.format(**params))
-
-def post_process(params):
-    assert True
 
 if __name__ == '__main__':
     parameters, arguments = parse()
     fstio.run_simulations(params=parameters,
                           sim_job_dependent_params=None,
                           write_feasst_script=write_feasst_script,
-                          post_process=post_process,
+                          post_process=None,
                           queue_function=fstio.slurm_single_job,
                           args=arguments)

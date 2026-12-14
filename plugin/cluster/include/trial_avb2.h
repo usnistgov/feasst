@@ -14,7 +14,7 @@ typedef std::map<std::string, std::string> argtype;
   Particles with multiple sites are moved rigidly with a random orientation.
   Use TrialGrow for flexible particles.
 
-  This trial move is refered to as AVB2 as described in the following manuscript:
+  This trial move is referred to as AVB2 as described in the following manuscript:
 
   https://doi.org/10.1021/jp012209k
 
@@ -22,7 +22,7 @@ typedef std::map<std::string, std::string> argtype;
   site_index_t.
   With probability, \f$P_{bias}\f$, a particle of type "a" with site_index_a
   outside the aggregation volume (AV) of site_index_t is placed inside the AV.
-  Otherwise, site_index_a inside the AV is placed outisde the AV.
+  Otherwise, site_index_a inside the AV is placed outside the AV.
 
   The derivation of the acceptance probability follows that as described in both
   TrialComputeMove and ComputeAddAVB with the following transition probabilities.
@@ -83,7 +83,7 @@ probability for the out->in move:
 \frac{v_{AV}}{V - v_{AV}}
 e^{-\beta\Delta U}`.
 
-The in->out move can be derived by the switching the foward and reverse moves.
+The in->out move can be derived by the switching the forward and reverse moves.
 In that case, one is no longer added to :math:`N^{s,AV}_a`, but to
 :math:`N_a - N^{s,AV}_a - \delta_{ta}` instead.
 The resulting acceptance probability is

@@ -22,14 +22,14 @@ class Run : public Action {
  public:
   //@{
   /** @name Arguments
-    - num_trials: run this many trials (default: -1. e.g., None).
-      Note that num_trials is not as restart friendly as ``until_*'' arguments.
-    - until_num_particles: run until this many particles (default: -1. e.g., None)
+    - num_trials: run this many trials (default: -1, i.e., off).
+      Note that num_trials is not as restart-friendly as the until_* arguments.
+    - until_num_particles: run until this many particles (default: -1, i.e., off).
     - config: name of Configuration (default: 0).
       If Trial or Stepper argument is also included, this argument is given to Trial or Stepper as well.
     - particle_type: type name of particle to count. If empty, all particles (default: empty).
       If Trial argument is also included, this argument is given to Trial as well.
-    - for_hours: run for this many CPU hours (default: -1 e.g., None).
+    - for_hours: run for this many CPU hours (default: -1, i.e., off).
     - until: if "complete", run until Criteria is complete (default: empty).
       Afterward, write all Analyze and Modify.
       See <a href="../../../plugin/flat_histogram/tutorial/tutorial_01_lj_gcmc.html">this tutorial</a>.

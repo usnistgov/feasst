@@ -22,6 +22,7 @@
 #include "flat_histogram/include/macrostate_num_particles.h"
 #include "flat_histogram/include/window_exponential.h"
 #include "flat_histogram/include/clones.h"
+#include "flat_histogram/test/ln_prob_utils.h"
 
 namespace feasst {
 
@@ -31,7 +32,7 @@ std::unique_ptr<MonteCarlo> monte_carlo(const int thread, const int min, const i
   auto mc = std::make_unique<MonteCarlo>();
   //mc->set(MakeRandomMT19937({{"seed", "1635444301"}}));
   mc->add(MakeConfiguration({{"cubic_side_length", "8"},
-                            {"particle_type", "lj:../particle/lj_new.txt"},
+                            {"particle_type", "lj:../particle/lj.txt"},
                             {"add_num_lj_particles", "1"}}));
   mc->add(MakePotential(MakeLennardJones()));
   mc->add(MakePotential(MakeLongRangeCorrections()));
@@ -53,7 +54,7 @@ std::unique_ptr<MonteCarlo> monte_carlo(const int thread, const int min, const i
   mc->add(MakeCriteriaWriter({
     {"trials_per_write", str(100*trials_per)},
     {"output_file", prefix + "s" + str(thread) + "_crit.txt"}}));
-  mc->set(MakeCheckpoint({{"num_hours", "0.0001"},
+  mc->set(MakeCheckpoint({{"hours_per", "0.0001"},
     {"checkpoint_file", prefix + str(thread) + ".fst"}}));
   mc->add(MakeEnergy({
     {"output_file", prefix + "_energy" + str(thread)},
@@ -83,8 +84,8 @@ Clones make_clones(const int max, const int min = 0, const int overlap = 4,
     const std::string& prefix = "tmp/clone") {
   Clones clones;
   std::vector<std::vector<int> > bounds = WindowExponential({
-    {"maximum", str(max)},
-    {"minimum", str(min)},
+    {"max", str(max)},
+    {"min", str(min)},
     {"num", "2"},
     {"overlap", str(overlap)},
     {"alpha", "2"}}).boundaries();
@@ -156,11 +157,10 @@ TEST(Clones, lj_fh_LONG) {
 
   auto clones4 = MakeClones(prefix, 2, 0, ".fst");
   const LnProbability lnpi = clones4->ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -14.037373358321800000, 0.04);
-  EXPECT_NEAR(lnpi.value(1), -10.050312091655200000, 0.04);
-  EXPECT_NEAR(lnpi.value(2), -6.458920624988570000, 0.04);
-  EXPECT_NEAR(lnpi.value(3), -3.145637424988510000, 0.04);
-  EXPECT_NEAR(lnpi.value(4), -0.045677458321876000, 0.01);
+  expect_delta_ln_prob(lnpi,
+    {-14.0373733583218, -10.0503120916552, -6.45892062498857, -3.14563742498851,
+     -0.045677458321876},
+    {0.04, 0.04, 0.04, 0.04});
   EXPECT_NEAR(energy_av4(0, clones4->clone(0)), -0.000605740233333333, 1e-8);
   EXPECT_NEAR(energy_av4(1, clones4->clone(0)), -0.030574223333333334, 0.001);
   EXPECT_NEAR(energy_av4(2, clones4->clone(0)), -0.089928316, 0.002);

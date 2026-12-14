@@ -25,8 +25,10 @@ namespace feasst {
 Rotator::Rotator(argtype * args) {
   unique_tolerance_ = dble("unique_tolerance", args, 1e-5);
   contact_tolerance_ = dble("contact_tolerance", args, 1e-4);
-  num_proc_ = integer("num_proc", args, 1);
-  proc_ = integer("proc", args, 0);
+  rename_deprecated("Rotator", "num_proc", "num_processors", args);
+  rename_deprecated("Rotator", "proc", "processor", args);
+  num_proc_ = integer("num_processors", args, 1);
+  proc_ = integer("processor", args, 0);
   hard_limit_u_ = dble("hard_limit_u", args, hard_u_);
   assume_all_unique_ = boolean("assume_all_unique", args, false);
 }

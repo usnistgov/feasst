@@ -4,29 +4,29 @@
 
 Site Types
 
-0 sigma=1.0 epsilon=0 cutoff=1
-1 sigma=0.5 epsilon=1 cutoff=3
-2 sigma=0.5 epsilon=1 cutoff=3
+C sigma=1.0 epsilon=0 cutoff=1
+A sigma=0.5 epsilon=1 cutoff=3
+B sigma=0.5 epsilon=1 cutoff=3
 
 Sites
 
-0 0 0.0 0.0 0.0
-1 1 0.5 0.0 0.0
-2 2 0.0 0.5 0.0
+C1 C 0.0 0.0 0.0
+A1 A 0.5 0.0 0.0
+B1 B 0.0 0.5 0.0
 
 Bond Types
 
-0 RigidBond length=0.5 delta=0.0001
+CA RigidBond length=0.5 delta=0.0001
 
 Bonds
 
-0 0 0 1
-1 0 0 2
+C1A1 CA C1 A1
+C1B1 CA C1 B1
 
 Angle Types
 
-0 RigidAngle degrees=90 delta=0.01
+BCA RigidAngle degrees=90 delta=0.01
 
 Angles
 
-0 0 2 0 1
+B1C1A1 BCA B1 C1 A1

@@ -21,10 +21,10 @@ typedef std::map<std::string, std::string> argtype;
   about the plane perpendicular to the axis of revolution that passes through
   the center of the particle.
   This class is implemented in a similar fashion as VisitModelInnerAniso,
-  except that directors are used for orientations and not euler angles.
+  except that directors are used for orientations and not Euler angles.
 
   The relative position and orientation of two solids of revolution is given by
-  given by three orientational degrees of freedom and one radial distance, r,
+  three orientational degrees of freedom and one radial distance, r,
   between the centers of the two bodies.
 
   The three orientational degrees of freedom (i.e., three angles) are defined by
@@ -86,7 +86,7 @@ typedef std::map<std::string, std::string> argtype;
   1. "num_orientations_per_half_pi [value]" is used to determine the resolution of all 5
      orientational degrees of freedom.
 
-  2. "gamma [value]" is the expononent for the definition of z.
+  2. "gamma [value]" is the exponent for the definition of z.
      But, if gamma==0, then use a square well potential.
 
   3. "delta [value]" is the distance between the hard particle inner cutoff and the

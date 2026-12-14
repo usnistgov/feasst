@@ -1,6 +1,8 @@
 """
-Example of running feasst as a server and interacting with a python client.
-In this example, the simulation is terminated by checking elapsed time on the Python client.
+Run FEASST as a server, and let the Python client decide when the simulation ends.
+After setting up the simulation, the client sends "Run num_trials=1e5" repeatedly
+and checks the elapsed time after each one, until --hours_terminate is reached (e.g., before a queue time limit).
+Compare with tutorial_0_server for a minimal client.
 """
 
 import subprocess
@@ -48,7 +50,7 @@ def client(params):
     sock = fstio.connect_to_port(params)
     feasst_commands = """MonteCarlo
 RandomMT19937 seed={seed}
-Configuration cubic_side_length=8 particle_type=fluid:/feasst/particle/lj_new.txt
+Configuration cubic_side_length=8 particle_type=fluid:/feasst/particle/lj.txt
 Potential Model=LennardJones
 ThermoParams beta={beta} chemical_potential=1
 Metropolis

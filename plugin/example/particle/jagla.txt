@@ -2,8 +2,8 @@
 
 Site Types
 
-0 sigma 1.0 lambda 1.5 epsilon 1.0 cutoff 3.0 gamma 1
+JAGLA sigma 1.0 lambda 1.5 epsilon 1.0 cutoff 3.0 gamma 1
 
 Sites
 
-0 0 0.0 0.0 0.0
+JAGLA1 JAGLA 0.0 0.0 0.0

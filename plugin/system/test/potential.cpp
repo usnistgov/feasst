@@ -18,7 +18,7 @@ TEST(Potential, args) {
 }
 
 TEST(Potential, model_params) {
-  auto config = MakeConfiguration({{"cubic_side_length", "20"}, {"particle_type", "../particle/spce_new.txt"}});
+  auto config = MakeConfiguration({{"cubic_side_length", "20"}, {"particle_type", "../particle/spce.txt"}});
   auto potential = MakePotential({{"Model", "LennardJones"}, {"cutoff", "0"}, {"cutoffH", "5"}});
   potential->precompute(config.get());
   EXPECT_EQ(0, potential->model_params().select("cutoff").value(0));

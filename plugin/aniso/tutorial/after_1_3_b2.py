@@ -19,7 +19,7 @@ def generate_domain_pair(params):
 RandomMT19937 seed={seed}
 Configuration cubic_side_length={cubic_side_length} particle_type=pt1:{fstprt} add_num_pt1_particles=2 group=mobile mobile_particle_index=1
 Potential Model=TwoBodyTable VisitModelInner=VisitModelInnerTable table_file={table_file} ignore_energy={ignore_energy}
-RefPotential Model=HardSphere sigma=0 cutoff=0 sigma0={reference_sigma} cutoff0={reference_sigma}
+RefPotential Model=HardSphere sigma=0 cutoff=0 sigmaR={reference_sigma} cutoffR={reference_sigma}
 ThermoParams beta={beta}
 MayerSampling num_beta_taylor={num_beta_taylor} trials_per_cycle={trials_per} cycles_to_complete={equilibration}
 TrialTranslate new_only=true reference_index=0 tunable_param=35 group=mobile

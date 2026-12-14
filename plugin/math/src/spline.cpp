@@ -19,7 +19,7 @@ void LinearSpline1D::serialize(std::ostream& sstr) const {
 
 LinearSpline1D::LinearSpline1D(std::istream& sstr) {
   const int version = feasst_deserialize_version(sstr);
-  ASSERT(version == 6285, "unrecognized verison: " << version);
+  ASSERT(version == 6285, "unrecognized version: " << version);
   feasst_deserialize(&values_, sstr);
   feasst_deserialize(&dz_, sstr);
 }
@@ -55,7 +55,7 @@ void LinearSpline2D::serialize(std::ostream& sstr) const {
 
 LinearSpline2D::LinearSpline2D(std::istream& sstr) {
   const int version = feasst_deserialize_version(sstr);
-  ASSERT(version == 3240, "unrecognized verison: " << version);
+  ASSERT(version == 3240, "unrecognized version: " << version);
   feasst_deserialize(&values_, sstr);
   feasst_deserialize(&dx_, sstr);
   feasst_deserialize(&dy_, sstr);
@@ -99,7 +99,7 @@ void QuadraticSpline1D::serialize(std::ostream& sstr) const {
 
 QuadraticSpline1D::QuadraticSpline1D(std::istream& sstr) {
   const int version = feasst_deserialize_version(sstr);
-  ASSERT(version == 1674, "unrecognized verison: " << version);
+  ASSERT(version == 1674, "unrecognized version: " << version);
   feasst_deserialize(&values_, sstr);
   feasst_deserialize(&derivs_, sstr);
   feasst_deserialize(&dz_, sstr);

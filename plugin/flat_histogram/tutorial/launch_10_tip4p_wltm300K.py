@@ -39,9 +39,10 @@ def parse(temperature=300):
         alpha=1.5, minimums=[params['num_particles_first_half']], maximum=params['max_particles'],
         number=int(params['num_jobs']/2), overlap=1, min_size=3)
 
-    # write TrialGrowFile
-    with open(params['prefix']+'_grow.txt', 'w') as f:
-        f.write("""TrialGrowFile
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        # write TrialGrowFile
+        with open(params['prefix']+'_grow.txt', 'w') as f:
+            f.write("""TrialGrowFile
 
 particle_type=water weight=2 transfer=true site=O1 num_steps=10 ref=dccb
 bond=true mobile_site=M1 anchor_site=O1 ref=dccb

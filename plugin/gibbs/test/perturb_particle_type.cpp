@@ -18,7 +18,7 @@ TEST(PerturbParticleType, serialize) {
   {
     auto config = MakeConfiguration({{"cubic_side_length", "8"},
       {"particle_type", "../particle/lj.txt"}});
-    config->add_particle_type("../particle/lj.txt");
+    config->add_particle_type("../particle/lj.txt", "", true);
     config->add_particle_of_type(0);
     config->add_particle_of_type(0);
     config->set_model_param("sigma", 1, 0.25);

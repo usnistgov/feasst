@@ -23,7 +23,7 @@ namespace feasst {
 TEST(MeanSquaredDisplacement, msd) {
   MonteCarlo mc;
   mc.add(MakeConfiguration({{"cubic_side_length", "8"},
-                            {"particle_type", "../particle/lj_new.txt"}}));
+                            {"particle_type", "../particle/lj.txt"}}));
   mc.add(MakePotential(MakeLennardJones()));
   mc.add(MakePotential(MakeLongRangeCorrections()));
   mc.set(MakeThermoParams({{"beta", "1.2"}, {"chemical_potential", "1."}}));
@@ -50,14 +50,14 @@ TEST(MeanSquaredDisplacement, group) {
   auto mc = MakeMonteCarlo({{
     {"RandomMT19937", {{"seed", "123"}}},
     {"Configuration", {{"cubic_side_length", "20"},
-      {"particle_type", "lj:../particle/lj_new.txt,trimer:../particle/trimer.txt"},
+      {"particle_type", "lj:../particle/lj.txt,trimer:../particle/trimer.txt"},
       {"add_num_lj_particles", "3"}, {"add_num_trimer_particles", "2"},
       {"group", "tail"}, {"tail_site_type", "R"}}},
     {"Potential", {{"VisitModel", "DontVisitModel"}}},
     {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1,1"}}},
     {"Metropolis", {{}}},
     {"TrialTranslate", {{"particle_type", "trimer"}, {"tunable_param", "1"}}},
-    {"MeanSquaredDisplacement", {{"group_index", "1"},
+    {"MeanSquaredDisplacement", {{"group", "tail"},
       {"trials_per_update", "1"}, {"trials_per_write", "10"},
       {"output_file", "tmp/msd_group.txt"}}},
     {"Run", {{"num_trials", "10"}}},

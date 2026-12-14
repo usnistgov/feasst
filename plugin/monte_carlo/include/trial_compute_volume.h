@@ -13,12 +13,12 @@ namespace feasst {
 typedef std::map<std::string, std::string> argtype;
 
 /**
-Attempt to change the volume
+Attempt to change the volume.
 
 \rst
 
 The derivation of the acceptance criteria follows a similar procedure as
-descibed in TrialComputeMove, except with the following differences.
+described in TrialComputeMove, except with the following differences.
 See Lecture 9 of Kofke's CHE 530 course.
 Note that, following https://doi.org/10.1080/00268970210126619, this
 implementation makes use of a shell particle.
@@ -28,12 +28,11 @@ The limiting distribution in the isothermal-isobaric ensemble is
 
 :math:`\pi_i \propto e^{-\beta U - \beta P V + (N-1) \ln V} dV`
 
-But if volume is changed in \ln units
+But if volume is changed in :math:`\ln V` units
 
 :math:`\pi_i \propto e^{-\beta U - \beta P V + N \ln V} d\ln V`
 
-The transition probabilities are as follows, assuming that this move is
-coupled with a trial that removes particles with the same selection weight.
+The transition probabilities are as follows.
 
 +-------------------------------------+----------------------------------------+
 |Forward event                        |Probability, :math:`\pi_{on}`           |
@@ -57,7 +56,7 @@ Application of local detailed balance yields the acceptance probability,
 
 :math:`\chi = e^{-\beta\Delta U - \beta P \Delta V + (N-1) \ln V_n/V_o}`
 
-And if volume is changed in \ln units
+And if volume is changed in :math:`\ln V` units
 
 :math:`\chi = e^{-\beta\Delta U - \beta P \Delta V + N \ln V_n/V_o}`
 \endrst

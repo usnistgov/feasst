@@ -264,7 +264,7 @@ void Criteria::set_current_energy_profile(const std::vector<double>& energy,
   DEBUG("previous profile conf" << config << " " << feasst_str(previous_energy_profile_[config]));
 }
 
-/// Return whether constraints are statisfied.
+/// Return whether constraints are satisfied.
 bool Criteria::is_allowed(const System& system, const Acceptance& acceptance) {
   for (const std::shared_ptr<Constraint>& con : constraints_) {
     if (!con->is_allowed(system, *this, acceptance)) {

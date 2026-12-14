@@ -20,4 +20,4 @@ Tutorial
 FEASST plugin dependencies
 ============================
 
-* Monte Carlo
+* monte_carlo

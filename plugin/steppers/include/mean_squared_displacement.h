@@ -22,7 +22,7 @@ class MeanSquaredDisplacement : public Analyze {
   /** @name Arguments
     - updates_per_origin: set the number of updates until creation of a new
       origin (default: 1000).
-    - group_index: group_index associated with configuration (default: 0).
+    - group: name of the group in the Configuration (default: all particles).
     - Stepper arguments.
   */
   explicit MeanSquaredDisplacement(argtype args = argtype());
@@ -52,6 +52,7 @@ class MeanSquaredDisplacement : public Analyze {
   int updates_since_origin_;
   int updates_per_origin_;
   int group_index_;
+  std::string group_;  // resolved to group_index_ in initialize, not serialized
   std::vector<Select> origins_;
   std::vector<Accumulator> msd_;
 

@@ -18,7 +18,7 @@ void ShapedEntity::serialize(std::ostream& ostr) const {
 
 ShapedEntity::ShapedEntity(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 9249, "unrecognized verison: " << version);
+  ASSERT(version == 9249, "unrecognized version: " << version);
   feasst_deserialize_fstdr(&shape_, istr);
 }
 

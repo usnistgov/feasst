@@ -51,7 +51,7 @@ void ModelTableCart1DHard::serialize(std::ostream& ostr) const {
 ModelTableCart1DHard::ModelTableCart1DHard(std::istream& istr)
   : ModelOneBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 9426, "unrecognized verison: " << version);
+  ASSERT(version == 9426, "unrecognized version: " << version);
   feasst_deserialize(&tables_, istr);
 }
 

@@ -17,7 +17,13 @@ namespace feasst {
 FEASST_MAPPER(RadiusOfGyration,);
 
 RadiusOfGyration::RadiusOfGyration(argtype * args) : Analyze(args) {
-  group_index_ = integer("group_index", args, 0);
+  if (used("group_index", *args)) {
+    WARN("Deprecated RadiusOfGyration::group_index->group (name)");
+    group_index_ = integer("group_index", args);
+  } else {
+    group_index_ = 0;
+    group_ = str("group", args, "");
+  }
   if (boolean("print_histogram", args, false)) {
     hist_ = std::make_shared<Histogram>(args);
   }
@@ -28,6 +34,9 @@ RadiusOfGyration::RadiusOfGyration(argtype args) : RadiusOfGyration(&args) {
 
 void RadiusOfGyration::initialize(MonteCarlo * mc) {
   Analyze::initialize(mc);
+  if (!group_.empty()) {
+    group_index_ = configuration(mc->system()).group_index(group_);
+  }
   printer(header(*mc), output_file(mc->criteria()));
 }
 

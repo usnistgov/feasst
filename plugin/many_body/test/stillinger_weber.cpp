@@ -33,6 +33,7 @@ TEST(StillingerWeber, serialize_after_precompute) {
       {"sw_table_size", table_size}}));
     model->precompute(&config, config.get_model_params());
     auto model2 = test_serialize_unique(*model);
+    model2->restore_derived(&config, config.get_model_params());
     EXPECT_TRUE(model2->get_two_body() != NULL);
     EXPECT_EQ(model->get_two_body()->class_name(),
               model2->get_two_body()->class_name());

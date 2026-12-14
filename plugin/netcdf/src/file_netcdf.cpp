@@ -12,6 +12,7 @@ namespace feasst {
 FileNETCDF::FileNETCDF(argtype * args) : file_(file_parse_(args)) {
   group_index_ = 0;
   if (used("group_index", *args)) {
+    WARN("Deprecated FileNETCDF::group_index->group (name)");
     group_index_ = integer("group_index", args);
     ASSERT(!used("group", *args),
       "cant specify both group_index and group name");

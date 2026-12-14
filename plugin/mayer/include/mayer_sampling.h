@@ -19,7 +19,7 @@ typedef std::map<std::string, std::string> argtype;
 /**
 \rst
 Mayer-sampling Monte Carlo acceptance criteria as described in :footcite:t:`singh_mayer_2004`.
-Extrapolation in temperature is performed as descirbed in :footcite:t:`hatch_communication:_2017`.
+Extrapolation in temperature is performed as described in :footcite:t:`hatch_communication:_2017`.
 The coefficients for the Taylor series extrapolation are written to file
 and include the factorial division.
 
@@ -40,7 +40,7 @@ class MayerSampling : public Criteria {
   //@{
   /** @name Arguments
     - trials_per_cycle: define a cycle as a number of trials
-      (as measured by number of calls to is_accepted) default: 1e9.
+      (as measured by number of calls to is_accepted) (default: 1e9).
     - intra_potential: index of intramolecular potential that will be used
       to select the move. Ignore if -1 (default: -1).
     - num_beta_taylor: number of derivatives of second virial ratio with
@@ -51,7 +51,7 @@ class MayerSampling : public Criteria {
       assuming the first particle is centered on the origin.
       Multisite particles are not currently supported.
       If the site is isotropic, output is the squared distance and the energy.
-      Otherwise, spherical coordinates, euler angles and energy is output.
+      Otherwise, spherical coordinates, Euler angles and energy are output.
     - training_per_write: write every this many sets of data (default: 1e4).
     - Criteria arguments.
    */
@@ -83,7 +83,7 @@ class MayerSampling : public Criteria {
 
   /**
     Return the block standard deviation of the second_virial_ratio.
-    This is computed using the error propogation formula variance formula:
+    This is computed using the error propagation formula variance formula:
 
     \f$f = mayer/mayer_ref\f$
 

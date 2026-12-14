@@ -17,7 +17,7 @@ TEST(MonteCarlo, VisitModelInnerTable) {
   auto vis = std::make_shared<VisitModelInnerTable>(argtype({{"table_file", table_file}}));
 //  EXPECT_NEAR(vis->outer()[0][0].minimum(), 1.5, NEAR_ZERO);
 //  EXPECT_NEAR(vis->outer()[0][0].maximum(), 1.5, NEAR_ZERO);
-  auto config = MakeConfiguration({{"particle_type", "../particle/atom_new.txt"}});
+  auto config = MakeConfiguration({{"particle_type", "../particle/atom.txt"}});
   vis->precompute(config.get(), config->get_model_params());
   EXPECT_NEAR(config->table5d()[0][0]->minimum(), 1.0, NEAR_ZERO);
   EXPECT_NEAR(config->table5d()[0][0]->maximum(), 1.0, NEAR_ZERO);
@@ -36,7 +36,7 @@ TEST(MonteCarlo, VisitModelInnerTable) {
     {"Metropolis", {{}}},
     {"TrialTranslate", {{"weight", "1."}, {"tunable_param", "1."}}},
     {"TrialRotate", {{"weight", "1."}, {"tunable_param", "1."}}},
-    {"Checkpoint", {{"num_hours", "0.0001"}, {"checkpoint_file", "tmp/aniso.fst"}}},
+    {"Checkpoint", {{"hours_per", "0.0001"}, {"checkpoint_file", "tmp/aniso.fst"}}},
     {"Log", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/aniso.txt"}}},
     {"Movie", {{"trials_per_write", str(1e0)}, {"output_file", "tmp/aniso.xyze"}}},
     {"CheckEnergy", {{"trials_per_update", str(1e0)}, {"tolerance", str(1e-9)}}},

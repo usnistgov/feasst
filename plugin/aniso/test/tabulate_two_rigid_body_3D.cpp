@@ -26,7 +26,7 @@ inline void run_hs(const int num_orientations_per_pi, const int proc, const int 
 
 //  INFO("fraction unique " << table_ior->rotator().fraction_unique());
   auto table_hs = std::make_shared<TabulateTwoRigidBody3D>(argtype({
-    {"proc", str(proc)}, {"num_proc", str(num_proc)},
+    {"processor", str(proc)}, {"num_processors", str(num_proc)},
     {"input_orientation_file", "tmp/unique_ior.txt"},
     {"num_z", "-1"},
     {"output_table_file", "tmp/contact_table"+str(proc)+".txt"},
@@ -94,7 +94,7 @@ inline void run(const int num_orientations_per_pi, const int proc, const int num
       {"VisitModel", "VisitModelCell"}, {"min_length", "max_cutoff"}, {"energy_cutoff", "1e100"}}},
   }});
   auto table = std::make_shared<TabulateTwoRigidBody3D>(argtype({
-    {"proc", str(proc)}, {"num_proc", str(num_proc)},
+    {"processor", str(proc)}, {"num_processors", str(num_proc)},
     {"input_orientation_file", "tmp/unique_ior.txt"},
 //    {"num_orientations_per_pi", str(num_orientations_per_pi)},
     {"num_z", "2"},

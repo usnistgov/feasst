@@ -9,12 +9,12 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt', help='FEASST particle definition')
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt', help='FEASST particle definition')
     parser.add_argument('--beta', type=float, default=1./0.88, help='inverse temperature')
     parser.add_argument('--beta_mu', type=float, default=-2.837, help='beta mu')
     parser.add_argument('--cubic_side_length', type=int, default=8, help='cubic periodic boundary length')
     parser.add_argument('--tpc', type=int, default=int(1e4), help='trials per cycle')
-    parser.add_argument('--equilibration', type=int, default=int(1e2), help='number of cycles for equilibraiton')
+    parser.add_argument('--equilibration', type=int, default=int(1e2), help='number of cycles for equilibration')
     parser.add_argument('--production', type=int, default=int(1e3), help='number of cycles for production')
     parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
     parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
@@ -47,7 +47,7 @@ def parse():
     return params, args
 
 def sim_job_dependent_params(params):
-    """ Set parameters that depent upon the sim or job here. """
+    """ Set parameters that depend upon the sim or job here. """
     params['weight'] = params['weights'][params['sim']]
     params['nvt_acceptance'] = fstio.prefetch_acceptance(
         acceptance=0.2,
@@ -65,7 +65,7 @@ Potential VisitModel=LongRangeCorrections
 ThermoParams beta={beta} chemical_potential={mu}
 Metropolis
 TrialTranslate weight=1 tunable_param=0.2 tunable_target_acceptance={nvt_acceptance}
-#Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+#Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 CheckEnergy trials_per_update={tpc} decimal_places=4
 
 # gcmc equilibration

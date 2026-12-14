@@ -38,7 +38,7 @@ def parse(temperature=298):
     params['mu_init']=10
     params['angle_width'] = 0.01
     params['angle_center'] = np.pi - 0.5*params['angle_width']
-    params['system'] = """Configuration cubic_side_length={cubic_side_length} particle_type=fluid:{fstprt} cutoff={cutoff} sigma0_1=2.89170901025674 group=oxygen oxygen_site_type=0
+    params['system'] = """Configuration cubic_side_length={cubic_side_length} particle_type=fluid:{fstprt} cutoff={cutoff} sigmaCepm_Oepm=2.89170901025674 group=oxygen oxygen_site_type=Cepm
 Potential VisitModel=Ewald alpha={ewald_alpha} kmax_squared=38
 Potential Model=ModelTwoBodyFactory models=LennardJones,ChargeScreened erfc_table_size=2e4 VisitModel=VisitModelCutoffOuter
 RefPotential VisitModel=DontVisitModel ref=noixn
@@ -55,20 +55,21 @@ TrialGrowFile grow_file={prefix}_grow_canonical.txt""".format(**params)
 #AnalyzeBonds [write]_bonds.txt start_after_cycle=1 angle_bin_center={angle_center} angle_bin_width={angle_width} bond_bin_center=1.149 bond_bin_width=0.00001
 #PairDistribution [write]_gr.csv trials_per_update=1000 start_after_cycle=1 dr=0.025 multistate=true multistate_aggregate=false""".format(**params)
 
-    # write TrialGrowFile
-    with open(params['prefix']+'_grow_grand_canonical.txt', 'w') as f:
-        f.write("""TrialGrowFile
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        # write TrialGrowFile
+        with open(params['prefix']+'_grow_grand_canonical.txt', 'w') as f:
+            f.write("""TrialGrowFile
 
-particle_type=fluid weight=2 transfer=true site=0 num_steps=1 ref=noixn
-bond=true mobile_site=1 anchor_site=0 num_steps=1 ref=noixn
-angle=true mobile_site=2 anchor_site=0 anchor_site2=1 ref=noixn
+particle_type=fluid weight=2 transfer=true site=Cepm1 num_steps=1 ref=noixn
+bond=true mobile_site=Oepm1 anchor_site=Cepm1 num_steps=1 ref=noixn
+angle=true mobile_site=Oepm2 anchor_site=Cepm1 anchor_site2=Oepm1 ref=noixn
 """)
-    with open(params['prefix']+'_grow_canonical.txt', 'w') as f:
-        f.write("""TrialGrowFile
+        with open(params['prefix']+'_grow_canonical.txt', 'w') as f:
+            f.write("""TrialGrowFile
 
-particle_type=fluid weight=0.1 angle=true mobile_site=2 anchor_site=0 anchor_site2=1 ref=noixn
+particle_type=fluid weight=0.1 angle=true mobile_site=Oepm2 anchor_site=Cepm1 anchor_site2=Oepm1 ref=noixn
 
-particle_type=fluid weight=0.1 angle=true mobile_site=1 anchor_site=0 anchor_site2=2 ref=noixn
+particle_type=fluid weight=0.1 angle=true mobile_site=Oepm1 anchor_site=Cepm1 anchor_site2=Oepm2 ref=noixn
 """)
 
     return params, args

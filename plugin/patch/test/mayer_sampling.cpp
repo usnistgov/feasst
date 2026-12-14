@@ -25,24 +25,22 @@ TEST(MayerSampling, patch_LONG) {
     { auto config = MakeConfiguration({{"cubic_side_length", str(NEAR_INFINITY)}});
       config->add_particle_type(fstprt);
       config->add_particle_type(fstprt);
-      config->add(MakeGroup({{"site_type", "0,2"}}));
+      config->add(MakeGroup({{"site_type", "C"}}));
       config->set_model_param("patch_angle", 1, degrees);
-      config->set_model_param("patch_angle", 3, degrees);
       config->add_particle_of_type(0);
       config->add_particle_of_type(1);
       mc.add(config);
     }
     EXPECT_EQ(2, mc.configuration().num_particles());
     auto patch = std::make_shared<VisitModelInnerPatch>();
-    mc.add(MakePotential(MakeHardSphere(), {{"group_index", "1"}}));
+    mc.add(MakePotential(MakeHardSphere(), {{"group", "1"}}));
     mc.add(MakePotential(MakeSquareWell(),
                          MakeVisitModel(patch),
-                         {{"group_index", "1"}}));
+                         {{"group", "1"}}));
     EXPECT_DOUBLE_EQ(patch->cos_patch_angle().value(0), 1);
     EXPECT_DOUBLE_EQ(patch->cos_patch_angle().value(1), std::cos(degrees_to_radians(degrees)));
-    EXPECT_DOUBLE_EQ(patch->cos_patch_angle().value(2), 1);
-    EXPECT_DOUBLE_EQ(patch->cos_patch_angle().value(3), std::cos(degrees_to_radians(degrees)));
-    mc.add_to_reference(MakePotential(MakeHardSphere(), {{"group_index", "1"}}));
+    EXPECT_EQ(2, mc.configuration().num_site_types());
+    mc.add_to_reference(MakePotential(MakeHardSphere(), {{"group", "1"}}));
     const double beta = 0.1;
     mc.set(MakeThermoParams({{"beta", str(beta)}}));
     auto mayer = MakeMayerSampling();

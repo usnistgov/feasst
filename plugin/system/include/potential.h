@@ -20,8 +20,8 @@ typedef std::map<std::string, std::string> argtype;
 /**
   A Potential represents both the Model and the method used to compute the
   Model (e.g., VisitModel) for a given Configuration.
-  A Potential also allows customization of the ModelParams templated
-  but separate from those in the Configuration.
+  A Potential also allows customization of ModelParams, which are copied
+  from, but separate from, those in the Configuration.
  */
 class Potential {
  public:
@@ -40,7 +40,7 @@ class Potential {
     - cell_index: Optionally set the index of the cell, only used with
       VisitModelCell. This also overrides group.
     - prevent_cache: Set this to true in order to prevent the use of cache
-      (default: false)
+      (default: false).
     - table_size: Set size of ModelTwoBodyTable (default: 0).
       Do not use if size <= 0.
     - table_hard_sphere_threshold: If using a table above, set the
@@ -141,6 +141,9 @@ class Potential {
   /// Precompute quantities for optimizations before calculation of energies.
   void precompute(Configuration * config);
 
+  /// Rebuild the data derived by precompute, which is not serialized.
+  void restore_derived(Configuration * config);
+
   /// Compute the energy of the entire configuration.
   virtual double energy(Configuration * config);
 
@@ -207,6 +210,10 @@ class Potential {
   bool prevent_cache_;
   int table_size_;
   double table_hs_threshold_;
+  // model_ is a table of tabulated_model_ if tabulated_size_ > 0.
+  std::shared_ptr<Model> tabulated_model_;
+  int tabulated_size_ = 0;
+  void build_table_(Configuration * config, ModelParams * params);
   argtype override_args_;
   int configuration_index_;
   std::string config_;

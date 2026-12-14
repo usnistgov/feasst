@@ -31,7 +31,7 @@ typedef std::map<std::string, std::string> argtype;
 
   The first line should be 'site_types=' followed by comma-separated values for
   the names of each of the site types
-  (e.g., "site_types=O,H" will expect tables for sites of type name "O" and H").
+  (e.g., "site_types=O,H" will expect tables for sites of type name "O" and "H").
 
   The table for each unique pair of site types is required.
   For example, if the first line is as follows:
@@ -42,7 +42,7 @@ typedef std::map<std::string, std::string> argtype;
 
   For each pair of site types, a table is given by the following lines.
 
-  1. "gamma [value]" is the optional stretching exponential.
+  1. "gamma [value]" is the optional stretching exponent.
      If this line is not provided, then the default value of -2 is used.
   2. "inner [value]" is the inner hard cutoff distance (required).
   3. The last line is space-separated values of the potential

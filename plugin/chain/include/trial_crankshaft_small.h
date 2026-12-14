@@ -9,7 +9,7 @@ namespace feasst {
 typedef std::map<std::string, std::string> argtype;
 
 /**
-  Rigidly rotate a sub section of a chain.
+  Rigidly rotate a subsection of a chain.
   This Trial is optimized for smaller molecules.
  */
 class TrialCrankshaftSmall : public TrialMove {

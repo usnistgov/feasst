@@ -15,9 +15,9 @@ class TrialSwapSites : public Trial {
  public:
   //@{
   /** @name Arguments
-    - site_type1: type of site to swap.
+    - site_type0: type of site to swap.
       This is the site index, not the site name.
-    - site_type2: type of other site to swap.
+    - site_type1: type of other site to swap.
       This is the site index, not the site name.
     - Trial arguments.
     - TrialStage arguments.

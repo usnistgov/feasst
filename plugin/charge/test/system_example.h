@@ -70,6 +70,7 @@ inline void test_cases(
     potential.precompute(&config);
     EXPECT_NEAR(std::get<1>(cse), potential.energy(&config), 1e-10);
     Potential potential2 = test_serialize(potential);
+    potential2.restore_derived(&config);
     EXPECT_NEAR(std::get<1>(cse), potential2.energy(&config), 1e-10);
   }
 }

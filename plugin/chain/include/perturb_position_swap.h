@@ -7,10 +7,10 @@
 namespace feasst {
 
 /**
-  Assumes the selection is two mobiles sites.
+  Assumes the selection is two mobile sites.
   Swap the positions of these.
 
-  Note that this Perturb should always have 1 steps per stage,
+  Note that this Perturb should always have 1 step per stage,
   as its placement is completely deterministic.
  */
 class PerturbPositionSwap : public PerturbMove {

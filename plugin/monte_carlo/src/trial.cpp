@@ -1,5 +1,6 @@
 #include <string>
 #include <memory>
+#include "utils/include/io.h"
 #include "utils/include/arguments.h"
 #include "utils/include/serialize_extra.h"
 #include "math/include/random.h"
@@ -20,18 +21,22 @@ namespace feasst {
 
 FEASST_MAPPER(Trial,);
 
-std::vector<int> parse_number_fraction_exclude_type_(argtype * args) {
-  std::vector<int> types;
+std::vector<std::string> parse_number_fraction_exclude_type_(argtype * args) {
+  std::vector<std::string> types;
   std::string start;
   start.assign("number_fraction_exclude_type");
   if (used(start, *args)) {
-    types = {integer(start, args)};
+    types = split(str(start, args), ',');
   } else {
     int index = 0;
     std::stringstream key;
     key << start << index;
+    if (used(key.str(), *args)) {
+      WARN("Deprecated Trial::number_fraction_exclude_type[i]->" <<
+           "number_fraction_exclude_type (comma-separated names)");
+    }
     while (used(key.str(), *args)) {
-      types.push_back(integer(key.str(), args));
+      types.push_back(str(key.str(), args));
       ++index;
       ASSERT(index < 1e8, "index(" << index << ") is very high. Infinite loop?");
       key.str("");
@@ -132,6 +137,24 @@ void Trial::precompute(Criteria * criteria, System * system) {
   }
   for (std::shared_ptr<TrialStage> stage : stages_) {
     stage->precompute(system);
+  }
+  number_fraction_exclude_type_index_.clear();
+  for (const std::string& name : number_fraction_exclude_type_) {
+    if (name == "-1") continue;  // the old default
+    ASSERT(num_stages() > 0, "number_fraction_exclude_type requires a stage");
+    const Configuration& config = stage(0).select().configuration(*system);
+    int type = -1;
+    for (int ptype = 0; ptype < config.num_particle_types(); ++ptype) {
+      if (config.particle_type_to_name(ptype) == name) type = ptype;
+    }
+    if (type == -1) {
+      type = str_to_int(name, false);
+      ASSERT(type >= 0 && type < config.num_particle_types(),
+        "number_fraction_exclude_type: no particle type named " << name);
+      WARN("Deprecated number_fraction_exclude_type index:" << name <<
+           ". Use the name:" << config.particle_type_to_name(type));
+    }
+    number_fraction_exclude_type_index_.push_back(type);
   }
 }
 
@@ -318,13 +341,14 @@ bool Trial::is_equal(const Trial& trial) const {
 }
 
 void Trial::serialize_trial_(std::ostream& ostr) const {
-  feasst_serialize_version(574, ostr);
+  feasst_serialize_version(575, ostr);
   feasst_serialize(stages_, ostr);
   // desererialize: refresh stages_ptr_
   feasst_serialize_fstdr(compute_, ostr);
   //feasst_serialize(weight_, ostr);
   feasst_serialize(weight_per_number_fraction_, ostr);
   feasst_serialize(number_fraction_exclude_type_, ostr);
+  feasst_serialize(number_fraction_exclude_type_index_, ostr);
   feasst_serialize(description_, ostr);
   //feasst_serialize(num_attempts_, ostr);
   //feasst_serialize(num_success_, ostr);
@@ -337,31 +361,20 @@ void Trial::serialize_trial_(std::ostream& ostr) const {
 Trial::Trial(std::istream& istr) {
   istr >> class_name_;
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 570 && version <= 574, "mismatch version: " << version);
+  ASSERT(version == 575, "Trial changed, and old checkpoints cannot be restarted.");
   feasst_deserialize(&stages_, istr);
 
   refresh_stages_ptr_();
   feasst_deserialize_fstdr(&compute_, istr);
-  if (version <= 570) {
-    FATAL("cannot read version 570.");
-    //feasst_deserialize(&weight_, istr);
-  }
-  if (version >= 571) {
-    feasst_deserialize(&weight_per_number_fraction_, istr);
-  }
-  if (version >= 571) {
-    feasst_deserialize(&number_fraction_exclude_type_, istr);
-  }
+  feasst_deserialize(&weight_per_number_fraction_, istr);
+  feasst_deserialize(&number_fraction_exclude_type_, istr);
+  feasst_deserialize(&number_fraction_exclude_type_index_, istr);
   feasst_deserialize(&description_, istr);
   //feasst_deserialize(&num_attempts_, istr);
   //feasst_deserialize(&num_success_, istr);
   feasst_deserialize(&is_finalize_delayed_, istr);
-  if (version >= 573) {
-    feasst_deserialize(&print_num_accepted_, istr);
-  }
-  if (version >= 574) {
-    feasst_deserialize(&write_weights_, istr);
-  }
+  feasst_deserialize(&print_num_accepted_, istr);
+  feasst_deserialize(&write_weights_, istr);
   feasst_deserialize_fstobj(&data_, istr);
 }
 

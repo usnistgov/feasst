@@ -22,7 +22,7 @@ select a third particle.
 One may also allow the :math:`j,k` particles to be either the same or
 to have overlapping aggregation volumes (AV).
 
-The AVB4 algorithm proceeds as follow.
+The AVB4 algorithm proceeds as follows.
 First, a particle of type "j" is selected with a site with index site_index_j.
 Second, a particle of type "k" is selected with a site with index site_index_k.
 With probability, :math:`P_{bias}`, select site_index_a in the AV of
@@ -88,17 +88,17 @@ In that special case, :math:`\Delta_{ak}=0`
 Application of local detailed balance yields the following acceptance
 probability for the :math:`j \rightarrow k` move:
 
-:math:`\chi_ =
+:math:`\chi =
 \frac{P_{bias}}{1 - P_{bias}}
 \frac{N^{s,AV,j}_a}{N^{s,AV,k}_a + \Delta_{ak}}
 \frac{v^k_{AV}}{v^j_{AV}}
 e^{-\beta\Delta U}`.
 
 The reverse, :math:`k \rightarrow j` acceptance probability is obtained by
-simply perturbing the :math:`j,k` indices and inverting the bias probability
+simply swapping the :math:`j,k` indices and inverting the bias probability
 ratio as follows:
 
-:math:`\chi_ =
+:math:`\chi =
 \frac{1 - P_{bias}}{P_{bias}}
 \frac{N^{s,AV,k}_a}{N^{s,AV,j}_a + \Delta_{aj}}
 \frac{v^j_{AV}}{v^k_{AV}}
@@ -111,7 +111,7 @@ And because j and k are equivalent types, both terms which involve
 :math:`P_{bias}` and terms which involve :math:`v_{AV}` do not contribute.
 The resulting acceptance probability for this j->k trial is
 
-:math:`\chi_ =
+:math:`\chi =
 \frac{N^{s,AV,j}_a}{N^{s,AV,k}_a + \Delta_{ak}}
 e^{-\beta\Delta U}`.
 

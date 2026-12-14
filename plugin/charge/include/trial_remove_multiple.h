@@ -11,7 +11,7 @@ typedef std::map<std::string, std::string> argtype;
 
 /**
   Attempt to remove multiple particles.
-  Typically requires the use of a reference index.
+  Requires a reference potential (ref) if there is more than one particle.
   For a derivation of the acceptance criteria, see TrialAddMultiple that is
   the reverse of this trial.
  */

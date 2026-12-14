@@ -20,7 +20,7 @@ import launch_04_lj_tm_parallel
 def parse(temperature=300):
     """ Parse arguments from command line or change their default values. """
     params, args = launch_04_lj_tm_parallel.parse(
-          fstprt='/feasst/particle/spce_new.txt',
+          fstprt='/feasst/particle/spce.txt',
           beta=1./(temperature*physical_constants.MolarGasConstant().value()/1e3), # mol/kJ
           beta_mu=-15.24,
           mu_init=-7,
@@ -46,9 +46,10 @@ def parse(temperature=300):
         alpha=1.25, minimums=[params['num_particles_first_half']], maximum=params['max_particles'],
         number=int(params['num_jobs']/2), overlap=1, min_size=3)
 
-    # write TrialGrowFile
-    with open(params['prefix']+'_grow.txt', 'w') as f:
-        f.write("""TrialGrowFile
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        # write TrialGrowFile
+        with open(params['prefix']+'_grow.txt', 'w') as f:
+            f.write("""TrialGrowFile
 
 particle_type=water weight=2 transfer=true site=O1 num_steps=10 ref=dccb
 bond=true mobile_site=H1 anchor_site=O1 ref=dccb

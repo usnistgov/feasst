@@ -150,7 +150,7 @@ void ModifyFactory::synchronize_(const Modify& modify) {
 
 ModifyFactory::ModifyFactory(std::istream& istr) : Modify(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 7177, "unrecognized verison: " << version);
+  ASSERT(version == 7177, "unrecognized version: " << version);
   feasst_deserialize_fstdr(&modifiers_, istr);
   feasst_deserialize(timer_, istr);
 }

@@ -95,7 +95,7 @@ Metropolis
 TrialTranslate weight=30 particle_type=fluid tunable_param=0.2
 TrialParticlePivot weight=20 particle_type=fluid tunable_param=0.5
 CheckEnergy trials_per_update={tpc} decimal_places=6
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # write the MOF xyz for visualization
 Movie output_file={prefix}j{job:03d}s{sim:03d}_MOF.xyz group=MOF clear_file=true
@@ -118,8 +118,8 @@ FlatHistogram Macrostate=MacrostateNumParticles particle_type=fluid width=1 max=
 TrialTransfer weight=50 particle_type=fluid
 Log [write].csv
 Tune [write]_tune.csv multistate=true stop_after_cycle=1
-Movie [write]_eq.xyz stop_after_cycle=1 group=fluid
-Movie [write].xyz start_after_cycle=1 group=fluid
+#Movie [write]_eq.xyz stop_after_cycle=1 group=fluid
+#Movie [write].xyz start_after_cycle=1 group=fluid
 Energy [write]_en.csv multistate=true start_after_cycle=1
 CriteriaUpdater trials_per_update=1e5
 CriteriaWriter [write]_crit.csv

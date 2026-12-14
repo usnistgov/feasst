@@ -20,7 +20,7 @@ typedef std::map<std::string, std::string> argtype;
   distribution, such that reproduction by storage is simplified.
  */
 /**
-  Psuedo random number generator.
+  Pseudo random number generator.
  */
 class Random {
  public:
@@ -53,7 +53,7 @@ class Random {
   double uniform();
 
   /// Return a random integer with a uniform probability distribution
-  /// betwee min and max.
+  /// between min and max.
   int uniform(const int min, const int max);
 
   /// Randomly return true or false

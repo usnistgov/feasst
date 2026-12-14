@@ -31,10 +31,9 @@ class TrialSelect {
  public:
   //@{
   /** @name Arguments
-    - group_index: index of group defined within system (default: 0).
-    - group: name of group defined within system (default: "").
-    - particle_type: particle type name in Configuration (default: not set)
-    - config: name of Configuration (default: 0)
+    - group: name of group defined within system (default: all particles).
+    - particle_type: particle type name in Configuration (default: not set).
+    - config: name of Configuration (default: 0).
    */
   explicit TrialSelect(argtype args = argtype());
   explicit TrialSelect(argtype * args);
@@ -55,6 +54,11 @@ class TrialSelect {
 
   /// Return the name of the particle type.
   const std::string& particle_type_name() const { return particle_type_name_; }
+
+  /// Return the index of a site, given its name in the particle type, or in
+  /// any particle type if the particle type is not set.
+  int site_name_to_index(const Configuration& config,
+                         const std::string& site_name) const;
 
   /// Return the index of the configuration.
   int configuration_index() const { return configuration_index_; }
@@ -101,7 +105,7 @@ class TrialSelect {
   /// Set the mobile selection.
   void set_mobile(const Select& mobile);
 
-  /// Return originally-seleted mobile. These do not change during trial.
+  /// Return originally-selected mobile. These do not change during trial.
   const Select& mobile_original() const;
 
   /// Set the original mobile, including Euler if anisotropic.

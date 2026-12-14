@@ -17,9 +17,9 @@ from feasst import macrostate_distribution
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--plus', type=str, default='/feasst/plugin/charge/particle/rpm_plus_new.txt',
+    parser.add_argument('--plus', type=str, default='/feasst/plugin/charge/particle/rpm_plus.txt',
                         help='FEASST particle definition of the positive charge RPM')
-    parser.add_argument('--minus', type=str, default='/feasst/plugin/charge/particle/rpm_minus_new.txt',
+    parser.add_argument('--minus', type=str, default='/feasst/plugin/charge/particle/rpm_minus.txt',
                         help='FEASST particle definition of the negative charge RPM')
     parser.add_argument('--beta', type=float, default=1./0.047899460618081, help='inverse temperature')
     parser.add_argument('--beta_mu', type=float, default=-13.94, help='beta times chemical potential')
@@ -90,10 +90,10 @@ Potential Model=ModelTwoBodyFactory models=HardSphere,ChargeScreened erfc_table_
 RefPotential Model=HardSphere VisitModel=VisitModelCell min_length={dccb_cut} ref=dccb
 Potential Model=ChargeSelf
 ThermoParams beta={beta} chemical_potential={mu},{mu}
-Metropolis Constraint=AEqualB extra_A=1 particle_type_A=plus particle_type_B=minus
+Metropolis Constraint=AEqualB extra=1 particle_type_a=plus particle_type_b=minus
 TrialTranslate tunable_param=0.2
 CheckEnergy trials_per_update={tpc} decimal_places=4
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # gcmc initialization and nvt equilibration
 For [pt]=plus,minus
@@ -111,14 +111,14 @@ Remove name=Tune,Log
 # gcmc tm production
 FlatHistogram Macrostate=MacrostateNumParticles width=1 max={max_particles} min={min_particles} \
   Bias=WLTM min_sweeps={min_sweeps} min_flatness=25 collect_flatness=20 min_collect_sweeps=1 \
-  Constraint=AEqualB extra_A=1 particle_type_A=plus particle_type_B=minus
+  Constraint=AEqualB extra=1 particle_type_a=plus particle_type_b=minus
 For [pt]=plus,minus
     TrialTransfer particle_type=[pt] ref=dccb num_steps=8
 EndFor
 Log [write].csv
 Tune [write]_tune.csv multistate=true stop_after_cycle=1
-Movie [write]_eq.xyz stop_after_cycle=1
-Movie [write].xyz start_after_cycle=1
+#Movie [write]_eq.xyz stop_after_cycle=1
+#Movie [write].xyz start_after_cycle=1
 Energy [write]_en.csv multistate=true start_after_cycle=1
 CriteriaWriter [write]_crit.csv
 CriteriaUpdater trials_per_update=1e5
@@ -133,11 +133,13 @@ def post_process(params):
     compare.assert_sampled(prefix=params['prefix']+'j')
     lnpi=macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False).dataframe()
     lnpi=lnpi[:5] # cut down to five rows
+    lnpi['delta_ln_prob'] += lnpi.delta_ln_prob.shift(1) # steps of two macrostates
     lnpi=lnpi[::2] # drop odd rows for neutral-only macrostates
-    lnpi['ln_prob'] -= np.log(sum(np.exp(lnpi['ln_prob'])))  # renormalize
     lnpi['ln_prob_prev'] = [-1.2994315780357, -1.08646312498868, -0.941850889679828]
     lnpi['ln_prob_prev_stdev'] = [0.07, 0.05, 0.05]
-    diverged = lnpi[np.abs(lnpi.ln_prob-lnpi.ln_prob_prev) > 5*lnpi.ln_prob_prev_stdev]
+    lnpi['delta_ln_prob_prev'] = lnpi.ln_prob_prev - lnpi.ln_prob_prev.shift(1)
+    lnpi['delta_ln_prob_prev_stdev'] = np.maximum(lnpi.ln_prob_prev_stdev, lnpi.ln_prob_prev_stdev.shift(1))
+    diverged = lnpi[np.abs(lnpi.delta_ln_prob-lnpi.delta_ln_prob_prev) > 5*lnpi.delta_ln_prob_prev_stdev]
     print(diverged)
     assert len(diverged) == 0
     energy = pd.read_csv(params['prefix']+'j000s000_en.csv')

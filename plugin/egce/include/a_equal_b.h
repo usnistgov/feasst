@@ -16,9 +16,9 @@ class AEqualB : public Constraint {
  public:
   //@{
   /** @name Arguments
-    - particle_type_A: particle type for A (default: 0).
-    - particle_type_B: particle type for B (default: 1).
-    - extra_A: allow this many extra A particles (default: 0).
+    - particle_type_a: particle type for A (default: 0).
+    - particle_type_b: particle type for B (default: 1).
+    - extra: allow this many extra A particles (default: 0).
    */
   explicit AEqualB(argtype args = argtype());
   explicit AEqualB(argtype * args);

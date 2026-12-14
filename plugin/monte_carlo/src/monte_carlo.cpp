@@ -500,6 +500,19 @@ void MonteCarlo::add(std::shared_ptr<Trial> trial) {
     }
   }
 
+  // The sum of the energies of each stage does not count the energy between the
+  // added or removed particles exactly once.
+  if (trial->num_stages() > 1 &&
+      (trial->class_name() == "TrialRemoveAVBDivalent" ||
+       trial->class_name() == "TrialAddMultiple" ||
+       trial->class_name() == "TrialRemoveMultiple")) {
+    for (int stage = 0; stage < trial->num_stages(); ++stage) {
+      const TrialStage& ts = trial->stage(stage);
+      ASSERT(ts.reference() != -1 || !ts.ref().empty(),
+        trial->class_name() << " requires a reference potential (ref).");
+    }
+  }
+
   // Error check TrialParticlePivot with MayerSampling
   if (trial->class_name() == "TrialParticlePivot") {
     if (criteria_->class_name() == "MayerSampling") {

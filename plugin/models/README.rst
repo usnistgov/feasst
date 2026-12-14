@@ -2,7 +2,7 @@
 Models
 *********
 
-This plugin contains extra models
+This plugin contains additional models.
 
 .. toctree::
    :maxdepth: 1

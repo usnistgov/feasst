@@ -7,7 +7,7 @@ namespace feasst {
 
 TEST(TwoBodyAlpha, serialize) {
   auto config = MakeConfiguration({
-    {"particle_type", "../particle/lj_new.txt"},
+    {"particle_type", "../particle/lj.txt"},
     {"sigmaLJ", "2.5"},
     {"epsilonLJ", "3.7"}});
   auto model = MakeTwoBodyAlpha({

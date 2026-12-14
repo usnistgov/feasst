@@ -1,6 +1,7 @@
 #include "utils/include/serialize.h"
 #include "utils/include/arguments.h"
 #include "utils/include/debug.h"
+#include "monte_carlo/include/trial_stage.h"
 #include "monte_carlo/include/perturb_add.h"
 #include "cluster/include/select_particle_avb_divalent.h"
 #include "cluster/include/perturb_add_avb.h"
@@ -18,63 +19,41 @@ TrialAddAVBDivalent::TrialAddAVBDivalent(argtype * args) : Trial(args) {
   const std::string particle_type = str("particle_type", args);
   const std::string particle_type_a = str("particle_type_a", args);
   const std::string particle_type_b = str("particle_type_b", args);
-  const std::string site_index_a = str("site_index_a", args, "0");
-  const std::string site_index_b = str("site_index_b", args, "0");
+  for (const std::string key : {"site_index_a", "site_index_b"}) {
+    if (used(key, *args)) {
+      WARN("Deprecated Trial[Add,Remove,Transfer]AVBDivalent::" << key << ", " <<
+        "which has no effect because each particle must have only one site.");
+      str(key, args);
+    }
+  }
   const std::string neighbor = str("neighbor_index", args, "0");
   ASSERT(particle_type_a == particle_type_b,
     "hard coded for type_a == type_b in Compute");
   ASSERT(particle_type != particle_type_b,
     "hard coded for type( " << particle_type << ") != type_a(" <<
     particle_type_b << ") in Compute");
-  ASSERT(site_index_a == site_index_b,
-    "hard coded same");
 
-  // stage0
-  argtype sel0_args, parsed_args = *args;
-  sel0_args.insert({"ghost", "true"});
-  sel0_args.insert({"particle_type", particle_type});
-  parsed_args.insert({"delay_add", "false"});
-  auto perturb0 = std::make_shared<PerturbAdd>(&parsed_args);
-  ASSERT(!perturb0->delay_add(), "ComputeAddAVBDivalent assumes not delay_add");
+  // Each stage has the same arguments (e.g., ref).
+  const argtype stage_args = get_stage_args(args);
+  argtype stage0_args = stage_args;
   add_stage(
-    MakeTrialSelectParticle(sel0_args),
-    perturb0,
-    &parsed_args);
-  feasst_check_all_used(parsed_args);
-
-  // stage1
-  argtype sel1_args;
-  parsed_args = *args;
-  sel1_args.insert({"ghost", "true"});
-  sel1_args.insert({"particle_type", particle_type_a});
-  sel1_args.insert({"neighbor_index", neighbor});
-  parsed_args.insert({"delay_add", "false"});
-  auto perturb1 = std::make_shared<PerturbAddAVB>(&parsed_args);
-  ASSERT(!perturb1->delay_add(), "ComputeAddAVBDivalent assumes not delay_add");
-  add_stage(
-    MakeSelectParticleAVBDivalent(sel1_args),
-    perturb1,
-    &parsed_args);
-  feasst_check_all_used(parsed_args);
-
-  // stage2
-  argtype sel2_args;
-  parsed_args = *args;
-  sel2_args.insert({"ghost", "true"});
-  sel2_args.insert({"particle_type", particle_type_b});
-  sel2_args.insert({"neighbor_index", neighbor});
-  parsed_args.insert({"delay_add", "false"});
-  auto perturb2 = std::make_shared<PerturbAddAVB>(&parsed_args);
-  ASSERT(!perturb2->delay_add(), "ComputeAddAVBDivalent assumes not delay_add");
-  add_stage(
-    MakeSelectParticleAVBDivalent(sel2_args),
-    perturb2,
-    &parsed_args);
-  feasst_check_all_used(parsed_args);
+    MakeTrialSelectParticle({{"ghost", "true"},
+                             {"particle_type", particle_type}}),
+    MakePerturbAdd({{"delay_add", "false"}}),
+    &stage0_args);
+  for (const std::string& type : {particle_type_a, particle_type_b}) {
+    argtype stage1_args = stage_args;
+    add_stage(
+      MakeSelectParticleAVBDivalent({{"ghost", "true"},
+                                     {"particle_type", type},
+                                     {"neighbor_index", neighbor}}),
+      MakePerturbAddAVB({{"delay_add", "false"}, {"neighbor_index", neighbor}}),
+      &stage1_args);
+  }
   set(MakeComputeAddAVBDivalent({{"neighbor_index", neighbor}}));
 }
 TrialAddAVBDivalent::TrialAddAVBDivalent(argtype args) : TrialAddAVBDivalent(&args) {
-  //feasst_check_all_used(args);
+  feasst_check_all_used(args);
 }
 
 TrialAddAVBDivalent::TrialAddAVBDivalent(std::istream& istr) : Trial(istr) {

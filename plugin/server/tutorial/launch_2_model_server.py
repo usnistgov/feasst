@@ -23,7 +23,7 @@ def parse():
     parser.add_argument('--num_particles', type=int, default=256, help='number of particles')
     parser.add_argument('--tpc', type=int, default=int(1e5), help='trials per cycle')
     parser.add_argument('--equilibration_cycles', type=int, default=int(1e1),
-                        help='number of cycles for equilibraiton')
+                        help='number of cycles for equilibration')
     parser.add_argument('--production_cycles', type=int, default=int(1e1),
                         help='number of cycles for production')
     parser.add_argument('--buffer_size', type=int, default=1000, help='server client interface port')
@@ -67,7 +67,7 @@ Potential VisitModel=LongRangeCorrections
 ThermoParams beta={beta} chemical_potential=-1
 Metropolis
 TrialTranslate tunable_param=2
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 Run until_num_particles={num_particles} Trial=TrialAdd particle_type=lj
 Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration_cycles}
 CheckEnergy trials_per_update={tpc} decimal_places=6
@@ -77,7 +77,7 @@ Run until=complete Stepper=Tune
 Remove name=Log
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Log [write].csv
-Movie [write].xyz
+#Movie [write].xyz
 Energy [write]_en.csv
 CPUTime [write]_cpu.txt
 Run until=complete

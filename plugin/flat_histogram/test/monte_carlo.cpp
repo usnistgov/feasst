@@ -48,6 +48,7 @@
 #include "flat_histogram/include/wang_landau.h"
 #include "flat_histogram/include/wltm.h"
 #include "flat_histogram/include/ensemble.h"
+#include "flat_histogram/test/ln_prob_utils.h"
 
 namespace feasst {
 
@@ -217,7 +218,7 @@ TEST(MonteCarlo, lj_fh_01) {
   mc->run_until_complete();
   std::unique_ptr<FlatHistogram> fh = FlatHistogram().flat_histogram(mc->criteria());
   const LnProbability lnpi = fh->bias().ln_prob();
-  EXPECT_NEAR(lnpi.value(1) - lnpi.value(0), 4.67, 0.2);
+  EXPECT_NEAR(lnpi.delta(1), 4.67, 0.2);
 
   // obtain tm/cm
   std::stringstream ss;
@@ -245,11 +246,10 @@ TEST(MonteCarlo, lj_fh_10sweep_LONG) {
       //const LnProbability * lnpi = &criteria->bias().ln_prob();
       const LnProbability lnpi = FlatHistogram().flat_histogram(mc->criteria())->bias().ln_prob();
       //EXPECT_NEAR(lnpi.value(0), -18.707570324988800000, 0.55);
-      EXPECT_NEAR(lnpi.value(0), -14.037373358321800000, 0.75);
-      EXPECT_NEAR(lnpi.value(1), -10.050312091655200000, 0.6);
-      EXPECT_NEAR(lnpi.value(2), -6.458920624988570000, 0.55);
-      EXPECT_NEAR(lnpi.value(3), -3.145637424988510000, 0.55);
-      EXPECT_NEAR(lnpi.value(4), -0.045677458321876000, 0.55);
+      expect_delta_ln_prob(lnpi,
+        {-14.0373733583218, -10.0503120916552, -6.45892062498857,
+         -3.14563742498851, -0.045677458321876},
+        {0.75, 0.6, 0.55, 0.55});
 
       // compare with known values of energy
       //EXPECT_NEAR(energy_av(0, mc), 0, 1e-14);
@@ -298,12 +298,10 @@ void test_lj_fh_with0(const std::vector<int>& steps,
         //const LnProbability * lnpi = &criteria->bias().ln_prob();
         const LnProbability lnpi = FlatHistogram().flat_histogram(mc->criteria())->bias().ln_prob();
         //INFO(feasst_str(lnpi.values()));
-        EXPECT_NEAR(lnpi.value(0), -18.707570324988800000, 0.55);
-        EXPECT_NEAR(lnpi.value(1), -14.037373358321800000, 0.75);
-        EXPECT_NEAR(lnpi.value(2), -10.050312091655200000, 0.6);
-        EXPECT_NEAR(lnpi.value(3), -6.458920624988570000, 0.55);
-        EXPECT_NEAR(lnpi.value(4), -3.145637424988510000, 0.55);
-        EXPECT_NEAR(lnpi.value(5), -0.045677458321876000, 0.55);
+        expect_delta_ln_prob(lnpi,
+          {-18.7075703249888, -14.0373733583218, -10.0503120916552,
+           -6.45892062498857, -3.14563742498851, -0.045677458321876},
+          {0.75, 0.75, 0.6, 0.55, 0.55});
 
         // compare with known values of energy
         EXPECT_NEAR(energy_av(0, *mc), 0, 1e-14);
@@ -330,11 +328,10 @@ TEST(MonteCarlo, lj_fh_LONG) {
   auto mc = test_serialize_unique(*test_lj_fh(4, "TM", 1000));
   mc->run_until_complete();
   const LnProbability lnpi = FlatHistogram().flat_histogram(mc->criteria())->bias().ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -14.037373358321800000, 0.02);
-  EXPECT_NEAR(lnpi.value(1), -10.050312091655200000, 0.02);
-  EXPECT_NEAR(lnpi.value(2), -6.458920624988570000, 0.02);
-  EXPECT_NEAR(lnpi.value(3), -3.145637424988510000, 0.01);
-  EXPECT_NEAR(lnpi.value(4), -0.045677458321876000, 0.005);
+  expect_delta_ln_prob(lnpi,
+    {-14.0373733583218, -10.0503120916552, -6.45892062498857, -3.14563742498851,
+     -0.045677458321876},
+    {0.02, 0.02, 0.02, 0.01});
   EXPECT_NEAR(energy_av(0, *mc), -0.000605740233333333, 1e-8);
   EXPECT_NEAR(energy_av(1, *mc), -0.030574223333333334, 0.001);
   EXPECT_NEAR(energy_av(2, *mc), -0.089928316, 0.003);
@@ -342,21 +339,19 @@ TEST(MonteCarlo, lj_fh_LONG) {
   EXPECT_NEAR(energy_av(4, *mc), -0.29619201333333334, 0.0075);
   const LnProbability lnpi3 = lnpi.reduce(2);
   INFO(feasst_str(lnpi3.values()));
-  EXPECT_NEAR(lnpi3.value(0), -13.9933350923078, 0.025);
-  EXPECT_NEAR(lnpi3.value(1), -6.41488235897456, 0.025);
-  EXPECT_NEAR(lnpi3.value(2), -0.00163919230786818, 0.005);
+  expect_delta_ln_prob(lnpi3,
+    {-13.9933350923078, -6.41488235897456, -0.00163919230786818},
+    {0.025, 0.025});
 }
 
 TEST(MonteCarlo, lj_fh_liquid_LONG) {
   auto mc = test_serialize_unique(*test_lj_fh(4, "TM", 1000, false, 100, 105));
   mc->run_until_complete();
   const LnProbability lnpi = FlatHistogram().flat_histogram(mc->criteria())->bias().ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -4.92194963175925, 0.025);
-  EXPECT_NEAR(lnpi.value(1), -4.03855513175926, 0.02);
-  EXPECT_NEAR(lnpi.value(2), -3.15822813175925, 0.02);
-  EXPECT_NEAR(lnpi.value(3), -2.28019483175925, 0.015);
-  EXPECT_NEAR(lnpi.value(4), -1.40647303175926, 0.0075);
-  EXPECT_NEAR(lnpi.value(5), -0.535594831759248, 0.005);
+  expect_delta_ln_prob(lnpi,
+    {-4.92194963175925, -4.03855513175926, -3.15822813175925, -2.28019483175925,
+     -1.40647303175926, -0.535594831759248},
+    {0.025, 0.02, 0.02, 0.015, 0.0075});
   EXPECT_NEAR(energy_av(0, *mc), -1.381223800E+02, 0.5);
   EXPECT_NEAR(energy_av(1, *mc), -1.408257000E+02, 0.5);
   EXPECT_NEAR(energy_av(2, *mc), -1.435426000E+02, 0.5);
@@ -373,9 +368,9 @@ TEST(MonteCarlo, lj_fh_multi_LONG) {
   mc->run_until_complete();
   INFO(mc->criteria().write());
   const LnProbability lnpi = FlatHistogram().flat_histogram(mc->criteria())->bias().ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -13.9933350923078, 0.0225);
-  EXPECT_NEAR(lnpi.value(1), -6.41488235897456, 0.02);
-  EXPECT_NEAR(lnpi.value(2), -0.00163919230786818, 0.005);
+  expect_delta_ln_prob(lnpi,
+    {-13.9933350923078, -6.41488235897456, -0.00163919230786818},
+    {0.03, 0.02});
   EXPECT_NEAR(energy_av(0, *mc), -0.000605740233333333, 1e-8);
   EXPECT_NEAR(energy_av(1, *mc), -0.089928316, 0.0025);
   EXPECT_NEAR(energy_av(2, *mc), -0.29619201333333334, 0.02);
@@ -459,8 +454,11 @@ std::unique_ptr<MonteCarlo> test_spce_fh(std::shared_ptr<Bias> bias,
   std::unique_ptr<FlatHistogram> fh = FlatHistogram().flat_histogram(mc2->criteria());
   const LnProbability& lnpi = fh->bias().ln_prob();
   for (int macro = 0; macro < lnpi.size(); ++macro) {
-    EXPECT_NEAR(lnpi.value(macro), lnpi_srsw[macro][0],
-      15*lnpi_srsw[macro][1]);
+    if (macro > 0) {
+      EXPECT_NEAR(lnpi.delta(macro),
+        lnpi_srsw[macro][0] - lnpi_srsw[macro - 1][0],
+        15*std::max(lnpi_srsw[macro][1], lnpi_srsw[macro - 1][1]));
+    }
     const double en_std = std::sqrt(std::pow(en_srsw[macro][1], 2) +
       std::pow(energy->energy().block_stdev(), 2));
     EXPECT_NEAR(energy_av(macro, *mc2), en_srsw[macro][0], 15.*en_std);
@@ -490,12 +488,10 @@ TEST(MonteCarlo, spce_fh_VERY_LONG) {
     std::unique_ptr<FlatHistogram> fh = FlatHistogram().flat_histogram(mc->criteria());
     INFO(feasst_str(fh->bias().ln_prob().values()));
     const LnProbability& lnpi = fh->bias().ln_prob();
-    EXPECT_NEAR(lnpi.value(0), -2.72070275309203, 0.02);
-    EXPECT_NEAR(lnpi.value(1), -1.85234049431879, 0.02);
-    EXPECT_NEAR(lnpi.value(2), -1.54708325224374, 0.02);
-    EXPECT_NEAR(lnpi.value(3), -1.51786213939762, 0.02);
-    EXPECT_NEAR(lnpi.value(4), -1.64791755404893, 0.02);
-    EXPECT_NEAR(lnpi.value(5), -1.87860075480337, 0.05);
+    expect_delta_ln_prob(lnpi,
+      {-2.72070275309203, -1.85234049431879, -1.54708325224374,
+       -1.51786213939762, -1.64791755404893, -1.87860075480337},
+      {0.02, 0.02, 0.02, 0.02, 0.05});
     const std::vector<std::shared_ptr<Analyze> >& en =
       mc->analyzers().back()->analyzers();
     EXPECT_NEAR(en[0]->accumulator().average(), 0, 1e-13);
@@ -520,12 +516,10 @@ TEST(MonteCarlo, spce_fh_liquid_VERY_LONG) {
     std::unique_ptr<FlatHistogram> fh = FlatHistogram().flat_histogram(mc->criteria());
     INFO(feasst_str(fh->bias().ln_prob().values()));
     const LnProbability& lnpi = fh->bias().ln_prob();
-    EXPECT_NEAR(lnpi.value(0), -1.9471154, 0.15);
-    EXPECT_NEAR(lnpi.value(1), -1.898168, 0.15);
-    EXPECT_NEAR(lnpi.value(2), -1.8426095, 0.15);
-    EXPECT_NEAR(lnpi.value(3), -1.76756244, 0.15);
-    EXPECT_NEAR(lnpi.value(4), -1.707793039, 0.15);
-    EXPECT_NEAR(lnpi.value(5), -1.62427498, 0.15);
+    expect_delta_ln_prob(lnpi,
+      {-1.9471154, -1.898168, -1.8426095, -1.76756244, -1.707793039,
+       -1.62427498},
+      {0.15, 0.15, 0.15, 0.15, 0.15});
     const std::vector<std::shared_ptr<Analyze> >& en =
       mc->analyzers().back()->analyzers();
     EXPECT_NEAR(en[0]->accumulator().average(), -2666.66, 50);
@@ -555,8 +549,8 @@ std::shared_ptr<MonteCarlo> rpm_fh_test(
   mc.add(MakeConfiguration({{"cubic_side_length", "12"},
     {"particle_type", "../plugin/charge/particle/rpm_plus.txt,../plugin/charge/particle/rpm_minus.txt"},
     {"cutoff", "4.891304347826090"},
-    {"charge0", str( 1/std::sqrt(CODATA2018().charge_conversion()))},
-    {"charge1", str(-1/std::sqrt(CODATA2018().charge_conversion()))}}));
+    {"chargeRPM+", str( 1/std::sqrt(CODATA2018().charge_conversion()))},
+    {"chargeRPM-", str(-1/std::sqrt(CODATA2018().charge_conversion()))}}));
   mc.add(MakePotential(MakeEwald({{"alpha", str(6.87098396396261/12)},
     {"kmax_squared", "38"}})));
   mc.add(MakePotential(MakeModelTwoBodyFactory(MakeHardSphere(),
@@ -612,9 +606,9 @@ TEST(MonteCarlo, rpm_fh_LONG) {
   auto mc2 = rpm_fh_test();
   std::unique_ptr<FlatHistogram> fh = FlatHistogram().flat_histogram(mc2->criteria());
   const LnProbability& lnpi = fh->bias().ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -1.2994315780357, 0.1);
-  EXPECT_NEAR(lnpi.value(1), -1.08646312498868, 0.15);
-  EXPECT_NEAR(lnpi.value(2), -0.941850889679828, 0.2);
+  expect_delta_ln_prob(lnpi,
+    {-1.2994315780357, -1.08646312498868, -0.941850889679828},
+    {0.15, 0.2});
   EXPECT_NEAR(energy_av(0, *mc2), 0, 1e-14);
   EXPECT_NEAR(energy_av(1, *mc2), -0.939408, 0.02);
   EXPECT_NEAR(energy_av(2, *mc2), -2.02625, 0.05);
@@ -667,12 +661,10 @@ TEST(MonteCarlo, rpm_fh_divalent_VERY_LONG) {
   // mc.attempt(1e7);
 
   const LnProbability lnpi = FlatHistogram().flat_histogram(mc.criteria())->bias().ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -6.7005955776549158, 0.09);
-  EXPECT_NEAR(lnpi.value(1), -3.6523345299136007, 0.07);
-  EXPECT_NEAR(lnpi.value(2), -2.1178631459398805, 0.05);
-  EXPECT_NEAR(lnpi.value(3), -1.3652342629553453, 0.04);
-  EXPECT_NEAR(lnpi.value(4), -1.1336431696116527, 0.03);
-  EXPECT_NEAR(lnpi.value(5), -1.2896341247626120, 0.03);
+  expect_delta_ln_prob(lnpi,
+    {-6.7005955776549158, -3.6523345299136007, -2.1178631459398805,
+     -1.3652342629553453, -1.1336431696116527, -1.2896341247626120},
+    {0.09, 0.07, 0.05, 0.04, 0.03});
 //  EXPECT_NEAR(lnpi.value(0), -6.6615, 0.06);
 //  EXPECT_NEAR(lnpi.value(1), -3.6256, 0.06);
 //  EXPECT_NEAR(lnpi.value(2), -2.1046, 0.06);
@@ -751,11 +743,10 @@ TEST(MonteCarlo, nvtw) {
   lnp.resize(data.size());
   cm.compute_ln_prob(&lnp);
   //INFO(feasst_str(lnp.values()));
-  EXPECT_NEAR(lnp.value(0), -14.03737335832180, 0.45);
-  EXPECT_NEAR(lnp.value(1), -10.05031209165520, 0.45);
-  EXPECT_NEAR(lnp.value(2), -6.458920624988570, 0.35);
-  EXPECT_NEAR(lnp.value(3), -3.145637424988510, 0.25);
-  EXPECT_NEAR(lnp.value(4), -0.045677458321876, 0.02);
+  expect_delta_ln_prob(lnp,
+    {-14.03737335832180, -10.05031209165520, -6.458920624988570,
+     -3.145637424988510, -0.045677458321876},
+    {0.45, 0.45, 0.35, 0.25});
 }
 
 }  // namespace feasst

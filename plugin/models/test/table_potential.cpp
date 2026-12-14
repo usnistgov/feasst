@@ -9,7 +9,7 @@ namespace feasst {
 TEST(TablePotential, serialize) {
   auto config = MakeConfiguration({
     {"cubic_side_length", "8"},
-    {"particle_type", "lj:../particle/lj_new.txt"},
+    {"particle_type", "lj:../particle/lj.txt"},
     {"add_num_lj_particles", "2"}});
   config->update_positions({{0, 0, 0}, {2, 0, 0}});
   auto table = MakeTablePotential({{"table_file", "../plugin/models/test/data/lj_table.txt"}});
@@ -24,7 +24,7 @@ TEST(TablePotential, serialize) {
 TEST(TablePotential, order_of_site_types) {
   auto config = MakeConfiguration({
     {"cubic_side_length", "8"},
-    {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"}});
+    {"particle_type", "lj:../particle/lj.txt,atom:../particle/atom.txt"}});
   const std::vector<std::string> types = {"LJ,A", "A,LJ"};
   const std::vector<std::vector<std::string> > energies =
     {{"1", "5", "2"}, {"2", "5", "1"}};

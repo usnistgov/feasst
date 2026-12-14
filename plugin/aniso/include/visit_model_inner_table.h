@@ -56,7 +56,7 @@ typedef std::map<std::string, std::string> argtype;
   1. "num_orientations_per_pi [value]" is used to determine the resolution of all 5
      orientational degrees of freedom.
 
-  2. "gamma [value]" is the expononent for the definition of z.
+  2. "gamma [value]" is the exponent for the definition of z.
      But, if gamma==0, then use a square well potential.
 
   3. "delta [value]" is the distance between the hard particle inner cutoff and the

@@ -140,15 +140,15 @@ For [site]=0,{last_site}
 EndFor
 TrialGrowFile grow_file={prefix}{sim:03d}_grow_canonical.txt
 CheckEnergy trials_per_update={tpc} decimal_places=4
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # gcmc initialization
 Let [write]=trials_per_write={tpc} output_file={prefix}{sim:03d}
-Movie [write]_fill.xyz
+#Movie [write]_fill.xyz
 Log [write]_fill.csv include_bonds=true
 Tune
 {init}
-Remove name=Tune,Log,Movie
+Remove name=Tune,Log
 
 # nvt equilibration
 Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration_cycles}
@@ -156,15 +156,15 @@ TrialVolume weight=0.005 tunable_param=0.2 tunable_target_acceptance=0.5
 # decrease trials per due to infrequency of volume transfer attempts
 Tune trials_per_tune=20
 Log [write]_eq.csv
-Movie [write]_eq.xyz
+#Movie [write]_eq.xyz
 ProfileCPU [write]_eq_profile.csv
 Run until=complete
-Remove name=Tune,Log,Movie,ProfileCPU
+Remove name=Tune,Log,ProfileCPU
 
 # gibbs ensemble production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Log [write].csv
-Movie [write].xyz
+#Movie [write].xyz
 Energy [write]_en.csv
 Density [write]_dens.csv
 CPUTime [write]_cpu.csv

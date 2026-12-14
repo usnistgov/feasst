@@ -19,7 +19,7 @@ std::shared_ptr<MonteCarlo> lj_gas(const argtype& potential) {
   return MakeMonteCarlo({{
     {"RandomMT19937", {{"seed", "123"}}},
     {"Configuration", {{"cubic_side_length", "8"},
-      {"particle_type", "lj:../particle/lj_new.txt"}}},
+      {"particle_type", "lj:../particle/lj.txt"}}},
     {"Potential", potential},
     {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "10"}}},
     {"Metropolis", {{}}},

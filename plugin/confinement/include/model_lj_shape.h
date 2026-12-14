@@ -47,7 +47,7 @@ class ModelLJShape : public ModelOneBody,
       between this wall sigma and the fluid sigma.
       Otherwise, the sigma for each site type may be set with the argument
       Potential::sigma[i].
-    - wall_epsilon: If != 0 (default: 0), use a slighly modified version of
+    - wall_epsilon: If != 0 (default: 0), use a slightly modified version of
       Lorentz-Berthelot combining rules between this wall epsilon and the fluid.
       To account for negative epsilon (attractions), the combining rule is
       sign(wall_epsilon)sqrt(|wall_epsilon|*fluid_epsilon).

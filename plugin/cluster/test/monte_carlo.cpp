@@ -94,7 +94,7 @@ TEST(MonteCarlo, cluster) {
 TEST(MonteCarlo, GCMCmap) {
   MonteCarlo mc;
   mc.set(MakeRandomMT19937({{"seed", "123"}}));
-  mc.add(MakeConfiguration({{"cubic_side_length", "8"}, {"particle_type", "../particle/lj_new.txt"}}));
+  mc.add(MakeConfiguration({{"cubic_side_length", "8"}, {"particle_type", "../particle/lj.txt"}}));
   mc.add(MakePotential(MakeLennardJones()));
   mc.set(MakeThermoParams({{"beta", "1.2"}, {"chemical_potential", "1."}}));
   mc.set(MakeMetropolis());
@@ -289,10 +289,10 @@ TEST(MonteCarlo, avb_cluster_configs) {
     if (first) {
       configs = {"a", "b"};
       parse("Configuration", {{"name", "a"}, {"cubic_side_length", "20"},
-        {"particle_type", "lj:../particle/lj_new.txt"}, {"add_num_lj_particles", "2"}});
+        {"particle_type", "lj:../particle/lj.txt"}, {"add_num_lj_particles", "2"}});
     }
     parse("Configuration", {{"name", "b"}, {"cubic_side_length", "8"},
-      {"particle_type", "lj:../particle/lj_new.txt"},
+      {"particle_type", "lj:../particle/lj.txt"},
       {"xyz_file", "../plugin/configuration/test/data/lj_sample_config_periodic4.xyz"}});
     for (const std::string& config : configs) {
       parse("NeighborCriteria", {{"maximum_distance", "1.6"},
@@ -349,7 +349,7 @@ TEST(MonteCarlo, neighbor_criteria_config) {
   );
   for (const std::string name : {"a", "b"}) {
     system.add(MakeConfiguration({{"name", name}, {"cubic_side_length", "8"},
-      {"particle_type", "lj:../particle/lj_new.txt"}}));
+      {"particle_type", "lj:../particle/lj.txt"}}));
   }
   system.add(MakeNeighborCriteria({{"maximum_distance", "1"}}));
   system.add(MakeNeighborCriteria({{"maximum_distance", "2"}, {"config", "b"}}));

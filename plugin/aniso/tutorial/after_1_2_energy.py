@@ -27,7 +27,7 @@ Configuration cubic_side_length={initial_box} {particles} cutoff={cutoff} \
   group=fixed,mobile fixed_particle_index=0 mobile_particle_index=1
 Potential Model=ModelTwoBodyFactory models=HardSphere,LennardJones,DebyeHuckel kappa={kappa} dielectric={dielectric_water} smoothing_distance={smoothing_distance} \
   VisitModel=VisitModelCell energy_cutoff=1e100
-TabulateTwoRigidBody3D proc={sim} num_proc={num_sims} input_orientation_file={orientation_file} num_z={num_z} smoothing_distance={smoothing_distance} input_table_file={contact_file} output_table_file={prefix}{sim}_{domain1}_{domain2}_table.txt gamma={gamma}
+TabulateTwoRigidBody3D processor={sim} num_processors={num_sims} input_orientation_file={orientation_file} num_z={num_z} smoothing_distance={smoothing_distance} input_table_file={contact_file} output_table_file={prefix}{sim}_{domain1}_{domain2}_table.txt gamma={gamma}
 """.format(**params)
 
 def write_feasst_script(params, script_file):

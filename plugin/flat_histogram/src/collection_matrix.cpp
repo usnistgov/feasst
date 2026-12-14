@@ -142,7 +142,7 @@ void CollectionMatrix::serialize(std::ostream& ostr) const {
 
 CollectionMatrix::CollectionMatrix(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 2468, "unrecognized verison: " << version);
+  ASSERT(version == 2468, "unrecognized version: " << version);
   feasst_deserialize(&delta_ln_prob_guess_, istr);
   feasst_deserialize(&visits_per_delta_ln_prob_boost_, istr);
   feasst_deserialize(&exp_for_boost_, istr);

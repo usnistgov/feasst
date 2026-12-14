@@ -29,8 +29,10 @@ FEASST_MAPPER(SelectTwoSites, argtype({{"mobile_site", "1"}, {"mobile_site2", "0
 void SelectTwoSites::precompute(System * system) {
   TrialSelect::precompute(system);
   const Configuration& conf = configuration(*system);
-  const int mobile_site = conf.site_name_to_index(mobile_site_name_);
-  const int mobile_site2 = conf.site_name_to_index(mobile_site2_name_);
+  const int mobile_site = site_name_to_index(conf, mobile_site_name_);
+  const int mobile_site2 = particle_type2_ == -1 ?
+    site_name_to_index(conf, mobile_site2_name_) :
+    conf.site_name_to_index(particle_type2_, mobile_site2_name_);
   get_mobile()->clear();
   get_mobile()->add_site(0, mobile_site);
   if (particle_type2_ == -1) {

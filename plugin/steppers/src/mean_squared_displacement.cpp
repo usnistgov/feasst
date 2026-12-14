@@ -17,7 +17,13 @@ FEASST_MAPPER(MeanSquaredDisplacement,);
 MeanSquaredDisplacement::MeanSquaredDisplacement(argtype * args)
   : Analyze(args) {
   updates_per_origin_ = integer("updates_per_origin", args, 1000);
-  group_index_ = integer("group_index", args, 0);
+  if (used("group_index", *args)) {
+    WARN("Deprecated MeanSquaredDisplacement::group_index->group (name)");
+    group_index_ = integer("group_index", args);
+  } else {
+    group_index_ = 0;
+    group_ = str("group", args, "");
+  }
 }
 MeanSquaredDisplacement::MeanSquaredDisplacement(argtype args)
   : MeanSquaredDisplacement(&args) {
@@ -26,6 +32,9 @@ MeanSquaredDisplacement::MeanSquaredDisplacement(argtype args)
 
 void MeanSquaredDisplacement::initialize(MonteCarlo * mc) {
   Analyze::initialize(mc);
+  if (!group_.empty()) {
+    group_index_ = configuration(mc->system()).group_index(group_);
+  }
   updates_since_origin_ = updates_per_origin_;
   mc->get_system()->get_configuration(configuration_index())->init_wrap(false);
 }

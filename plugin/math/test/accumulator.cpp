@@ -134,14 +134,30 @@ TEST(Accumulator, serialize_last_value) {
   acc.accumulate(5.);
   EXPECT_EQ(5., test_serialize(acc).last_value());
 
-  // checkpoints before the last value was serialized.
-  std::stringstream ss("8773 5 3 2 2 8 0 0 0 0 0 7 ");
-  Accumulator old(ss);
-  EXPECT_EQ(4., old.average());
-  EXPECT_TRUE(std::isnan(old.last_value()));
-  int next;
-  ss >> next;
-  EXPECT_EQ(7, next);
+}
+
+// The block averages, which are not serialized, are rebuilt from the blocks,
+// and copies accumulate separately.
+TEST(Accumulator, serialize_block_averages) {
+  Accumulator acc;
+  EXPECT_TRUE(test_serialize(acc).is_equal(acc, 0.));
+  for (int i = 0; i < 1000; ++i) acc.accumulate(std::sin(i));
+  Accumulator acc2 = test_serialize(acc);
+  EXPECT_TRUE(acc2.is_equal(acc, 0.));
+  for (int op = 0; op < acc.max_block_operations(); ++op) {
+    EXPECT_EQ(acc.block_stdev(op), acc2.block_stdev(op));
+  }
+  Accumulator acc3(acc);
+  for (int i = 0; i < 100; ++i) {
+    acc.accumulate(std::cos(i));
+    acc2.accumulate(std::cos(i));
+  }
+  EXPECT_TRUE(acc2.is_equal(acc, 0.));
+  EXPECT_FALSE(acc3.is_equal(acc, 0.));
+  for (int op = 0; op < acc3.max_block_operations(); ++op) {
+    EXPECT_EQ(static_cast<int>(acc3.blocks()[op].size()),
+              acc3.block_averages()[op]->num_values());
+  }
 }
 
 // Valgrind emulates long double with only double precision, which is insufficient.

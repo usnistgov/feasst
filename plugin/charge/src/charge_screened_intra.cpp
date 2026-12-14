@@ -22,7 +22,7 @@ void ChargeScreenedIntra::serialize(std::ostream& ostr) const {
 ChargeScreenedIntra::ChargeScreenedIntra(std::istream& istr)
   : ModelTwoBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 304, "unrecognized verison: " << version);
+  ASSERT(version == 304, "unrecognized version: " << version);
   feasst_deserialize(&alpha_, istr);
   feasst_deserialize(&conversion_factor_, istr);
 }

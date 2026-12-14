@@ -13,7 +13,7 @@ namespace feasst {
 
 TEST(ModelTwoBodyTable, lj) {
   auto config = MakeConfiguration({{"cubic_side_length", "8"},
-      {"particle_type", "lj:../particle/lj_new.txt,atom:../particle/atom_new.txt"},
+      {"particle_type", "lj:../particle/lj.txt,atom:../particle/atom.txt"},
       {"add_num_lj_particles", "1"},
       {"add_num_atom_particles", "1"}});
   config->update_positions({{0, 0, 0}, {0, 0, 2}});

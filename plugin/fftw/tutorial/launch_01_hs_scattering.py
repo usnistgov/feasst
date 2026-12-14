@@ -13,7 +13,7 @@ def parse():
     parser.add_argument('--cubic_side_length', type=float, default=8, help='periodic boundary condition side length')
     parser.add_argument('--num_particles', type=int, default=128, help='number of particles')
     parser.add_argument('--tpc', type=int, default=int(1e6), help='trials per cycle')
-    parser.add_argument('--equilibration', type=int, default=int(1e5), help='number of cycles for equilibraiton')
+    parser.add_argument('--equilibration', type=int, default=int(1e5), help='number of cycles for equilibration')
     parser.add_argument('--production', type=int, default=int(1e6), help='number of cycles for production')
     parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
     parser.add_argument('--hours_terminate', type=float, default=5*24, help='hours until termination')
@@ -60,7 +60,7 @@ Configuration cubic_side_length={cubic_side_length} particle_type=fluid:{fstprt}
 Potential Model=HardSphere VisitModel=VisitModelCell min_length=1
 ThermoParams beta={beta} chemical_potential=1
 Metropolis
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 TrialTranslate tunable_param=0.2
 Let [write]=trials_per_write={tpc} output_file={prefix}s{sim:03d}
 Log [write]_eq.csv
@@ -74,7 +74,7 @@ Remove name=TrialAdd
 Run num_trials={equilibration}
 
 # nvt production
-Movie [write].xyz
+#Movie [write].xyz
 PairDistribution [write]_gr.csv trials_per_update=1000 dr=0.025
 Scattering [write]_iq.csv trials_per_update=100 num_frequency=10
 ScatteringFFTW [write]_iq_fftw.csv trials_per_update=100 bin_spacing=0.1 delta_rho=1

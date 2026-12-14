@@ -1,8 +1,6 @@
 #include <algorithm>
 #include <cmath>  // isnan, pow
-#include <cstring>
 #include <iostream>
-#include <limits>
 #include <vector>
 #include "utils/include/compiler.h"
 #include "utils/include/arguments.h"
@@ -292,18 +290,6 @@ void Ewald::resize_eik_(
   }
 }
 
-namespace {
-
-// Return true if feasst_deserialize(double) reads back exactly the value
-// written by feasst_serialize(double), which writes -0 and subnormals as 0.
-bool is_serialized_exactly(const double value) {
-  return !std::isnan(value) &&
-    (std::abs(value) >= std::numeric_limits<double>::min() ||
-     (value == 0. && !std::signbit(value)));
-}
-
-}  // namespace
-
 std::vector<int> Ewald::eik_zero_indices_() const {
   const int rx0 = 0;
   const int ry0 = rx0 + kxmax_ + kymax_ + 1;
@@ -371,74 +357,15 @@ void Ewald::eik_by_recursion_(const double eikrx1, const double eikix1,
   }
 }
 
-void Ewald::serialize_eik_(
-    const std::vector<std::vector<std::vector<double> > >& eik,
-    std::ostream& ostr) const {
-  // For each site, if the recursion from the eik of kx, ky and kz = 1
-  // reproduces all eik exactly (bit by bit), and those six are serialized
-  // exactly, store only those six.
-  const int num_eik = 2*(num_kx_ + num_ky_ + num_kz_);
-  const std::vector<int> zero = eik_zero_indices_();
-  std::vector<double> eik_rec(num_eik);
-  ostr << eik.size() << " ";
-  for (const std::vector<std::vector<double> >& eik_part : eik) {
-    ostr << eik_part.size() << " ";
-    for (const std::vector<double>& eik_site : eik_part) {
-      bool is_rec = static_cast<int>(eik_site.size()) == num_eik &&
-                    zero[5] + std::max(1, kzmax_) < num_eik;
-      if (is_rec) {
-        for (const int index : zero) {
-          if (!is_serialized_exactly(eik_site[index + 1])) {
-            is_rec = false;
-          }
-        }
-      }
-      if (is_rec) {
-        eik_by_recursion_(eik_site[zero[0] + 1], eik_site[zero[1] + 1],
-                          eik_site[zero[2] + 1], eik_site[zero[3] + 1],
-                          eik_site[zero[4] + 1], eik_site[zero[5] + 1],
-                          eik_rec.data());
-        is_rec = std::memcmp(eik_site.data(), eik_rec.data(),
-                             num_eik*sizeof(double)) == 0;
-      }
-      feasst_serialize(is_rec, ostr);
-      if (is_rec) {
-        for (const int index : zero) {
-          feasst_serialize(eik_site[index + 1], ostr);
-        }
-      } else {
-        feasst_serialize(eik_site, ostr);
-      }
-    }
-  }
-}
-
-void Ewald::deserialize_eik_(std::istream& istr,
-    std::vector<std::vector<std::vector<double> > > * eik) const {
-  const int num_eik = 2*(num_kx_ + num_ky_ + num_kz_);
-  int num_part;
-  istr >> num_part;
-  eik->resize(num_part);
-  for (std::vector<std::vector<double> >& eik_part : *eik) {
-    int num_site;
-    istr >> num_site;
-    eik_part.resize(num_site);
-    for (std::vector<double>& eik_site : eik_part) {
-      bool is_rec;
-      feasst_deserialize(&is_rec, istr);
-      if (is_rec) {
-        std::vector<double> first(6);
-        for (double& value : first) {
-          feasst_deserialize(&value, istr);
-        }
-        eik_site.resize(num_eik);
-        eik_by_recursion_(first[0], first[1], first[2], first[3], first[4],
-                          first[5], eik_site.data());
-      } else {
-        feasst_deserialize(&eik_site, istr);
-      }
-    }
-  }
+void Ewald::eik_of_position_(const double x, const double y, const double z,
+    const double ux, const double uy, const double uz,
+    const double vy, const double vz, const double wz, double * eik) const {
+  const double udotr = ux*x + uy*y + uz*z;
+  const double vdotr = vy*y + vz*z;
+  const double wdotr = wz*z;
+  eik_by_recursion_(std::cos(udotr), std::sin(udotr),
+                    std::cos(vdotr), std::sin(vdotr),
+                    std::cos(wdotr), std::sin(wdotr), eik);
 }
 
 void Ewald::update_struct_fact_eik(const Select& selection,
@@ -541,18 +468,11 @@ void Ewald::update_struct_fact_eik(const Select& selection,
 
           // calculate eik of kx, ky and kz = 1 explicitly, the rest by
           // recursion
-          const double x = config.select_site_coord(part_index, site_index, 0);
-          const double y = config.select_site_coord(part_index, site_index, 1);
-          const double z = config.select_site_coord(part_index, site_index, 2);
-          //const double udotr = 2.*PI*(x/lx - y*xy/lx/ly + z*(xy*yz/lx/ly/lz - xz/lx/lz));
-          const double udotr = ux*x + uy*y + uz*z;
-          //const double vdotr = 2.*PI*(y/ly - z*yz/ly/lz);
-          const double vdotr = vy*y + vz*z;
-          //const double wdotr = 2.*PI*z/lz;
-          const double wdotr = wz*z;
-          eik_by_recursion_(std::cos(udotr), std::sin(udotr),
-                            std::cos(vdotr), std::sin(vdotr),
-                            std::cos(wdotr), std::sin(wdotr), eikn->data());
+          eik_of_position_(
+            config.select_site_coord(part_index, site_index, 0),
+            config.select_site_coord(part_index, site_index, 1),
+            config.select_site_coord(part_index, site_index, 2),
+            ux, uy, uz, vy, vz, wz, eikn->data());
         }
 
         // compute structure factor
@@ -573,15 +493,22 @@ void Ewald::update_struct_fact_eik(const Select& selection,
   }
 }
 
+// Only the structure factor, which is accumulated by each trial, is
+// serialized. The wave vectors and the eik of each site are recomputed from
+// the Configuration by restore_derived, and the rest are rewritten by each
+// trial before use.
 void Ewald::serialize(std::ostream& ostr) const {
   ostr << class_name_ << " ";
-  // The eik and eik_new are serialized below in a more compact form.
   SynchronizeData data = data_;
-  data.get_dble_4D()->clear();
+  for (int index = 2; index < static_cast<int>(data.dble_2D().size());
+       ++index) {
+    (*data.get_dble_2D())[index].clear();
+  }
+  data.get_dble_4D()->assign(1, {});
   SynchronizeData manual_data = manual_data_;
   manual_data.get_dble_3D()->clear();
   serialize_visit_model_(ostr, data, manual_data);
-  feasst_serialize_version(321, ostr);
+  feasst_serialize_version(322, ostr);
   feasst_serialize_sp(tolerance_, ostr);
   feasst_serialize_sp(tolerance_num_sites_, ostr);
   feasst_serialize_sp(alpha_arg_, ostr);
@@ -592,28 +519,16 @@ void Ewald::serialize(std::ostream& ostr) const {
   feasst_serialize(kxmax_, ostr);
   feasst_serialize(kymax_, ostr);
   feasst_serialize(kzmax_, ostr);
-  //feasst_serialize(kmax_squared_, ostr);
   feasst_serialize(num_kx_, ostr);
   feasst_serialize(num_ky_, ostr);
   feasst_serialize(num_kz_, ostr);
-  //feasst_serialize(wave_prefactor_, ostr);
-  feasst_serialize(wave_num_, ostr);
-  //feasst_serialize(ux_, ostr);
-  feasst_serialize(uy_, ostr);
-  feasst_serialize(uz_, ostr);
-  //feasst_serialize(vy_, ostr);
-  feasst_serialize(vz_, ostr);
-  //feasst_serialize(wz_, ostr);
-//  feasst_serialize(struct_fact_real_new_, ostr);
-//  feasst_serialize(struct_fact_imag_new_, ostr);
-  serialize_eik_(eik_new(), ostr);
-  serialize_eik_(eik(), ostr);
-  DEBUG("size: " << ostr.tellp());
 }
 
 Ewald::Ewald(std::istream& istr) : VisitModel(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 320 && version <= 321, version);
+  ASSERT(version == 322, "Ewald changed in v0.26.0 to not store wave vectors "
+    << "and eik, and checkpoint files of older versions cannot be restarted. "
+    << "Version: " << version);
   feasst_deserialize_sp(&tolerance_, istr);
   feasst_deserialize_sp(&tolerance_num_sites_, istr);
   feasst_deserialize_sp(&alpha_arg_, istr);
@@ -624,35 +539,39 @@ Ewald::Ewald(std::istream& istr) : VisitModel(istr) {
   feasst_deserialize(&kxmax_, istr);
   feasst_deserialize(&kymax_, istr);
   feasst_deserialize(&kzmax_, istr);
-  if (version <= 319) {
-    double a;
-    feasst_deserialize(&a, istr);
-    *kmax_squared_() = a;
-  }
   feasst_deserialize(&num_kx_, istr);
   feasst_deserialize(&num_ky_, istr);
   feasst_deserialize(&num_kz_, istr);
-  //feasst_deserialize(&wave_prefactor_, istr);
-  feasst_deserialize(&wave_num_, istr);
+}
+
+// The eik of each physical site was computed from its current position by
+// update_struct_fact_eik, so this reproduces them exactly. The eik of ghost
+// particles and other sites that are not physical are not used until they are
+// computed again.
+void Ewald::restore_derived(Configuration * config, ModelParams * params) {
+  if (struct_fact_real().empty()) return;  // before precompute
+  update_wave_vectors(*config, kmax_squared(), wave_prefactor_(), &wave_num_,
+                      ux_(), &uy_, &uz_, vy_(), &vz_, wz_());
   build_wave_rows(wave_num_, &wave_rows_);
-  //feasst_deserialize(&ux_, istr);
-  feasst_deserialize(&uy_, istr);
-  feasst_deserialize(&uz_, istr);
-  //feasst_deserialize(&vy_, istr);
-  feasst_deserialize(&vz_, istr);
-  //feasst_deserialize(&wz_, istr);
-  if (version <= 319) {
-    WARN("Not exact deserialization due to version differences.");
-    std::vector<double> a, b;
-    feasst_deserialize(&a, istr);
-    feasst_deserialize(&b, istr);
-    *struct_fact_real_new_() = a;
-    *struct_fact_imag_new_() = b;
-  }
-  if (version >= 321) {
-    data_.get_dble_4D()->resize(1);
-    deserialize_eik_(istr, eik_new_());
-    deserialize_eik_(istr, eik_());
+  ASSERT(wave_prefactor().size() == struct_fact_real().size(),
+    "size mismatch: " << wave_prefactor().size() << " "
+    << struct_fact_real().size());
+  resize_struct_fact_new_(wave_prefactor().size());
+  resize_eik_(*config);
+  const Select& all = config->selection_of_all();
+  for (int ipart = 0; ipart < all.num_particles(); ++ipart) {
+    const int part_index = all.particle_index(ipart);
+    for (int isite = 0; isite < all.num_sites(ipart); ++isite) {
+      const int site_index = all.site_index(ipart, isite);
+      if (config->select_site_is_physical(part_index, site_index)) {
+        eik_of_position_(
+          config->select_site_coord(part_index, site_index, 0),
+          config->select_site_coord(part_index, site_index, 1),
+          config->select_site_coord(part_index, site_index, 2),
+          ux(), uy_, uz_, vy(), vz_, wz(),
+          (*eik_())[part_index][site_index].data());
+      }
+    }
   }
 }
 

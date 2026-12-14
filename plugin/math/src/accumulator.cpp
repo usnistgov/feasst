@@ -195,37 +195,48 @@ std::string Accumulator::str() const {
   return ss.str();
 }
 
+// block_averages_[op] is the Accumulator of blocks_[op], in order, so it is
+// rebuilt from blocks_ instead of serialized. An empty Accumulator is the same
+// as after reset, and only its settings are serialized.
 void Accumulator::serialize(std::ostream& ostr) const {
-  feasst_serialize_version(8774, ostr);
-  feasst_serialize(max_, ostr);
-  feasst_serialize(min_, ostr);
-  feasst_serialize(val_moment_, ostr);
-  feasst_serialize(max_block_operations_, ostr);
-  feasst_serialize(block_size_, ostr);
-  feasst_serialize(sum_block_, ostr);
-  feasst_serialize(blocks_, ostr);
-  feasst_serialize(block_averages_, ostr);
-  feasst_serialize(last_value_, ostr);
+  feasst_serialize_version(8775, ostr);
   feasst_serialize(block_file_, ostr);
+  feasst_serialize(max_block_operations_, ostr);
+  feasst_serialize(val_moment_, ostr);
+  if (num_values() > 0) {
+    feasst_serialize(max_, ostr);
+    feasst_serialize(min_, ostr);
+    feasst_serialize(last_value_, ostr);
+    feasst_serialize(block_size_, ostr);
+    feasst_serialize(sum_block_, ostr);
+    feasst_serialize(blocks_, ostr);
+  }
 }
 
 Accumulator::Accumulator(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 8773 && version <= 8774, "unrecognized version: " << version);
-  feasst_deserialize(&max_, istr);
-  feasst_deserialize(&min_, istr);
-  feasst_deserialize(&val_moment_, istr);
+  ASSERT(version == 8775, "Accumulator changed in v0.26.0 to not store block "
+    << "averages, and checkpoint files of older versions cannot be restarted. "
+    << "Version: " << version);
+  feasst_deserialize(&block_file_, istr);
   feasst_deserialize(&max_block_operations_, istr);
-  feasst_deserialize(&block_size_, istr);
-  feasst_deserialize(&sum_block_, istr);
-  feasst_deserialize(&blocks_, istr);
-  feasst_deserialize(&block_averages_, istr);
-  if (version >= 8774) {
+  std::vector<long double> val_moment;
+  feasst_deserialize(&val_moment, istr);
+  set_moments_(static_cast<int>(val_moment.size()));
+  reset();
+  val_moment_ = val_moment;
+  if (num_values() > 0) {
+    feasst_deserialize(&max_, istr);
+    feasst_deserialize(&min_, istr);
     feasst_deserialize(&last_value_, istr);
-    feasst_deserialize(&block_file_, istr);
-  } else {
-    // the last value is unknown.
-    last_value_ = std::nan("");
+    feasst_deserialize(&block_size_, istr);
+    feasst_deserialize(&sum_block_, istr);
+    feasst_deserialize(&blocks_, istr);
+    for (int op = 0; op < static_cast<int>(blocks_.size()); ++op) {
+      for (const double block : blocks_[op]) {
+        block_averages_[op]->accumulate(block);
+      }
+    }
   }
 }
 
@@ -320,7 +331,31 @@ double Accumulator::block_stdev(const Formula& formula, const int min) const {
   return avs.stdev_of_av();
 }
 
-Accumulator::Accumulator(const Accumulator&) = default;
-Accumulator& Accumulator::operator=(const Accumulator&) = default;
+Accumulator::Accumulator(const Accumulator& accumulator) {
+  *this = accumulator;
+}
+
+// Copy block_averages_ instead of sharing them, so that the copies accumulate
+// separately.
+Accumulator& Accumulator::operator=(const Accumulator& accumulator) {
+  if (this == &accumulator) return *this;
+  max_ = accumulator.max_;
+  min_ = accumulator.min_;
+  last_value_ = accumulator.last_value_;
+  val_moment_ = accumulator.val_moment_;
+  block_file_ = accumulator.block_file_;
+  block_power_ = accumulator.block_power_;
+  max_block_operations_ = accumulator.max_block_operations_;
+  block_size_ = accumulator.block_size_;
+  sum_block_ = accumulator.sum_block_;
+  blocks_ = accumulator.blocks_;
+  block_averages_.clear();
+  for (const std::shared_ptr<Accumulator>& block :
+       accumulator.block_averages_) {
+    block_averages_.push_back(block ? std::make_shared<Accumulator>(*block)
+                                    : nullptr);
+  }
+  return *this;
+}
 
 }  // namespace feasst

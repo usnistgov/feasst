@@ -20,7 +20,7 @@ class WriteModelParams : public Action {
   /** @name Arguments
     - output_file: name of file to write.
     - potential_index: index of potential.
-      If -1, use Configuration (default: -1)
+      If -1, use Configuration (default: -1).
     - config: name of Configuration (default: 0).
     - ref: name of RefPotential. If empty, use Potential (default: empty).
    */

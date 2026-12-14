@@ -34,7 +34,8 @@ class SineDistDeriv;
   For this implementation, we begin by finding the limits of the nearest
   half-wave of interest, in order to bracket the possible solutions to this
   non-linear equation.
-  When f > y(e), the "x"-values of the half-wave of interest is given by the
+  When f > y(e), the "x"-values of the half-wave of interest are given
+ by the
   nearest minimum to e, and then the nearest maximum on the other side of e.
   Otherwise, when f < y(e), switch the minimum and maximum in above.
   When f = y(e), (e,f) is on the curve and your nearest distance is 0.
@@ -43,7 +44,7 @@ class HalfSpaceSine : public HalfSpace {
  public:
   /**
     args:
-    - wave_dimension : the wave travels along this dimension.
+    - wave_dimension: the wave travels along this dimension.
    */
   HalfSpaceSine(std::shared_ptr<FormulaSineWave> sine_wave,
     argtype args = argtype());

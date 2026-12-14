@@ -52,12 +52,15 @@ struct SiteArrays {
        be multiple particles and sites of the same type.
 
     2. A list of particle types that may exist in a simulation. In this case
-       there can not be multiple particles of the same type.
+       there cannot be multiple particles of the same type.
        This is enforced by ParticleFactory::unique_particles().
 
     3. A list of site and bond types (contained within particles) that may exist
        in a simulation.
-       In this case, there can not be multiple sites or bonds of the same type.
+       In this case, there cannot be multiple sites or bonds of the same type.
+       Each particle contains only the site types that it added, so that the
+       index of a site in the arrays is its site type.
+       Bond, angle and dihedral types are local to the particle.
        This contains site-based and bond-based properties.
        This is enforced by ParticleFactory::unique_types().
  */
@@ -113,8 +116,27 @@ class ParticleFactory {
   /// Check that no dihedral type is skipped. Return number of dihedral types.
   int check_dihedral_types() const;
 
-  /// Add particle by file.
-  void add(const std::string file_name, const std::string name = "");
+  /**
+    Add a particle type by file, and return the site type of each site type in
+    the file, in the order of the file.
+
+    For unique_types, site types share one namespace: a site type with the
+    name of an existing site type is that type, and must have the same
+    properties.
+    Numeric names that already exist are instead named [number]@name
+    (deprecated, with a warning).
+    New site types are appended.
+
+    For unique_particles without unique_types, the site types are given by
+    global_site_types, or are new if empty.
+   */
+  std::vector<int> add(const std::string file_name,
+    /// Name of the particle type.
+    const std::string name = "",
+    /// If true, for unique_types, name the site types TYPE\@name and do not
+    /// share them with other particle types.
+    const bool distinct_site_types = false,
+    const std::vector<int>& global_site_types = std::vector<int>());
 
   /// Add a particle with the given positions, types, names and properties of
   /// each site.
@@ -307,17 +329,17 @@ class ParticleFactory {
     get_site_properties_(particle_index, site_index)->set_value(index,
                                                                 value); }
 
-  /// For unique_particles, return the index of a site given the site name.
-  int site_name_to_index(const std::string& site_name,
-    /// Optionally, return the particle index (if not NULL)
-    int * particle_index = NULL) const;
+  /// For unique_particles, return the index of a site given the particle type
+  /// and the site name, which is local to the particle type.
+  /// If the particle type is -1, the name must have the same index in all
+  /// particle types that have it.
+  /// If the name is empty, return the index of the first site.
+  int site_name_to_index(const int particle_type,
+                         const std::string& site_name) const;
 
   /// For unique_particles, return the name of a site given the site index.
   const std::string& site_index_to_name(const int particle_type,
     const int site_index) const;
-
-  /// For unique_types, return the particle type of a given site type.
-  int site_type_to_particle_type(const int site_type) const;
 
   /// For unique_types, return the properties of a site type.
   const Properties& site_type_properties(const int site_type) const;
@@ -477,10 +499,9 @@ class ParticleFactory {
   bool unique_particles_ = false;
   bool unique_types_ = false;
   std::shared_ptr<ModelParams> model_params_;
-  void rename_nonunique_(const std::vector<std::string>& names,
-    const std::string& original_name, const std::string& prop,
-    const std::string& file_name,
-    const int max_warn, int * num_warn, std::string * name);
+
+  // For unique_types, return the site type of the given name, or -1.
+  int site_type_index_(const std::string& site_type_name) const;
 };
 
 }  // namespace feasst

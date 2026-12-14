@@ -9,7 +9,7 @@ namespace feasst {
 
 /**
   Place a connector site according to the orientation of an anisotropic site.
-  Connector sites typically have no iteractions and are used to model the
+  Connector sites typically have no interactions and are used to model the
   flexibility between anisotropic sites and other sites (both isotropic and
   anisotropic).
  */

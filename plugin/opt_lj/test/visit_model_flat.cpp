@@ -360,7 +360,7 @@ TEST(VisitModelFlat, rigid_energy_cache) {
   // a change in a parameter is not remembered
   const double before = opt->energy();
   config.set_model_param("epsilon", config.site_type_name_to_index("A"),
-    config.site_type_name_to_index("0"), 2.345);
+    config.site_type_name_to_index("W"), 2.345);
   ref.compute(model.get(), config.model_params(), select, &config);
   opt->compute(model.get(), config.model_params(), select, &config);
   EXPECT_NE(before, opt->energy());
@@ -545,7 +545,7 @@ void compare_charges(const bool tilted, std::shared_ptr<ModelTwoBody> model,
                      const bool framework = true) {
   argtype args = {{"side_length", "30,31,32"},
     {"particle_type", "mof:../particle/co2_epm2.txt,"
-                      "spce:../particle/spce_new.txt"},
+                      "spce:../particle/spce.txt"},
     {"add_num_mof_particles", "40"},
     {"add_num_spce_particles", "15"}};
   if (tilted) {
@@ -899,12 +899,12 @@ TEST(MonteCarlo, visit_model_flat_stages) {
   for (const std::string energy_cache : {"false", "true"}) {
     MonteCarlo mc;
     mc.set(MakeRandomMT19937({{"seed", "456"}}));
-    // The site type of b, named 1, has different parameters than that of a.
+    // The site type of b, named A, has different parameters than that of a.
     mc.add(MakeConfiguration({{"cubic_side_length", "9"},
       {"particle_type", "a:../particle/lj.txt,b:../particle/atom.txt,"
                         "mof:../particle/chain10_3types.txt"},
       {"add_num_mof_particles", "1"},
-      {"sigma1", "1.25"}, {"epsilon1", "0.6"}}));
+      {"sigmaA", "1.25"}, {"epsilonA", "0.6"}}));
     EXPECT_EQ(1.25, mc.configuration().model_params().select("sigma").value(1));
     mc.add(MakePotential(MakeLennardJones()));
     mc.add_to_optimized(MakePotential(MakeLennardJones(),

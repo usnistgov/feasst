@@ -52,7 +52,7 @@ class Criteria {
 
   virtual void precompute(System * system) {}
 
-  /// Return whether constraints are statisfied.
+  /// Return whether constraints are satisfied.
   bool is_allowed(const System& system,
                   const Acceptance& acceptance);
 

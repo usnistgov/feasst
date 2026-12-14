@@ -64,6 +64,19 @@ class Configuration {
       If only file_name are provided without names, the names will be 0, 1, etc.
       Particle names must be unique.
       See FileParticle for description of the file required to define particles.
+      Site types share one namespace across particle types: a site type with
+      the name of a site type in a previous particle type is that site type,
+      and its properties in the file must be the same.
+      Site type names that are numbers are deprecated and not shared: a
+      repeated number is instead named [number]@[particle type name]
+      (e.g., 0@1), with a warning.
+      Site, bond, angle and dihedral names are local to each particle type.
+    - distinct_site_types: optional comma-separated list of particle type names
+      whose site types are not shared with other particle types, but are
+      instead named [type]@[particle type name] (e.g., LJ\@b).
+      Use this to give different parameters to particle types loaded from the
+      same file, such as "particle_type=a:lj.txt,b:lj.txt distinct_site_types=b
+      epsilonLJ\@b=2".
     - add_num_[type]_particles: optionally add this many particles of the given
       particle type name. Particles are added with the coordinates in the file,
       so adding multiple will overlap.
@@ -119,7 +132,8 @@ class Configuration {
     types and are referred to as unique types.
     Unique types are stored in essentially the same fashion as particle types,
     except they have been stripped of their non-unique sites and bonds.
-    Two different particles cannot share a site type.
+    Each unique type contains only the site types that were new when its
+    particle type was added, because site types with the same name are shared.
 
     Finally, note that an optimization for grand canonical ensemble simulations
     allows for the possibility of ghost particles.
@@ -133,7 +147,9 @@ class Configuration {
   /// Add a particle type that may exist in the simulation.
   /// See FileParticle.
   void add_particle_type(const std::string file_name,
-    std::string name = "");
+    std::string name = "",
+    /// See the argument distinct_site_types.
+    const bool distinct_site_types = false);
 
   /// Return the number of particle types.
   int num_particle_types() const;
@@ -232,10 +248,7 @@ class Configuration {
                      const int site,
                      const int site_type);
 
-  /// Return the particle type of a given site type.
-  int site_type_to_particle_type(const int site_type) const;
-
-  /// Return, for each particle type, the number of sites of each type.
+  /// Return, for each particle type, the number of sites of each site type.
   std::vector<std::vector<int> > num_site_types_per_particle_type() const;
 
   /// Return the name of a given site type.
@@ -244,8 +257,10 @@ class Configuration {
   /// Obtain the site names in order of their indices;
   void site_type_names(std::vector<std::string> * names) const;
 
-  /// Return the index of a site given the site name.
-  int site_name_to_index(const std::string& site_name) const;
+  /// Return the index of a site given the particle type and the site name.
+  /// See ParticleFactory::site_name_to_index.
+  int site_name_to_index(const int particle_type,
+                         const std::string& site_name) const;
 
   /// Return the name of a site given the particle type and site index.
   const std::string& site_index_to_name(const int particle_type,
@@ -253,6 +268,15 @@ class Configuration {
 
   /// For unique_type, return index of a given site type name.
   int site_type_name_to_index(const std::string& site_type_name) const;
+
+  /// Find the argument that sets a model parameter of one or a pair of site
+  /// types, named [param][type] or [param][type1]_[type2].
+  /// Return false if there is no such argument.
+  bool find_model_param_arg(const std::string& param,
+    const std::vector<int>& site_types,
+    const argtype& args,
+    /// The name of the argument that was found.
+    std::string * arg) const;
 
   /// Return true if any of the sites are anisotropic.
   bool anisotropic_sites() const;

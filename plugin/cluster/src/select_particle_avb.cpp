@@ -33,14 +33,14 @@ SelectParticleAVB::SelectParticleAVB(argtype * args) : TrialSelect(args) {
     rxvb_ = boolean("rxvb", args, false);
   }
   whole_particle_ = boolean("whole_particle", args, true);
-  site_index_name_ = str("site", args, "0");
+  site_index_name_ = str("site", args, "");
 
   // initialize select_target_
   argtype target_args;
   target_args.insert({"load_coordinates", "true"});
   target_args.insert({"particle_type",
                       str("target_particle_type", args, "0")});
-  target_args.insert({"site", str("target_site", args, "0")});
+  target_args.insert({"site", str("target_site", args, "")});
   select_target_ = TrialSelectParticle(target_args);
 
   ASSERT(!used("group_index", *args), "group not implemented with AVB");
@@ -53,7 +53,7 @@ void SelectParticleAVB::precompute(System * system) {
 
   // initialize select_mobile_
   const Configuration& config = configuration(*system);
-  site_index_ = config.site_name_to_index(site_index_name_);
+  site_index_ = site_name_to_index(config, site_index_name_);
   get_mobile()->clear();
   get_mobile()->add_site(0, site_index_);
   argtype mobile_args;

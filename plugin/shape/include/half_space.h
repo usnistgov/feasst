@@ -10,7 +10,7 @@ typedef std::map<std::string, std::string> argtype;
 
 /**
   A half space divides space by a plane (or line in 2D).
-  If you are on the "right" side of this divding surface, then you are inside.
+  If you are on the "right" side of this dividing surface, then you are inside.
   Otherwise, you are not.
 
   The current implementation is optimized such that the dividing surface is

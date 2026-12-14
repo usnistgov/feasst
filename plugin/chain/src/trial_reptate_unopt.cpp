@@ -51,35 +51,38 @@ void TrialReptateUnoptHalf::precompute(Criteria * criteria, System * system) {
   const Configuration& config = system->configuration(config_index);
   const Particle& part = config.particle_type(ptype);
   const int num_sites = part.num_sites();
+  auto name = [&config, ptype](const int site) {
+    return config.site_index_to_name(ptype, site);
+  };
   DEBUG("num_sites " << part.num_sites());
   argtype sel_begin_args = {{"particle_type", str(ptype)}, {"ignore_bond", "true"},
     {"configuration_index", str(config_index)}};
   argtype sel_end_args = {{"particle_type", str(ptype)}};
   if (reverse) {
-    sel_begin_args.insert({"mobile_site", str(num_sites-1)});
-    sel_begin_args.insert({"anchor_site", str(num_sites-2)});
-    sel_end_args.insert({"mobile_site", "0"});
-    sel_end_args.insert({"anchor_site", "1"});
+    sel_begin_args.insert({"mobile_site", name(num_sites-1)});
+    sel_begin_args.insert({"anchor_site", name(num_sites-2)});
+    sel_end_args.insert({"mobile_site", name(0)});
+    sel_end_args.insert({"anchor_site", name(1)});
   } else {
-    sel_begin_args.insert({"mobile_site", "0"});
-    sel_begin_args.insert({"anchor_site", "1"});
-    sel_end_args.insert({"mobile_site", str(num_sites-1)});
-    sel_end_args.insert({"anchor_site", str(num_sites-2)});
+    sel_begin_args.insert({"mobile_site", name(0)});
+    sel_begin_args.insert({"anchor_site", name(1)});
+    sel_end_args.insert({"mobile_site", name(num_sites-1)});
+    sel_end_args.insert({"anchor_site", name(num_sites-2)});
   }
   auto sel_begin = std::make_shared<TrialSelectBond>(sel_begin_args);
   auto pert_begin = std::make_shared<PerturbToAnchor>();
   if (part.num_angles() > 0) {
     if (reverse) {
-      sel_end_args.insert({"anchor_site2", "2"});
+      sel_end_args.insert({"anchor_site2", name(2)});
     } else {
-      sel_end_args.insert({"anchor_site2", str(num_sites-3)});
+      sel_end_args.insert({"anchor_site2", name(num_sites-3)});
     }
   }
   if (part.num_dihedrals() > 0) {
     if (reverse) {
-      sel_end_args.insert({"anchor_site3", "3"});
+      sel_end_args.insert({"anchor_site3", name(3)});
     } else {
-      sel_end_args.insert({"anchor_site3", str(num_sites-4)});
+      sel_end_args.insert({"anchor_site3", name(num_sites-4)});
     }
   }
   std::shared_ptr<Perturb> pert_end;
@@ -102,8 +105,8 @@ void TrialReptateUnoptHalf::precompute(Criteria * criteria, System * system) {
       add_stage(
         std::make_shared<TrialSelectBond>(argtype({
           {"particle_type", str(ptype)},
-          {"mobile_site", str(site)},
-          {"anchor_site", str(site - 1)},
+          {"mobile_site", name(site)},
+          {"anchor_site", name(site - 1)},
           {"ignore_bond", "true"},
         })),
         std::make_shared<PerturbToAnchor>(),
@@ -115,8 +118,8 @@ void TrialReptateUnoptHalf::precompute(Criteria * criteria, System * system) {
       add_stage(
         std::make_shared<TrialSelectBond>(argtype({
           {"particle_type", str(ptype)},
-          {"mobile_site", str(site)},
-          {"anchor_site", str(site + 1)},
+          {"mobile_site", name(site)},
+          {"anchor_site", name(site + 1)},
           {"ignore_bond", "true"},
         })),
         std::make_shared<PerturbToAnchor>(),

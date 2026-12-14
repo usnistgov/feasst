@@ -48,14 +48,12 @@ class Trial {
       any particles of those types regardless of the number of particles of
       each type, while still allowing for different tunable parameters for each
       particle_type.
-    - number_fraction_exclude_type[i]: if >= 0 (default: -1), exclude this
-      particle type from the total number in fractions of
-      weight_per_number_fraction.
+    - number_fraction_exclude_type: comma-separated list of particle type
+      names to exclude from the total number in fractions of
+      weight_per_number_fraction (default: none).
       If there is a fixed particle type in a multicomponent grand canonical
       ensemble, avoid changing the relative weight of translation vs
       insert/delete and breaking detailed balance.
-      The "[i]" is to be substituted for an integer 0, 1, 2,...
-      If only one excluded type, then the "[i]" is optional.
     - print_num_accepted: if true (default: false), print the number of
       accepted trials.
     - write_weights: if true (default: false), write all the trial weights to
@@ -84,13 +82,14 @@ class Trial {
   void set_weight_per_number_fraction(const double wpn) {
     weight_per_number_fraction_ = wpn; }
 
-  /// Return the particle types excluded in number fraction weights.
-  std::vector<int> number_fraction_exclude_type() const {
-    return number_fraction_exclude_type_; }
+  /// Return the particle types excluded in number fraction weights,
+  /// available after precompute.
+  const std::vector<int>& number_fraction_exclude_type() const {
+    return number_fraction_exclude_type_index_; }
 
-  // Set the particle type excluded in number fraction weights.
-  void set_number_fraction_exclude_type(std::vector<int> types) {
-    number_fraction_exclude_type_ = types; }
+  // Set the names of the particle types excluded in number fraction weights.
+  void set_number_fraction_exclude_type(const std::vector<std::string>& names) {
+    number_fraction_exclude_type_ = names; }
 
   /// Add a stage which includes selection and perturbation with arguments.
   void add_stage(std::shared_ptr<TrialSelect> select,
@@ -234,7 +233,8 @@ class Trial {
   // double weight_;
   double * get_weight_() { return &((*data_.get_dble_1D())[0]); }
   double weight_per_number_fraction_;
-  std::vector<int> number_fraction_exclude_type_;
+  std::vector<std::string> number_fraction_exclude_type_;  // names
+  std::vector<int> number_fraction_exclude_type_index_;  // from names in precompute
   std::string description_ = "Trial";
   int64_t * num_attempts_() { return &((*data_.get_int64_1D())[0]); }
   int64_t * num_success_() { return &((*data_.get_int64_1D())[1]); }
@@ -255,7 +255,7 @@ inline std::shared_ptr<Trial> MakeTrial(argtype args = argtype()) {
 inline std::shared_ptr<Trial> MakeTrial(argtype * args) {
   return std::make_shared<Trial>(args); }
 
-std::vector<int> parse_number_fraction_exclude_type_(argtype * args);
+std::vector<std::string> parse_number_fraction_exclude_type_(argtype * args);
 
 }  // namespace feasst
 

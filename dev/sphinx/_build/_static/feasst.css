@@ -1,0 +1,3 @@
+/* Lists of classes: as many 16em columns as fit (1 on narrow screens). */
+.two-col ul { column-width: 16em; column-gap: 2em; }
+.two-col li { break-inside: avoid; }

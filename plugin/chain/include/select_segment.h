@@ -11,7 +11,7 @@ class SelectSegment : public TrialSelectParticle {
  public:
   //@{
   /** @name Arguments
-    - max_length : maximum length of selected segment. If -1 (default), then
+    - max_length: maximum length of selected segment. If -1 (default), then
       randomly select all possible lengths.
     - TrialSelectParticle arguments.
    */

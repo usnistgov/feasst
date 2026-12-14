@@ -8,7 +8,7 @@ Submit every tutorial to the queue (slurm), wait for all jobs, and report the re
   python ../dev/tools/lnch_tutorials.py --collect --root ~/feasst_ref/v0.25.21
 
 Each tutorial has one of the following results:
-  PASS            post_process did not raise an exception.
+  PASS            post_process did not raise an exception. Errors recovered by a restart are shown.
   NO TEST         the simulations finished, but there is no post_process.
   FAIL            post_process raised an exception, or the tutorial could not be submitted.
   COMPLETE        every job finished, but fstio was too old (<= v0.25.21) to write the result.
@@ -100,7 +100,8 @@ def collect(queue_file):
     result = read(queue_file.parent / (prefix + '_result.json'))
     if result:
         result = json.loads(result)
-        return result['status'], result['message']
+        # show errors that were recovered by a restart
+        return result['status'], result['message'] or last_error([log for files in logs.values() for log in files])
     complete = [any('Simulation complete' in read(log) for log in files) for files in logs.values()]
     if complete and all(complete):
         return 'COMPLETE', ''

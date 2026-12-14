@@ -107,7 +107,7 @@ void ComputeRxVB::perturb_and_acceptance(
       1);
     const int num_neigh_new = static_cast<int>(neighbors_.num_sites());
     DEBUG("num_neigh_new " << num_neigh_new);
-    ASSERT(num_neigh_new > 0, "There should be atleast one neighbor because we put one there!");
+    ASSERT(num_neigh_new > 0, "There should be at least one neighbor because we put one there!");
     if (forward_) {
       //ASSERT(num_part_morph == 1, "assumes one reactive HWH tmp");
       //ASSERT(num_targ_part_morph == 1, "assumes one reactive HWH tmp");

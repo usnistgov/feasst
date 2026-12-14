@@ -15,7 +15,7 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
         help='FEASST particle definition')
     parser.add_argument('--beta', type=float, default=1./0.9, help='inverse temperature')
     parser.add_argument('--num_particles', type=int, default=500, help='number of particles')
@@ -61,7 +61,8 @@ def parse():
     params['rhos'] = np.linspace(params['rho_lower'], params['rho_upper'], num=params['num_sims'])
     params['cubic_side_lengths'] = np.power(params['num_particles']/params['rhos'], 1./3.).tolist()
     params['rhos'] = params['rhos'].tolist()
-    generate_table(params)
+    if params['queue_id'] == -1: # queued jobs would overwrite files used by others
+        generate_table(params)
     if args.plot_table == 1:
         # check the energy interpolated from the table against the analytical value
         dists = np.arange(params['inner'], params['cutoff'], 0.01)
@@ -141,9 +142,9 @@ Potential VisitModel=LongRangeCorrections
 ThermoParams beta={beta} chemical_potential=-1
 Metropolis
 TrialTranslate tunable_param=2
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
-# grand canonical ensemble initalization
+# grand canonical ensemble initialization
 Run until_num_particles={num_particles} Trial=TrialAdd particle_type=lj
 
 # canonical ensemble equilibration
@@ -157,7 +158,7 @@ Remove name=Log
 # canonical ensemble production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production_cycles}
 Log [write].csv
-Movie [write].xyz
+#Movie [write].xyz
 Energy [write]_en.csv
 CPUTime [write]_cpu.txt
 Run until=complete

@@ -28,7 +28,7 @@ class TrialSelectAngle : public TrialSelectBond {
  public:
   //@{
   /** @name Arguments
-    - anchor_site2 : name of second anchor site.
+    - anchor_site2: name of second anchor site.
     - TrialSelectBond arguments.
    */
   explicit TrialSelectAngle(argtype args = argtype());

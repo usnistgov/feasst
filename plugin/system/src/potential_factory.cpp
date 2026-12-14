@@ -47,6 +47,12 @@ void PotentialFactory::precompute(Configuration * config) {
   }
 }
 
+void PotentialFactory::restore_derived(Configuration * config) {
+  for (const std::shared_ptr<Potential>& potential : potentials_) {
+    potential->restore_derived(config);
+  }
+}
+
 void PotentialFactory::precompute(const int index, Configuration * config) {
   DEBUG("precomputing index: " << index);
   potentials_[index]->precompute(config);
@@ -146,7 +152,7 @@ void PotentialFactory::serialize(std::ostream& sstr) const {
 
 PotentialFactory::PotentialFactory(std::istream& sstr) {
   const int version = feasst_deserialize_version(sstr);
-  ASSERT(version >= 8655 && version <= 8656, "unrecognized verison: " << version);
+  ASSERT(version >= 8655 && version <= 8656, "unrecognized version: " << version);
   feasst_deserialize(&potentials_, sstr);
   feasst_deserialize(&opt_overlap_, sstr);
   if (version >= 8656) {

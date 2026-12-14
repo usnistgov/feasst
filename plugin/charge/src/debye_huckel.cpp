@@ -34,7 +34,7 @@ void DebyeHuckel::serialize(std::ostream& ostr) const {
 
 DebyeHuckel::DebyeHuckel(std::istream& istr) : ModelTwoBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 3682, "unrecognized verison: " << version);
+  ASSERT(version == 3682, "unrecognized version: " << version);
   feasst_deserialize(&conversion_factor_, istr);
   feasst_deserialize(&kappa_, istr);
   feasst_deserialize(&dielectric_, istr);

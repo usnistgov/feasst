@@ -12,7 +12,7 @@ namespace feasst {
 typedef std::map<std::string, std::string> argtype;
 
 /**
-  Determine windows based on an expontential factor, \f$\alpha\f$.
+  Determine windows based on an exponential factor, \f$\alpha\f$.
   The macrostate of the windows, \f$m_i\f$, is given by
 
 \f$m_{i+1} = \left( m_i^{\alpha} + \frac{m_{n+1}^{\alpha} - m_0^{\alpha}}{n} \right)^{1/\alpha}\f$
@@ -44,9 +44,9 @@ class WindowExponential : public Window {
   //@{
   /** @name Arguments
     - alpha: exponential factor (default: 1.5).
-    - min[i]: minimum macrostate value of the i-th window (default: None),
-      The "[i]" is to be substituted for an integer 0, 1, 2, ...
-      This allows the user to override alpha at the smaller windows.
+    - mins: optional comma-separated list of the minimum macrostate value of
+      the first windows, to override alpha at the smaller windows
+      (default: none).
     - Window arguments.
    */
   explicit WindowExponential(argtype args = argtype());

@@ -11,7 +11,7 @@ class RotationMatrix;
 
 /**
   Euler is for 3D space.
-  For 2D, the first angle is simply used as a polar orietation in the range of
+  For 2D, the first angle is simply used as a polar orientation in the range of
   -pi to pi.
   For 3D, there are many ambiguities in Euler angle and rotation matrix definitions.
   See https://en.wikipedia.org/wiki/Euler_angles
@@ -24,10 +24,10 @@ class RotationMatrix;
   2. rotate by theta [0, pi] about the new x-axis.
   3. rotate by psi [-pi, pi] about the new z-axis.
 
-  The rotation matrixes for each of these are as described in
+  The rotation matrices for each of these are as described in
   https://en.wikipedia.org/wiki/Rotation_matrix#Basic_rotations
 
-  For a z-axis rotation is given by
+  A z-axis rotation is given by
   [c, -s, 0
    s, c, 0
    0, 0, 1]
@@ -45,7 +45,7 @@ class RotationMatrix;
   which should be equivalent to the Z1X2Z3 Proper Euler angle described in
   https://en.wikipedia.org/wiki/Euler_angles
 
-  Note that these resulting rotation matrix is the inverse of the one described
+  Note that this resulting rotation matrix is the inverse of the one described
   in the following website: https://mathworld.wolfram.com/EulerAngles.html.
   This is likely because the rotation matrix is a passive rotation, which
   means that it is from the perspective of changing the coordinate system

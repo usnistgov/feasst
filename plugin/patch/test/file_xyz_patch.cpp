@@ -26,7 +26,7 @@ TEST(FileXYZPatch, patch) {
   { auto config = MakeConfiguration({{"cubic_side_length", "8"}});
     config->add_particle_type(fstprt);
     config->add_particle_type(fstprt);
-    config->add(MakeGroup({{"site_type", "0,2"}}));
+    config->add(MakeGroup({{"site_type", "C"}}));
     config->add_particle_of_type(0);
     config->add_particle_of_type(1);
     mc.add(config);
@@ -34,7 +34,7 @@ TEST(FileXYZPatch, patch) {
   EXPECT_EQ(2, mc.configuration().num_particles());
   mc.add(MakePotential(MakeSquareWell(),
                        MakeVisitModel(std::make_shared<VisitModelInnerPatch>()),
-                       {{"group_index", "1"}}));
+                       {{"group", "1"}}));
   FileXYZPatch().write_for_vmd("tmp/test.xyz", mc.configuration());
 }
 

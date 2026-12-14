@@ -18,11 +18,11 @@ class TrialMorph : public TrialFactoryNamed {
   //@{
   /** @name Arguments
     - particle_type: name of particle type that will be morphed.
-      Multiple types can be given with comma-separated.
+      Multiple types can be given as comma-separated values.
     - particle_type_morph: name of particle type to morph into.
       Multiple arguments must correspond with the above.
-      For example, "particle_type 1,2 particle_type_morph 3,4"
-      changes 1->2 and 3->4.
+      For example, "particle_type=1,2 particle_type_morph=3,4"
+      changes 1->3 and 2->4.
     - Trial arguments.
     - TrialSelectParticle arguments (but particle_type is specified as above).
    */

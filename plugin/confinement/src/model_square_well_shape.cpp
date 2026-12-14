@@ -24,7 +24,7 @@ void ModelSquareWellShape::serialize(std::ostream& ostr) const {
 ModelSquareWellShape::ModelSquareWellShape(std::istream& istr)
   : ModelOneBody(istr), ShapedEntity(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 6482, "unrecognized verison: " << version);
+  ASSERT(version == 6482, "unrecognized version: " << version);
 }
 
 double ModelSquareWellShape::energy(

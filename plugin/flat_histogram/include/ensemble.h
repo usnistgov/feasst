@@ -18,7 +18,8 @@ class FlatHistogram;
 class Clones;
 
 /**
-  Perform reweighting and ensemble averages using macrostate distributions
+  Perform reweighting and ensemble averages using macrostate distributions.
+
  */
 class Ensemble {
  public:

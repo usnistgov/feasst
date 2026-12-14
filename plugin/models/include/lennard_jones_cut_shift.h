@@ -17,16 +17,26 @@ namespace feasst {
     \end{array}
   \right. \f$
 
- For a Weeks-Chandler-Anderson (WCA) potential, use this class.
- The cutoffs are computed by LennardJonesCutShift::set_wca.
- Thus, one workflow is as follows:
+  For a Weeks-Chandler-Andersen (WCA) potential, use this class with a cutoff
+  of \f$2^{1/6}\sigma\f$.
+  For example, in the text interface with \f$\sigma=1\f$:
 
-   auto wca = MakeLennardJonesCutShift();
-   ModelParams wca_params = configuration.model_params(); // copy model params
-   wca->set_wca(type1, type2, wca_params);  // set cutoff
-   wca->precompute(wca_params);   // compute shifts, etc
-   auto potential = MakePotential(wca);
-   potential->set(wca_params); // use wca_params.
+  \code
+  Configuration [...] cutoff=1.122462048309373
+  Potential Model=LennardJonesCutShift
+  \endcode
+
+  In C++, LennardJonesAlpha::set_wca computes these cutoffs:
+
+  \code
+  auto wca = MakeLennardJonesCutShift();
+  ModelParams wca_params = config.model_params();  // copy model params
+  wca->set_wca(type1, type2, &wca_params);  // set cutoff
+  wca->precompute(&config, &wca_params);  // compute shifts, etc.
+  auto potential = MakePotential(wca);
+  potential->set(wca_params);  // use wca_params
+  \endcode
+
 
  */
 class LennardJonesCutShift : public LennardJonesAlpha {

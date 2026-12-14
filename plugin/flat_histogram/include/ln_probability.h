@@ -52,7 +52,7 @@ class LnProbability {
   /// Normalize such that the sum of the probability is unity.
   void normalize();
 
-  /** Return the local minimum indices which are canditates for phase boundary.
+  /** Return the local minimum indices which are candidates for phase boundary.
       The returned indices must be global minimum between +/- num_smooth. */
   std::vector<int> minima(
     const int num_smooth = 10) const;

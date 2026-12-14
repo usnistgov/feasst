@@ -18,7 +18,7 @@ def parse():
     parser.add_argument('--cubic_side_length', type=int, default=20, help='cubic periodic boundary length')
     parser.add_argument('--tpc', type=int, default=int(1e4), help='trials per cycle')
     parser.add_argument('--equilibration', type=int, default=int(1e1),
-                        help='number of cycles for equilibraiton')
+                        help='number of cycles for equilibration')
     parser.add_argument('--production', type=int, default=int(1e2),
                         help='number of cycles for production')
     parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
@@ -59,13 +59,13 @@ def write_feasst_script(params, script_file):
         myfile.write("""
 MonteCarlo
 RandomMT19937 seed={seed}
-Configuration cubic_side_length={cubic_side_length} particle_type=cylinder:{prefix}.txt group=centers centers_site_type=0
+Configuration cubic_side_length={cubic_side_length} particle_type=cylinder:{prefix}.txt group=centers centers_site_type=C
 Potential Model=HardSphere VisitModelInner=Spherocylinder group=centers
 ThermoParams beta=1 chemical_potential=-1
 Metropolis
 TrialTranslate tunable_param=2
 TrialRotate tunable_param=40
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 CheckEnergy trials_per_update={tpc} decimal_places=6
 
 # gcmc initialization
@@ -75,27 +75,24 @@ Run until_num_particles={num_particles} Trial=TrialAdd particle_type=cylinder St
 
 # nvt equilibration
 Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration}
-Movie [write]_eq.xyz
+#Movie [write]_eq.xyz
 Run until=complete Stepper=Log [write]_eq.csv
-Remove name=Tune,Movie
+Remove name=Tune
 
 # nvt production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production}
 Log [write].csv
-Movie [write].xyz
-MovieSpherocylinder [write]c.xyz
+#Movie [write].xyz
+#MovieSpherocylinder [write]c.xyz
 Energy [write]_en.csv
 Run until=complete
 """.format(**params))
-
-def post_process(params):
-    assert True
 
 if __name__ == '__main__':
     parameters, arguments = parse()
     fstio.run_simulations(params=parameters,
                           sim_job_dependent_params=None,
                           write_feasst_script=write_feasst_script,
-                          post_process=post_process,
+                          post_process=None,
                           queue_function=fstio.slurm_single_job,
                           args=arguments)

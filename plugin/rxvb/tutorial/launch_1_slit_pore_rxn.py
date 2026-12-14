@@ -71,7 +71,7 @@ def sim_job_dependent_params(params):
         params['rxn']="""TrialMorph weight={weight} particle_type=A,B particle_type_morph=C,D print_num_accepted=true reference_index=0 write_weights=true""".format(**params)
         params['potential'] = """Potential Model=SquareWell VisitModel=VisitModelCell min_length=max_cutoff""".format(**params)
     else:
-        params['rxn'] = """TrialRxVB weight={weight} target_particle_type=A target_site=A1 target_particle_type_morph=C particle_type=B site=B1 particle_type_morph=D print_num_accepted=true reference_index=0 write_weights=true""".format(**params)
+        params['rxn'] = """TrialRxVB weight={weight} target_particle_type=A target_site=A1 target_particle_type_morph=C particle_type=B site=B1 particle_type_morph=D site_morph=D1 target_site_morph=C1 print_num_accepted=true reference_index=0 write_weights=true""".format(**params)
         params['potential'] = """
 #NeighborCriteria energy_maximum=1e9,1e9 site_type0=A,C site_type1=B,D maximum_distance={avb_outer},{avb_outer} minimum_distance={avb_inner},{avb_inner}
 NeighborCriteria site_type0=A site_type1=B site_type0_alt=C site_type1_alt=D maximum_distance={avb_outer} minimum_distance={avb_inner}
@@ -113,7 +113,7 @@ TrialTranslate weight_per_number_fraction=1 particle_type=B tunable_param=0.13
 TrialTranslate weight_per_number_fraction=1 particle_type=D tunable_param=0.06
 TrialSwapPosition weight=0.1 particle_types=B,D
 CheckEnergy trials_per_update={tpc} decimal_places=6
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # gcmc initialization
 Let [write]=trials_per_write={tpc} output_file {prefix}n{job}s{sim}
@@ -132,7 +132,7 @@ Remove name=Tune,Log,NumParticles
 # production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production}
 Log [write].csv
-Movie [write].xyz
+#Movie [write].xyz
 Energy [write]_en.csv append=true rewrite_header=false
 NumParticles [write]_num2.csv append=true rewrite_header=false particle_type=C
 CPUTime [write]_cpu.csv append=true

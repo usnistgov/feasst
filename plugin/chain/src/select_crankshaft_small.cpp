@@ -71,7 +71,7 @@ void SelectCrankshaftSmall::precompute(System * system) {
   const Configuration& conf = configuration(*system);
   DEBUG("site names " << feasst_str(site_names_));
   for (const std::string& name : site_names_) {
-    get_mobile()->add_site(0, conf.site_name_to_index(name));
+    get_mobile()->add_site(0, site_name_to_index(conf, name));
   }
   ASSERT(mobile().num_sites() > 0, "mobile().num_sites() == " <<
     mobile().num_sites() << ". site argument required");

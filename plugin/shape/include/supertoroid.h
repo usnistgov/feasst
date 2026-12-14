@@ -13,7 +13,7 @@ class Random;
 /**
   As currently implemented, the is_inside function does not take into account
   the diameter of the particle.
-  So different size particles will experience difference sized cavities if
+  So different size particles will experience differently sized cavities if
   using ModelHardShape.
   Put another way, only the center position is considered.
 
@@ -41,7 +41,7 @@ class Supertoroid : public Shape {
   //@{
   /** @name Arguments
     - center: comma-separated values for the positions in each dimension.
-      (default: a three dimensional origin is assumed, e.g., center=0,0,0).
+      (default: a three-dimensional origin, i.e., center=0,0,0).
     - a1: (default: 1).
     - a2: (default: 1).
     - a3: (default: 1).

@@ -22,7 +22,7 @@ typedef std::map<std::string, std::string> argtype;
   of a bond, angle or dihedral.
   In addition, dihedral interactions may be weighted.
   By default, all interactions are included except with self and there is no
-  dihedral weight, so the user must specific if bonds, angles or dihedrals are
+  dihedral weight, so the user must specify if bonds, angles or dihedrals are
   to be excluded.
  */
 class VisitModelIntraMap : public VisitModel {
@@ -32,9 +32,9 @@ class VisitModelIntraMap : public VisitModel {
     - exclude_bonds: if true, exclude intra interactions between bonded sites
       (default: false).
     - exclude_angles: if true, exclude intra interactions between the two
-      extremes of the angle sites (e.g, exclude AC of <ABC) (default: false).
+      extremes of the angle sites (e.g., exclude AC of <ABC) (default: false).
     - exclude_dihedrals: if true, exclude intra interactions between the two
-      extremes of the dihedral sites (e.g, exclude AD of <ABCD) (default: false).
+      extremes of the dihedral sites (e.g., exclude AD of <ABCD) (default: false).
     - dihedral_weight: if > 0, multiply intramolecular interactions for the
       1-4 dihedral sites by this weight (default: -1).
       For example, CHARMM and OPLS may set this weight to 1/2.

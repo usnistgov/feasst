@@ -38,24 +38,24 @@ void compare_energies(std::shared_ptr<ModelTwoBody> model,
 }
 
 TEST(ModelTwoBody, energies) {
-  compare_energies(MakeLennardJones(), "../particle/lj_new.txt");
+  compare_energies(MakeLennardJones(), "../particle/lj.txt");
   compare_energies(MakeLennardJones({{"hard_sphere_threshold", "0.3"}}),
-                   "../particle/lj_new.txt");
+                   "../particle/lj.txt");
   compare_energies(std::make_shared<LennardJonesAlpha>(),
-                   "../particle/lj_new.txt");
+                   "../particle/lj.txt");
   compare_energies(std::make_shared<LennardJonesCutShift>(),
-                   "../particle/lj_new.txt");
+                   "../particle/lj.txt");
   compare_energies(std::make_shared<LennardJonesForceShift>(),
-                   "../particle/lj_new.txt");
+                   "../particle/lj.txt");
 }
 
 // These are not optimized and must give the energy of the derived class.
 TEST(ModelTwoBody, energies_not_optimized) {
   compare_energies(
     std::make_shared<LennardJonesAlpha>(argtype({{"alpha", "12"}})),
-    "../particle/lj_new.txt");
+    "../particle/lj.txt");
   compare_energies(MakeLennardJonesForceShift({{"alpha", "12"}}),
-                   "../particle/lj_new.txt");
+                   "../particle/lj.txt");
   compare_energies(std::make_shared<LennardJonesForceShift>(),
                    "../plugin/models/particle/ljdelta.txt");
   compare_energies(std::make_shared<LennardJonesForceShift>(),
@@ -64,7 +64,7 @@ TEST(ModelTwoBody, energies_not_optimized) {
                    "../plugin/models/particle/ljlambda.txt");
   auto factory = MakeModelTwoBodyFactory();
   factory->add(MakeLennardJones());
-  compare_energies(factory, "../particle/lj_new.txt");
+  compare_energies(factory, "../particle/lj.txt");
 }
 
 }  // namespace feasst

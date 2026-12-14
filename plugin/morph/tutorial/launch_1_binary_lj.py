@@ -13,9 +13,9 @@ from feasst import macrostate_distribution
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt1', type=str, default='/feasst/particle/atom_new.txt',
+    parser.add_argument('--fstprt1', type=str, default='/feasst/particle/atom.txt',
                         help='FEASST particle definition of the first particle.')
-    parser.add_argument('--fstprt2', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt2', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition of the second particle.')
     parser.add_argument('--beta', type=float, default=0.8, help='inverse temperature')
     parser.add_argument('--mu1', type=float, default=-5.4, help='chemical potential')
@@ -81,7 +81,7 @@ ThermoParams beta={beta} chemical_potential={mu_init},{mu_init}
 Metropolis
 TrialTranslate weight=1 tunable_param=0.2
 CheckEnergy trials_per_update={tpc} decimal_places=6
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 
 # gcmc initialization and nvt equilibration
 Let [write]=trials_per_write={tpc} output_file={prefix}j{job:03d}s{sim:03d}
@@ -103,8 +103,8 @@ FlatHistogram Macrostate=MacrostateNumParticles particle_type=pt1 width=1 max={m
 TrialMorph particle_type=pt1 particle_type_morph=pt2
 Log [write].csv
 Tune [write]_tune.csv multistate=true stop_after_cycle=1
-Movie [write]_eq.xyz stop_after_cycle=1
-Movie [write].xyz start_after_cycle=1
+#Movie [write]_eq.xyz stop_after_cycle=1
+#Movie [write].xyz start_after_cycle=1
 Energy [write]_en.csv multistate=true start_after_cycle=1
 CriteriaWriter [write]_crit.csv
 CriteriaUpdater trials_per_update=1e5

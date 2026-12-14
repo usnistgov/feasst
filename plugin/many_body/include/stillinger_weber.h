@@ -25,11 +25,11 @@ See https://docs.lammps.org/pair_sw.html
 
   where \f$\cos\theta_{ijk} = \frac{\vec{r}_{ij} \cdot \vec{r}_{ik}}{|\vec{r}_{ij}| |\vec{r}_{ik}|}\f$, \f$r_{c,ij}\f$ is the CutOff distance between site types \f$i\f$ and \f$j\f$, \f$U_2 = 0\f$ when \f$r_{ij} > r_{c,ij}\f$ and \f$U_3 = 0\f$ if \f$r_{ij} > r_{c,ij}\f$ or \f$r_{ik} > r_{c,ik}\f$.
 
-  The current implementation does not handle generic three body parameters
+  The current implementation does not handle generic three-body parameters
   and mixing rules.
   Thus, the following assumptions:
 
-  1. \f$\epsilon_{ijk} = epsilon_{ij}\f$
+  1. \f$\epsilon_{ijk} = \epsilon_{ij}\f$
 
   2. \f$\lambda_{ijk}\f$ is a constant and given by an input argument sw_lambda.
 
@@ -45,12 +45,12 @@ class StillingerWeber : public ModelThreeBody {
  public:
   //@{
   /** @name Arguments
-    - sw_lambda: the constant value of the three body parameter above
+    - sw_lambda: the constant value of the three-body parameter above
       (default: 23.15).
-    - sw_theta_degrees: the constant value of the three body parameter above in
+    - sw_theta_degrees: the constant value of the three-body parameter above in
       units of degrees (default: 109.47).
-    - sw_table_size: size of foward-difference-interpolated table (default: 0).
-      If 0, do not use table. The three body table is 10 times smaller.
+    - sw_table_size: size of forward-difference-interpolated table (default: 0).
+      If 0, do not use table. The three-body table is 10 times smaller.
     - sw_table_hs: when using table and r < threshold*sigma, return
       NEAR_INFINITY (default: 0.5).
    */
@@ -63,6 +63,7 @@ class StillingerWeber : public ModelThreeBody {
   //@{
 
   void precompute(Configuration * config, ModelParams * params) override;
+  void restore_derived(Configuration * config, ModelParams * params) override;
 
   double energy3body(
       const Position& r12,
@@ -107,9 +108,12 @@ class StillingerWeber : public ModelThreeBody {
   double sw_lambda_, cos_sw_theta_;
   int sw_table_size_;
   double sw_table_hs_;
+  int tabulated_size_ = 0;
 
   // 3 body table
   std::vector<std::vector<Table1D> > exp_g_drc_;
+
+  void build_tables_(Configuration * config, ModelParams * params);
 };
 
 /*
@@ -141,7 +145,7 @@ class StillingerWeberTwoBody : public ModelTwoBody {
 
 /**
  The A_sw parameter has the default mixing rule:
- \f$ \A_{ij} = \sqrt{\A_i \A_j} \f$
+ \f$ A_{ij} = \sqrt{A_i A_j} \f$
  */
 class AStillingerWeber : public ModelParam {
  public:
@@ -159,7 +163,7 @@ class AStillingerWeber : public ModelParam {
 
 /**
  The B_sw parameter has the default mixing rule:
- \f$ \B_{ij} = \sqrt{\B_i \B_j} \f$
+ \f$ B_{ij} = \sqrt{B_i B_j} \f$
  */
 class BStillingerWeber : public ModelParam {
  public:
@@ -177,7 +181,7 @@ class BStillingerWeber : public ModelParam {
 
 /**
  The P_sw parameter has the default mixing rule:
- \f$ \P_{ij} = \sqrt{\P_i \P_j} \f$
+ \f$ P_{ij} = \sqrt{P_i P_j} \f$
  */
 class PStillingerWeber : public ModelParam {
  public:
@@ -195,7 +199,7 @@ class PStillingerWeber : public ModelParam {
 
 /**
  The Q_sw parameter has the default mixing rule:
- \f$ \Q_{ij} = \sqrt{\Q_i \Q_j} \f$
+ \f$ Q_{ij} = \sqrt{Q_i Q_j} \f$
  */
 class QStillingerWeber : public ModelParam {
  public:

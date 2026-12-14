@@ -22,7 +22,7 @@ typedef std::map<std::string, std::string> argtype;
   Unlike Stepper/Analyze/Modify, Action happens only once per instance.
 
   In this example, an Analyze/Modify of given name is forced to write to file.
-  This is convenient for example printing the very last update to FlatHistogram.
+  This is convenient, for example, to print the very last update of FlatHistogram.
   This is a duplicate of WriteStepper class.
  */
 class ActionExample : public Action {
@@ -31,7 +31,7 @@ class ActionExample : public Action {
   /** @name Arguments
     - analyze_name: The Analyze::class_name() to print to file.
       If empty, do nothing (default: empty).
-    - modify_name: The Modify::class_name() to print to file (default: empty).
+    - modify_name: The Modify::class_name() to print to file.
       If empty, do nothing (default: empty).
    */
   explicit ActionExample(argtype args = argtype());

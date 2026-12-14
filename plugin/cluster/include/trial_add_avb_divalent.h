@@ -14,7 +14,7 @@ typedef std::map<std::string, std::string> argtype;
 Attempt to add a particle of type "t" with site_index_t anywhere in the Domain.
 Then add a second particle of type "a" with site_index_a in the AV of
 site_index_t.
-Finally, add a third particle of type "b" with site_index_a in the AV of
+Finally, add a third particle of type "b" with site_index_b in the AV of
 site_index_t.
 
 The derivation of the acceptance criteria follows a similar procedure as
@@ -65,7 +65,7 @@ Application of local detailed balance yields the acceptance probability
 :math:`\chi =
 \frac{V}{N_t + 1 + \delta_{ta} + \delta_{tb}}
 \frac{v_{AV}}{N^{s,AV}_a + 1 + \delta_{ab}}
-\frac{v_{AV}}{N^{s,AV}_a + 1}
+\frac{v_{AV}}{N^{s,AV}_b + 1}
 \frac{1}{\Lambda^{3d}}
 e^{-\beta\Delta U + \beta\mu_a + \beta\mu_b + \beta\mu_t}`
 
@@ -75,11 +75,13 @@ class TrialAddAVBDivalent : public Trial {
  public:
   //@{
   /** @name Arguments
+    Each particle must have only one site.
+    - particle_type: type of first particle.
     - particle_type_a: type of second added particle in AV of first.
-    - site_index_a: index of site in type a that defines AV (default: 0).
     - particle_type_b: type of third added particle in AV of first.
-    - site_index_b: index of site in type b that defines AV (default: 0).
-    - SelectParticleAVBDivalent arguments.
+    - neighbor_index: NeighborCriteria index contained in System (default: 0).
+      The site_type0 and site_type1 must be given, and different.
+    - TrialStage arguments, which apply to each of the three stages.
    */
   explicit TrialAddAVBDivalent(argtype args = argtype());
   explicit TrialAddAVBDivalent(argtype * args);

@@ -15,7 +15,7 @@ TEST(Scattering, zero_sigma) {
   auto mc = MakeMonteCarlo({{
     {"RandomMT19937", {{"seed", "123"}}},
     {"Configuration", {{"cubic_side_length", "20"},
-      {"particle_type", "water:../particle/spce_new.txt"},
+      {"particle_type", "water:../particle/spce.txt"},
       {"add_num_water_particles", "2"}}},
     {"Potential", {{"VisitModel", "DontVisitModel"}}},
     {"ThermoParams", {{"beta", "1"}, {"chemical_potential", "1"}}},

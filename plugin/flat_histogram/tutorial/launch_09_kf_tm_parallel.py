@@ -44,11 +44,11 @@ def post_process(params):
     compare.assert_sampled(prefix=params['prefix']+'j')
     lnpi=macrostate_distribution.splice_files(prefix=params['prefix']+'j', suffix='_crit.csv', shift=False)
     lnpi=lnpi.dataframe()
-    #lnpi = lnpi[:6] # cut down to six rows
-    #lnpi['ln_prob'] -= np.log(sum(np.exp(lnpi['ln_prob'])))  # renormalize
     lnpi['ln_prob_prev'] = [-15.9976474469475, -11.9104563420586,  -8.48324267323538, -5.42988602574393, -2.64984051640555, -0.07824246342703]
     lnpi['ln_prob_prev_stdev'] = [0.035, 0.03, 0.025, 0.02, 0.015, 0.01]
-    diverged = lnpi[np.abs(lnpi.ln_prob-lnpi.ln_prob_prev) > 6*lnpi.ln_prob_prev_stdev]
+    lnpi['delta_ln_prob_prev'] = lnpi.ln_prob_prev - lnpi.ln_prob_prev.shift(1)
+    lnpi['delta_ln_prob_prev_stdev'] = np.maximum(lnpi.ln_prob_prev_stdev, lnpi.ln_prob_prev_stdev.shift(1))
+    diverged = lnpi[np.abs(lnpi.delta_ln_prob-lnpi.delta_ln_prob_prev) > 6*lnpi.delta_ln_prob_prev_stdev]
     print(diverged)
     assert len(diverged) == 0
     energy = pd.read_csv(params['prefix']+'j000s000_en.csv')

@@ -30,7 +30,7 @@ class Random;
   In two-dimensions, the cuboid reduces to a rectangle.
 
   A triclinic-shaped domain is similar to cuboid-shaped except that the angles
-  between the boundaries may different from ninety degrees.
+  between the boundaries may differ from ninety degrees.
   In two-dimensions, this reduces to a parallelogram.
 
   The triclinic periodic cell is defined by a vector for each dimension.
@@ -70,13 +70,13 @@ class Random;
   Another good resource is Section 4.1 of
   https://doi.org/10.1080/08927022.2013.819102
 
-  Periodic boundaries conditions are applied in scalar coordinates as
+  Periodic boundary conditions are applied in scaled coordinates as
 
   \f$ \vec{s}' = \vec{s} - \mathrm{rint}(\vec{s}) \f$
 
   where rint rounds a real number to the nearest integer.
 
-  By comparison, the angles \f$ \alpha, \beta, \gamma \f$ and scalar boundary
+  By comparison, the angles \f$ \alpha, \beta, \gamma \f$ and boundary
   lengths \f$ a, b, c \f$ are related to the above variables as follows:
 
   \f$ lx = a \f$
@@ -179,7 +179,7 @@ class Domain {
   /// Return the matrix to multiply Cartesian coordinates to obtain scaled
   const Matrix& h_inv() const { return h_inv_; }
 
-  /// Return the scaled coordinates, s, given cartesian cordinates, x.
+  /// Return the scaled coordinates, s, given cartesian coordinates, x.
   void cartesian2scaled(const Position& cartesian, Position * scaled) const;
 
   /// Same as above, but wrap the scaled coordinates.
@@ -199,7 +199,7 @@ class Domain {
   /// Return random position within boundaries.
   Position random_position(Random * random) const;
 
-  /// Optimized verison of the above, which allows update of existing position.
+  /// Optimized version of the above, which allows update of existing position.
   void random_position(Position * position, Random * random) const;
 
   /// Return the minimum side length

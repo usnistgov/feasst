@@ -299,7 +299,7 @@ void FileParticle::read_properties_(const std::string& property_type,
     DEBUG("read properties i " << i << ": " << line);
     std::vector<std::string> properties;
     if (is_found_in(line, "=")) {
-      DEBUG("Parse new delimitor with = sign for assigning values");
+      DEBUG("Parse new delimiter with = sign for assigning values");
       std::stringstream ss(line);
       std::string type;
       ss >> type;

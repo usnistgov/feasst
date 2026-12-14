@@ -26,6 +26,7 @@ VisitModelCell::VisitModelCell(argtype * args) : VisitModel(args) {
   cells_ = std::make_shared<Cells>();
   min_length_ = str("min_length", args, "max_cutoff");
   if (used("cell_group_index", *args)) {
+    WARN("Deprecated VisitModelCell::cell_group_index->cell_group (name)");
     group_index_ = integer("cell_group_index", args);
     ASSERT(!used("cell_group", *args),
       "do not use both cell_group_index and cell_group at the same time.");

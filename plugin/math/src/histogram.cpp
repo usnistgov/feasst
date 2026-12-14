@@ -180,7 +180,7 @@ void Histogram::serialize(std::ostream& ostr) const {
 
 Histogram::Histogram(std::istream& istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version == 4226, "unrecognized verison: " << version);
+  ASSERT(version == 4226, "unrecognized version: " << version);
   feasst_deserialize(&histogram_, istr);
   feasst_deserialize(&edges_, istr);
   feasst_deserialize(&expandable_, istr);

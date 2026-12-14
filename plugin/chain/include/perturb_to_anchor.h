@@ -10,7 +10,7 @@ namespace feasst {
   Assumes the selection is one site, and the anchor is one site.
   Move the selected site to the same position as the anchor.
 
-  This Perturb should always have 1 steps per stage because its placement is
+  This Perturb should always have 1 step per stage because its placement is
   completely deterministic.
  */
 class PerturbToAnchor : public PerturbMove {

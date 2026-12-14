@@ -15,10 +15,10 @@ class Let {
  public:
   //@{
   /** @name Arguments
-    - [var]: a string with any number of spaces, commas, =equal signs, etc.
+    - [var]: a string with any number of spaces, commas, equal signs, etc.
       The variable name must be enclosed in square brackets, [].
       The value of the variable is then given after the equal sign and can
-      contain any number of possible delimitors.
+      contain any number of possible delimiters.
       A variable cannot be defined again with a different value.
    */
   explicit Let(argtype args = argtype()) {}

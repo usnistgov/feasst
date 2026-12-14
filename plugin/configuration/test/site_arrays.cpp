@@ -17,6 +17,7 @@ TEST(SiteArrays, each_change) {
   Configuration config({{"cubic_side_length", "8"},
     {"particle_type", "lj:../particle/lj.txt,spce:../particle/spce.txt,"
                       "spce2:../particle/spce.txt"},
+    {"distinct_site_types", "spce2"},
     {"add_num_lj_particles", "2"}, {"add_num_spce_particles", "2"}});
   const SiteArrays& arrays = config.particles().site_arrays();
   EXPECT_EQ(std::vector<int>({0, 1, 2, 5}), arrays.first_site);
@@ -91,7 +92,7 @@ TEST(SiteArrays, remove) {
   particles.remove(0);
   particles.check();
   EXPECT_EQ(std::vector<int>({0, 3}), particles.site_arrays().first_site);
-  Group oxygen(argtype({{"site_type", "1"},
+  Group oxygen(argtype({{"site_type", "O"},
                         {"particle_type", "spce"}}));
   oxygen.name_to_index(config.unique_types());
   particles = config.particles();

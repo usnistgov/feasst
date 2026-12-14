@@ -28,8 +28,8 @@ FEASST_MAPPER(TrialSelectBond,
 void TrialSelectBond::precompute(System * system) {
   TrialSelect::precompute(system);
   const Configuration& conf = configuration(*system);
-  const int mobile_site = conf.site_name_to_index(mobile_site_name_);
-  const int anchor_site = conf.site_name_to_index(anchor_site_name_);
+  const int mobile_site = site_name_to_index(conf, mobile_site_name_);
+  const int anchor_site = site_name_to_index(conf, anchor_site_name_);
   if (!ignore_bond_) {
     const Particle& part = conf.particle_types().particle(particle_type());
     const int bond_type = part.bond(mobile_site, anchor_site).type();

@@ -21,7 +21,8 @@ typedef std::map<std::string, std::string> argtype;
   acceptance.
   The relationship between the target and the parameter is assumed by the
   sign of percent_change.
-  By default, the precent_change = 1, which leads to an inverse relationship
+  By default, the percent_change
+ = 1, which leads to an inverse relationship
   between the parameter value and the trial acceptance.
   For example, a maximum displacement parameter with an actual acceptance of 32\%
   and a target acceptance of 25\% would be increased by 7\% in an attempt to

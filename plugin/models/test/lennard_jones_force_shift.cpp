@@ -7,7 +7,7 @@
 namespace feasst {
 
 TEST(LennardJonesForceShift, analytical) {
-  auto config = MakeConfiguration({{"particle_type", "../particle/lj_new.txt"}});
+  auto config = MakeConfiguration({{"particle_type", "../particle/lj.txt"}});
   EXPECT_NEAR(3., config->model_params().select("cutoff").mixed_values()[0][0], NEAR_ZERO);
   auto force_shift = std::make_shared<LennardJonesForceShift>();
   force_shift->precompute(config.get(), config->get_model_params());
@@ -25,12 +25,12 @@ TEST(LennardJonesForceShift, analytical_delta) {
 }
 
 TEST(LennardJonesForceShift, serialize) {
-  auto config = MakeConfiguration({{"particle_type", "../particle/spce_new.txt"}});
+  auto config = MakeConfiguration({{"particle_type", "../particle/spce.txt"}});
   auto shift = MakeLennardJonesForceShift({{"alpha", "12"},
       {"hard_sphere_threshold", "0.3"}});
   shift->precompute(config.get(), config->get_model_params());
   std::shared_ptr<Model> model2 = test_serialize<LennardJonesForceShift, Model>(*shift,
-    "LennardJonesForceShift 2094 4 3 0 2 763 0.089999999999999997 714 12 -1 -1 1.0594630943592953 923 energy_at_cutoff 4796 2 0 0 0 2 2 -2.6332331818264547e-06 0 2 0 0 0 2 2 1 1 2 1 1 energy_deriv_at_cutoff 4796 2 0 0 0 2 2 3.1598766187506022e-06 0 2 0 0 0 2 2 1 1 2 1 1 1 ");
+    "LennardJonesForceShift 2094 4 3 0 2 763 0.089999999999999997 714 12 -1 -1 1.0594630943592953 923 energy_at_cutoff 4796 2 0 0 0 2 2 -2.6332331818264547e-06 -0 2 -0 -0 0 2 2 1 1 2 1 1 energy_deriv_at_cutoff 4796 2 0 0 0 2 2 3.1598766187506022e-06 0 2 0 0 0 2 2 1 1 2 1 1 1 ");
 }
 
 TEST(LennardJonesForceShift, analytical_lambda) {

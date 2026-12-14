@@ -134,7 +134,9 @@ class ModelParams : public PropertiedEntity {
   /// Set mixed model parameters by file.
   void set(const std::string& filename,
     /// Optionally provide a list of names of site types
-    std::vector<std::string> * site_type_names = NULL);
+    std::vector<std::string> * site_type_names = NULL,
+    /// If true, names that are not in the list may be an index (deprecated).
+    const bool allow_index = false);
 
   /// Add a custom model parameter
   void add(std::shared_ptr<ModelParam> param) {

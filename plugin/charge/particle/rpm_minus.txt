@@ -2,8 +2,8 @@
 
 Site Types
 
-0 sigma 1.0 epsilon 1.0 cutoff 10 charge -1.0
+RPM- sigma=1 epsilon=1 cutoff=10 charge=-1
 
 Sites
 
-0 0 0.0 0.0 0.0
+RPM-1 RPM- 0 0 0

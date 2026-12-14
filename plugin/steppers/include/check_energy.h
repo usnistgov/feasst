@@ -19,8 +19,8 @@ namespace feasst {
   And each Monte Carlo trial may only calculate the energy change of one
   randomly chosen molecule.
 
-  The energy check tolerance parameter is extensive, so it may be reasonable
-  if the error happens when you increase the size.
+  The energy check tolerance parameter is extensive, so a larger error may be
+  reasonable for a larger system.
   Thus, the tolerance parameter may need to be adjusted with system size.
   It is not very surprising to see a difference in the 6th or 7th decimal place
   in some cases.
@@ -61,11 +61,10 @@ class CheckEnergy : public ModifyUpdateOnly {
  public:
   //@{
   /** @name Arguments
-    - tolerance: absolute difference between running energy and recomputed
-      energy (default: 1e-10).
-    - decimal_places: If decimal places > 0 (default: 0), ignore the tolerance
-      parameter and instead check if the difference between the two energies
-      exceeds is within a the given number of decimal places.
+    - tolerance: maximum absolute difference between the running energy and
+      the recomputed energy (default: 1e-10).
+    - decimal_places: If > 0 (default: -1), ignore the tolerance and instead
+      check that the two energies agree to the given number of decimal places.
     - Stepper arguments.
   */
   explicit CheckEnergy(argtype args = argtype());

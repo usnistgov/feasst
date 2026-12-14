@@ -14,7 +14,7 @@ class Trial;
 class TrialFactoryNamed;
 
 /**
-  Perform a number of trials.
+  Wait until one or more files exist.
  */
 class Wait : public Action {
  public:
@@ -23,7 +23,7 @@ class Wait : public Action {
     - until_file_exists: wait until the given file name exists.
       If multiple files are required, then use the following syntax:
       "prefix[number]suffix" where number is the number of files and [number]
-      is replaced with the interger indices of [0, number-1] in increments of
+      is replaced with the integer indices of [0, number-1] in increments of
       one.
     - seconds_per_check: wait this many seconds before checking (default: 5).
    */

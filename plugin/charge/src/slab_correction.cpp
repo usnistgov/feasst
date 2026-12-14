@@ -36,7 +36,7 @@ void SlabCorrection::serialize(std::ostream& ostr) const {
 
 SlabCorrection::SlabCorrection(std::istream& istr) : VisitModel(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 2096 && version <= 2097, "unrecognized verison: " << version);
+  ASSERT(version >= 2096 && version <= 2097, "unrecognized version: " << version);
   if (version >= 2097) {
     feasst_deserialize(&dimension_, istr);
   }

@@ -22,6 +22,7 @@
 #include "flat_histogram/include/macrostate_num_particles.h"
 #include "flat_histogram/include/window_exponential.h"
 #include "flat_histogram/include/collection_matrix_splice.h"
+#include "flat_histogram/test/ln_prob_utils.h"
 
 namespace feasst {
 
@@ -34,7 +35,7 @@ std::unique_ptr<MonteCarlo> monte_carlo2(const int thread, const int min, const 
   //mc->set(MakeRandomMT19937({{"seed", "123"}}));
   //mc->set(MakeRandomMT19937({{"seed", "1646430438"}}));
   mc->add(MakeConfiguration({{"cubic_side_length", "8"},
-                            {"particle_type", "lj:../particle/lj_new.txt"},
+                            {"particle_type", "lj:../particle/lj.txt"},
                             {"add_num_lj_particles", "1"}}));
   mc->add(MakePotential(MakeLennardJones()));
   mc->add(MakePotential(MakeLongRangeCorrections()));
@@ -58,7 +59,7 @@ std::unique_ptr<MonteCarlo> monte_carlo2(const int thread, const int min, const 
   mc->add(MakeCriteriaWriter({
     {"trials_per_write", str(trials_per)},
     {"output_file", "tmp/splice" + str(thread) + "_crit.txt"}}));
-  mc->set(MakeCheckpoint({{"num_hours", "0.0001"},
+  mc->set(MakeCheckpoint({{"hours_per", "0.0001"},
     {"checkpoint_file", "tmp/splice" + str(thread) + ".fst"}}));
   mc->add(MakeEnergy({
     {"output_file", "tmp/splice_energy" + str(thread)},
@@ -74,8 +75,8 @@ CollectionMatrixSplice make_splice(const int max, const int min = 0) {
     {"ln_prob_file_append", "true"},
     {"hours_per", "0.00001"}});
   std::vector<std::vector<int> > bounds = WindowExponential({
-    {"maximum", str(max)},
-    {"minimum", str(min)},
+    {"max", str(max)},
+    {"min", str(min)},
     {"num", "2"},
     {"overlap", "0"},
     {"alpha", "0.7"}}).boundaries();
@@ -150,11 +151,10 @@ TEST(CollectionMatrixSplice, lj_fh_LONG) {
   clones2.get_clone(0)->write_to_file();
 //  clones2.run_until_all_are_complete();
   LnProbability lnpi = clones2.ln_prob();
-  EXPECT_NEAR(lnpi.value(0), -14.037373358321800000, 0.04);
-  EXPECT_NEAR(lnpi.value(1), -10.050312091655200000, 0.04);
-  EXPECT_NEAR(lnpi.value(2), -6.458920624988570000, 0.04);
-  EXPECT_NEAR(lnpi.value(3), -3.145637424988510000, 0.025);
-  EXPECT_NEAR(lnpi.value(4), -0.045677458321876000, 0.01);
+  expect_delta_ln_prob(lnpi,
+    {-14.0373733583218, -10.0503120916552, -6.45892062498857, -3.14563742498851,
+     -0.045677458321876},
+    {0.04, 0.04, 0.04, 0.025});
   std::vector<double> en0 = SeekAnalyze().multistate_data("Energy", clones2.clone(0));
   DEBUG(feasst_str(en0));
   std::vector<double> en1 = SeekAnalyze().multistate_data("Energy", clones2.clone(1));

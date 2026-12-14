@@ -12,11 +12,11 @@ typedef std::map<std::string, std::string> argtype;
 
 /**
   This class provides physical constants and conversions for convenience.
-  The main purpose is to facilitate comparison to machine percision.
+  The main purpose is to facilitate comparison to machine precision.
   For example, the molar gas constant is derived from the Boltzmann and
   Avogadro constants.
   Do not use this as a primary source for NIST physical constants.
-  Instead, refer to the primary publications CODATA sources.
+  Instead, refer to the primary CODATA publications.
  */
 class PhysicalConstants {
  public:
@@ -26,13 +26,13 @@ class PhysicalConstants {
   /** @name Base constants
    */
 
-  /// Boltzman constant in units of Joules per Kelvin
+  /// Boltzmann constant in units of Joules per Kelvin
   virtual const double boltzmann_constant() const = 0;
 
   /// Avogadro's constant units of number of particles per mol
   virtual const double avogadro_constant() const = 0;
 
-  /// Permitivity of vacuum in units of C^2/J/m
+  /// Permittivity of vacuum in units of C^2/J/m
   virtual const double permitivity_vacuum() const = 0;
 
   /// Elementary charge in units of C
@@ -98,13 +98,13 @@ class CODATA2018 : public PhysicalConstants {
     class_name_ = "CODATA2018";
     compute_derived_(); }
 
-  /// Boltzman constant: 1.380649E-23 Joules per Kelvin.
+  /// Boltzmann constant: 1.380649E-23 Joules per Kelvin.
   const double boltzmann_constant() const override { return 1.380649E-23; }
 
   /// Avogadro constant: 6.02214076E+23 particles per mol.
   const double avogadro_constant() const override { return 6.02214076E+23; }
 
-  /// Permitivity of vacuum: 8.8541878128E-12 C^2/J/m.
+  /// Permittivity of vacuum: 8.8541878128E-12 C^2/J/m.
   const double permitivity_vacuum() const override { return 8.8541878128E-12; }
 
   /// Elementary charge: 1.602176634E-19 C.
@@ -132,13 +132,13 @@ class CODATA2014 : public PhysicalConstants {
     class_name_ = "CODATA2014";
     compute_derived_(); }
 
-  /// Boltzman constant: 1.38064852E-23 Joules per Kelvin.
+  /// Boltzmann constant: 1.38064852E-23 Joules per Kelvin.
   const double boltzmann_constant() const override { return 1.38064852E-23; }
 
   /// Avogadro constant: 6.022140857E+23 particles per mol.
   const double avogadro_constant() const override { return 6.022140857E+23; }
 
-  /// Permitivity of vacuum: 8.854187817E-12 C^2/J/m.
+  /// Permittivity of vacuum: 8.854187817E-12 C^2/J/m.
   const double permitivity_vacuum() const override { return 8.854187817E-12; }
 
   /// Elementary charge: 1.6021766208E-19 C.
@@ -166,13 +166,13 @@ class CODATA2010 : public PhysicalConstants {
     class_name_ = "CODATA2010";
     compute_derived_(); }
 
-  /// Boltzman constant: 1.3806488E-23 Joules per Kelvin.
+  /// Boltzmann constant: 1.3806488E-23 Joules per Kelvin.
   const double boltzmann_constant() const override { return 1.3806488E-23; }
 
   /// Avogadro constant: 6.02214129E+23 particles per mol.
   const double avogadro_constant() const override { return 6.02214129E+23; }
 
-  /// Permitivity of vacuum: 8.854187817E-12 C^2/J/m.
+  /// Permittivity of vacuum: 8.854187817E-12 C^2/J/m.
   const double permitivity_vacuum() const override { return 8.854187817E-12; }
 
   /// Elementary charge: 1.602176565E-19 C.

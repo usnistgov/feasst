@@ -16,8 +16,8 @@ class AHalfB : public Constraint {
  public:
   //@{
   /** @name Arguments
-    - particle_type_A: particle type for A (default: 0).
-    - particle_type_B: particle type for B (default: 1).
+    - particle_type_a: particle type for A (default: 0).
+    - particle_type_b: particle type for B (default: 1).
     - extra: allow |2*A - B| <= extra (default: 0).
    */
   explicit AHalfB(argtype args = argtype());

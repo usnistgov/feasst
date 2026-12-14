@@ -205,20 +205,20 @@ const grtype& PairDistribution::radial(const Configuration& config) {
     radial_[bin].first = distance;
     for (int itype = 0; itype < num_site_types; ++itype) {
       const double num_itype = num_sites_of_type[itype];
-      const int ipart_type = config.site_type_to_particle_type(itype);
       for (int jtype = 0; jtype < num_site_types; ++jtype) {
-        const int jpart_type = config.site_type_to_particle_type(jtype);
-        double norm_fac = 0.;
-        if (ipart_type == jpart_type) {
-          norm_fac = num_sites_of_type_in_particle[ipart_type][itype];
-        }
         const double num_jtype = num_sites_of_type[jtype];
+        // The number of pairs of sites in different particles.
+        double num_pairs = num_itype*num_jtype;
+        for (int ptype = 0; ptype < config.num_particle_types(); ++ptype) {
+          num_pairs -= config.num_particles_of_type(ptype)
+            *num_sites_of_type_in_particle[ptype][itype]
+            *num_sites_of_type_in_particle[ptype][jtype];
+        }
         const Histogram& hist = inter_.radial_[itype][jtype];
         double grbin = nn;
         if (bin < hist.size()) {
           grbin = hist.histogram()[bin]
-            /(num_itype - norm_fac)
-            /num_jtype
+            /num_pairs
             /static_cast<double>(num_updates_)
             /dv;
         }

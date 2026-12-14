@@ -48,15 +48,15 @@ TEST(MonteCarlo, rxvb_ideal) {
   const std::string tpis("1e2");
   auto mc = MakeMonteCarlo({{
     //{"RandomMT19937", {{"seed", "1234"}}},
-    {"Configuration", {{"particle_type", "../particle/atom.txt,../particle/atom.txt,../particle/atom.txt,../particle/atom.txt"},
+    {"Configuration", {{"particle_type", "../particle/atom.txt,../particle/atom.txt,../particle/atom.txt,../particle/atom.txt"}, {"distinct_site_types", "1,2,3"},
                        {"sigma", "0"},
-                       {"epsilon", "0"}, {"epsilon0_1", "1"}, {"epsilon2_3", "2"},
-                       {"cutoff", "0"}, {"cutoff0_1", "1.5"}, {"cutoff2_3", "1.5"},
+                       {"epsilon", "0"}, {"epsilonA_A@1", "1"}, {"epsilonA@2_A@3", "2"},
+                       {"cutoff", "0"}, {"cutoffA_A@1", "1.5"}, {"cutoffA@2_A@3", "1.5"},
                        {"xyz_file", "../plugin/rxvb/test/data/chem2.xyz"},
                        //{"xyz_file", "../plugin/rxvb/test/data/chem3_sep.xyz"},
                        {"group0", "fluid"}, {"fluid_particle_type", "1"}, {"fluid_particle_type", "3"},
                       }},
-    {"NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "1"}, {"site_type0_alt", "2"}, {"site_type1_alt", "3"},
+    {"NeighborCriteria", {{"site_type0", "A"}, {"site_type1", "A@1"}, {"site_type0_alt", "A@2"}, {"site_type1_alt", "A@3"},
                           {"maximum_distance", "1.5"}, {"minimum_distance", "1"}}},
     //{"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
     //{"Potential", {{"Model", "SquareWell"}}},
@@ -108,14 +108,14 @@ std::shared_ptr<MonteCarlo> make_mc(const std::string xyz, const double mu, cons
   const std::string tpis("1");
   auto mc = MakeMonteCarlo({{
     {"RandomMT19937", {{"seed", "1234"}}},
-    {"Configuration", {{"particle_type", fstprt+','+fstprt+','+fstprt+','+fstprt},
-                       {"epsilon", "0"}, {"epsilon0_1", "1"}, {"epsilon2_3", "2"},
-                       {"cutoff", "1"}, {"cutoff0_1", "1.5"}, {"cutoff2_3", "1.5"},
+    {"Configuration", {{"particle_type", fstprt+','+fstprt+','+fstprt+','+fstprt}, {"distinct_site_types", "1,2,3"},
+                       {"epsilon", "0"}, {"epsilonA_A@1", "1"}, {"epsilonA@2_A@3", "2"},
+                       {"cutoff", "1"}, {"cutoffA_A@1", "1.5"}, {"cutoffA@2_A@3", "1.5"},
                        {"xyz_file", xyz},
                        {"group0", "fluid"}, {"fluid_particle_type", "1,3"},
                        }},
     {"WriteModelParams", {{"output_file", "chem_model_params.txt"}}},
-    {"NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "1"}, {"site_type0_alt", "2"}, {"site_type1_alt", "3"},
+    {"NeighborCriteria", {{"site_type0", "A"}, {"site_type1", "A@1"}, {"site_type0_alt", "A@2"}, {"site_type1_alt", "A@3"},
                           {"maximum_distance", "1.5"}, {"minimum_distance", "1"}}},
     {"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}, {"VisitModel", "VisitModelCell"}, {"min_length", "max_cutoff"}}},
     //{"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
@@ -217,9 +217,9 @@ TEST(MonteCarlo, rxvb_configs) {
     const std::string atom = "../particle/atom.txt";
     for (const std::string& config : configs) {
       argtype args = {{"name", config},
-        {"particle_type", atom + "," + atom + "," + atom + "," + atom},
-        {"epsilon", "0"}, {"epsilon0_1", "1"}, {"epsilon2_3", "2"},
-        {"cutoff", "1"}, {"cutoff0_1", "1.5"}, {"cutoff2_3", "1.5"}};
+        {"particle_type", atom + "," + atom + "," + atom + "," + atom}, {"distinct_site_types", "1,2,3"},
+        {"epsilon", "0"}, {"epsilonA_A@1", "1"}, {"epsilonA@2_A@3", "2"},
+        {"cutoff", "1"}, {"cutoffA_A@1", "1.5"}, {"cutoffA@2_A@3", "1.5"}};
       // the first configuration cannot react.
       if (config == "a") {
         args.insert({{"cubic_side_length", "20"}, {"add_num_0_particles", "1"}});
@@ -229,8 +229,8 @@ TEST(MonteCarlo, rxvb_configs) {
       parse("Configuration", args);
     }
     for (const std::string& config : configs) {
-      parse("NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "1"},
-        {"site_type0_alt", "2"}, {"site_type1_alt", "3"},
+      parse("NeighborCriteria", {{"site_type0", "A"}, {"site_type1", "A@1"},
+        {"site_type0_alt", "A@2"}, {"site_type1_alt", "A@3"},
         {"maximum_distance", "1.5"}, {"minimum_distance", "1"}, {"config", config}});
       parse("Potential", {{"Model", "SquareWell"},
         {"EnergyMap", "EnergyMapNeighborCriteria"}, {"config", config}});
@@ -268,14 +268,14 @@ std::shared_ptr<MonteCarlo> make_mc_dimer(const std::string xyz, const double mu
   const std::string tpis("1");
   auto mc = MakeMonteCarlo({{
     {"RandomMT19937", {{"seed", "1234"}}},
-    {"Configuration", {{"particle_type", fstprt+','+fstprt+','+fstprt+','+fstprt},
-                       {"epsilon", "1"}, {"epsilon4_6", "2"},
+    {"Configuration", {{"particle_type", fstprt+','+fstprt+','+fstprt+','+fstprt}, {"distinct_site_types", "1,2,3"},
+                       {"epsilon", "1"}, {"epsilonA@2_A@3", "2"},
                        {"cutoff", "1.5"},
                        {"xyz_file", xyz},
                        {"group0", "fluid"}, {"fluid_particle_type", "1,3"},
                        }},
     {"WriteModelParams", {{"output_file", "chem_model_params.txt"}}},
-    {"NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "2"}, {"site_type0_alt", "4"}, {"site_type1_alt", "6"},
+    {"NeighborCriteria", {{"site_type0", "A"}, {"site_type1", "A@1"}, {"site_type0_alt", "A@2"}, {"site_type1_alt", "A@3"},
                           {"maximum_distance", "1.5"}, {"minimum_distance", "1"}}},
     {"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}, {"VisitModel", "VisitModelCell"}, {"min_length", "max_cutoff"}}},
     //{"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
@@ -313,10 +313,10 @@ TEST(MonteCarlo, rxn_dimer_ref) {
     const std::string dimer = "../plugin/rxvb/particle/dimer.txt";
     if (!ref.empty()) args.insert({"ref", ref});
     return MakeMonteCarlo({{
-      {"Configuration", {{"particle_type", dimer+","+dimer+","+dimer+","+dimer},
+      {"Configuration", {{"particle_type", dimer+","+dimer+","+dimer+","+dimer}, {"distinct_site_types", "1,2,3"},
         {"cutoff", "1.5"}, {"xyz_file", "../plugin/rxvb/test/data/chem2_dimer.xyz"}}},
-      {"NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "2"},
-        {"site_type0_alt", "4"}, {"site_type1_alt", "6"},
+      {"NeighborCriteria", {{"site_type0", "A"}, {"site_type1", "A@1"},
+        {"site_type0_alt", "A@2"}, {"site_type1_alt", "A@3"},
         {"maximum_distance", "1.5"}, {"minimum_distance", "1"}}},
       {"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
       {"RefPotential", {{"ref", "noixn"}, {"VisitModel", "DontVisitModel"}}},
@@ -390,13 +390,13 @@ TEST(MonteCarlo, rxvb_dimer) {
   const std::string dimer = "../plugin/rxvb/particle/dimer.txt";
   auto mc = MakeMonteCarlo({{
     //{"RandomMT19937", {{"seed", "123"}}},
-    {"Configuration", {{"particle_type", dimer+','+dimer+','+dimer+','+dimer},
-                       {"epsilon", "1"}, {"epsilon4_6", "2"},
+    {"Configuration", {{"particle_type", dimer+','+dimer+','+dimer+','+dimer}, {"distinct_site_types", "1,2,3"},
+                       {"epsilon", "1"}, {"epsilonA@2_A@3", "2"},
                        {"cutoff", "1.5"},
                        {"xyz_file", "../plugin/rxvb/test/data/chem2_dimer.xyz"},
                        {"group0", "fluid"}, {"fluid_particle_type", "1,3"},
                       }},
-    {"NeighborCriteria", {{"site_type0", "0"}, {"site_type1", "2"}, {"site_type0_alt", "4"}, {"site_type1_alt", "6"},
+    {"NeighborCriteria", {{"site_type0", "A"}, {"site_type1", "A@1"}, {"site_type0_alt", "A@2"}, {"site_type1_alt", "A@3"},
                           {"maximum_distance", "1.5"}, {"minimum_distance", "1"}}},
     {"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}}},
     //{"Potential", {{"Model", "SquareWell"}, {"EnergyMap", "EnergyMapNeighborCriteria"}, {"VisitModel", "VisitModelCell"}, {"min_length", "max_cutoff"}}},

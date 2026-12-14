@@ -11,13 +11,13 @@ from feasst import fstio
 def parse():
     """ Parse arguments from command line or change their default values. """
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj_new.txt',
+    parser.add_argument('--fstprt', type=str, default='/feasst/particle/lj.txt',
                         help='FEASST particle definition')
     parser.add_argument('--beta', type=float, default=1./1.5, help='inverse temperature')
     parser.add_argument('--num_particles', type=int, default=500, help='number of particles')
     parser.add_argument('--cubic_side_length', type=float, default=20, help='cubic periodic boundary length')
     parser.add_argument('--tpc', type=int, default=int(1e4), help='trials per cycle')
-    parser.add_argument('--equilibration', type=int, default=int(1e1), help='number of cycles for equilibraiton')
+    parser.add_argument('--equilibration', type=int, default=int(1e1), help='number of cycles for equilibration')
     parser.add_argument('--production', type=int, default=int(1e2), help='number of cycles for production')
     parser.add_argument('--hours_checkpoint', type=float, default=1, help='hours per checkpoint')
     parser.add_argument('--hours_terminate', type=float, default=1, help='hours until termination')
@@ -48,7 +48,7 @@ def parse():
     return params, args
 
 def sim_job_dependent_params(params):
-    """ Set parameters that depent upon the sim or job here. """
+    """ Set parameters that depend upon the sim or job here. """
 
 def write_feasst_script(params, script_file):
     """ Write fst script for a single simulation with keys of params {} enclosed. """
@@ -66,7 +66,7 @@ Opt[lrc]
 ThermoParams beta={beta} chemical_potential=-1
 Metropolis
 TrialTranslate weight=1 tunable_param=2 tunable_target_acceptance=2
-Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst num_hours={hours_checkpoint} num_hours_terminate={hours_terminate}
+Checkpoint checkpoint_file={prefix}{sim:03d}_checkpoint.fst hours_per={hours_checkpoint} max_hours={hours_terminate}
 CheckEnergy trials_per_update={tpc} decimal_places=4
 
 # gcmc initialization
@@ -79,27 +79,24 @@ Remove name=Log
 ThermoParams beta={beta}
 Metropolis trials_per_cycle={tpc} cycles_to_complete={equilibration}
 Log [write]_eq.csv
-Movie [write]_eq.xyz
+#Movie [write]_eq.xyz
 Run until=complete Stepper=Tune trials_per_tune=20
-Remove name=Log,Movie
+Remove name=Log
 
 # nvt production
 Metropolis trials_per_cycle={tpc} cycles_to_complete={production}
 Log [write].csv
-Movie [write].xyz
+#Movie [write].xyz
 Energy [write]_en.csv
 ProfileCPU [write]_profile.csv
 Run until=complete
 """.format(**params))
-
-def post_process(params):
-    """ place holder """
 
 if __name__ == '__main__':
     parameters, arguments = parse()
     fstio.run_simulations(params=parameters,
                           sim_job_dependent_params=sim_job_dependent_params,
                           write_feasst_script=write_feasst_script,
-                          post_process=post_process,
+                          post_process=None,
                           queue_function=fstio.slurm_single_job,
                           args=arguments)

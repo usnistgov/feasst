@@ -32,7 +32,7 @@ typedef std::map<std::string, std::string> argtype;
 
   See Model for a description of the compute methods. These are mirrored by
   simply switching the calling object and the first argument
-  (.e.g, Model.compute(Visitor, ...) vs Visitor.compute(Model, ...)
+  (e.g., Model.compute(Visitor, ...) vs Visitor.compute(Model, ...)).
  */
 class VisitModel {
  public:
@@ -180,6 +180,10 @@ class VisitModel {
   virtual void finalize(const Select& select, Configuration * config);
 
   virtual void precompute(Configuration * config, ModelParams * params);
+
+  /// Rebuild the data derived by precompute and compute, which is not
+  /// serialized.
+  virtual void restore_derived(Configuration * config, ModelParams * params) {}
 
   /// If no ModelParams given to precompute, use the ones in Configuration
   void precompute(Configuration * config);

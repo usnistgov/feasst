@@ -12,7 +12,7 @@ typedef std::map<std::string, std::string> argtype;
 /**
   A random particle of given type is selected if previously perturbed sites are
   not available.
-  Select two mobile sites bonded to anchor 1, that also forms a third angle with
+  Select two mobile sites bonded to anchor 1, that also form a third angle with
   anchor 2.
 
   Thus, the bonded topology appears as:
@@ -31,7 +31,7 @@ class SelectBranch : public TrialSelectAngle {
  public:
   //@{
   /** @name Arguments
-    - mobile_site2 : name of second mobile site.
+    - mobile_site2: name of second mobile site.
     - TrialSelectAngle arguments.
    */
   explicit SelectBranch(argtype args = argtype());

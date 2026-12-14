@@ -27,7 +27,7 @@ class FileParticle {
                        std::vector<std::string> * site_names = NULL,
                        std::vector<Properties> * site_properties = NULL);
 
-  /// Return the number of enteries in a given section, which is defined by
+  /// Return the number of entries in a given section, which is defined by
   /// an empty line at the beginning and end.
   /// Ignore lines beginning with a comment character.
   int read_section(const std::string& section, const std::string& file_name,

@@ -12,7 +12,7 @@ namespace feasst {
 
   \f$U = \frac{2\pi}{V} M_z^2\f$
 
-  \f$M_z = \sum^N_{i=i}q_i z_i\f$
+  \f$M_z = \sum^N_{i=1}q_i z_i\f$
 
   where z is the position in the slab dimension, q is the charge and V is the
   volume.
@@ -21,7 +21,7 @@ namespace feasst {
 
   E.R. Smith, Proc. R. Soc. London A, 375, 475-505, 1981.
 
-  P.S. Crozier, R.L. Rowley, E. Spohr and D. Henderson, J. Chem. Phys., 112, 925309257, 2000.
+  P.S. Crozier, R.L. Rowley, E. Spohr and D. Henderson, J. Chem. Phys., 112, 9253-9257, 2000.
 
   The non-neutral terms are not yet implemented:
 

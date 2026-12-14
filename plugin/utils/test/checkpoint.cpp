@@ -9,7 +9,7 @@ namespace feasst {
 // If this test fails, it may be optimizing the product calculation too quickly
 // to checkpoint.
 TEST(Checkpoint, init) {
-  Checkpoint check({{"checkpoint_file", "tmp/checkpoint"}, {"num_hours", "1e-7"} });
+  Checkpoint check({{"checkpoint_file", "tmp/checkpoint"}, {"hours_per", "1e-7"} });
   double prod = 1;
   for (int i = 0; i < 1000; ++i) {
     prod *= i;
@@ -34,7 +34,7 @@ TEST(Checkpoint, writes_per_backup) {
       std::remove((name + end).c_str());
     }
     // num_hours < 0 writes every check.
-    auto check = MakeCheckpoint({{"checkpoint_file", name}, {"num_hours", "-1"},
+    auto check = MakeCheckpoint({{"checkpoint_file", name}, {"hours_per", "-1"},
       {"writes_per_backup", str(per)}});
     for (int write = 1; write <= 7; ++write) {
       check->check(*check);
@@ -47,7 +47,26 @@ TEST(Checkpoint, writes_per_backup) {
       check->read(restart.get());
       check = restart;
     }
-    EXPECT_EQ(per != 1, file_exists(name + ".bak"));
+    EXPECT_FALSE(file_exists(name + ".bak"));
+  }
+}
+
+TEST(Checkpoint, bak) {
+  for (const int per : {0, -1}) {
+    const std::string name = "tmp/checkpoint_bak";
+    for (const std::string end : {"", ".bak", "0"}) {
+      std::remove((name + end).c_str());
+    }
+    argtype args = {{"checkpoint_file", name}, {"hours_per", "-1"}};
+    if (per != 0) args["writes_per_backup"] = str(per);
+    auto check = MakeCheckpoint(args);
+    for (int write = 0; write < 3; ++write) {
+      check->check(*check);
+      check->write(*check);
+    }
+    EXPECT_TRUE(file_exists(name));
+    EXPECT_FALSE(file_exists(name + ".bak"));  // -1 is deprecated
+    EXPECT_FALSE(file_exists(name + "0"));
   }
 }
 
@@ -58,7 +77,7 @@ TEST(Checkpoint, full_disk) {
   for (const std::string end : {"", ".bak", ".tmp", "0", "1"}) {
     std::remove((name + end).c_str());
   }
-  Checkpoint check({{"checkpoint_file", name}, {"num_hours", "-1"},
+  Checkpoint check({{"checkpoint_file", name}, {"hours_per", "-1"},
                     {"writes_per_backup", "1"}});
   check.check(check);
   EXPECT_TRUE(file_exists(name));
@@ -94,7 +113,7 @@ TEST(Checkpoint, deserialize_version_223) {
 }
 
 TEST(Checkpoint, serialize_without_file) {
-  test_serialize(Checkpoint(argtype({{"num_hours_terminate", "1"}})));
+  test_serialize(Checkpoint(argtype({{"num_hours_terminate", "1"}})));  // deprecated name
 }
 
 }  // namespace feasst

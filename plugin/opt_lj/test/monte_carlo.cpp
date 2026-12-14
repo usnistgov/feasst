@@ -25,6 +25,7 @@ TEST(MonteCarlo, tip4p_mof_BENCHMARK_LONG) {
     {"Configuration", {{"cubic_side_length", "34.02324"},
       {"particle_type", "water:../plugin/charge/particle/tip4p.txt,"
         "mof:../plugin/confinement/particle/ZIF8_rep222_PerezPellitero.txt"},
+      {"distinct_site_types", "mof"},
       {"add_num_mof_particles", "1"}, {"cutoff", "12"}}},
     {"Potential", {{"VisitModel", "Ewald"}, {"alpha", str(5.6/34.02324)},
                    {"kmax_squared", "27"}}},
@@ -55,6 +56,7 @@ TEST(MonteCarlo, tip4p_mof_flat_BENCHMARK_LONG) {
     {"Configuration", {{"cubic_side_length", "34.02324"},
       {"particle_type", "water:../plugin/charge/particle/tip4p.txt,"
         "mof:../plugin/confinement/particle/ZIF8_rep222_PerezPellitero.txt"},
+      {"distinct_site_types", "mof"},
       {"add_num_mof_particles", "1"}, {"cutoff", "12"}}},
     {"Potential", {{"VisitModel", "Ewald"}, {"alpha", str(5.6/34.02324)},
                    {"kmax_squared", "27"}}},

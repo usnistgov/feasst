@@ -3,10 +3,10 @@
 
 Site Types
 
-0 sigma 1.0 epsilon 1.0 cutoff 3.0
-1 sigma 0.0 epsilon 0.0 cutoff 0.0
+A sigma 1.0 epsilon 1.0 cutoff 3.0
+G sigma 0.0 epsilon 0.0 cutoff 0.0
 
 Sites
 
-0 0  0.5 0 0
-1 1 -0.5 0 0
+A1 A 0.5 0 0
+G1 G -0.5 0 0

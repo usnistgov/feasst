@@ -18,9 +18,9 @@ typedef std::map<std::string, std::string> argtype;
 
   export OMP_NUM_THREADS=2
 
-  Prefetch farma a trial to each processor, then reconstruct the serial Markov chain.
+  Prefetch farms a trial to each processor, then reconstructs the serial Markov chain.
 
-  Although its quite a simple strategy, the trickiest part is efficiently
+  Although it is quite a simple strategy, the trickiest part is efficiently
   reproducing the accepted perturbation on all threads (e.g., the synchronizing
   step) in a way that's general to all MC trials (and potential functions/
   optimizations).
@@ -44,7 +44,7 @@ typedef std::map<std::string, std::string> argtype;
   The base class also needs a data structure (SynchronizeData) that all the
   derived classes use.
   In the most complex cases, the data is separated between ones that are
-  automatically copied every time, or ones manually choosen based on which
+  automatically copied every time, or ones manually chosen based on which
   sites were perturbed.
 
   Prefetch is not used for the until_num_particles argument in Run.
@@ -53,7 +53,7 @@ class Prefetch : public MonteCarlo {
  public:
   //@{
   /** @name Arguments
-    - trials_per_check: number of steps between check (default: 1e6)
+    - trials_per_check: number of steps between checks (default: 1e6).
     - load_balance: number of trials in a batch of attempted trials of the same
       trial type (default: -1).
       If < 1, do not load balance.

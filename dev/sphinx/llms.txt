@@ -16,7 +16,8 @@ Find the classes, arguments and particle files of the installed version with `fe
 
 ## Reference
 
-- [Text interface](https://feasst.nist.gov/plugin/text_interface.html): all classes and arguments, and changes between versions
+- [Text interface](https://feasst.nist.gov/plugin/text_interface.html): all classes and arguments
+- [Change log](https://feasst.nist.gov/plugin/change_log.html): changes between versions
 - [Particle files and units](https://feasst.nist.gov/particle/README.html)
 - [Python modules](https://feasst.nist.gov/README_python.html): analysis and job scripts
 - [New models, analysis and actions in C++](https://feasst.nist.gov/plugin/example/README.html)

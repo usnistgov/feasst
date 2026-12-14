@@ -3,10 +3,9 @@ Server
 *************************************
 
 Run FEASST as a server.
-Note that the ports may not be closed and opened nicely.
-Sometimes, the ports get a little fussy for some time and returns "ConnectionRefusedError: [Errno 111] Connection refused".
-This error often seems to occur when a port does not close properly and waiting a few seconds for it to clean up will make the issue go away.
-Or use a different port.
+Ports are not always closed cleanly.
+If a port that did not close properly is reused too soon, the client may return "ConnectionRefusedError: [Errno 111] Connection refused".
+Wait a few seconds for the port to clean up, or use a different port.
 
 .. toctree::
    :glob:

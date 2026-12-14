@@ -2,7 +2,7 @@
 Chain
 *********
 
-Simulate linear chains
+Simulate linear and branched chain molecules.
 
 .. toctree::
    :maxdepth: 1
@@ -20,4 +20,4 @@ Tutorial
 FEASST plugin dependencies
 ============================
 
-* Monte Carlo
+* monte_carlo

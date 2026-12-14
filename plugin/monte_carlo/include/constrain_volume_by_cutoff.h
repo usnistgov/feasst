@@ -8,7 +8,7 @@
 namespace feasst {
 
 /**
-  Constrain the Domain volume to be atleast twice the cutoff.
+  Constrain the Domain volume to be at least twice the cutoff.
  */
 class ConstrainVolumeByCutoff : public Constraint {
  public:

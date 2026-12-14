@@ -21,8 +21,7 @@ class FileNETCDF {
   // HWH: Always append
   /**
     args:
-    - group_index: print the coordinates of this group index only (default: 0).
-    - group: name of group defined within system (default: "").
+    - group: print the coordinates of this group name only (default: all particles).
     - euler: if true, print Euler angles (default: "false").
     - float_precision: if true, use floating point precision for coordinates.
       Otherwise, use double precision (default: false).

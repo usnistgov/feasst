@@ -644,7 +644,7 @@ void VisitModel::pair_pair_(const int num_pair,
             site2, part3, site3, *r12t, *r13t,
             config, model_params, model, false);
         } else {
-          // If select provided, check that atleast one site is in selection
+          // If select provided, check that at least one site is in selection
           // assumes one particle in selection
           if (part1 == sel->particle_index(0) ||
               part2 == sel->particle_index(0) ||

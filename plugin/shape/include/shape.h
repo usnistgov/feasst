@@ -67,7 +67,7 @@ class Shape {
     - invert: consider the inverse shape (default: true)
     - wall_alpha[i]: add the i-th exponential parameter.
       The "[i]" is to be substituted for an integer 0, 1, 2, ...
-      If only only alpha, the "[i]" is optional.
+      If only alpha, the "[i]" is optional.
     - wall_epsilon[i]: add the i-th constant factor.
       The "[i]" is as described above, and each alpha must have
       a corresponding epsilon.

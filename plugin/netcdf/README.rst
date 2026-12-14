@@ -4,7 +4,7 @@ NetCDF
 
 This is a plugin that enables an interface with NetCDF (https://www.unidata.ucar.edu/software/netcdf/).
 
-The following are instructions for the manual installiation of zlib, hdf5 and netcdf.
+The following are instructions for the manual installation of zlib, hdf5 and netcdf.
 You could also try to use your package manager.
 Note the version numbers may change.
 

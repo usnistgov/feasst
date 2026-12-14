@@ -47,7 +47,7 @@ void ModelTableCylinder1D::serialize(std::ostream& ostr) const {
 
 ModelTableCylinder1D::ModelTableCylinder1D(std::istream& istr) : ModelOneBody(istr) {
   const int version = feasst_deserialize_version(istr);
-  ASSERT(version >= 6324 && version <= 6324, "unrecognized verison: " << version);
+  ASSERT(version >= 6324 && version <= 6324, "unrecognized version: " << version);
   feasst_deserialize(cylinder_, istr);
   feasst_deserialize(&tables_, istr);
 }

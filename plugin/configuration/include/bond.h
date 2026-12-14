@@ -75,7 +75,7 @@ class Angle : public Bond {
 };
 
 /**
-  A Dihedral has four site indicies, listed in order of the angle.
+  A Dihedral has four site indices, listed in order of the angle.
   For example, dihedral ABCD has a vertex along the BC vector.
   The 0 index is A, 1 is B, 2 is C and 3 is D.
  */

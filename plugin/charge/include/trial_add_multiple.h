@@ -14,7 +14,7 @@ std::vector<std::string> ptypes(argtype * args);
 
 /**
 Attempt to add multiple particles.
-Typically requires the use of a reference index.
+Requires a reference potential (ref) if there is more than one particle.
 
 For a derivation of the acceptance criteria, see TrialComputeMove and
 TrialComputeAdd for reference.

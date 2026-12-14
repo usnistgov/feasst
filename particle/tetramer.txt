@@ -3,12 +3,12 @@
 
 Site Types
 
-0 sigma=1 epsilon=1 cutoff=3
-1 sigma=1 epsilon=1 cutoff=3
+A sigma=1 epsilon=1 cutoff=3
+B sigma=1 epsilon=1 cutoff=3
 
 Sites
 
-0 0 0 0 0
-1 1 1 0 0
-2 1 0.5  0.866025403784439000 0
-3 1 0.5 -0.866025403784439000 0
+A1 A 0 0 0
+B1 B 1 0 0
+B2 B 0.5 0.866025403784439000 0
+B3 B 0.5 -0.866025403784439000 0
