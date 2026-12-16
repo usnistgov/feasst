@@ -6,27 +6,28 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Checkpoint &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>Checkpoint &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/utils/doc/Checkpoint_arguments.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="RandomMT19937" href="../../math/doc/RandomMT19937_arguments.html" />
+    <link rel="next" title="For" href="For_arguments.html" />
     <link rel="prev" title="Text Interface" href="../../text_interface.html" />
 
 	<!-- frame blocking -->
@@ -37,7 +38,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
 
 
 </head>
@@ -51,17 +55,25 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../text_interface.html">Text Interface</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Checkpoint</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N6feasst10CheckpointE"><code class="docutils literal notranslate"><span class="pre">Checkpoint</span></code></a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../text_interface.html#checkpoints">Checkpoints</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Checkpoint</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#loops">Loops</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#random-number-generators">Random Number Generators</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#configuration">Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#nonbonded-isotropic-models">Nonbonded Isotropic Models</a></li>
@@ -80,17 +92,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#actions">Actions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#flat-histogram">Flat Histogram</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#gibbs-ensemble">Gibbs Ensemble</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#change-log">Change Log</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../README.html">C++ Interface</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -99,7 +117,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">FEASST 0.25.21</a>
+          <a href="../../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -169,19 +187,19 @@
   <section id="checkpoint">
 <h1>Checkpoint<a class="headerlink" href="#checkpoint" title="Link to this heading"></a></h1>
 <dl class="cpp class">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst10CheckpointE">
-<span class="target" id="classfeasst_1_1Checkpoint"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Checkpoint</span></span></span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Checkpoint</span></span></span><br /></dt>
 <dd><p>Save the state of a class in memory by writing to disk, such that the checkpoint file can be later read to restart the simulation. Note that for OMP or parallel simulations, the number of hours is multiplied by the number of threads.</p>
 <p>To restart a simulation from a checkpoint file, checkpoint.fst, use the following BASH command:</p>
 <p>echo “Restart checkpoint.fst” | feasst</p>
-<p>See <a class="reference internal" href="Restart_arguments.html#classfeasst_1_1Restart"><span class="std std-ref">Restart</span></a> for more available options. </p>
+<p>See <a class="reference internal" href="Restart.html#classfeasst_1_1Restart"><span class="std std-ref">Restart</span></a> for more available options. </p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-arguments">Arguments</p>
 <p><ul class="simple">
-<li><p>num_hours: Number of hours between printing of checkpoint file (default: 1).</p></li>
-<li><p>num_hours_terminate: Terminate after this many hours. <a class="reference internal" href="If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, do not terminate (default: -1). Termination may be detected in Bash shell using “$? != 0”.</p></li>
-<li><p>checkpoint_file: The file name to output the <a class="reference internal" href="#classfeasst_1_1Checkpoint"><span class="std std-ref">Checkpoint</span></a> file.</p></li>
-<li><p>writes_per_backup: Create a unique checkpoint file name every this many times that a checkpoint is written (default: -1). <a class="reference internal" href="If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, only backup the previous file by appending its name with “.bak”. Otherwise, if &gt; 0, append each backup with an integer count beginning with 0. </p></li>
+<li><p>hours_per: Number of hours between printing of checkpoint file (default: 1).</p></li>
+<li><p>max_hours: Terminate after this many hours. <a class="reference internal" href="If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, do not terminate (default: -1). Termination may be detected in Bash shell using “$? != 0”.</p></li>
+<li><p>checkpoint_file: The file name to output the <a class="reference internal" href="Checkpoint.html#classfeasst_1_1Checkpoint"><span class="std std-ref">Checkpoint</span></a> file. <a class="reference internal" href="If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> empty, do not write a file (default: empty).</p></li>
+<li><p>writes_per_backup: Keep a copy of every this many checkpoints, with an integer count beginning with 0 appended to the file name. <a class="reference internal" href="For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> example, if 5, the fifth checkpoint is renamed with an appended 0 when the sixth is written, and the tenth with an appended 1. <a class="reference internal" href="If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> 0, keep no copies (default: 0). Otherwise, the previous checkpoint is replaced, but only after the new one is written completely. </p></li>
 </ul>
 </p>
 </div>
@@ -194,7 +212,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="../../text_interface.html" class="btn btn-neutral float-left" title="Text Interface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="../../math/doc/RandomMT19937_arguments.html" class="btn btn-neutral float-right" title="RandomMT19937" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="For_arguments.html" class="btn btn-neutral float-right" title="For" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
@@ -270,7 +288,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

@@ -6,27 +6,28 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>&lt;no title&gt; &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>&lt;no title&gt; &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/actions/doc/toc.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Record" href="Record.html" />
+    <link rel="next" title="WriteStepper" href="WriteStepper.html" />
     <link rel="prev" title="Actions" href="../README.html" />
 
 	<!-- frame blocking -->
@@ -37,7 +38,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
 
 
 </head>
@@ -51,21 +55,35 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../text_interface.html">Text Interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../README.html">C++ Interface</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -74,7 +92,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">FEASST 0.25.21</a>
+          <a href="../../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -145,56 +163,44 @@
              
   <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="Record.html">Record</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="Record.html#_CPPv4N6feasst6RecordE"><code class="docutils literal notranslate"><span class="pre">Record</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="Wait.html">Wait</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="Wait.html#_CPPv4N6feasst4WaitE"><code class="docutils literal notranslate"><span class="pre">Wait</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="WriteStepper.html">WriteStepper</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="WriteStepper.html#_CPPv4N6feasst12WriteStepperE"><code class="docutils literal notranslate"><span class="pre">feasst::WriteStepper</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="WriteModelParams.html">WriteModelParams</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="WriteModelParams.html#_CPPv4N6feasst16WriteModelParamsE"><code class="docutils literal notranslate"><span class="pre">WriteModelParams</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="RemoveTrial.html">RemoveTrial</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="RemoveTrial.html#_CPPv4N6feasst11RemoveTrialE"><code class="docutils literal notranslate"><span class="pre">RemoveTrial</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="Run.html">Run</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="Run.html#_CPPv4N6feasst3RunE"><code class="docutils literal notranslate"><span class="pre">Run</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="OptPotential.html">OptPotential</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="OptPotential.html#_CPPv4N6feasst12OptPotentialE"><code class="docutils literal notranslate"><span class="pre">OptPotential</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="EnergyGrid.html">EnergyGrid</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="EnergyGrid.html#_CPPv4N6feasst10EnergyGridE"><code class="docutils literal notranslate"><span class="pre">EnergyGrid</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="RefPotential.html">RefPotential</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="RefPotential.html#_CPPv4N6feasst12RefPotentialE"><code class="docutils literal notranslate"><span class="pre">RefPotential</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="RemoveModify.html">RemoveModify</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="RemoveModify.html#_CPPv4N6feasst12RemoveModifyE"><code class="docutils literal notranslate"><span class="pre">RemoveModify</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="WriteStepper.html">WriteStepper</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="WriteStepper.html#_CPPv4N6feasst12WriteStepperE"><code class="docutils literal notranslate"><span class="pre">WriteStepper</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="Remove.html">Remove</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="Remove.html#_CPPv4N6feasst6RemoveE"><code class="docutils literal notranslate"><span class="pre">Remove</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="RemoveAnalyze.html">RemoveAnalyze</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="RemoveAnalyze.html#_CPPv4N6feasst13RemoveAnalyzeE"><code class="docutils literal notranslate"><span class="pre">RemoveAnalyze</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="WriteModelParams.html#_CPPv4N6feasst16WriteModelParamsE"><code class="docutils literal notranslate"><span class="pre">feasst::WriteModelParams</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="WriteCheckpoint.html">WriteCheckpoint</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="WriteCheckpoint.html#_CPPv4N6feasst15WriteCheckpointE"><code class="docutils literal notranslate"><span class="pre">WriteCheckpoint</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="WriteCheckpoint.html#_CPPv4N6feasst15WriteCheckpointE"><code class="docutils literal notranslate"><span class="pre">feasst::WriteCheckpoint</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="Wait.html">Wait</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Wait.html#_CPPv4N6feasst4WaitE"><code class="docutils literal notranslate"><span class="pre">feasst::Wait</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="Run.html">Run</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Run.html#_CPPv4N6feasst3RunE"><code class="docutils literal notranslate"><span class="pre">feasst::Run</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="Remove.html">Remove</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Remove.html#_CPPv4N6feasst6RemoveE"><code class="docutils literal notranslate"><span class="pre">feasst::Remove</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="RefPotential.html">RefPotential</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="RefPotential.html#_CPPv4N6feasst12RefPotentialE"><code class="docutils literal notranslate"><span class="pre">feasst::RefPotential</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="Record.html">Record</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Record.html#_CPPv4N6feasst6RecordE"><code class="docutils literal notranslate"><span class="pre">feasst::Record</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="OptPotential.html">OptPotential</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="OptPotential.html#_CPPv4N6feasst12OptPotentialE"><code class="docutils literal notranslate"><span class="pre">feasst::OptPotential</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="EnergyGrid.html">EnergyGrid</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="EnergyGrid.html#_CPPv4N6feasst10EnergyGridE"><code class="docutils literal notranslate"><span class="pre">feasst::EnergyGrid</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -205,7 +211,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="../README.html" class="btn btn-neutral float-left" title="Actions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="Record.html" class="btn btn-neutral float-right" title="Record" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="WriteStepper.html" class="btn btn-neutral float-right" title="WriteStepper" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
@@ -281,7 +287,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

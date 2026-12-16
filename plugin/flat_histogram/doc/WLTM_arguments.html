@@ -6,20 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WLTM &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>WLTM &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/flat_histogram/doc/WLTM_arguments.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -37,7 +38,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
 
 
 </head>
@@ -51,14 +55,22 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../text_interface.html">Text Interface</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../utils/doc/Checkpoint_arguments.html">Checkpoint</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#checkpoints">Checkpoints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#loops">Loops</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#random-number-generators">Random Number Generators</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#configuration">Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#nonbonded-isotropic-models">Nonbonded Isotropic Models</a></li>
@@ -83,10 +95,7 @@
 <li class="toctree-l3"><a class="reference internal" href="WangLandau_arguments.html">WangLandau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="TransitionMatrix_arguments.html">TransitionMatrix</a></li>
 <li class="toctree-l3"><a class="reference internal" href="CollectionMatrix_arguments.html">CollectionMatrix</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">WLTM</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N6feasst4WLTME"><code class="docutils literal notranslate"><span class="pre">WLTM</span></code></a></li>
-</ul>
-</li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">WLTM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="CollectionMatrixSplice_arguments.html">CollectionMatrixSplice</a></li>
 <li class="toctree-l3"><a class="reference internal" href="Window_arguments.html">Window</a></li>
 <li class="toctree-l3"><a class="reference internal" href="WindowExponential_arguments.html">WindowExponential</a></li>
@@ -95,17 +104,23 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#gibbs-ensemble">Gibbs Ensemble</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#change-log">Change Log</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../README.html">C++ Interface</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -114,7 +129,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">FEASST 0.25.21</a>
+          <a href="../../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -184,18 +199,19 @@
   <section id="wltm">
 <h1>WLTM<a class="headerlink" href="#wltm" title="Link to this heading"></a></h1>
 <dl class="cpp class">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst4WLTME">
-<span class="target" id="classfeasst_1_1WLTM"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">WLTM</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../charge/doc/utils.html#_CPPv46feasst" title="feasst"><span class="n"><span class="pre">feasst</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="Bias.html#_CPPv4N6feasst4BiasE" title="feasst::Bias"><span class="n"><span class="pre">Bias</span></span></a><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">WLTM</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../confinement/doc/trial_anywhere_arguments.html#_CPPv4N9arguments6feasstE" title="arguments::feasst"><span class="n"><span class="pre">feasst</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="Bias_arguments.html#_CPPv4N9arguments6feasst4BiasE" title="arguments::feasst::Bias"><span class="n"><span class="pre">Bias</span></span></a><br /></dt>
 <dd><p>Begin with WangLandau and end with TransitionMatrix.<a class="footnote-reference brackets" href="#footcite-shell-improved-2003" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>
 For the benefits of using WangLandau for initialization and
 TransitionMatrix for production convergence, see the Appendix of Shen and Siderius<a class="footnote-reference brackets" href="#footcite-shen-elucidating-2014" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
-<p><a class="reference internal" href="#classfeasst_1_1WLTM"><span class="std std-ref">WLTM</span></a> operates in the follow three stages.</p>
-<p><ol class="arabic simple">
-<li><p><a class="reference internal" href="WangLandau_arguments.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> only. With <a class="reference internal" href="../../steppers/doc/CriteriaWriter_arguments.html#classfeasst_1_1CriteriaWriter"><span class="std std-ref">CriteriaWriter</span></a>, <a class="reference internal" href="#classfeasst_1_1WLTM"><span class="std std-ref">WLTM</span></a> writes both <a class="reference internal" href="WangLandau_arguments.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> and <a class="reference internal" href="TransitionMatrix_arguments.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a>. At this stage, the <a class="reference internal" href="LnProbability_arguments.html#classfeasst_1_1LnProbability"><span class="std std-ref">LnProbability</span></a> from <a class="reference internal" href="WangLandau_arguments.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> appears as ln_prob. Because <a class="reference internal" href="TransitionMatrix_arguments.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a> has not been used yet, the bias appears as all zeros with the header of ln_prob_tm.</p></li>
-<li><p>When the <a class="reference internal" href="WangLandau_arguments.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> flatness reaches collect_flatness, the CollectrionMatrix begins to update with each trial move, but the bias is still based off of <a class="reference internal" href="WangLandau_arguments.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a>.</p></li>
-<li><p>When the <a class="reference internal" href="WangLandau_arguments.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> flatness reaches min_flatness, and the number of <a class="reference internal" href="CollectionMatrix_arguments.html#classfeasst_1_1CollectionMatrix"><span class="std std-ref">CollectionMatrix</span></a> sweeps is greater than min_collect_sweeps, then the bias switches to <a class="reference internal" href="TransitionMatrix_arguments.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a>. Writh <a class="reference internal" href="../../steppers/doc/CriteriaWriter_arguments.html#classfeasst_1_1CriteriaWriter"><span class="std std-ref">CriteriaWriter</span></a>, the <a class="reference internal" href="TransitionMatrix_arguments.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a> <a class="reference internal" href="LnProbability_arguments.html#classfeasst_1_1LnProbability"><span class="std std-ref">LnProbability</span></a> appears as ln_prob, while the <a class="reference internal" href="WangLandau_arguments.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> bias appears as ln_prob_wl.</p></li>
+<p><a class="reference internal" href="WLTM.html#classfeasst_1_1WLTM"><span class="std std-ref">WLTM</span></a> operates in the following three stages.</p>
+<p><ol class="loweralpha simple">
+<li><p><a class="reference internal" href="WangLandau.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> only. With <a class="reference internal" href="../../steppers/doc/CriteriaWriter.html#classfeasst_1_1CriteriaWriter"><span class="std std-ref">CriteriaWriter</span></a>, <a class="reference internal" href="WLTM.html#classfeasst_1_1WLTM"><span class="std std-ref">WLTM</span></a> writes both <a class="reference internal" href="WangLandau.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> and <a class="reference internal" href="TransitionMatrix.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a>. At this stage, the <a class="reference internal" href="LnProbability.html#classfeasst_1_1LnProbability"><span class="std std-ref">LnProbability</span></a> from <a class="reference internal" href="WangLandau.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> appears as ln_prob. Because <a class="reference internal" href="TransitionMatrix.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a> has not been used yet, the bias appears as all zeros with the header of ln_prob_tm.</p></li>
+<li><p>When the <a class="reference internal" href="WangLandau.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> flatness reaches collect_flatness, the <a class="reference internal" href="CollectionMatrix.html#classfeasst_1_1CollectionMatrix"><span class="std std-ref">CollectionMatrix</span></a> begins to update with each trial move, but the bias is still based off of <a class="reference internal" href="WangLandau.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a>.</p></li>
+<li><p>When the <a class="reference internal" href="WangLandau.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> flatness reaches min_flatness, and the number of <a class="reference internal" href="CollectionMatrix.html#classfeasst_1_1CollectionMatrix"><span class="std std-ref">CollectionMatrix</span></a> sweeps is greater than min_collect_sweeps, then the bias switches to <a class="reference internal" href="TransitionMatrix.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a>. With <a class="reference internal" href="../../steppers/doc/CriteriaWriter.html#classfeasst_1_1CriteriaWriter"><span class="std std-ref">CriteriaWriter</span></a>, the <a class="reference internal" href="TransitionMatrix.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a> <a class="reference internal" href="LnProbability.html#classfeasst_1_1LnProbability"><span class="std std-ref">LnProbability</span></a> appears as ln_prob, while the <a class="reference internal" href="WangLandau.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> bias appears as ln_prob_wl.</p></li>
 </ol>
 </p>
+<p>The number of cycles is the number of <a class="reference internal" href="CollectionMatrix.html#classfeasst_1_1CollectionMatrix"><span class="std std-ref">CollectionMatrix</span></a> sweeps, which begin in stage 2. Thus, <a class="reference internal" href="../../monte_carlo/doc/Stepper.html#classfeasst_1_1Stepper_1af5ac68ce34bc2718acc8f1431e2e5cf7"><span class="std std-ref">Stepper::start_after_cycle</span></a>=1 includes samples from stage 2. This is reasonable when collect_flatness is large enough that changes in the <a class="reference internal" href="WangLandau.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> bias are negligible, because averages for a given macrostate do not depend upon a bias that is only a function of the macrostate. To begin a <a class="reference internal" href="../../monte_carlo/doc/Stepper.html#classfeasst_1_1Stepper"><span class="std std-ref">Stepper</span></a> only in stage 3, use <a class="reference internal" href="../../monte_carlo/doc/Stepper.html#classfeasst_1_1Stepper_1a7714a1fbd5fb7ca16e79c8fd34342380"><span class="std std-ref">Stepper::start_after_phase</span></a>=0.</p>
 <p><p>References:</p>
 <div class="docutils container" id="id3">
 <aside class="footnote-list brackets">
@@ -213,10 +229,10 @@ TransitionMatrix for production convergence, see the Appendix of Shen and Sideri
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-arguments">Arguments</p>
 <p><ul class="simple">
-<li><p><a class="reference internal" href="WangLandau_arguments.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> arguments.</p></li>
-<li><p><a class="reference internal" href="TransitionMatrix_arguments.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a> arguments.</p></li>
-<li><p>collect_flatness: Begin populating the <a class="reference internal" href="CollectionMatrix_arguments.html#classfeasst_1_1CollectionMatrix"><span class="std std-ref">CollectionMatrix</span></a> when <a class="reference internal" href="WangLandau_arguments.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> has completed this many flatness checks. Note that populating the <a class="reference internal" href="CollectionMatrix_arguments.html#classfeasst_1_1CollectionMatrix"><span class="std std-ref">CollectionMatrix</span></a> does not necessarily mean that the <a class="reference internal" href="CollectionMatrix_arguments.html#classfeasst_1_1CollectionMatrix"><span class="std std-ref">CollectionMatrix</span></a> is used to compute the <a class="reference internal" href="Bias_arguments.html#classfeasst_1_1Bias"><span class="std std-ref">Bias</span></a>.</p></li>
-<li><p>min_collect_sweeps: In addition to WangLandau::min_flatness, do not use <a class="reference internal" href="TransitionMatrix_arguments.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a> as bias until it has this minimum number of sweeps. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, do nothing (default: -1). </p></li>
+<li><p><a class="reference internal" href="WangLandau.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> arguments.</p></li>
+<li><p><a class="reference internal" href="TransitionMatrix.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a> arguments.</p></li>
+<li><p>collect_flatness: Begin populating the <a class="reference internal" href="CollectionMatrix.html#classfeasst_1_1CollectionMatrix"><span class="std std-ref">CollectionMatrix</span></a> when <a class="reference internal" href="WangLandau.html#classfeasst_1_1WangLandau"><span class="std std-ref">WangLandau</span></a> has completed this many flatness checks. Note that populating the <a class="reference internal" href="CollectionMatrix.html#classfeasst_1_1CollectionMatrix"><span class="std std-ref">CollectionMatrix</span></a> does not necessarily mean that the <a class="reference internal" href="CollectionMatrix.html#classfeasst_1_1CollectionMatrix"><span class="std std-ref">CollectionMatrix</span></a> is used to compute the <a class="reference internal" href="Bias.html#classfeasst_1_1Bias"><span class="std std-ref">Bias</span></a>.</p></li>
+<li><p>min_collect_sweeps: In addition to WangLandau::min_flatness, do not use <a class="reference internal" href="TransitionMatrix.html#classfeasst_1_1TransitionMatrix"><span class="std std-ref">TransitionMatrix</span></a> as bias until it has this minimum number of sweeps. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, do nothing (default: -1). </p></li>
 </ul>
 </p>
 </div>
@@ -305,7 +321,7 @@ TransitionMatrix for production convergence, see the Appendix of Shen and Sideri
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

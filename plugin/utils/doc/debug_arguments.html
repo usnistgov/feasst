@@ -6,20 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>utils/include/debug &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>utils/include/debug &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/utils/doc/debug_arguments.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -35,7 +36,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
 
 
 </head>
@@ -49,21 +53,35 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../text_interface.html">Text Interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../README.html">C++ Interface</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -72,7 +90,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">FEASST 0.25.21</a>
+          <a href="../../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -142,81 +160,82 @@
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.FEASST_MACRO_EXCEPTION">
-<span class="target" id="debug_8h_1a2c3c7aaf97c960e6b57aaf8f2f068599"></span><span class="sig-name descname"><span class="n"><span class="pre">FEASST_MACRO_EXCEPTION</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span>, <span class="n"><span class="pre">name</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">FEASST_MACRO_EXCEPTION</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span>, <span class="n"><span class="pre">name</span></span><span class="sig-paren">)</span><br /></dt>
 <dd><p>Throw exception. </p>
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.ASSERT">
-<span class="target" id="debug_8h_1aa06eedd6f738a415870e97a375337d51"></span><span class="sig-name descname"><span class="n"><span class="pre">ASSERT</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">condition</span></span>, <span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">ASSERT</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">condition</span></span>, <span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
 <dd><p>If the assertion condition is not true, throw exception with message. </p>
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.ERROR">
-<span class="target" id="debug_8h_1ae225ab718bd4f5e2221129f026d3d8f1"></span><span class="sig-name descname"><span class="n"><span class="pre">ERROR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">ERROR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
 <dd><p>Throw exception with message. </p>
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.FATAL">
-<span class="target" id="debug_8h_1a14ec8c552061330276dfd86f506095a3"></span><span class="sig-name descname"><span class="n"><span class="pre">FATAL</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">FATAL</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
 <dd><p>Throw exception with message. </p>
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.TRY">
-<span class="target" id="debug_8h_1a8ad7c2ac92e1e5d11f7be25c881f2390"></span><span class="sig-name descname"><span class="n"><span class="pre">TRY</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">code</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">TRY</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">code</span></span><span class="sig-paren">)</span><br /></dt>
 <dd><p>Try block to expect an error. Disable if VERBOSE_LEVEL is 0. </p>
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.CATCH_PHRASE">
-<span class="target" id="debug_8h_1a78d87e85f74552745f117bf54641ec20"></span><span class="sig-name descname"><span class="n"><span class="pre">CATCH_PHRASE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">phrase</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">CATCH_PHRASE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">phrase</span></span><span class="sig-paren">)</span><br /></dt>
 <dd><p>Expect to catch exception with phrase in message. </p>
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.FEASST_MACRO_OUTPUT">
-<span class="target" id="debug_8h_1a42a13dcca672d013fc25504a9de6fab9"></span><span class="sig-name descname"><span class="n"><span class="pre">FEASST_MACRO_OUTPUT</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span>, <span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">level</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">FEASST_MACRO_OUTPUT</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span>, <span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">level</span></span><span class="sig-paren">)</span><br /></dt>
 <dd><p>Debug with message to standard output. </p>
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.WARN">
-<span class="target" id="debug_8h_1a02450a0cb9e4af683314a1560943350a"></span><span class="sig-name descname"><span class="n"><span class="pre">WARN</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">WARN</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
 <dd><p>Define and name the various levels of verbosity. </p>
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.INFO">
-<span class="target" id="debug_8h_1a809f816dd6df4e17499413cff1926fd4"></span><span class="sig-name descname"><span class="n"><span class="pre">INFO</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">INFO</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
 <dd></dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.DEBUG">
-<span class="target" id="debug_8h_1ab94a24f0a37b3963eb64f201cebf60a9"></span><span class="sig-name descname"><span class="n"><span class="pre">DEBUG</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">DEBUG</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
 <dd></dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.TRACE">
-<span class="target" id="debug_8h_1a670dccd8f2591bf2f2f4732030c3a458"></span><span class="sig-name descname"><span class="n"><span class="pre">TRACE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="sig-name descname"><span class="n"><span class="pre">TRACE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
 <dd></dd></dl>
 
 </div>
 <dl class="cpp type">
-<dt class="sig sig-object cpp" id="_CPPv46feasst">
-<span class="target" id="namespacefeasst"></span><em class="property"><span class="pre">namespace</span> </em><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">feasst</span></span></span><br /></dt>
-<dd><div class="breathe-sectiondef docutils container">
+<dt class="sig sig-object cpp">
+<span class="k"><span class="pre">namespace</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">feasst</span></span></span><br /></dt>
+<dd><p>HWH refactor. </p>
+<div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst6feasst16feasst_dir_trim_EPKc">
-<span class="target" id="namespacefeasst_1a682bd5a8531ab31f36751ee47b45578c"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">feasst_dir_trim_</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">file_name</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">feasst_dir_trim_</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">file_name</span></span><span class="sig-paren">)</span><br /></dt>
 <dd><p>Return file_name with path removed up until the first appearance of /feasst/. </p>
 <p>The verbosity level sets which error and debugging checks and messages are utilized.</p>
 <p>The order of verbosity is as follows:</p>
-<p>0. FATAL<ol class="loweralpha simple">
+<p>0. FATAL<ol class="lowerroman simple">
 <li><p>ERROR and ASSERT</p></li>
 <li><p>WARN</p></li>
 <li><p>INFO</p></li>
@@ -225,29 +244,19 @@
 </ol>
 </p>
 <p>These macros will print if they are equal to or less than the verbosity level.</p>
-<p>A way to decide whether to use TRACE or DEBUG is as follows. <a class="reference internal" href="If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the printout is once every trial move or less frequent, then DEBUG is acceptable. <a class="reference internal" href="If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the printout is more than once every trial (e.g., inside the visitor loop for a model) then use TRACE instead.</p>
+<p>A way to decide whether to use TRACE or DEBUG is as follows. <a class="reference internal" href="If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the printout is once every trial move or less frequent, then DEBUG is acceptable. <a class="reference internal" href="If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the printout is more than once every trial (e.g., inside the visitor loop for a model) then use TRACE instead.</p>
 <p>Set the VERBOSE_LEVEL during installation with: “cmake -DFEASST_VERBOSE_LEVEL=3 ..”</p>
-<p>The VERBOSE_LEVEL is set in utils/include/defintions.h </p>
+<p>The VERBOSE_LEVEL is set in utils/include/definitions.h</p>
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst6feasst17feasst_omp_threadEv">
-<span class="target" id="namespacefeasst_1a0a1e471a2fc6182e256d9692b5058bfa"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">feasst_omp_thread</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">feasst_omp_thread</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><br /></dt>
 <dd></dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst6feasst19feasst_macro_outputERKNSt6stringENSt6stringE">
-<span class="target" id="namespacefeasst_1acbd3481f64dc1ab6cced2eacd7355fa1"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">feasst_macro_output</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">name</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
-<dd></dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4I0EN6feasst6feasst16assert_in_boundsEvKiRKNSt6vectorI1TEE">
-<span class="target" id="namespacefeasst_1ae58aea597bc917be808710dd43c757bc"></span><span class="k"><span class="pre">template</span></span><span class="p"><span class="pre">&lt;</span></span><span class="k"><span class="pre">typename</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">T</span></span></span><span class="p"><span class="pre">&gt;</span></span><br /><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">assert_in_bounds</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="debug.html#_CPPv4I0EN6feasst6feasst16assert_in_boundsEvKiRKNSt6vectorI1TEE" title="feasst::feasst::assert_in_bounds::T"><span class="n"><span class="pre">T</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">vec</span></span><span class="sig-paren">)</span><br /></dt>
-<dd></dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst6feasst16assert_in_boundsEKiKi">
-<span class="target" id="namespacefeasst_1a0e856093b2dcd6619f740da8d95c2e2a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">assert_in_bounds</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">size</span></span><span class="sig-paren">)</span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">feasst_macro_output</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">name</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">message</span></span><span class="sig-paren">)</span><br /></dt>
 <dd></dd></dl>
 
 </div>
@@ -333,7 +342,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

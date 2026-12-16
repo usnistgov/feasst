@@ -6,20 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ModelTableCylinder1D &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>ModelTableCylinder1D &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/confinement/doc/ModelTableCylinder1D_arguments.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -35,7 +36,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
 
 
 </head>
@@ -49,21 +53,35 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../text_interface.html">Text Interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../README.html">C++ Interface</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -72,7 +90,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">FEASST 0.25.21</a>
+          <a href="../../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -140,15 +158,15 @@
   <section id="modeltablecylinder1d">
 <h1>ModelTableCylinder1D<a class="headerlink" href="#modeltablecylinder1d" title="Link to this heading"></a></h1>
 <dl class="cpp class">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst20ModelTableCylinder1DE">
-<span class="target" id="classfeasst_1_1ModelTableCylinder1D"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ModelTableCylinder1D</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../charge/doc/utils.html#_CPPv46feasst" title="feasst"><span class="n"><span class="pre">feasst</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../../system/doc/ModelOneBody.html#_CPPv4N6feasst12ModelOneBodyE" title="feasst::ModelOneBody"><span class="n"><span class="pre">ModelOneBody</span></span></a><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ModelTableCylinder1D</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="trial_anywhere_arguments.html#_CPPv4N9arguments6feasstE" title="arguments::feasst"><span class="n"><span class="pre">feasst</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../../system/doc/ModelOneBody_arguments.html#_CPPv4N9arguments6feasst12ModelOneBodyE" title="arguments::feasst::ModelOneBody"><span class="n"><span class="pre">ModelOneBody</span></span></a><br /></dt>
 <dd><p>A tabular potential for interactions in one cylindrical dimension. The table file is formatted as follows:</p>
-<p>As described in <a class="reference internal" href="ModelTableCart1D_arguments.html#classfeasst_1_1ModelTableCart1D"><span class="std std-ref">ModelTableCart1D</span></a>, the first line should be “site_types=” followed by a comma-separated list of the labels of each site type. The remaining lines are the individual tables for each of the site types. <a class="reference internal" href="../../utils/doc/For_arguments.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> example, “site_types=O,H” will then contain a line for the table of “O” sites, then another line for the table of “H” sites. Each table is given in a single line by a number of space-separated values that represent the interaction energy spanning the range of the nearest distance, r, from the cylindrical surface, scaled by the radius, R, with the range z = r/R = [0, 1] and linearly-spaced. <a class="reference internal" href="../../utils/doc/For_arguments.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> example, if the line contains 5 values, then z=r/R=[0, 0.25, 0.5, 0.75, 1] and the potential will be interpolated with <a class="reference internal" href="../../math/doc/Table.html#classfeasst_1_1Table1D_1a4dd8796563c1d4c860cdfbf0dfed3b9c"><span class="std std-ref">Table1D::forward_difference_interpolation</span></a>. Note that r is not the radial distance. Instead, r=0 at the radius (e.g., the inner surface of the cylinder), and r=radius at the center. </p>
+<p>As described in <a class="reference internal" href="ModelTableCart1D.html#classfeasst_1_1ModelTableCart1D"><span class="std std-ref">ModelTableCart1D</span></a>, the first line should be “site_types=” followed by a comma-separated list of the labels of each site type. The remaining lines are the individual tables for each of the site types. <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> example, “site_types=O,H” will then contain a line for the table of “O” sites, then another line for the table of “H” sites. Each table is given in a single line by a number of space-separated values that represent the interaction energy spanning the range of the nearest distance, r, from the cylindrical surface, scaled by the radius, R, with the range z = r/R = [0, 1] and linearly-spaced. <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> example, if the line contains 5 values, then z=r/R=[0, 0.25, 0.5, 0.75, 1] and the potential will be interpolated with <a class="reference internal" href="../../math/doc/Table.html#classfeasst_1_1Table1D_1a4dd8796563c1d4c860cdfbf0dfed3b9c"><span class="std std-ref">Table1D::forward_difference_interpolation</span></a>. Note that r is not the radial distance. Instead, r=0 at the radius (e.g., the inner surface of the cylinder), and r=radius at the center. </p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-arguments">Arguments</p>
 <p><ul class="simple">
 <li><p>table_file: file name for the table.</p></li>
-<li><p><a class="reference internal" href="../../shape/doc/Cylinder_arguments.html#classfeasst_1_1Cylinder"><span class="std std-ref">Cylinder</span></a> arguments. </p></li>
+<li><p><a class="reference internal" href="../../shape/doc/Cylinder.html#classfeasst_1_1Cylinder"><span class="std std-ref">Cylinder</span></a> arguments. </p></li>
 </ul>
 </p>
 </div>
@@ -234,7 +252,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

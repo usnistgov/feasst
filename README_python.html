@@ -6,20 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Python Interface &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>Python Interface &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/README_python.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=fc97db16"></script>
       <script src="_static/leave_notice.js?v=3dcabf29"></script>
       <script src="_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -27,7 +28,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="accumulator" href="docs/source/accumulator.html" />
-    <link rel="prev" title="Gamma" href="plugin/example/doc/Gamma.html" />
+    <link rel="prev" title="Particle files and units" href="particle/README.html" />
 
 	<!-- frame blocking -->
 	<script type="text/javascript">
@@ -37,7 +38,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="_static/feasst.css">
 
 
 </head>
@@ -51,18 +55,24 @@
           
           
           <a href="index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugin/text_interface.html">Text Interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="plugin/example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Python Interface</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/accumulator.html">accumulator</a></li>
-<li class="toctree-l2"><a class="reference internal" href="docs/source/cd.html">cd</a></li>
+<li class="toctree-l2"><a class="reference internal" href="docs/source/compare.html">compare</a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html">fstio</a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstplot.html">fstplot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/macrostate_distribution.html">macrostate_distribution</a></li>
@@ -70,11 +80,19 @@
 <li class="toctree-l2"><a class="reference internal" href="docs/source/physical_constants.html">physical_constants</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="plugin/change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="plugin/README.html">C++ Interface</a></li>
-<li class="toctree-l1"><a class="reference internal" href="CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugin/example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -83,7 +101,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">FEASST 0.25.21</a>
+          <a href="index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -150,6 +168,9 @@
              
   <section id="python-interface">
 <h1>Python Interface<a class="headerlink" href="#python-interface" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">feasst</span></code> provides the same classes as the text interface.
+<code class="docutils literal notranslate"><span class="pre">feasst.parse(mc,</span> <span class="pre">text)</span></code> runs text interface lines on a <code class="docutils literal notranslate"><span class="pre">feasst.MonteCarlo()</span></code>, as in the Python example on the <a class="reference internal" href="index.html"><span class="doc">home page</span></a>.
+The modules below are Python tools to analyze and plot results, and to launch jobs.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Modules:</span></p>
 <ul>
@@ -157,25 +178,26 @@
 <li class="toctree-l2"><a class="reference internal" href="docs/source/accumulator.html#accumulator.Accumulator"><code class="docutils literal notranslate"><span class="pre">Accumulator</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="docs/source/cd.html">cd</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="docs/source/cd.html#cd.cd"><code class="docutils literal notranslate"><span class="pre">cd</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/source/compare.html">compare</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="docs/source/compare.html#compare.assert_close"><code class="docutils literal notranslate"><span class="pre">assert_close()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="docs/source/compare.html#compare.assert_sampled"><code class="docutils literal notranslate"><span class="pre">assert_sampled()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="docs/source/fstio.html">fstio</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.run_feasst"><code class="docutils literal notranslate"><span class="pre">run_feasst()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.submit"><code class="docutils literal notranslate"><span class="pre">submit()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.dict_to_argparse"><code class="docutils literal notranslate"><span class="pre">dict_to_argparse()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.vector3d_to_list"><code class="docutils literal notranslate"><span class="pre">vector3d_to_list()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.read_checkpoint"><code class="docutils literal notranslate"><span class="pre">read_checkpoint()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.all_sims_complete"><code class="docutils literal notranslate"><span class="pre">all_sims_complete()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.slurm_single_job"><code class="docutils literal notranslate"><span class="pre">slurm_single_job()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.run_single"><code class="docutils literal notranslate"><span class="pre">run_single()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.split"><code class="docutils literal notranslate"><span class="pre">split()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.sync_scratch"><code class="docutils literal notranslate"><span class="pre">sync_scratch()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.run_simulations"><code class="docutils literal notranslate"><span class="pre">run_simulations()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.combine_tables_two_rigid_body"><code class="docutils literal notranslate"><span class="pre">combine_tables_two_rigid_body()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.connect_to_port"><code class="docutils literal notranslate"><span class="pre">connect_to_port()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.num_sites_in_fstprt"><code class="docutils literal notranslate"><span class="pre">num_sites_in_fstprt()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.write_linear_grow_file"><code class="docutils literal notranslate"><span class="pre">write_linear_grow_file()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.prefetch_acceptance"><code class="docutils literal notranslate"><span class="pre">prefetch_acceptance()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.cd"><code class="docutils literal notranslate"><span class="pre">cd</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="docs/source/fstio.html#fstio.write_if_file_DNE"><code class="docutils literal notranslate"><span class="pre">write_if_file_DNE()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="docs/source/fstplot.html">fstplot</a><ul>
@@ -216,7 +238,7 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="plugin/example/doc/Gamma.html" class="btn btn-neutral float-left" title="Gamma" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="particle/README.html" class="btn btn-neutral float-left" title="Particle files and units" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="docs/source/accumulator.html" class="btn btn-neutral float-right" title="accumulator" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -293,7 +315,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

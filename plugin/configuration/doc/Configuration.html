@@ -6,28 +6,29 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Configuration &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>Configuration &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/configuration/doc/Configuration.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="VisitParticles" href="VisitParticles.html" />
-    <link rel="prev" title="Bond" href="Bond.html" />
+    <link rel="next" title="FileParticle" href="FileParticle.html" />
+    <link rel="prev" title="ParticleFactory" href="ParticleFactory.html" />
 
 	<!-- frame blocking -->
 	<script type="text/javascript">
@@ -37,7 +38,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
 
 
 </head>
@@ -51,42 +55,51 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../text_interface.html">Text Interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../../README.html">C++ Interface</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../../threads/README.html">Threads</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../utils/README.html">Utilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../math/README.html">Math</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../README.html">Configuration</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="NeighborCriteria.html">NeighborCriteria</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PhysicalConstants.html">PhysicalConstants</a></li>
 <li class="toctree-l3"><a class="reference internal" href="Properties.html">Properties</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Group.html">Group</a></li>
 <li class="toctree-l3"><a class="reference internal" href="Bond.html">Bond</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">Configuration</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N6feasst13ConfigurationE"><code class="docutils literal notranslate"><span class="pre">Configuration</span></code></a></li>
-</ul>
-</li>
 <li class="toctree-l3"><a class="reference internal" href="VisitParticles.html">VisitParticles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="VisitConfiguration.html">VisitConfiguration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="PrinterXYZ.html">PrinterXYZ</a></li>
 <li class="toctree-l3"><a class="reference internal" href="FileVMD.html">FileVMD</a></li>
-<li class="toctree-l3"><a class="reference internal" href="PhysicalConstants.html">PhysicalConstants</a></li>
-<li class="toctree-l3"><a class="reference internal" href="NeighborCriteria.html">NeighborCriteria</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ModelParam.html">ModelParam</a></li>
 <li class="toctree-l3"><a class="reference internal" href="Epsilon.html">Epsilon</a></li>
-<li class="toctree-l3"><a class="reference internal" href="Group.html">Group</a></li>
 <li class="toctree-l3"><a class="reference internal" href="Domain.html">Domain</a></li>
 <li class="toctree-l3"><a class="reference internal" href="Select.html">Select</a></li>
-<li class="toctree-l3"><a class="reference internal" href="Site.html">Site</a></li>
 <li class="toctree-l3"><a class="reference internal" href="Particle.html">Particle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="FileParticle.html">FileParticle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ParticleFactory.html">ParticleFactory</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Configuration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N6feasst13ConfigurationE"><code class="docutils literal notranslate"><span class="pre">feasst::Configuration</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="FileParticle.html">FileParticle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../README.html#feasst-plugin-dependencies">FEASST plugin dependencies</a></li>
 </ul>
 </li>
@@ -110,7 +123,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../beta_expanded/README.html">Beta expanded</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../prefetch/README.html">Prefetch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../aniso/README.html">Aniso</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../gibbs/README.html">Gibbs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../server/README.html">Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../model_expanded/README.html">Model Expanded</a></li>
@@ -120,10 +133,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../../rxvb/README.html">Reaction Volume Bias</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -132,7 +149,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">FEASST 0.25.21</a>
+          <a href="../../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -208,23 +225,23 @@
 <dl class="cpp class">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13ConfigurationE">
 <span class="target" id="classfeasst_1_1Configuration"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Configuration</span></span></span><a class="headerlink" href="#_CPPv4N6feasst13ConfigurationE" title="Link to this definition"></a><br /></dt>
-<dd><p>A <a class="reference internal" href="Configuration_arguments.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> contains both <a class="reference internal" href="Particle_arguments.html#classfeasst_1_1Particle"><span class="std std-ref">Particle</span></a> s and the spatial <a class="reference internal" href="Domain_arguments.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> (boundaries).</p>
-<p><a class="reference internal" href="../../utils/doc/For_arguments.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> the particles, this includes both the pool of particles which may exist (referred to as particle types) in addition to the particles which physically exist (referred to as particles). The same is true for site types and sites.</p>
-<p>Groups of different <a class="reference internal" href="Particle_arguments.html#classfeasst_1_1Particle"><span class="std std-ref">Particle</span></a> and <a class="reference internal" href="Site_arguments.html#classfeasst_1_1Site"><span class="std std-ref">Site</span></a> types and other metrics may be defined. These groups then define a selection which can be used to distinguish subsets of the configuration (e.g., types of particles). This selection may be further reduced to single particles. These selections are then used to modify a subset of the configuration (e.g., removal and displacement) of a selection of particles/sites.</p>
+<dd><p>A <a class="reference internal" href="#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> contains both <a class="reference internal" href="Particle.html#classfeasst_1_1Particle"><span class="std std-ref">Particle</span></a> s and the spatial <a class="reference internal" href="Domain.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> (boundaries).</p>
+<p><a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> the particles, this includes both the pool of particles which may exist (referred to as particle types) in addition to the particles which physically exist (referred to as particles). The same is true for site types and sites.</p>
+<p>Groups of different <a class="reference internal" href="Particle.html#classfeasst_1_1Particle"><span class="std std-ref">Particle</span></a> and Site types and other metrics may be defined. These groups then define a selection which can be used to distinguish subsets of the configuration (e.g., types of particles). This selection may be further reduced to single particles. These selections are then used to modify a subset of the configuration (e.g., removal and displacement) of a selection of particles/sites.</p>
 <p>The spatial domain contains periodic boundaries and cells. </p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-tables">Tables</p>
-<p>Shared tables that can be used in multiple <a class="reference internal" href="../../system/doc/VisitModel_arguments.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a>. </p>
+<p>Shared tables that can be used in multiple <a class="reference internal" href="../../system/doc/VisitModel.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a>. </p>
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration4nameEv">
-<span class="target" id="classfeasst_1_1Configuration_1aa20a5ad561b754c3ca183876e749b566"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">name</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration4nameEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Return the name of the <a class="reference internal" href="Configuration_arguments.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>. </p>
+<span class="target" id="classfeasst_1_1Configuration_1aa20a5ad561b754c3ca183876e749b566"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">name</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration4nameEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the name of the <a class="reference internal" href="#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration8set_nameERKNSt6stringE">
-<span class="target" id="classfeasst_1_1Configuration_1a4e9bf89bb2551251531d56d73807a87d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">set_name</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">name</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration8set_nameERKNSt6stringE" title="Link to this definition"></a><br /></dt>
-<dd><p>Set the name of the <a class="reference internal" href="Configuration_arguments.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>. </p>
+<span class="target" id="classfeasst_1_1Configuration_1a4e9bf89bb2551251531d56d73807a87d"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">set_name</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">name</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration8set_nameERKNSt6stringE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the name of the <a class="reference internal" href="#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -235,7 +252,7 @@
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration13ConfigurationERNSt7istreamE">
-<span class="target" id="classfeasst_1_1Configuration_1a06dc790a49d77cea74a478a76ced67ff"></span><span class="sig-name descname"><span class="n"><span class="pre">Configuration</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">istream</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">istr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration13ConfigurationERNSt7istreamE" title="Link to this definition"></a><br /></dt>
+<span class="target" id="classfeasst_1_1Configuration_1a06dc790a49d77cea74a478a76ced67ff"></span><span class="k"><span class="pre">explicit</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Configuration</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">istream</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">istr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration13ConfigurationERNSt7istreamE" title="Link to this definition"></a><br /></dt>
 <dd><p>Deserialize. </p>
 </dd></dl>
 
@@ -244,20 +261,23 @@
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-arguments">Arguments</p>
 <p>The following arguments are parsed in the order listed, regardless of the order input by the user.</p>
 <p><ul class="simple">
-<li><p><a class="reference internal" href="Domain_arguments.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> arguments.</p></li>
-<li><p>physical_constants: optional class_name of <a class="reference internal" href="PhysicalConstants_arguments.html#classfeasst_1_1PhysicalConstants"><span class="std std-ref">PhysicalConstants</span></a>. These are typically only used in charged interactions to compute the conversion factor between squared charge over distance and energy.</p></li>
-<li><p>particle_type: dictionary of names and files for different particle types. The dictionary syntax is name1:file_name1,name2:file_name2,etc. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> only file_name are provided without names, the names will be 0, 1, etc. <a class="reference internal" href="Particle_arguments.html#classfeasst_1_1Particle"><span class="std std-ref">Particle</span></a> names must be unique. See <a class="reference internal" href="FileParticle_arguments.html#classfeasst_1_1FileParticle"><span class="std std-ref">FileParticle</span></a> for description of the file required to define particles.</p></li>
+<li><p><a class="reference internal" href="Domain.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> arguments.</p></li>
+<li><p>physical_constants: optional class_name of <a class="reference internal" href="PhysicalConstants.html#classfeasst_1_1PhysicalConstants"><span class="std std-ref">PhysicalConstants</span></a>. These are typically only used in charged interactions to compute the conversion factor between squared charge over distance and energy.</p></li>
+<li><p>particle_type: dictionary of names and files for different particle types. The dictionary syntax is name1:file_name1,name2:file_name2,etc. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> only file_name are provided without names, the names will be 0, 1, etc. <a class="reference internal" href="Particle.html#classfeasst_1_1Particle"><span class="std std-ref">Particle</span></a> names must be unique. See <a class="reference internal" href="FileParticle.html#classfeasst_1_1FileParticle"><span class="std std-ref">FileParticle</span></a> for description of the file required to define particles. Site types share one namespace across particle types: a site type with the name of a site type in a previous particle type is that site type, and its properties in the file must be the same. Site type names that are numbers are deprecated and not shared: a repeated number is instead named [number]&#64;[particle type name] (e.g., 0&#64;1), with a warning. Site, bond, angle and dihedral names are local to each particle type.</p></li>
+<li><p><p>distinct_site_types: optional comma-separated list of particle type names whose site types are not shared with other particle types, but are instead named [type]&#64;[particle type name] (e.g., LJ&#64;b). Use this to give different parameters to particle types loaded from the same file, such as “particle_type=a:lj.txt,b:lj.txt distinct_site_types=b</p>
+<p>epsilonLJ\&#64;b=2”.</p>
+</p></li>
 <li><p>add_num_[type]_particles: optionally add this many particles of the given particle type name. Particles are added with the coordinates in the file, so adding multiple will overlap.</p></li>
-<li><p>xyz_file: load <a class="reference internal" href="PrinterXYZ_arguments.html#classfeasst_1_1FileXYZ"><span class="std std-ref">FileXYZ</span></a> if provided. Note that <a class="reference internal" href="Domain_arguments.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> tilt factors are not read by <a class="reference internal" href="PrinterXYZ_arguments.html#classfeasst_1_1FileXYZ"><span class="std std-ref">FileXYZ</span></a>.</p></li>
+<li><p>xyz_file: load <a class="reference internal" href="PrinterXYZ.html#classfeasst_1_1FileXYZ"><span class="std std-ref">FileXYZ</span></a> if provided. Note that <a class="reference internal" href="Domain.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> tilt factors are not read by <a class="reference internal" href="PrinterXYZ.html#classfeasst_1_1FileXYZ"><span class="std std-ref">FileXYZ</span></a>.</p></li>
 <li><p>xyz_euler_file: load FileXYZEuler if provided.</p></li>
 <li><p>group: optional comma-separated list of group names. All following arguments of the group are then expected to have the name prepended with an underscore (e.g., “group=oxygen oxygen_site_type=O”).</p></li>
-<li><p>model_param_file: optionally input <a class="reference internal" href="ModelParam_arguments.html#classfeasst_1_1ModelParam"><span class="std std-ref">ModelParam</span></a> with this file with either a three- or four-column space-separated format on each line as follows: “[parameter] [site type name] [value]” “[parameter] [site type name 1] [site type name 2] [value]” This file can be used to override the otherwise default Lorentz-Berthelot combining rules. Combining is always symmetric (e.g., params[i][j] == param[j][i]). Comment lines beginning with the ‘#’ character are ignored.</p></li>
+<li><p>model_param_file: optionally input <a class="reference internal" href="ModelParam.html#classfeasst_1_1ModelParam"><span class="std std-ref">ModelParam</span></a> with this file with either a three- or four-column space-separated format on each line as follows: “[parameter] [site type name] [value]” “[parameter] [site type name 1] [site type name 2] [value]” This file can be used to override the otherwise default Lorentz-Berthelot combining rules. Combining is always symmetric (e.g., params[i][j] == param[j][i]). Comment lines beginning with the ‘#’ character are ignored.</p></li>
 <li><p>[parameter]: optionally set the [parameter] of all types to this value. The “[parameter]” is to be substituted for epsilon, sigma, cutoff, etc.</p></li>
 <li><p>[parameter][type]: optionally set the [parameter] value of the given site type name. These are applied after (overriding) the above argument for all types.</p></li>
 <li><p>[parameter][type1]_[type2]: optionally set the [parameter] value of the 1-2 mixed type. These are applied after (overriding) the above argument for single types.</p></li>
 <li><p>wrap: wrap particle centers within domain (default: true).</p></li>
-<li><p>set_cutoff_min_to_sigma: if true and cutoff &lt; sigma, cutoff = sigma (default: false). This is typically used for <a class="reference internal" href="../../system/doc/HardSphere_arguments.html#classfeasst_1_1HardSphere"><span class="std std-ref">HardSphere</span></a> models that didn’t specify cutoff.</p></li>
-<li><p>name: set the name of the <a class="reference internal" href="Configuration_arguments.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> (default: 0). </p></li>
+<li><p>set_cutoff_min_to_sigma: if true and cutoff &lt; sigma, cutoff = sigma (default: false). This is typically used for <a class="reference internal" href="../../system/doc/HardSphere.html#classfeasst_1_1HardSphere"><span class="std std-ref">HardSphere</span></a> models that didn’t specify cutoff.</p></li>
+<li><p>name: set the name of the <a class="reference internal" href="#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> (default: 0). </p></li>
 </ul>
 </p>
 </div>
@@ -265,9 +285,14 @@
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-typing">Typing</p>
 <p>Types of sites and particles. </p>
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration17add_particle_typeEKNSt6stringENSt6stringE">
-<span class="target" id="classfeasst_1_1Configuration_1a9d8beef67e88fd3211323aa6011ca21d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">add_particle_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">file_name</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">name</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="s"><span class="pre">&quot;&quot;</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration17add_particle_typeEKNSt6stringENSt6stringE" title="Link to this definition"></a><br /></dt>
-<dd><p>Add a particle type that may exist in the simulation. See <a class="reference internal" href="FileParticle_arguments.html#classfeasst_1_1FileParticle"><span class="std std-ref">FileParticle</span></a>. </p>
+<dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration17add_particle_typeEKNSt6stringENSt6stringEKb">
+<span class="target" id="classfeasst_1_1Configuration_1aa1d5bf8f248f4ec774c79a1c6091bd41"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">add_particle_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">file_name</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">name</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="s"><span class="pre">&quot;&quot;</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">distinct_site_types</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration17add_particle_typeEKNSt6stringENSt6stringEKb" title="Link to this definition"></a><br /></dt>
+<dd><p>Add a particle type that may exist in the simulation. See <a class="reference internal" href="FileParticle.html#classfeasst_1_1FileParticle"><span class="std std-ref">FileParticle</span></a>. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>distinct_site_types</strong> – See the argument distinct_site_types. </p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="cpp function">
@@ -308,7 +333,7 @@
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17type_to_file_nameEKi">
-<span class="target" id="classfeasst_1_1Configuration_1acc44dd4fa6790828d7051670b0a2a3f9"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">type_to_file_name</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">type</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17type_to_file_nameEKi" title="Link to this definition"></a><br /></dt>
+<span class="target" id="classfeasst_1_1Configuration_1acc44dd4fa6790828d7051670b0a2a3f9"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">type_to_file_name</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">type</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17type_to_file_nameEKi" title="Link to this definition"></a><br /></dt>
 <dd><p>Return the file name used to initialize the particle types. </p>
 </dd></dl>
 
@@ -333,7 +358,7 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration3addENSt10shared_ptrI10ModelParamEE">
 <span class="target" id="classfeasst_1_1Configuration_1aa3ded9856f737b44dbc5ab6270998e79"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">add</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="ModelParam.html#_CPPv4N6feasst10ModelParamE" title="feasst::ModelParam"><span class="n"><span class="pre">ModelParam</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">param</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration3addENSt10shared_ptrI10ModelParamEE" title="Link to this definition"></a><br /></dt>
-<dd><p>Add a custom type of model parameter. Name it the same as an atom property before reading file to make a custom <a class="reference internal" href="ModelParam_arguments.html#classfeasst_1_1ModelParam"><span class="std std-ref">ModelParam</span></a>. </p>
+<dd><p>Add a custom type of model parameter. Name it the same as an atom property before reading file to make a custom <a class="reference internal" href="ModelParam.html#classfeasst_1_1ModelParam"><span class="std std-ref">ModelParam</span></a>. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -345,21 +370,21 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration15set_model_paramEKNSt6stringEKiKd">
 <span class="target" id="classfeasst_1_1Configuration_1aec1e3c102684995e558544dfbb1cfcb0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">set_model_param</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">name</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_type</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration15set_model_paramEKNSt6stringEKiKd" title="Link to this definition"></a><br /></dt>
-<dd><p><a class="reference internal" href="../../monte_carlo/doc/Modify_arguments.html#classfeasst_1_1Modify"><span class="std std-ref">Modify</span></a> model parameter of a given site type and name to value. </p>
+<dd><p><a class="reference internal" href="../../monte_carlo/doc/Modify.html#classfeasst_1_1Modify"><span class="std std-ref">Modify</span></a> model parameter of a given site type and name to value. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration15set_model_paramEKNSt6stringEKiKiKd">
 <span class="target" id="classfeasst_1_1Configuration_1af71560431d0803bbd14571eddb6d390c"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">set_model_param</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">name</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_type1</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_type2</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration15set_model_paramEKNSt6stringEKiKiKd" title="Link to this definition"></a><br /></dt>
-<dd><p><a class="reference internal" href="../../monte_carlo/doc/Modify_arguments.html#classfeasst_1_1Modify"><span class="std std-ref">Modify</span></a> a mixed model parameter of given site types and name to value. </p>
+<dd><p><a class="reference internal" href="../../monte_carlo/doc/Modify.html#classfeasst_1_1Modify"><span class="std std-ref">Modify</span></a> a mixed model parameter of given site types and name to value. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration15set_model_paramEKNSt6stringEKNSt6stringEPNSt6vectorINSt6stringEEE">
 <span class="target" id="classfeasst_1_1Configuration_1a60d896b1bc9871a1a84d03ed3790bcce"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">set_model_param</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">name</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">filename</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">site_type_names</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">NULL</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration15set_model_paramEKNSt6stringEKNSt6stringEPNSt6vectorINSt6stringEEE" title="Link to this definition"></a><br /></dt>
 <dd><dl class="field-list simple">
-<dt class="field-odd">param site_type_names<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Optionally provide a list of names of site types </p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>site_type_names</strong> – Optionally provide a list of names of site types </p>
 </dd>
 </dl>
 </dd></dl>
@@ -369,8 +394,8 @@
 <span class="target" id="classfeasst_1_1Configuration_1a10563ea4c74f4d6b7e194e8bb3fcc23f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">set_model_param</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">filename</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">site_type_names</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">NULL</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration15set_model_paramEKNSt6stringEPNSt6vectorINSt6stringEEE" title="Link to this definition"></a><br /></dt>
 <dd><p>Set mixed model parameters using the 4-column file format described in the argument “model_param_file” </p>
 <dl class="field-list simple">
-<dt class="field-odd">param site_type_names<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Optionally provide a list of names of site types </p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>site_type_names</strong> – Optionally provide a list of names of site types </p>
 </dd>
 </dl>
 </dd></dl>
@@ -412,9 +437,9 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration11unique_typeEKiKi">
-<span class="target" id="classfeasst_1_1Configuration_1abfdf2083f67bbedb9f9135452b97e6b1"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Site.html#_CPPv4N6feasst4SiteE" title="feasst::Site"><span class="n"><span class="pre">Site</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">unique_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">ptype</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">stype</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration11unique_typeEKiKi" title="Link to this definition"></a><br /></dt>
-<dd><p>Return the site of unique type by individual particle and site type. </p>
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration20site_type_propertiesEKi">
+<span class="target" id="classfeasst_1_1Configuration_1a925b707c5d1219e9698e1fc31fb3b36d"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Properties.html#_CPPv4N6feasst10PropertiesE" title="feasst::Properties"><span class="n"><span class="pre">Properties</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">site_type_properties</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_type</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration20site_type_propertiesEKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the properties of a site type. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -430,15 +455,9 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration26site_type_to_particle_typeEKi">
-<span class="target" id="classfeasst_1_1Configuration_1a8a6e0c8e153256d4ea39dfc973dcc442"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">site_type_to_particle_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_type</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration26site_type_to_particle_typeEKi" title="Link to this definition"></a><br /></dt>
-<dd><p>Return the particle type of a given site type. </p>
-</dd></dl>
-
-<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration32num_site_types_per_particle_typeEv">
 <span class="target" id="classfeasst_1_1Configuration_1a732199ad7f0c3044e102c978246a8da3"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">int</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_site_types_per_particle_type</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration32num_site_types_per_particle_typeEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Return, for each particle type, the number of sites of each type. </p>
+<dd><p>Return, for each particle type, the number of sites of each site type. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -454,9 +473,9 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration18site_name_to_indexERKNSt6stringE">
-<span class="target" id="classfeasst_1_1Configuration_1ada102065b0fc494ba29c8c65eaa6c51d"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">site_name_to_index</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">site_name</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration18site_name_to_indexERKNSt6stringE" title="Link to this definition"></a><br /></dt>
-<dd><p>Return the index of a site given the site name. </p>
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration18site_name_to_indexEKiRKNSt6stringE">
+<span class="target" id="classfeasst_1_1Configuration_1a900949b74b0544d9d2c3dfe2898eb746"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">site_name_to_index</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">particle_type</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">site_name</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration18site_name_to_indexEKiRKNSt6stringE" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the index of a site given the particle type and the site name. See <a class="reference internal" href="ParticleFactory.html#classfeasst_1_1ParticleFactory_1af0dfee51a8836d8005ea979b7edff5e1"><span class="std std-ref">ParticleFactory::site_name_to_index</span></a>. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -468,7 +487,18 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration23site_type_name_to_indexERKNSt6stringE">
 <span class="target" id="classfeasst_1_1Configuration_1a7c479e0f44e1279971a51c42e0f97db9"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">site_type_name_to_index</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">site_type_name</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration23site_type_name_to_indexERKNSt6stringE" title="Link to this definition"></a><br /></dt>
-<dd><p><a class="reference internal" href="../../utils/doc/For_arguments.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> unique_type, return index of a given site type name. </p>
+<dd><p><a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> unique_type, return index of a given site type name. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration20find_model_param_argERKNSt6stringERKNSt6vectorIiEERK7argtypePNSt6stringE">
+<span class="target" id="classfeasst_1_1Configuration_1a1cf695ce6bd05f7f274dc4b3da105dc0"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">find_model_param_arg</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">param</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">int</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">site_types</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../../utils/doc/arguments.html#_CPPv4N6feasst7argtypeE" title="feasst::argtype"><span class="n"><span class="pre">argtype</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">args</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">arg</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration20find_model_param_argERKNSt6stringERKNSt6vectorIiEERK7argtypePNSt6stringE" title="Link to this definition"></a><br /></dt>
+<dd><p>Find the argument that sets a model parameter of one or a pair of site types, named [param][type] or [param][type1]_[type2]. Return false if there is no such argument. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>arg</strong> – The name of the argument that was found. </p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="cpp function">
@@ -486,8 +516,8 @@
 <span class="target" id="classfeasst_1_1Configuration_1a8af1eaafb83d17a4e21b56501bc24bf6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">add</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="Group.html#_CPPv4N6feasst5GroupE" title="feasst::Group"><span class="n"><span class="pre">Group</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">group</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">name</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="s"><span class="pre">&quot;&quot;</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration3addENSt10shared_ptrI5GroupEENSt6stringE" title="Link to this definition"></a><br /></dt>
 <dd><p>Add a group (after types are defined but before particles are added). </p>
 <dl class="field-list simple">
-<dt class="field-odd">param name<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Optionally provide a name. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> no name is provided, the name is assigned to be the numerical indices of the order of groups added. </p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> – Optionally provide a name. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> no name is provided, the name is assigned to be the numerical indices of the order of groups added. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -501,7 +531,7 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration22particle_type_to_groupEKi">
 <span class="target" id="classfeasst_1_1Configuration_1aaa69f66f523c11bc748d28094b96b31c"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">particle_type_to_group</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">particle_type</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration22particle_type_to_groupEKi" title="Link to this definition"></a><br /></dt>
-<dd><p>Return the index of the group based on particle types. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the group does not exist, return -1. </p>
+<dd><p>Return the index of the group based on particle types. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the group does not exist, return -1. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -545,12 +575,42 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration13site_positionEKiKiP8Position">
+<span class="target" id="classfeasst_1_1Configuration_1acf785df4e52178b8045c4c97402718d4"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">site_position</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span>, <a class="reference internal" href="../../math/doc/Position.html#_CPPv4N6feasst8PositionE" title="feasst::Position"><span class="n"><span class="pre">Position</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">position</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration13site_positionEKiKiP8Position" title="Link to this definition"></a><br /></dt>
+<dd><p>Set position to that of a site in a particle, indexed as particle(index), without allocation if already sized. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17site_position_strEKiKi">
+<span class="target" id="classfeasst_1_1Configuration_1a556feca8ade0c44c37d6a036d48a0c76"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">site_position_str</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17site_position_strEKiKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the position of a site in a particle, indexed as particle(index), in human readable format (e.g., for DEBUG). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration9site_typeEKiKi">
+<span class="target" id="classfeasst_1_1Configuration_1a41bf5d3cef63e921d2e72a39149865ed"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">site_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration9site_typeEKiKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the type of a site in a particle, indexed as particle(index). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration10site_eulerEKiKiP5Euler">
+<span class="target" id="classfeasst_1_1Configuration_1affb815b017c67bc4e520ac147e09495b"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">site_euler</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span>, <a class="reference internal" href="../../math/doc/Euler.html#_CPPv4N6feasst5EulerE" title="feasst::Euler"><span class="n"><span class="pre">Euler</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">euler</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration10site_eulerEKiKiP5Euler" title="Link to this definition"></a><br /></dt>
+<dd><p>Set euler to the orientation of a site in a particle, indexed as particle(index). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration10site_coordEKiKiKi">
+<span class="target" id="classfeasst_1_1Configuration_1a4987c6674aef155eebcb5f0313431227"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">site_coord</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">dim</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration10site_coordEKiKiKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the coordinate of a site in a particle, indexed as particle(index). </p>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration8particleEKiKi">
 <span class="target" id="classfeasst_1_1Configuration_1adc5ae4960e365884f20a6a7376137512"></span><a class="reference internal" href="Particle.html#_CPPv4N6feasst8ParticleE" title="feasst::Particle"><span class="n"><span class="pre">Particle</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">particle</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">group</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration8particleEKiKi" title="Link to this definition"></a><br /></dt>
 <dd><p>Same as above, but filter the particle by the group index. Returns a copy of the filtered particle, instead of a constant reference. Note: this method can be prone to errors if used to define a constant reference to, for example, site or position in particle. </p>
 <dl class="field-list simple">
-<dt class="field-odd">param group<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Provide a group index to consider only a subset of the configuration. </p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>group</strong> – Provide a group index to consider only a subset of the configuration. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -566,8 +626,8 @@
 <span class="target" id="classfeasst_1_1Configuration_1a664494c52182f63d3aaf3102566781d0"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_particles</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">group</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration13num_particlesEKi" title="Link to this definition"></a><br /></dt>
 <dd><p>Return the number of particles. </p>
 <dl class="field-list simple">
-<dt class="field-odd">param group<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Provide a group index to consider only a subset of the configuration. By default, a value of zero is for the entire configuration. </p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>group</strong> – Provide a group index to consider only a subset of the configuration. By default, a value of zero is for the entire configuration. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -577,8 +637,8 @@
 <span class="target" id="classfeasst_1_1Configuration_1ac462ee42247b2a21509bb3bec05fd6b1"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_sites</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">group</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration9num_sitesEKi" title="Link to this definition"></a><br /></dt>
 <dd><p>Return the number of sites. </p>
 <dl class="field-list simple">
-<dt class="field-odd">param group<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Provide a group index as described above. </p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>group</strong> – Provide a group index as described above. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -586,43 +646,31 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration21num_particles_of_typeEKi">
 <span class="target" id="classfeasst_1_1Configuration_1a40de900a75f06144aa9324d6c7e7aadf"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_particles_of_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">type</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration21num_particles_of_typeEKi" title="Link to this definition"></a><br /></dt>
-<dd><p>Return the number of particles of a given particle type. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> type == -1, return number of particles of all types. </p>
+<dd><p>Return the number of particles of a given particle type. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> type == -1, return number of particles of all types. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration15newest_particleEv">
-<span class="target" id="classfeasst_1_1Configuration_1a3431997a0410ada9b48ddee0d2e55b92"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Particle.html#_CPPv4N6feasst8ParticleE" title="feasst::Particle"><span class="n"><span class="pre">Particle</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">newest_particle</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration15newest_particleEv" title="Link to this definition"></a><br /></dt>
+<span class="target" id="classfeasst_1_1Configuration_1a3431997a0410ada9b48ddee0d2e55b92"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Particle.html#_CPPv4N6feasst8ParticleE" title="feasst::Particle"><span class="n"><span class="pre">Particle</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">newest_particle</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration15newest_particleEv" title="Link to this definition"></a><br /></dt>
 <dd><p>Return the last particle added. </p>
-</dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17num_sites_of_typeERK6Select">
-<span class="target" id="classfeasst_1_1Configuration_1acfa8a5ce8be514ad18e26022467f6f14"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">int</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_sites_of_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Select.html#_CPPv4N6feasst6SelectE" title="feasst::Select"><span class="n"><span class="pre">Select</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">selection</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17num_sites_of_typeERK6Select" title="Link to this definition"></a><br /></dt>
-<dd><p>Return the number of sites of each type in selection. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17num_sites_of_typeERK6SelectPNSt6vectorIiEE">
 <span class="target" id="classfeasst_1_1Configuration_1ae64a321fcb340e2e4f420fdd5d83036f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_sites_of_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Select.html#_CPPv4N6feasst6SelectE" title="feasst::Select"><span class="n"><span class="pre">Select</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">selection</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">int</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">num</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17num_sites_of_typeERK6SelectPNSt6vectorIiEE" title="Link to this definition"></a><br /></dt>
-<dd><p>Same as above, but optimized to use existing data structure. </p>
-</dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17num_sites_of_typeEKi">
-<span class="target" id="classfeasst_1_1Configuration_1a1323160410e82f8a6003f00d3ffd849b"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">int</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_sites_of_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">group_index</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17num_sites_of_typeEKi" title="Link to this definition"></a><br /></dt>
-<dd><p>Return the number of sites of each type in group. </p>
+<dd><p>Set num to the number of sites of each type in selection. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17num_sites_of_typeEKiPNSt6vectorIiEE">
-<span class="target" id="classfeasst_1_1Configuration_1a04a59424178bc27ff5d64728b691e69f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_sites_of_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">group_index</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">int</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">num</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17num_sites_of_typeEKiPNSt6vectorIiEE" title="Link to this definition"></a><br /></dt>
-<dd><p>Same as above, but optimized to use existing data structure. </p>
+<span class="target" id="classfeasst_1_1Configuration_1a04a59424178bc27ff5d64728b691e69f"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_sites_of_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">group_index</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">int</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">num</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17num_sites_of_typeEKiPNSt6vectorIiEE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set num to the number of sites of each type in group. </p>
 </dd></dl>
 
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-modifications">Modifications</p>
-<p>Modifications to a configuration (e.g., moving, adding or deleting particles/sites. A subset of the configuration is defined by a <a class="reference internal" href="Select_arguments.html#classfeasst_1_1Select"><span class="std std-ref">Select</span></a>. </p>
+<p>Modifications to a configuration (e.g., moving, adding or deleting particles/sites. A subset of the configuration is defined by a <a class="reference internal" href="Select.html#classfeasst_1_1Select"><span class="std std-ref">Select</span></a>. </p>
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration16update_positionsEKNSt6vectorINSt6vectorIdEEEE">
 <span class="target" id="classfeasst_1_1Configuration_1a530bd77e401f43e9777f25f96b3a9ea5"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">update_positions</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">coords</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration16update_positionsEKNSt6vectorINSt6vectorIdEEEE" title="Link to this definition"></a><br /></dt>
@@ -640,8 +688,8 @@
 <span class="target" id="classfeasst_1_1Configuration_1ac681e3bb12949b6be2dc88d2aa3cda7a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">update_positions</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Select.html#_CPPv4N6feasst6SelectE" title="feasst::Select"><span class="n"><span class="pre">Select</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">select</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">no_wrap</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration16update_positionsERK6SelectKb" title="Link to this definition"></a><br /></dt>
 <dd><p>Update the positions and properties from a selection. Includes euler angles. </p>
 <dl class="field-list simple">
-<dt class="field-odd">param no_wrap<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> true, do not wrap. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> false, defer to default behavior. </p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>no_wrap</strong> – <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> true, do not wrap. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> false, defer to default behavior. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -651,8 +699,8 @@
 <span class="target" id="classfeasst_1_1Configuration_1aee4d82c90f8568e3544b744bba4bf9f1"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">copy_particles</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N6feasst13ConfigurationE" title="feasst::Configuration"><span class="n"><span class="pre">Configuration</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">config</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">add_missing</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration14copy_particlesERK13ConfigurationKb" title="Link to this definition"></a><br /></dt>
 <dd><p>Copy the existing particles in a given config by replacing positions. Types must match config in the same order. </p>
 <dl class="field-list simple">
-<dt class="field-odd">param add_missing<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Add missing particles of the same type. </p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>add_missing</strong> – Add missing particles of the same type. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -676,15 +724,15 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration16replace_positionERK6SelectRK8Particle">
-<span class="target" id="classfeasst_1_1Configuration_1a02d008449116337e12c7d264f88f243a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">replace_position</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Select.html#_CPPv4N6feasst6SelectE" title="feasst::Select"><span class="n"><span class="pre">Select</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">select</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Particle.html#_CPPv4N6feasst8ParticleE" title="feasst::Particle"><span class="n"><span class="pre">Particle</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">replacement</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration16replace_positionERK6SelectRK8Particle" title="Link to this definition"></a><br /></dt>
-<dd><p>Replace positions of particle by selection. </p>
+<dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration16replace_positionERK6SelectRKNSt6vectorI8PositionEE">
+<span class="target" id="classfeasst_1_1Configuration_1af407e984a074fed557a06bb9629b10c8"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">replace_position</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Select.html#_CPPv4N6feasst6SelectE" title="feasst::Select"><span class="n"><span class="pre">Select</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">select</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../math/doc/Position.html#_CPPv4N6feasst8PositionE" title="feasst::Position"><span class="n"><span class="pre">Position</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">positions</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration16replace_positionERK6SelectRKNSt6vectorI8PositionEE" title="Link to this definition"></a><br /></dt>
+<dd><p>Replace positions of the sites of the one particle in the selection. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration16remove_particlesERK6Select">
 <span class="target" id="classfeasst_1_1Configuration_1a534352daed6ea83da40186153b011aa3"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">remove_particles</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Select.html#_CPPv4N6feasst6SelectE" title="feasst::Select"><span class="n"><span class="pre">Select</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">selection</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration16remove_particlesERK6Select" title="Link to this definition"></a><br /></dt>
-<dd><p><a class="reference internal" href="../../actions/doc/Remove_arguments.html#classfeasst_1_1Remove"><span class="std std-ref">Remove</span></a> particle(s) in selection. </p>
+<dd><p><a class="reference internal" href="../../actions/doc/Remove.html#classfeasst_1_1Remove"><span class="std std-ref">Remove</span></a> particle(s) in selection. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -705,7 +753,7 @@
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration6domainEv">
-<span class="target" id="classfeasst_1_1Configuration_1a9315fe1c4223875d3fa3c6d6c7288332"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Domain.html#_CPPv4N6feasst6DomainE" title="feasst::Domain"><span class="n"><span class="pre">Domain</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">domain</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration6domainEv" title="Link to this definition"></a><br /></dt>
+<span class="target" id="classfeasst_1_1Configuration_1a9315fe1c4223875d3fa3c6d6c7288332"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Domain.html#_CPPv4N6feasst6DomainE" title="feasst::Domain"><span class="n"><span class="pre">Domain</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">domain</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration6domainEv" title="Link to this definition"></a><br /></dt>
 <dd><p>Return the domain of the configuration. </p>
 </dd></dl>
 
@@ -723,19 +771,19 @@
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration9init_wrapEKb">
-<span class="target" id="classfeasst_1_1Configuration_1a0c81b70efb596f202348787bb3fec0d0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">init_wrap</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">wrap</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">true</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration9init_wrapEKb" title="Link to this definition"></a><br /></dt>
+<span class="target" id="classfeasst_1_1Configuration_1a0c81b70efb596f202348787bb3fec0d0"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">init_wrap</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">wrap</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">true</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration9init_wrapEKb" title="Link to this definition"></a><br /></dt>
 <dd><p>Set whether or not to wrap particles. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration14num_cell_listsEv">
-<span class="target" id="classfeasst_1_1Configuration_1a9dd6aa978fa12db7ac1f4d73e01e4c20"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_cell_lists</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration14num_cell_listsEv" title="Link to this definition"></a><br /></dt>
+<span class="target" id="classfeasst_1_1Configuration_1a9dd6aa978fa12db7ac1f4d73e01e4c20"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_cell_lists</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration14num_cell_listsEv" title="Link to this definition"></a><br /></dt>
 <dd><p>Return the number of cell lists. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration24increment_num_cell_listsEv">
-<span class="target" id="classfeasst_1_1Configuration_1ad406c522878c6ebbe9f043a025acc6e5"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">increment_num_cell_lists</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration24increment_num_cell_listsEv" title="Link to this definition"></a><br /></dt>
+<span class="target" id="classfeasst_1_1Configuration_1ad406c522878c6ebbe9f043a025acc6e5"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">increment_num_cell_lists</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration24increment_num_cell_listsEv" title="Link to this definition"></a><br /></dt>
 <dd><p>Increment the number of cell lists. </p>
 </dd></dl>
 
@@ -751,7 +799,7 @@
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration9particlesEv">
-<span class="target" id="classfeasst_1_1Configuration_1a5b4336e64a7198657929719d543c0782"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="ParticleFactory.html#_CPPv4N6feasst15ParticleFactoryE" title="feasst::ParticleFactory"><span class="n"><span class="pre">ParticleFactory</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">particles</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration9particlesEv" title="Link to this definition"></a><br /></dt>
+<span class="target" id="classfeasst_1_1Configuration_1a5b4336e64a7198657929719d543c0782"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="ParticleFactory.html#_CPPv4N6feasst15ParticleFactoryE" title="feasst::ParticleFactory"><span class="n"><span class="pre">ParticleFactory</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">particles</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration9particlesEv" title="Link to this definition"></a><br /></dt>
 <dd><p>Return the particles. Warning: typically not for users because it may include ghost particles. </p>
 </dd></dl>
 
@@ -762,8 +810,62 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration20select_site_positionEKiKiP8Position">
+<span class="target" id="classfeasst_1_1Configuration_1a53db1e688e20df0b3302e55662436317"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">select_site_position</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span>, <a class="reference internal" href="../../math/doc/Position.html#_CPPv4N6feasst8PositionE" title="feasst::Position"><span class="n"><span class="pre">Position</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">position</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration20select_site_positionEKiKiP8Position" title="Link to this definition"></a><br /></dt>
+<dd><p>Set position to that of a site by selection index (includes ghosts), without allocation if already sized. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration16select_site_typeEKiKi">
+<span class="target" id="classfeasst_1_1Configuration_1a5288345a330b93f3e74834d6fa6252f5"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">select_site_type</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration16select_site_typeEKiKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the type of a site by selection index (includes ghosts). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration16select_site_cellEKiKiKi">
+<span class="target" id="classfeasst_1_1Configuration_1ae72fc308cef22f8fb12d015ae24e9071"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">select_site_cell</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cell_list</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration16select_site_cellEKiKiKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the cell of a site by selection index (includes ghosts) in a cell list, or -1 if the site is not in that cell list. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration22select_site_propertiesEKiKi">
+<span class="target" id="classfeasst_1_1Configuration_1ad0f3266eaa703c3519155af47534e6e1"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Properties.html#_CPPv4N6feasst10PropertiesE" title="feasst::Properties"><span class="n"><span class="pre">Properties</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">select_site_properties</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration22select_site_propertiesEKiKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the properties of a site by selection index (includes ghosts). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17select_site_eulerEKiKiP5Euler">
+<span class="target" id="classfeasst_1_1Configuration_1aa540c138cbd1d77493f4c0b6091073f4"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">select_site_euler</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span>, <a class="reference internal" href="../../math/doc/Euler.html#_CPPv4N6feasst5EulerE" title="feasst::Euler"><span class="n"><span class="pre">Euler</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">euler</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17select_site_eulerEKiKiP5Euler" title="Link to this definition"></a><br /></dt>
+<dd><p>Set euler to the orientation of a site by selection index (includes ghosts). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration26select_site_is_anisotropicEKiKi">
+<span class="target" id="classfeasst_1_1Configuration_1aa83b1c8033333bbb6da65f51394e96c7"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">select_site_is_anisotropic</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration26select_site_is_anisotropicEKiKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return true if the site, by selection index (includes ghosts), is anisotropic. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration24is_site_type_anisotropicEKi">
+<span class="target" id="classfeasst_1_1Configuration_1aa4d18c05cc33662ff7601be3b4062826"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">is_site_type_anisotropic</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_type</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration24is_site_type_anisotropicEKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return true if the site type is anisotropic. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration23select_site_is_physicalEKiKi">
+<span class="target" id="classfeasst_1_1Configuration_1a7b1613a705997fd58fbb21f37e657058"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">select_site_is_physical</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration23select_site_is_physicalEKiKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return true if the site, by selection index (includes ghosts), is physically present. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17select_site_coordEKiKiKi">
+<span class="target" id="classfeasst_1_1Configuration_1a1389ec2913447510481d51456ddceb61"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">select_site_coord</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">site_index</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">dim</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17select_site_coordEKiKiKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the coordinate of a site by selection index (includes ghosts). </p>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration21newest_particle_indexEv">
-<span class="target" id="classfeasst_1_1Configuration_1a60137b81b516f5bbe5d2c4354a5815d4"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">newest_particle_index</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration21newest_particle_indexEv" title="Link to this definition"></a><br /></dt>
+<span class="target" id="classfeasst_1_1Configuration_1a60137b81b516f5bbe5d2c4354a5815d4"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">newest_particle_index</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration21newest_particle_indexEv" title="Link to this definition"></a><br /></dt>
 <dd><p>Return the selection-based index (includes ghosts) of the last particle added. </p>
 </dd></dl>
 
@@ -785,10 +887,40 @@
 <dd><p>Add a particle of a given type without using ghosts. </p>
 </dd></dl>
 
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17particle_revisionEKi">
+<span class="target" id="classfeasst_1_1Configuration_1a365b6ae2f813ce9d05a0a2ebd304df63"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">particle_revision</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">particle_index</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17particle_revisionEKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the revision number of the particle (see new_revision). It changes whenever the particle changes in any way through the <a class="reference internal" href="#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>: positions, orientations, site and particle types, physical sites, properties, or when it is added, removed (becomes a ghost) or revived. It also changes for all particles when the volume changes, or when the <a class="reference internal" href="#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> is read (deserialized). It does not change if only the <a class="reference internal" href="Domain.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> changes (e.g., set_side_lengths). The numbers are unique across all Configurations and are not serialized. Thus, a cache that stored the number of a particle may use its stored information if, and only if, the current number is the same, even if the <a class="reference internal" href="#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> is a copy. The index may include ghost particles. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration18particle_revisionsEv">
+<span class="target" id="classfeasst_1_1Configuration_1a8091212bb9d8a20265b2c5e7657c0fd0"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">uint64_t</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">particle_revisions</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration18particle_revisionsEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the revision numbers of all particles, including ghosts. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration8revisionEv">
+<span class="target" id="classfeasst_1_1Configuration_1a29ac860fe5a7f107d3f706a9df6c6e12"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">revision</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration8revisionEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the revision number of the <a class="reference internal" href="#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>, which changes whenever the revision of any particle changes (see particle_revision). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration23particles_changed_sinceEK8uint64_tPNSt6vectorIiEE">
+<span class="target" id="classfeasst_1_1Configuration_1af9ace9a72808a1c3dc901cde0e8c85c7"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">particles_changed_since</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">revision</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">int</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">indices</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration23particles_changed_sinceEK8uint64_tPNSt6vectorIiEE" title="Link to this definition"></a><br /></dt>
+<dd><p><a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the <a class="reference internal" href="#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> had the given revision number, and the changes since are remembered (i.e., there were not many), then set the indices of the particles that changed since, in the order of the changes (an index may be repeated), and return true. Otherwise, return false (e.g., there were too many changes, the volume changed, or the revision is not of this <a class="reference internal" href="#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> or its copies). In that case, compare the revision of each particle instead. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration8is_ghostEKi">
+<span class="target" id="classfeasst_1_1Configuration_1a14b8f6782e95d4d252f619b3cdb56876"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">is_ghost</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">particle_index</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration8is_ghostEKi" title="Link to this definition"></a><br /></dt>
+<dd><p>Return true if the particle is a ghost (i.e., it was removed). The index may include ghost particles. </p>
+</dd></dl>
+
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-sites">Sites</p>
-<p><a class="reference internal" href="../../monte_carlo/doc/Modify_arguments.html#classfeasst_1_1Modify"><span class="std std-ref">Modify</span></a> properties of sites directly. Note that indices include ghosts. </p>
+<p><a class="reference internal" href="../../monte_carlo/doc/Modify.html#classfeasst_1_1Modify"><span class="std std-ref">Modify</span></a> properties of sites directly. Note that indices include ghosts. </p>
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration22set_selection_physicalERK6SelectKb">
 <span class="target" id="classfeasst_1_1Configuration_1a9fc47676310cd1542316ddb4bb71b80f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">set_selection_physical</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="Select.html#_CPPv4N6feasst6SelectE" title="feasst::Select"><span class="n"><span class="pre">Select</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">select</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">phys</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration22set_selection_physicalERK6SelectKb" title="Link to this definition"></a><br /></dt>
@@ -844,19 +976,19 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst13Configuration3addENSt10shared_ptrI16NeighborCriteriaEE">
 <span class="target" id="classfeasst_1_1Configuration_1aea6a2b42958679112b17a434c6faf925"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">add</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="NeighborCriteria.html#_CPPv4N6feasst16NeighborCriteriaE" title="feasst::NeighborCriteria"><span class="n"><span class="pre">NeighborCriteria</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">neighbor_criteria</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N6feasst13Configuration3addENSt10shared_ptrI16NeighborCriteriaEE" title="Link to this definition"></a><br /></dt>
-<dd><p>Add a <a class="reference internal" href="NeighborCriteria_arguments.html#classfeasst_1_1NeighborCriteria"><span class="std std-ref">NeighborCriteria</span></a>. </p>
+<dd><p>Add a <a class="reference internal" href="NeighborCriteria.html#classfeasst_1_1NeighborCriteria"><span class="std std-ref">NeighborCriteria</span></a>. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17neighbor_criteriaEKi">
 <span class="target" id="classfeasst_1_1Configuration_1a919f35c5620c991255b3321d1f766196"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="NeighborCriteria.html#_CPPv4N6feasst16NeighborCriteriaE" title="feasst::NeighborCriteria"><span class="n"><span class="pre">NeighborCriteria</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">neighbor_criteria</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17neighbor_criteriaEKi" title="Link to this definition"></a><br /></dt>
-<dd><p>Return a <a class="reference internal" href="NeighborCriteria_arguments.html#classfeasst_1_1NeighborCriteria"><span class="std std-ref">NeighborCriteria</span></a> by index in order added. </p>
+<dd><p>Return a <a class="reference internal" href="NeighborCriteria.html#classfeasst_1_1NeighborCriteria"><span class="std std-ref">NeighborCriteria</span></a> by index in order added. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration17neighbor_criteriaEv">
 <span class="target" id="classfeasst_1_1Configuration_1acc07f1df188c4373c16f56d350a58f4c"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="NeighborCriteria.html#_CPPv4N6feasst16NeighborCriteriaE" title="feasst::NeighborCriteria"><span class="n"><span class="pre">NeighborCriteria</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">neighbor_criteria</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration17neighbor_criteriaEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Return a <a class="reference internal" href="NeighborCriteria_arguments.html#classfeasst_1_1NeighborCriteria"><span class="std std-ref">NeighborCriteria</span></a> by index in order added. </p>
+<dd><p>Return a <a class="reference internal" href="NeighborCriteria.html#classfeasst_1_1NeighborCriteria"><span class="std std-ref">NeighborCriteria</span></a> by index in order added. </p>
 </dd></dl>
 
 </div>
@@ -866,7 +998,7 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration5checkEv">
 <span class="target" id="classfeasst_1_1Configuration_1a2ef281f20f97b63df6024cf88db03db6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">check</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration5checkEv" title="Link to this definition"></a><br /></dt>
-<dd><p><a class="reference internal" href="../../steppers/doc/Check_arguments.html#classfeasst_1_1Check"><span class="std std-ref">Check</span></a> consistency of dimensions and lists. </p>
+<dd><p><a class="reference internal" href="../../steppers/doc/Check.html#classfeasst_1_1Check"><span class="std std-ref">Check</span></a> consistency of dimensions and lists. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -878,13 +1010,13 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration8is_equalERK13ConfigurationKd">
 <span class="target" id="classfeasst_1_1Configuration_1a0c75ebd015c22f915b74af8bfd273f5d"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">is_equal</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N6feasst13ConfigurationE" title="feasst::Configuration"><span class="n"><span class="pre">Configuration</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">configuration</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">tolerance</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration8is_equalERK13ConfigurationKd" title="Link to this definition"></a><br /></dt>
-<dd><p><a class="reference internal" href="../../steppers/doc/Check_arguments.html#classfeasst_1_1Check"><span class="std std-ref">Check</span></a> if configuration is approximately equivalent. Not all quantities are checked, including ghosts, etc. </p>
+<dd><p><a class="reference internal" href="../../steppers/doc/Check.html#classfeasst_1_1Check"><span class="std std-ref">Check</span></a> if configuration is approximately equivalent. Not all quantities are checked, including ghosts, etc. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst13Configuration16check_dimensionsEv">
 <span class="target" id="classfeasst_1_1Configuration_1a34c570b970353b810f4e597f73695b82"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">check_dimensions</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst13Configuration16check_dimensionsEv" title="Link to this definition"></a><br /></dt>
-<dd><p><a class="reference internal" href="../../steppers/doc/Check_arguments.html#classfeasst_1_1Check"><span class="std std-ref">Check</span></a> that the dimensions of all particle types and domain match. </p>
+<dd><p><a class="reference internal" href="../../steppers/doc/Check.html#classfeasst_1_1Check"><span class="std std-ref">Check</span></a> that the dimensions of all particle types and domain match. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -914,8 +1046,8 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="Bond.html" class="btn btn-neutral float-left" title="Bond" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="VisitParticles.html" class="btn btn-neutral float-right" title="VisitParticles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ParticleFactory.html" class="btn btn-neutral float-left" title="ParticleFactory" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="FileParticle.html" class="btn btn-neutral float-right" title="FileParticle" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
@@ -991,7 +1123,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

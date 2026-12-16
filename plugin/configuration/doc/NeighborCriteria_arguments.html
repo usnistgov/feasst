@@ -6,20 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NeighborCriteria &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>NeighborCriteria &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/configuration/doc/NeighborCriteria_arguments.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -37,7 +38,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
 
 
 </head>
@@ -51,14 +55,22 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../text_interface.html">Text Interface</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../utils/doc/Checkpoint_arguments.html">Checkpoint</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#checkpoints">Checkpoints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#loops">Loops</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#random-number-generators">Random Number Generators</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#configuration">Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#nonbonded-isotropic-models">Nonbonded Isotropic Models</a></li>
@@ -66,15 +78,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#nonbonded-anisotropic-models">Nonbonded Anisotropic Models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#long-range-electrostatics">Long-Range Electrostatics</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../../text_interface.html#neighbor-lists">Neighbor Lists</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">NeighborCriteria</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N6feasst16NeighborCriteriaE"><code class="docutils literal notranslate"><span class="pre">NeighborCriteria</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N6feasst5ncritE"><code class="docutils literal notranslate"><span class="pre">ncrit</span></code></a></li>
-</ul>
-</li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">NeighborCriteria</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../system/doc/VisitModelInner_arguments.html">VisitModelInner</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../system/doc/EnergyMap_arguments.html">EnergyMap</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../cluster/doc/EnergyMapAll_arguments.html">EnergyMapAll</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../cluster/doc/EnergyMapAllCriteria_arguments.html">EnergyMapAllCriteria</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../cluster/doc/EnergyMapNeighbor_arguments.html">EnergyMapNeighbor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../cluster/doc/EnergyMapNeighborCriteria_arguments.html">EnergyMapNeighborCriteria</a></li>
 </ul>
@@ -90,17 +96,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#actions">Actions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#flat-histogram">Flat Histogram</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#gibbs-ensemble">Gibbs Ensemble</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#change-log">Change Log</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../README.html">C++ Interface</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -109,7 +121,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">FEASST 0.25.21</a>
+          <a href="../../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -179,27 +191,27 @@
   <section id="neighborcriteria">
 <h1>NeighborCriteria<a class="headerlink" href="#neighborcriteria" title="Link to this heading"></a></h1>
 <dl class="cpp class">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst16NeighborCriteriaE">
-<span class="target" id="classfeasst_1_1NeighborCriteria"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">NeighborCriteria</span></span></span><br /></dt>
-<dd><p><a class="reference internal" href="../../monte_carlo/doc/Criteria_arguments.html#classfeasst_1_1Criteria"><span class="std std-ref">Criteria</span></a> for defining neighbors. </p>
+<dt class="sig sig-object cpp">
+<span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">NeighborCriteria</span></span></span><br /></dt>
+<dd><p><a class="reference internal" href="../../monte_carlo/doc/Criteria.html#classfeasst_1_1Criteria"><span class="std std-ref">Criteria</span></a> for defining neighbors. </p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-arguments">Arguments</p>
 <p><ul class="simple">
-<li><p>ref: name of <a class="reference internal" href="../../actions/doc/RefPotential_arguments.html#classfeasst_1_1RefPotential"><span class="std std-ref">RefPotential</span></a>. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> empty, use <a class="reference internal" href="../../system/doc/Potential_arguments.html#classfeasst_1_1Potential"><span class="std std-ref">Potential</span></a> (default: empty)</p></li>
 <li><p>potential_index: index of potential for pair interaction (default: 0).</p></li>
 <li><p>energy_maximum: maximum energy to be in cluster (default: largest double precision). Multiple values can be provided as a CSV, which requires the following arguments to also be provided in CSV with the same number of values.</p></li>
 <li><p>minimum_distance: minimum separation distance (default: 0).</p></li>
 <li><p>maximum_distance: maximum separation distance (default: NEAR_INFINITY).</p></li>
-<li><p>site_type0: consider only interactions between a specific site type. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, consider all sites (default: -1). Otherwise, site_type1 must also be included. May use comma-separated values (csv) for multiple types. But, if csv is required here, csv must be used for everything, including energy_maximum.</p></li>
-<li><p>site_type1: consider only interactions between a specific site type. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, consider all sites (default: -1). </p></li>
+<li><p>site_type0: consider only interactions between a specific site type. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, consider all sites (default: -1). Otherwise, site_type1 must also be included. May use comma-separated values (csv) for multiple types. But, if csv is required here, csv must be used for everything, including energy_maximum.</p></li>
+<li><p>site_type1: consider only interactions between a specific site type. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, consider all sites (default: -1).</p></li>
+<li><p>config: name of <a class="reference internal" href="Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> (default: 0). The neighbor_index of other classes counts only the <a class="reference internal" href="NeighborCriteria.html#classfeasst_1_1NeighborCriteria"><span class="std std-ref">NeighborCriteria</span></a> in the same <a class="reference internal" href="Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>, in the order they were added. </p></li>
 </ul>
 </p>
 </div>
 </dd></dl>
 
 <dl class="cpp class">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst5ncritE">
-<span class="target" id="classfeasst_1_1ncrit"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ncrit</span></span></span><br /></dt>
+<dt class="sig sig-object cpp">
+<span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ncrit</span></span></span><br /></dt>
 <dd></dd></dl>
 
 </section>
@@ -285,7 +297,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

@@ -6,28 +6,29 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spherocylinders &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>Spherocylinders &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/patch/tutorial/tutorial_1_spherocylinders.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Mayer" href="../../mayer/README.html" />
-    <link rel="prev" title="SolidOfRevolutionTable" href="../doc/SolidOfRevolutionTable.html" />
+    <link rel="next" title="Beta expanded ensemble" href="../../beta_expanded/tutorial/tutorial.html" />
+    <link rel="prev" title="CG simulation of a protein using anisotropic precomputed potentials" href="../../aniso/tutorial/tutorial_1_cg_protein.html" />
 
 	<!-- frame blocking -->
 	<script type="text/javascript">
@@ -37,7 +38,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
 
 
 </head>
@@ -51,71 +55,61 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../../README_html.html">Overview</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorial/README.html#how-to-use-the-tutorials">How to use the tutorials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorial/README.html#getting-started">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorial/README.html#ensembles-and-monte-carlo-basics">Ensembles and Monte Carlo basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorial/README.html#free-energies-and-phase-equilibria-flat-histogram">Free energies and phase equilibria (flat histogram)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorial/README.html#models-and-reference-energies">Models and reference energies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorial/README.html#molecules-and-polymers">Molecules and polymers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorial/README.html#adsorption-confinement-and-reactions">Adsorption, confinement and reactions</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../../tutorial/README.html#virial-coefficients-and-anisotropic-particles">Virial coefficients and anisotropic particles</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../mayer/tutorial/tutorial_0_square_well.html">Second Virial Coefficient of Square Well.</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mayer/tutorial/tutorial_1_trimer.html">Second virial coefficient calculation of a Trimer using Mayer-Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mayer/tutorial/tutorial_2_ethane.html">Second virial coefficient calculation of TraPPE ethane using Mayer-Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mayer/tutorial/tutorial_3_kf_b2.html">Second virial coefficient calculation of a Kern-Frenkel patch using Mayer-Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mayer/tutorial/tutorial_4_cgmab.html">Virial coefficients of all-atom mAb domains.</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mayer/tutorial/tutorial_5_cgmab.html">Virial coefficients of 7-bead coarse-grained mAb model.</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mayer/tutorial/tutorial_6_spherocylinder.html">Virial coefficients of spherocylinders.</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mayer/tutorial/tutorial_7_solid_of_revolution.html">Virial coefficients of solids of revolution.</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mayer/tutorial/tutorial_8_b2_pdb.html">Virial coefficients of atomistic proteins in implicit solvent</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../aniso/tutorial/tutorial_1_cg_protein.html">CG simulation of a protein using anisotropic precomputed potentials</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Spherocylinders</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorial/README.html#expanded-ensembles">Expanded ensembles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorial/README.html#analysis-and-performance">Analysis and performance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorial/README.html#extend-feasst">Extend FEASST</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="../../text_interface.html">Text Interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="../../README.html">C++ Interface</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../threads/README.html">Threads</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../utils/README.html">Utilities</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../math/README.html">Math</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../configuration/README.html">Configuration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../system/README.html">System</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../monte_carlo/README.html">Monte Carlo</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../models/README.html">Models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../steppers/README.html">Steppers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../actions/README.html">Actions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../flat_histogram/README.html">Flat histogram</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../README.html">Patch</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="../doc/FileVMDSpherocylinder.html">FileVMDSpherocylinder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../doc/MovieSpherocylinder.html">MovieSpherocylinder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../doc/FileVMDPatch.html">FileVMDPatch</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../doc/MoviePatch.html">MoviePatch</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../doc/PatchAngle.html">PatchAngle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../doc/VisitModelInnerPatch.html">VisitModelInnerPatch</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../doc/TwoParticleContactObjective.html">TwoParticleContactObjective</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../doc/Spherocylinder.html">Spherocylinder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../doc/SolidOfRevolutionTable.html">SolidOfRevolutionTable</a></li>
-<li class="toctree-l3 current"><a class="reference internal" href="../README.html#tutorial">Tutorial</a><ul class="current">
-<li class="toctree-l4 current"><a class="current reference internal" href="#">Spherocylinders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
 </ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../README.html#feasst-plugin-dependencies">FEASST plugin dependencies</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../../mayer/README.html">Mayer</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../xtc/README.html">XTC</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../chain/README.html">Chain</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../shape/README.html">Shape</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../confinement/README.html">Confinement</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../charge/README.html">Charge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../opt_lj/README.html">Optimized Lennard-Jones</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../cluster/README.html">Cluster</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../egce/README.html">Expanded Grand Canonical Ensemble</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../morph/README.html">Morph</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../beta_expanded/README.html">Beta expanded</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../prefetch/README.html">Prefetch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../aniso/README.html">Aniso</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../gibbs/README.html">Gibbs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../server/README.html">Server</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../model_expanded/README.html">Model Expanded</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../fftw/README.html">FFTW</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../netcdf/README.html">NetCDF</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../mpi/README.html">MPI</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../rxvb/README.html">Reaction Volume Bias</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">C++ Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -124,7 +118,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">FEASST 0.25.21</a>
+          <a href="../../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -172,9 +166,7 @@
     
       <li><a href="../../../index.html" class="icon icon-home"></a> &raquo;</li>
         
-          <li><a href="../../README.html">C++ Interface</a> &raquo;</li>
-        
-          <li><a href="../README.html">Patch</a> &raquo;</li>
+          <li><a href="../../../tutorial/README.html">Tutorials</a> &raquo;</li>
         
       <li>Spherocylinders</li>
     
@@ -216,7 +208,7 @@
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">&#39;--cubic_side_length&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">&#39;cubic periodic boundary length&#39;</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">&#39;--tpc&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="mf">1e4</span><span class="p">),</span> <span class="n">help</span><span class="o">=</span><span class="s1">&#39;trials per cycle&#39;</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">&#39;--equilibration&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="mf">1e1</span><span class="p">),</span>
-                        <span class="n">help</span><span class="o">=</span><span class="s1">&#39;number of cycles for equilibraiton&#39;</span><span class="p">)</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s1">&#39;number of cycles for equilibration&#39;</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">&#39;--production&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="mf">1e2</span><span class="p">),</span>
                         <span class="n">help</span><span class="o">=</span><span class="s1">&#39;number of cycles for production&#39;</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">&#39;--hours_checkpoint&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">&#39;hours per checkpoint&#39;</span><span class="p">)</span>
@@ -257,13 +249,13 @@
         <span class="n">myfile</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
 <span class="s2">MonteCarlo</span>
 <span class="s2">RandomMT19937 seed=</span><span class="si">{seed}</span>
-<span class="s2">Configuration cubic_side_length=</span><span class="si">{cubic_side_length}</span><span class="s2"> particle_type=cylinder:</span><span class="si">{prefix}</span><span class="s2">.txt group=centers centers_site_type=0</span>
+<span class="s2">Configuration cubic_side_length=</span><span class="si">{cubic_side_length}</span><span class="s2"> particle_type=cylinder:</span><span class="si">{prefix}</span><span class="s2">.txt group=centers centers_site_type=C</span>
 <span class="s2">Potential Model=HardSphere VisitModelInner=Spherocylinder group=centers</span>
 <span class="s2">ThermoParams beta=1 chemical_potential=-1</span>
 <span class="s2">Metropolis</span>
 <span class="s2">TrialTranslate tunable_param=2</span>
 <span class="s2">TrialRotate tunable_param=40</span>
-<span class="s2">Checkpoint checkpoint_file=</span><span class="si">{prefix}{sim:03d}</span><span class="s2">_checkpoint.fst num_hours=</span><span class="si">{hours_checkpoint}</span><span class="s2"> num_hours_terminate=</span><span class="si">{hours_terminate}</span>
+<span class="s2">Checkpoint checkpoint_file=</span><span class="si">{prefix}{sim:03d}</span><span class="s2">_checkpoint.fst hours_per=</span><span class="si">{hours_checkpoint}</span><span class="s2"> max_hours=</span><span class="si">{hours_terminate}</span>
 <span class="s2">CheckEnergy trials_per_update=</span><span class="si">{tpc}</span><span class="s2"> decimal_places=6</span>
 
 <span class="s2"># gcmc initialization</span>
@@ -273,28 +265,25 @@
 
 <span class="s2"># nvt equilibration</span>
 <span class="s2">Metropolis trials_per_cycle=</span><span class="si">{tpc}</span><span class="s2"> cycles_to_complete=</span><span class="si">{equilibration}</span>
-<span class="s2">Movie [write]_eq.xyz</span>
+<span class="s2">#Movie [write]_eq.xyz</span>
 <span class="s2">Run until=complete Stepper=Log [write]_eq.csv</span>
-<span class="s2">Remove name=Tune,Movie</span>
+<span class="s2">Remove name=Tune</span>
 
 <span class="s2"># nvt production</span>
 <span class="s2">Metropolis trials_per_cycle=</span><span class="si">{tpc}</span><span class="s2"> cycles_to_complete=</span><span class="si">{production}</span>
 <span class="s2">Log [write].csv</span>
-<span class="s2">Movie [write].xyz</span>
-<span class="s2">MovieSpherocylinder [write]c.xyz</span>
+<span class="s2">#Movie [write].xyz</span>
+<span class="s2">#MovieSpherocylinder [write]c.xyz</span>
 <span class="s2">Energy [write]_en.csv</span>
 <span class="s2">Run until=complete</span>
 <span class="s2">&quot;&quot;&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">))</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">post_process</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
-    <span class="k">assert</span> <span class="kc">True</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
     <span class="n">parameters</span><span class="p">,</span> <span class="n">arguments</span> <span class="o">=</span> <span class="n">parse</span><span class="p">()</span>
     <span class="n">fstio</span><span class="o">.</span><span class="n">run_simulations</span><span class="p">(</span><span class="n">params</span><span class="o">=</span><span class="n">parameters</span><span class="p">,</span>
                           <span class="n">sim_job_dependent_params</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                           <span class="n">write_feasst_script</span><span class="o">=</span><span class="n">write_feasst_script</span><span class="p">,</span>
-                          <span class="n">post_process</span><span class="o">=</span><span class="n">post_process</span><span class="p">,</span>
+                          <span class="n">post_process</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                           <span class="n">queue_function</span><span class="o">=</span><span class="n">fstio</span><span class="o">.</span><span class="n">slurm_single_job</span><span class="p">,</span>
                           <span class="n">args</span><span class="o">=</span><span class="n">arguments</span><span class="p">)</span>
 </pre></div>
@@ -305,8 +294,8 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../doc/SolidOfRevolutionTable.html" class="btn btn-neutral float-left" title="SolidOfRevolutionTable" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="../../mayer/README.html" class="btn btn-neutral float-right" title="Mayer" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="../../aniso/tutorial/tutorial_1_cg_protein.html" class="btn btn-neutral float-left" title="CG simulation of a protein using anisotropic precomputed potentials" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../beta_expanded/tutorial/tutorial.html" class="btn btn-neutral float-right" title="Beta expanded ensemble" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
@@ -382,7 +371,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

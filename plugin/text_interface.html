@@ -6,30 +6,31 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Text Interface &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>Text Interface &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/text_interface.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fc97db16"></script>
       <script src="../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
       <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script defer="defer" src="../_static/mathjax/tex-svg.js?v=95651cd3"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Checkpoint" href="utils/doc/Checkpoint_arguments.html" />
-    <link rel="prev" title="Compare XYZ (ascii) with netCDF" href="netcdf/tutorial/tutorial_1_lj_nvt.html" />
+    <link rel="prev" title="Use a Python client to define interactions between particles" href="server/tutorial/tutorial_2_model_server.html" />
 
 	<!-- frame blocking -->
 	<script type="text/javascript">
@@ -39,7 +40,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../_static/feasst.css">
 
 
 </head>
@@ -53,14 +57,29 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Text Interface</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="utils/doc/Checkpoint_arguments.html">Checkpoint</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#checkpoints">Checkpoints</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="utils/doc/Checkpoint_arguments.html">Checkpoint</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#loops">Loops</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="utils/doc/For_arguments.html">For</a></li>
+<li class="toctree-l3"><a class="reference internal" href="utils/doc/EndFor_arguments.html">EndFor</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#random-number-generators">Random Number Generators</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="math/doc/RandomMT19937_arguments.html">RandomMT19937</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math/doc/RandomModulo_arguments.html">RandomModulo</a></li>
@@ -125,8 +144,6 @@
 <li class="toctree-l3"><a class="reference internal" href="configuration/doc/NeighborCriteria_arguments.html">NeighborCriteria</a></li>
 <li class="toctree-l3"><a class="reference internal" href="system/doc/VisitModelInner_arguments.html">VisitModelInner</a></li>
 <li class="toctree-l3"><a class="reference internal" href="system/doc/EnergyMap_arguments.html">EnergyMap</a></li>
-<li class="toctree-l3"><a class="reference internal" href="cluster/doc/EnergyMapAll_arguments.html">EnergyMapAll</a></li>
-<li class="toctree-l3"><a class="reference internal" href="cluster/doc/EnergyMapAllCriteria_arguments.html">EnergyMapAllCriteria</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cluster/doc/EnergyMapNeighbor_arguments.html">EnergyMapNeighbor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cluster/doc/EnergyMapNeighborCriteria_arguments.html">EnergyMapNeighborCriteria</a></li>
 </ul>
@@ -157,6 +174,7 @@
 <li class="toctree-l3"><a class="reference internal" href="models/doc/BondHarmonic_arguments.html">BondHarmonic</a></li>
 <li class="toctree-l3"><a class="reference internal" href="models/doc/AngleHarmonic_arguments.html">AngleHarmonic</a></li>
 <li class="toctree-l3"><a class="reference internal" href="models/doc/DihedralHarmonic_arguments.html">DihedralHarmonic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="models/doc/DihedralPeriodic_arguments.html">DihedralPeriodic</a></li>
 <li class="toctree-l3"><a class="reference internal" href="models/doc/DihedralTraPPE_arguments.html">DihedralTraPPE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="models/doc/DihedralRyckaertBellemans_arguments.html">DihedralRyckaertBellemans</a></li>
 <li class="toctree-l3"><a class="reference internal" href="models/doc/FENE_arguments.html">FENE</a></li>
@@ -244,6 +262,7 @@
 <li class="toctree-l3"><a class="reference internal" href="steppers/doc/Tune_arguments.html">Tune</a></li>
 <li class="toctree-l3"><a class="reference internal" href="steppers/doc/WrapParticles_arguments.html">WrapParticles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="chain/doc/GhostTrialGrow_arguments.html">GhostTrialGrow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="morph/doc/GhostTrialMorph_arguments.html">GhostTrialMorph</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#actions">Actions</a><ul>
@@ -280,33 +299,23 @@
 <li class="toctree-l3"><a class="reference internal" href="gibbs/doc/CheckConstantVolume_arguments.html">CheckConstantVolume</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#change-log">Change Log</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-19-to-v0-25-20">v0.25.19 to v0.25.20</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-18-to-v0-25-19">v0.25.18 to v0.25.19</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-17-to-v0-25-18">v0.25.17 to v0.25.18</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-15-to-v0-25-16">v0.25.15 to v0.25.16</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-13-to-v0-25-14">v0.25.13 to v0.25.14</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-12-to-v0-25-13">v0.25.12 to v0.25.13</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id1">v0.25.17 to v0.25.18</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-11-to-v0-25-12">v0.25.11 to v0.25.12</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-9-to-v0-25-10">v0.25.9 to v0.25.10</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-6-to-v0-25-7">v0.25.6 to v0.25.7</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-4-to-v0-25-5">v0.25.4 to v0.25.5</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-25-3-to-v0-25-4">v0.25.3 to v0.25.4</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-24-6-to-v0-25-0">v0.24.6 to v0.25.0</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#v0-23-1-to-v0-24-0">v0.23.1 to v0.24.0</a></li>
-</ul>
-</li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="README.html">C++ Interface</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -315,7 +324,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">FEASST 0.25.21</a>
+          <a href="../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -382,20 +391,50 @@
              
   <section id="text-interface">
 <h1>Text Interface<a class="headerlink" href="#text-interface" title="Link to this heading"></a></h1>
-<p>The syntax of a FEASST text input file is follows.
-Each line begins with the name of a class in FEASST, listed below.
-The class name is then proceeded by space-separated pairs of argument names and values.
-Minor version changes support the same text files, but major version changes do not.
-For example, all text files for version v0.23.0 should also work with v0.23.1, but may not work with v0.24.0.
-For updating to a newer version, see the change log below.</p>
+<p>A FEASST text input file has one class per line: the class name, then space-separated <code class="docutils literal notranslate"><span class="pre">argument=value</span></code> pairs.
+Lines that begin with <code class="docutils literal notranslate"><span class="pre">#</span></code> are comments.
+For example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MonteCarlo
+Configuration cubic_side_length=8 particle_type=lj:/feasst/particle/lj.txt
+Potential Model=LennardJones
+ThermoParams beta=1.2 chemical_potential=-1
+Metropolis
+TrialTranslate tunable_param=0.2
+Log trials_per_write=1e4 output_file=lj.csv
+Run until_num_particles=50 Trial=TrialAdd particle_type=lj
+Run num_trials=1e5
+</pre></div>
+</div>
+<p>The classes below are grouped by what they do.
+Search them, their arguments and particle files from the command line:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>feasst-menu<span class="w"> </span>--search<span class="w"> </span><span class="s2">&quot;cell list&quot;</span>
+feasst-menu<span class="w"> </span>--doc<span class="w"> </span>TrialTranslate
+</pre></div>
+</div>
+<p>Text files for one version also work with later patch versions (e.g., v0.23.0 to v0.23.1), but may not with the next minor version (e.g., v0.24.0).
+See the <a class="reference internal" href="change_log.html"><span class="doc">Change log</span></a> to update older text files.</p>
+<section id="checkpoints">
+<h2>Checkpoints<a class="headerlink" href="#checkpoints" title="Link to this heading"></a></h2>
+<p>Save the simulation to a file, to restart it later.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="utils/doc/Checkpoint_arguments.html">Checkpoint</a></li>
 </ul>
 </div>
+</section>
+<section id="loops">
+<h2>Loops<a class="headerlink" href="#loops" title="Link to this heading"></a></h2>
+<p>Repeat lines of the text input file with different values.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="utils/doc/For_arguments.html">For</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils/doc/EndFor_arguments.html">EndFor</a></li>
+</ul>
+</div>
+</section>
 <section id="random-number-generators">
 <h2>Random Number Generators<a class="headerlink" href="#random-number-generators" title="Link to this heading"></a></h2>
-<p>These are the number generators available for use.</p>
+<p>These are the available random number generators.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="math/doc/RandomMT19937_arguments.html">RandomMT19937</a></li>
@@ -416,8 +455,8 @@ For updating to a newer version, see the change log below.</p>
 </section>
 <section id="nonbonded-isotropic-models">
 <h2>Nonbonded Isotropic Models<a class="headerlink" href="#nonbonded-isotropic-models" title="Link to this heading"></a></h2>
-<p>These classes include pair-wise (two-body) isotropic interactions models.</p>
-<div class="toctree-wrapper compound">
+<p>These classes include pair-wise (two-body) isotropic interaction models.</p>
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="system/doc/ModelEmpty_arguments.html">ModelEmpty</a></li>
 <li class="toctree-l1"><a class="reference internal" href="system/doc/IdealGas_arguments.html">IdealGas</a></li>
@@ -445,7 +484,7 @@ For updating to a newer version, see the change log below.</p>
 <section id="nonbonded-potentials">
 <h2>Nonbonded Potentials<a class="headerlink" href="#nonbonded-potentials" title="Link to this heading"></a></h2>
 <p>These classes include various ways that interactions may be computed over a <a class="reference internal" href="configuration/doc/Select.html#_CPPv4N6feasst6SelectE" title="feasst::Select"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Selection</span></code></a> or the entire <a class="reference internal" href="configuration/doc/Configuration.html#_CPPv4N6feasst13ConfigurationE" title="feasst::Configuration"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Configuration</span></code></a>.</p>
-<div class="toctree-wrapper compound">
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="system/doc/Potential_arguments.html">Potential</a></li>
 <li class="toctree-l1"><a class="reference internal" href="system/doc/VisitModel_arguments.html">VisitModel</a></li>
@@ -473,7 +512,7 @@ For updating to a newer version, see the change log below.</p>
 <section id="long-range-electrostatics">
 <h2>Long-Range Electrostatics<a class="headerlink" href="#long-range-electrostatics" title="Link to this heading"></a></h2>
 <p>These classes include Ewald and long-range electrostatics.</p>
-<div class="toctree-wrapper compound">
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="charge/doc/Ewald_arguments.html">Ewald</a></li>
 <li class="toctree-l1"><a class="reference internal" href="charge/doc/ChargeScreened_arguments.html">ChargeScreened</a></li>
@@ -486,13 +525,11 @@ For updating to a newer version, see the change log below.</p>
 <section id="neighbor-lists">
 <h2>Neighbor Lists<a class="headerlink" href="#neighbor-lists" title="Link to this heading"></a></h2>
 <p>These classes store neighbors and their interaction energies.</p>
-<div class="toctree-wrapper compound">
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="configuration/doc/NeighborCriteria_arguments.html">NeighborCriteria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="system/doc/VisitModelInner_arguments.html">VisitModelInner</a></li>
 <li class="toctree-l1"><a class="reference internal" href="system/doc/EnergyMap_arguments.html">EnergyMap</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cluster/doc/EnergyMapAll_arguments.html">EnergyMapAll</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cluster/doc/EnergyMapAllCriteria_arguments.html">EnergyMapAllCriteria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cluster/doc/EnergyMapNeighbor_arguments.html">EnergyMapNeighbor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cluster/doc/EnergyMapNeighborCriteria_arguments.html">EnergyMapNeighborCriteria</a></li>
 </ul>
@@ -501,7 +538,7 @@ For updating to a newer version, see the change log below.</p>
 <section id="one-body-potentials">
 <h2>One-Body Potentials<a class="headerlink" href="#one-body-potentials" title="Link to this heading"></a></h2>
 <p>These classes include zero- and one-body interactions.</p>
-<div class="toctree-wrapper compound">
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="confinement/doc/Background_arguments.html">Background</a></li>
 <li class="toctree-l1"><a class="reference internal" href="confinement/doc/ZeroBackground_arguments.html">ZeroBackground</a></li>
@@ -523,7 +560,7 @@ For updating to a newer version, see the change log below.</p>
 <section id="bonded-interactions">
 <h2>Bonded Interactions<a class="headerlink" href="#bonded-interactions" title="Link to this heading"></a></h2>
 <p>The following bonded interactions are typically specified in fstprt files (see <a class="reference internal" href="../particle/README.html"><span class="doc">Particle files and units</span></a>):</p>
-<div class="toctree-wrapper compound">
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="system/doc/RigidBond_arguments.html">RigidBond</a></li>
 <li class="toctree-l1"><a class="reference internal" href="system/doc/RigidAngle_arguments.html">RigidAngle</a></li>
@@ -533,6 +570,7 @@ For updating to a newer version, see the change log below.</p>
 <li class="toctree-l1"><a class="reference internal" href="models/doc/BondHarmonic_arguments.html">BondHarmonic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models/doc/AngleHarmonic_arguments.html">AngleHarmonic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models/doc/DihedralHarmonic_arguments.html">DihedralHarmonic</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/doc/DihedralPeriodic_arguments.html">DihedralPeriodic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models/doc/DihedralTraPPE_arguments.html">DihedralTraPPE</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models/doc/DihedralRyckaertBellemans_arguments.html">DihedralRyckaertBellemans</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models/doc/FENE_arguments.html">FENE</a></li>
@@ -541,6 +579,7 @@ For updating to a newer version, see the change log below.</p>
 </section>
 <section id="thermodynamic-parameters">
 <h2>Thermodynamic Parameters<a class="headerlink" href="#thermodynamic-parameters" title="Link to this heading"></a></h2>
+<p>Temperature, chemical potentials and pressure.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="system/doc/ThermoParams_arguments.html">ThermoParams</a></li>
@@ -573,7 +612,7 @@ For updating to a newer version, see the change log below.</p>
 <section id="monte-carlo-trials">
 <h2>Monte Carlo Trials<a class="headerlink" href="#monte-carlo-trials" title="Link to this heading"></a></h2>
 <p>These classes add <a class="reference internal" href="monte_carlo/doc/Trial.html#_CPPv4N6feasst5TrialE" title="feasst::Trial"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Trials</span></code></a>.</p>
-<div class="toctree-wrapper compound">
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="monte_carlo/doc/TrialTranslate_arguments.html">TrialTranslate</a></li>
 <li class="toctree-l1"><a class="reference internal" href="chain/doc/TrialParticlePivot_arguments.html">TrialParticlePivot</a></li>
@@ -608,8 +647,8 @@ For updating to a newer version, see the change log below.</p>
 </section>
 <section id="analyze">
 <h2>Analyze<a class="headerlink" href="#analyze" title="Link to this heading"></a></h2>
-<p><a class="reference internal" href="monte_carlo/doc/Analyze.html#_CPPv4N6feasst7AnalyzeE" title="feasst::Analyze"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Analyze</span></code></a> update/write every fixed number of trials, and do not change the simulation.</p>
-<div class="toctree-wrapper compound">
+<p><a class="reference internal" href="monte_carlo/doc/Analyze.html#_CPPv4N6feasst7AnalyzeE" title="feasst::Analyze"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Analyze</span></code></a> classes update and write every fixed number of trials, and do not change the simulation.</p>
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="steppers/doc/Check_arguments.html">Check</a></li>
 <li class="toctree-l1"><a class="reference internal" href="steppers/doc/Chirality2D_arguments.html">Chirality2D</a></li>
@@ -639,8 +678,8 @@ For updating to a newer version, see the change log below.</p>
 </section>
 <section id="modify">
 <h2>Modify<a class="headerlink" href="#modify" title="Link to this heading"></a></h2>
-<p><a class="reference internal" href="monte_carlo/doc/Modify.html#_CPPv4N6feasst6ModifyE" title="feasst::Modify"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Modify</span></code></a> update/write every fixed number of trials, but may change the simulation.</p>
-<div class="toctree-wrapper compound">
+<p><a class="reference internal" href="monte_carlo/doc/Modify.html#_CPPv4N6feasst6ModifyE" title="feasst::Modify"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Modify</span></code></a> classes update and write every fixed number of trials, but may change the simulation.</p>
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="steppers/doc/CheckEnergy_arguments.html">CheckEnergy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="steppers/doc/CriteriaUpdater_arguments.html">CriteriaUpdater</a></li>
@@ -649,13 +688,14 @@ For updating to a newer version, see the change log below.</p>
 <li class="toctree-l1"><a class="reference internal" href="steppers/doc/Tune_arguments.html">Tune</a></li>
 <li class="toctree-l1"><a class="reference internal" href="steppers/doc/WrapParticles_arguments.html">WrapParticles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="chain/doc/GhostTrialGrow_arguments.html">GhostTrialGrow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="morph/doc/GhostTrialMorph_arguments.html">GhostTrialMorph</a></li>
 </ul>
 </div>
 </section>
 <section id="actions">
 <h2>Actions<a class="headerlink" href="#actions" title="Link to this heading"></a></h2>
-<p><a class="reference internal" href="monte_carlo/doc/Action.html#_CPPv4N6feasst6ActionE" title="feasst::Action"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Action</span></code></a> s happen once.</p>
-<div class="toctree-wrapper compound">
+<p><a class="reference internal" href="monte_carlo/doc/Action.html#_CPPv4N6feasst6ActionE" title="feasst::Action"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Actions</span></code></a> happen once.</p>
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="actions/doc/Run_arguments.html">Run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="actions/doc/Remove_arguments.html">Remove</a></li>
@@ -671,7 +711,7 @@ For updating to a newer version, see the change log below.</p>
 <section id="flat-histogram">
 <h2>Flat Histogram<a class="headerlink" href="#flat-histogram" title="Link to this heading"></a></h2>
 <p><a class="reference internal" href="flat_histogram/doc/FlatHistogram.html#_CPPv4N6feasst13FlatHistogramE" title="feasst::FlatHistogram"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">FlatHistogram</span></code></a> simulations <a class="reference internal" href="flat_histogram/doc/Bias.html#_CPPv4N6feasst4BiasE" title="feasst::Bias"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Bias</span></code></a> along a 1-dimensional <a class="reference internal" href="flat_histogram/doc/Macrostate.html#_CPPv4N6feasst10MacrostateE" title="feasst::Macrostate"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Macrostate</span></code></a>.</p>
-<div class="toctree-wrapper compound">
+<div class="toctree-wrapper two-col compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="flat_histogram/doc/FlatHistogram_arguments.html">FlatHistogram</a></li>
 <li class="toctree-l1"><a class="reference internal" href="flat_histogram/doc/MacrostateNumParticles_arguments.html">MacrostateNumParticles</a></li>
@@ -691,7 +731,7 @@ For updating to a newer version, see the change log below.</p>
 </section>
 <section id="gibbs-ensemble">
 <h2>Gibbs Ensemble<a class="headerlink" href="#gibbs-ensemble" title="Link to this heading"></a></h2>
-<p>Simulate multiple <a class="reference internal" href="configuration/doc/Configuration.html#_CPPv4N6feasst13ConfigurationE" title="feasst::Configuration"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Configuration</span></code></a> s and transfer particles and/or volume between them.</p>
+<p>Simulate multiple <a class="reference internal" href="configuration/doc/Configuration.html#_CPPv4N6feasst13ConfigurationE" title="feasst::Configuration"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">Configurations</span></code></a> and transfer particles and/or volume between them.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="gibbs/doc/TrialGibbsVolumeTransfer_arguments.html">TrialGibbsVolumeTransfer</a></li>
@@ -701,148 +741,13 @@ For updating to a newer version, see the change log below.</p>
 </ul>
 </div>
 </section>
-<section id="change-log">
-<h2>Change Log<a class="headerlink" href="#change-log" title="Link to this heading"></a></h2>
-<p>Below is a list text interface changes that may affect older scripts.
-Backwards incompatibility should remain for deprecated interface on minor version changes.
-Renamed arguments are shown as Class::old_argument-&gt;new_argument.</p>
-<section id="v0-25-19-to-v0-25-20">
-<h3>v0.25.19 to v0.25.20<a class="headerlink" href="#v0-25-19-to-v0-25-20" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>In particle files, [Site,Bond,Angle,Dihedral] Properties -&gt; [Site,Bond,Angle,Dihedral] Types</p></li>
-</ul>
-</section>
-<section id="v0-25-18-to-v0-25-19">
-<h3>v0.25.18 to v0.25.19<a class="headerlink" href="#v0-25-18-to-v0-25-19" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>added pip installation and feasst executable in Python environment Path</p></li>
-<li><p>feasst-menu interactive tutorial</p></li>
-<li><p>pyfeasst renamed feasst</p></li>
-</ul>
-</section>
-<section id="v0-25-17-to-v0-25-18">
-<h3>v0.25.17 to v0.25.18<a class="headerlink" href="#v0-25-17-to-v0-25-18" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>Backmap::site[i]-&gt;sites</p></li>
-<li><p>Backmap::fstprt[i]-&gt;fstprts</p></li>
-</ul>
-</section>
-<section id="v0-25-15-to-v0-25-16">
-<h3>v0.25.15 to v0.25.16<a class="headerlink" href="#v0-25-15-to-v0-25-16" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>NeighborCriteria::site_type[0,1]_alt-&gt;site_type0 csv</p></li>
-</ul>
-</section>
-<section id="v0-25-13-to-v0-25-14">
-<h3>v0.25.13 to v0.25.14<a class="headerlink" href="#v0-25-13-to-v0-25-14" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>Fixed <a class="reference external" href="https://github.com/usnistgov/feasst/issues/29">issue</a> when the order of first appearance of site types in the “Sites” section of a particle file did not match the order in “Site Properties”</p></li>
-</ul>
-</section>
-<section id="v0-25-12-to-v0-25-13">
-<h3>v0.25.12 to v0.25.13<a class="headerlink" href="#v0-25-12-to-v0-25-13" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>FEASST particle (fstprt) files now use strings instead of integers to represent sites, bonds, angles and dihedrals. Previous use of integers is still backwards compatible.</p></li>
-<li><p>Deprecated configuration_index-&gt;config in RefPotential,Potential,Stepper,TrialSelect,Run,ZeroBackground,TrialGibbs[Particle,Volume]Transfer(csv)</p></li>
-<li><p>Deprecated reference_index-&gt;ref in NeighborCriteria,RefPotential,TrialStage,WriteModelParams</p></li>
-<li><p>Copy[Following,Next]Line::replace0/with0 deprecated. Use For.</p></li>
-<li><p>Configuration::[parameter][i][j] replace with site type names</p></li>
-<li><p>Configuration::particle_type,group csv</p></li>
-<li><p>Configuration::add_particles_of_type[i]-&gt;add_num_[name]_particles</p></li>
-<li><p>Cuboid::site_length[i]-&gt;side_lengths csv</p></li>
-<li><p>Domain::side_length,periodic csv</p></li>
-<li><p>Group::site_type,particle_type,particle_index csv</p></li>
-<li><p>ModelTwoBodyFactory::model[i]-&gt;models csv</p></li>
-<li><p>Position::x,y,z-&gt;csv</p></li>
-<li><p>SelectParticleAVBDivalent::site_index-&gt;site_name</p></li>
-<li><p>SelectParticleAVBDivalent::target_site_index-&gt;target_site_name</p></li>
-<li><p>Remove::name,name_contains csv</p></li>
-<li><p>ThermoParams::chemical_potential csv</p></li>
-<li><p>Trial[Add,Remove,Transfer]Multiple::particle_type csv</p></li>
-<li><p>TrialMorph::particle_type,particle_type_morph csv</p></li>
-<li><p>VisitModelInnerServer::server_site[i]-&gt;server_sites csv</p></li>
-<li><p>TrialSelect, Group and NeighborIndex,  also use names instead of integers</p></li>
-</ul>
-</section>
-<section id="id1">
-<h3>v0.25.17 to v0.25.18<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>Backmap::site[i]-&gt;sites</p></li>
-<li><p>Backmap::fstprt[i]-&gt;fstprts</p></li>
-<li><p>pyfeasst.fstio.procs_per_node-&gt;procs_per_job</p></li>
-<li><p>pyfeasst.fstio.num_nodes-&gt;num_jobs</p></li>
-<li><p>pyfeasst.fstio.node-&gt;job</p></li>
-</ul>
-</section>
-<section id="v0-25-11-to-v0-25-12">
-<h3>v0.25.11 to v0.25.12<a class="headerlink" href="#v0-25-11-to-v0-25-12" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>TablePotential <a class="reference external" href="https://github.com/usnistgov/feasst/pull/25">bug fix</a> for site types not in table.</p></li>
-</ul>
-</section>
-<section id="v0-25-9-to-v0-25-10">
-<h3>v0.25.9 to v0.25.10<a class="headerlink" href="#v0-25-9-to-v0-25-10" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>AngleSquareWell::minimum-&gt;min_degrees</p></li>
-<li><p>AngleSquareWell::maximum-&gt;max_degrees</p></li>
-<li><p>Random::seed, deprecated “time” and “default” options.</p></li>
-</ul>
-</section>
-<section id="v0-25-6-to-v0-25-7">
-<h3>v0.25.6 to v0.25.7<a class="headerlink" href="#v0-25-6-to-v0-25-7" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>LennardJonesAlpha::lambda fixed.</p></li>
-</ul>
-</section>
-<section id="v0-25-4-to-v0-25-5">
-<h3>v0.25.4 to v0.25.5<a class="headerlink" href="#v0-25-4-to-v0-25-5" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>Criteria::num_iterations_to_complete-&gt;cycles_to_complete</p></li>
-<li><p>Metropolis/MayerSampling::num_trials_per_iteration-&gt;trials_per_cycle</p></li>
-<li><p>Stepper::stop_after_iteration-&gt;stop_after_cycle</p></li>
-<li><p>Stepper::start_after_iteration-&gt;start_after_cycle</p></li>
-<li><p>Remove[Trial,Analyze,Modify]-&gt;Remove</p></li>
-<li><p>Run::until_criteria_complete-&gt;until</p></li>
-</ul>
-</section>
-<section id="v0-25-3-to-v0-25-4">
-<h3>v0.25.3 to v0.25.4<a class="headerlink" href="#v0-25-3-to-v0-25-4" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>PressureFromTestVolume-&gt;GhostTrialVolume</p></li>
-</ul>
-</section>
-<section id="v0-24-6-to-v0-25-0">
-<h3>v0.24.6 to v0.25.0<a class="headerlink" href="#v0-24-6-to-v0-25-0" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>Mie::n,m arguments replaced with mie_lambda_r,mie_lambda_a “Site Properties”</p></li>
-<li><p>TablePotential base class VisitModel-&gt;Model</p></li>
-<li><p>Trial::weight_per_number-&gt;weight_per_number_fraction</p></li>
-</ul>
-</section>
-<section id="v0-23-1-to-v0-24-0">
-<h3>v0.23.1 to v0.24.0<a class="headerlink" href="#v0-23-1-to-v0-24-0" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>Stepper::file_name-&gt;output_file</p></li>
-<li><p>WriteModelParams::file_name-&gt;output_file</p></li>
-<li><p>Checkpoint::file_name-&gt;checkpoint_file</p></li>
-<li><p>GhostTrialGrow::trial_grow_file-&gt;grow_file</p></li>
-<li><p>TrialGrowFile::file_name-&gt;grow_file</p></li>
-<li><p>ReadConfigFromFile::file_name-&gt;input_file</p></li>
-<li><p>ShapeFile::file_name-&gt;shape_file</p></li>
-<li><p>ModelTableCart3DIntegr::file_name-&gt;table_file</p></li>
-<li><p>ModelTableCart3DIntegr::shape_file_name-&gt;shape_file</p></li>
-</ul>
-<p>The information available above is pruned from the <a class="reference internal" href="README.html"><span class="doc">C++ Interface</span></a> documentation, with only the class arguments and no member functions.
-Therefore the <a class="reference internal" href="README.html"><span class="doc">C++ Interface</span></a> documentation represents all capabilities of FEASST, many of which are hidden from text users for various reasons (e.g., because the classes may be used only internally, in development, buggy, deprecated or debugging tools).</p>
-</section>
-</section>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="netcdf/tutorial/tutorial_1_lj_nvt.html" class="btn btn-neutral float-left" title="Compare XYZ (ascii) with netCDF" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="server/tutorial/tutorial_2_model_server.html" class="btn btn-neutral float-left" title="Use a Python client to define interactions between particles" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="utils/doc/Checkpoint_arguments.html" class="btn btn-neutral float-right" title="Checkpoint" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -919,7 +824,7 @@ Therefore the <a class="reference internal" href="README.html"><span class="doc"
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

@@ -1,0 +1,513 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Change log &mdash; FEASST 0.26.0 0.26.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/change_log.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=4aa2dafa"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fc97db16"></script>
+      <script src="../_static/leave_notice.js?v=3dcabf29"></script>
+      <script src="../_static/redirect_alert.js?v=e1b45f61"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="C++ Interface" href="README.html" />
+    <link rel="prev" title="physical_constants" href="../docs/source/physical_constants.html" />
+
+	<!-- frame blocking -->
+	<script type="text/javascript">
+		if (top !=self) {
+			top.location=self.location;
+		}
+	</script>
+
+	<!-- NIST header and footer -->
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../_static/feasst.css">
+
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            FEASST 0.26.0
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/README.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="text_interface.html">Text Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../particle/README.html">Particle files and units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../README_python.html">Python Interface</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Change log</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-21-to-v0-26-0">v0.25.21 to v0.26.0</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#new-features">New features</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-19-to-v0-25-20">v0.25.19 to v0.25.20</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-18-to-v0-25-19">v0.25.18 to v0.25.19</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-17-to-v0-25-18">v0.25.17 to v0.25.18</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-15-to-v0-25-16">v0.25.15 to v0.25.16</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-13-to-v0-25-14">v0.25.13 to v0.25.14</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-12-to-v0-25-13">v0.25.12 to v0.25.13</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-11-to-v0-25-12">v0.25.11 to v0.25.12</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-9-to-v0-25-10">v0.25.9 to v0.25.10</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-6-to-v0-25-7">v0.25.6 to v0.25.7</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-4-to-v0-25-5">v0.25.4 to v0.25.5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-25-3-to-v0-25-4">v0.25.3 to v0.25.4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-24-6-to-v0-25-0">v0.24.6 to v0.25.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-23-1-to-v0-24-0">v0.23.1 to v0.24.0</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="README.html">C++ Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="example/README.html">Write your own class or plugin</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../CONTACT.html">Contact</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">FEASST 0.26.0</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <header class="nist-header" id="nist-header" role="banner">
+
+  <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-header__logo-link" rel="home">
+    <svg aria-hidden="true" class="nist-header__logo-icon" version="1.1" xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 32">
+      <path d="M20.911 5.375l-9.482 9.482 9.482 9.482c0.446 0.446 0.446 1.161 0 1.607l-2.964 2.964c-0.446 0.446-1.161 0.446-1.607 0l-13.25-13.25c-0.446-0.446-0.446-1.161 0-1.607l13.25-13.25c0.446-0.446 1.161-0.446 1.607 0l2.964 2.964c0.446 0.446 0.446 1.161 0 1.607z"></path>
+    </svg>
+    <svg class="nist-header__logo-image" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="-237 385.7 109.7 29.3">
+      <title>National Institute of Standards and Technology</title>
+      <g>
+        <path class="st0" d="M-231,415h-6v-23.1c0,0,0-4.4,4.4-5.8c4-1.3,6.6,1.3,6.6,1.3l19.7,21.3c1,0.6,1.4,0,1.4-0.6v-22h6.1V409
+          c0,1.9-1.6,4.4-4,5.3c-2.4,0.9-4.9,0.9-7.9-1.7l-18.5-20c-0.5-0.5-1.8-0.6-1.8,0.4L-231,415L-231,415z"/>
+        <path class="st0" d="M-195,386.1h6.1v20.7c0,2.2,1.9,2.2,3.6,2.2h26.8c1.1,0,2.4-1.3,2.4-2.7c0-1.4-1.3-2.8-2.5-2.8H-176
+          c-3,0.1-9.2-2.7-9.2-8.5c0-7.1,5.9-8.8,8.6-9h49.4v6.1h-12.3V415h-6v-22.9h-30.2c-2.9-0.2-4.9,4.7-0.2,5.4h18.6
+          c2.8,0,7.4,2.4,7.5,8.4c0,6.1-3.6,9-7.5,9H-185c-4.5,0-6.2-1.1-7.8-2.5c-1.5-1.5-1.7-2.3-2.2-5.3L-195,386.1
+          C-194.9,386.1-195,386.1-195,386.1z"/>
+      </g>
+    </svg>
+  </a>
+
+</header>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html" class="icon icon-home"></a> &raquo;</li>
+        
+      <li>Change log</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="change-log">
+<h1>Change log<a class="headerlink" href="#change-log" title="Link to this heading"></a></h1>
+<p>Below is a list of text interface changes that may affect older scripts.
+Deprecated forms keep working, with a warning, until the next minor version (e.g., v0.26.0).
+Renamed arguments are shown as Class::old_argument-&gt;new_argument.
+Each version then briefly lists its new features.</p>
+<section id="v0-25-21-to-v0-26-0">
+<h2>v0.25.21 to v0.26.0<a class="headerlink" href="#v0-25-21-to-v0-26-0" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>WLTM now counts cycles (sweeps) as soon as collect_flatness is reached, instead of only after the bias switches to TransitionMatrix.</p></li>
+<li><p>GhostTrialVolume delta_volume is deprecated, and the default is now delta_volume_fraction=1e-4 instead of delta_volume=1e-4.</p></li>
+<li><p>The particle files spce.txt, lj.txt, atom.txt, rpm_plus.txt and rpm_minus.txt now have names (e.g., O, H and O1, H1, H2, or RPM+ and RPM+1) instead of numbers for the types of sites, bonds and angles, and for each site, bond and angle.
+These were named [spce,lj,atom,rpm_plus,rpm_minus]_new.txt, which print a deprecation warning and use the file without “_new”.
+With one particle type, the old site and site type numbers still work, with a deprecation warning (e.g., sigma0-&gt;sigmaO, oxygen_site_type=0-&gt;O, site=0-&gt;O1).
+With multiple particle types, the old numbers are an error, or refer to a site of another particle type that still uses numbers, so use the names instead.
+For example, with particle_type=lj.txt,mie.txt, sigma0 is now that of mie.txt instead of lj.txt.</p></li>
+<li><p>Site types share one namespace across particle types, as in other simulation codes: a site type with the same name as one in a previous particle type is that site type, and nothing is renamed.
+Previously, repeated names of site types, sites, bonds, angles and dihedrals were renamed (e.g., LJ-&gt;LJ-, or 0-&gt;1), depending on the order of particle types.
+A site type with the same name but different properties (e.g., sigma) is now an error.
+Site type names that are numbers (e.g., 0), as in older particle files, are deprecated and print a warning, because they are not shared: a repeated number in a later particle type is named [number]&#64;[particle type name] (e.g., 0&#64;1).
+Give site types names (e.g., the chemistry) so that they are shared.
+To give particle types from the same file different parameters (e.g., for TrialMorph), use the new Configuration argument distinct_site_types, which names their site types [type]&#64;[particle type name].
+For example, particle_type=lj.txt,lj.txt with sigmaLJ-=2 is now particle_type=lj.txt,lj.txt distinct_site_types=1 <a class="reference external" href="mailto:sigmaLJ&#37;&#52;&#48;1=2">sigmaLJ<span>&#64;</span>1=2</a>.
+Site names are now local to a particle type (e.g., site=LJ1 for both particle types above, instead of LJ1 and LJ1-).
+Output files with site type names (e.g., Movie) have the new names. Particle files in a custom directory are not changed.</p></li>
+<li><p>The other particle files in <code class="docutils literal notranslate"><span class="pre">particle/</span></code> and <code class="docutils literal notranslate"><span class="pre">plugin/*/particle/</span></code> that had numbers now have names for their site, bond, angle and dihedral types, and for each site, bond, angle and dihedral.
+For example, chain10.txt has site type M and sites M1-M10, co2_epm2.txt has Cepm and Oepm, janus.txt and one_patch.txt have C and P, spherocylinder.txt has C and D, and slab20x20.txt has W+ and W-.
+As above, the old numbers still work with one particle type, with a deprecation warning.</p></li>
+<li><p>TrialAVB[2,4], Trial[Add,Remove,Transfer]AVB and SelectParticleAVB site and target_site now default to the first site instead of the site named 0.</p></li>
+<li><p>Particles with more than one site and Trial[Remove,Transfer]AVBDivalent without ref are now an error, instead of an incorrect energy.
+NeighborCriteria without a different site_type0 and site_type1 is also an error, because particle_type could be removed as if it were particle_type_a.
+Particles were added in the AV of the first NeighborCriteria even if neighbor_index was not 0.
+Deprecated site_index_a and site_index_b, which had no effect.</p></li>
+<li><p>Trial[Add,Remove,Transfer]Multiple of more than one particle without ref are now an error, instead of an incorrect energy.</p></li>
+<li><p>Python feasst.cd.cd-&gt;feasst.fstio.cd</p></li>
+<li><p>Python feasst.fstio internal helpers are private (e.g., split-&gt;_split, write_result-&gt;_write_result) and their old names print a deprecation warning:
+all_sims_complete, claim_post_process, complete_job, deprecate_warning, original_directory, prefix_job_to_sim_id_file, read_write_params, reseed, restart_status, result_file,
+run_multiple, run_post_process, run_single, seed_param_write_run, server, sims_in_job, split, write_bond, write_if_file_DNE, write_result.</p></li>
+<li><p>group_index-&gt;group (name), and VisitModelCell::cell_group_index-&gt;cell_group, with a deprecation warning for the old index.
+EndToEndDistance, RadiusOfGyration, MeanSquaredDisplacement, MoviePatch and MovieSpherocylinder now accept group, instead of only group_index.</p></li>
+<li><p>NumParticles::group is now a group name instead of an index (default: empty for all particles).
+An index that is not the name of a group (e.g., group=1 or group=-1) is an error.</p></li>
+<li><p>Trial::number_fraction_exclude_type[i]-&gt;number_fraction_exclude_type, a comma-separated list of particle type names.
+The old indices print a deprecation warning.</p></li>
+<li><p>Window[Custom,Exponential]::min[i]-&gt;mins (comma-separated).</p></li>
+<li><p>Window[Custom,Exponential] and CheckNetCharge::minimum-&gt;min, maximum-&gt;max, the same as Macrostate and Histogram.
+Constraints (e.g., ConstrainNumParticles) still use minimum and maximum, because Macrostate min and max may be in the same line.</p></li>
+<li><p>Checkpoint no longer keeps the previous checkpoint as [checkpoint_file].bak, to save disk space, because the new checkpoint replaces the previous one only after it is written completely.
+Checkpoint::writes_per_backup=-1 (the old default, which kept only the .bak) is deprecated and now 0 (the new default, which keeps no copies).
+With writes_per_backup &gt; 0, the numbered copies are still kept, but the checkpoints between them no longer leave a .bak.</p></li>
+<li><p>Checkpoint files no longer contain data that is recomputed on restart, so checkpoint files are much smaller:
+cell lists, tables (Potential table_size, ChargeScreened erfc_table_size, StillingerWeber sw_table_size), Ewald wave vectors and eik, and Accumulator block averages.
+Particles of the same type, and their sites, are stored once instead of for each particle.</p></li>
+<li><p>Checkpoint::num_hours-&gt;hours_per (as in CollectionMatrixSplice), num_hours_terminate-&gt;max_hours (as in WallClockLimit), with a deprecation warning for the old names.</p></li>
+<li><p>HenryCoefficient::write_precision-&gt;decimal_places (as in CheckEnergy), with a deprecation warning for the old name.</p></li>
+<li><p>Renamed arguments, with a deprecation warning for the old names:
+Rotator and TabulateTwoRigidBody3D::num_proc-&gt;num_processors, proc-&gt;processor;
+ModelTableCart3DIntegr::node-&gt;job, num_node-&gt;num_jobs;
+SelectParticleAVBDivalent::site_name-&gt;site, target_site_name-&gt;target_site;
+AEqualB and AHalfB::particle_type_A-&gt;particle_type_a, particle_type_B-&gt;particle_type_b; AEqualB::extra_A-&gt;extra;
+TrialSwapSites::site_type1-&gt;site_type0, site_type2-&gt;site_type1 (the old names are recognized when site_type2 is used);
+GibbsInitialize::frac_part_low_dens_tol-&gt;fraction_particles_low_density_tolerance.</p></li>
+<li><p>Python feasst.fstio.write_linear_grow_file conf-&gt;config, conf2-&gt;config2 (the old names print a deprecation warning). Gibbs transfers (gce=3) without config2 are now an error.</p></li>
+<li><p>Python pyfeasst (renamed feasst in v0.25.19) can be imported again, with a deprecation warning. Use feasst.
+If the old pyfeasst is installed, “pip uninstall pyfeasst” before installing feasst.</p></li>
+<li><p>AngleSquareWell::minimum,maximum in particle files now print a deprecation warning. Use min_degrees,max_degrees.</p></li>
+<li><p>Remove[Trial,Analyze,Modify] (deprecated in v0.25.5) are now converted to Remove.
+If nothing has the given name, there is now a warning instead of an error.</p></li>
+<li><p>ProfileTrials (deprecated in v0.25.4) is now converted to ProfileCPU, which writes percentages instead of fractions, has more columns, and requires an x86 architecture.
+To remove it, use “Remove name=ProfileCPU”. “Run Stepper=ProfileTrials” is now an error.</p></li>
+<li><p>Run::until_criteria_complete (deprecated in v0.25.5) now prints a deprecation warning. Use until=complete.</p></li>
+<li><p>Tune output_file now has the same names of TrialGrow as Log (e.g., TrialGrowadd instead of Trial), and nan instead of 0.1 for the value of trials with nothing to tune (e.g., TrialAdd).</p></li>
+<li><p>Trial[Translate,Rotate,Rigid]Cluster particle_type, group and group_index were ignored, but now the cluster is built from a random particle of that type or group.</p></li>
+<li><p>TrialMorph and TrialRxVB of particles with more than one site are now an error without a reference potential (e.g., add ref).</p></li>
+<li><p>TrialRxVB ref is now used for both particles instead of only the first.</p></li>
+</ul>
+<section id="new-features">
+<h3>New features<a class="headerlink" href="#new-features" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>feasst –help and –version; feasst-menu –doc CLASS and –search WORDS.</p></li>
+<li><p>Configuration::distinct_site_types.</p></li>
+<li><p>group in EndToEndDistance, RadiusOfGyration, MeanSquaredDisplacement, MoviePatch and MovieSpherocylinder.</p></li>
+<li><p>TrialStage arguments (e.g., ref) in Trial[Add,Remove,Transfer]AVBDivalent.</p></li>
+<li><p>TrialRxVB site_morph and target_site_morph, for site names that differ in the morphed particle types.</p></li>
+<li><p>Python feasst.coarse_grain_pdb.write_fstprt site_type_prefix.</p></li>
+<li><p>Restarts from checkpoint files continue exactly, because all values are read back exactly (e.g., -0, subnormals and long double).</p></li>
+</ul>
+</section>
+</section>
+<section id="v0-25-19-to-v0-25-20">
+<h2>v0.25.19 to v0.25.20<a class="headerlink" href="#v0-25-19-to-v0-25-20" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>In particle files, [Site,Bond,Angle,Dihedral] Properties -&gt; [Site,Bond,Angle,Dihedral] Types</p></li>
+</ul>
+</section>
+<section id="v0-25-18-to-v0-25-19">
+<h2>v0.25.18 to v0.25.19<a class="headerlink" href="#v0-25-18-to-v0-25-19" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added pip installation and the feasst executable in the Python environment PATH.</p></li>
+<li><p>feasst-menu interactive tutorial.</p></li>
+<li><p>pyfeasst renamed feasst.</p></li>
+</ul>
+</section>
+<section id="v0-25-17-to-v0-25-18">
+<h2>v0.25.17 to v0.25.18<a class="headerlink" href="#v0-25-17-to-v0-25-18" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Backmap::site[i]-&gt;sites</p></li>
+<li><p>Backmap::fstprt[i]-&gt;fstprts</p></li>
+<li><p>pyfeasst.fstio.procs_per_node-&gt;procs_per_job</p></li>
+<li><p>pyfeasst.fstio.num_nodes-&gt;num_jobs</p></li>
+<li><p>pyfeasst.fstio.node-&gt;job</p></li>
+</ul>
+</section>
+<section id="v0-25-15-to-v0-25-16">
+<h2>v0.25.15 to v0.25.16<a class="headerlink" href="#v0-25-15-to-v0-25-16" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>NeighborCriteria::site_type[0,1]_alt-&gt;site_type0 csv</p></li>
+</ul>
+</section>
+<section id="v0-25-13-to-v0-25-14">
+<h2>v0.25.13 to v0.25.14<a class="headerlink" href="#v0-25-13-to-v0-25-14" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Fixed <a class="reference external" href="https://github.com/usnistgov/feasst/issues/29">issue</a> when the order of first appearance of site types in the “Sites” section of a particle file did not match the order in “Site Properties”</p></li>
+</ul>
+</section>
+<section id="v0-25-12-to-v0-25-13">
+<h2>v0.25.12 to v0.25.13<a class="headerlink" href="#v0-25-12-to-v0-25-13" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>FEASST particle (fstprt) files now use strings instead of integers to represent sites, bonds, angles and dihedrals. Previous use of integers is still backwards compatible.</p></li>
+<li><p>Deprecated configuration_index-&gt;config in RefPotential,Potential,Stepper,TrialSelect,Run,ZeroBackground,TrialGibbs[Particle,Volume]Transfer(csv)</p></li>
+<li><p>Deprecated reference_index-&gt;ref in NeighborCriteria,RefPotential,TrialStage,WriteModelParams</p></li>
+<li><p>Copy[Following,Next]Line::replace0/with0 deprecated. Use For.</p></li>
+<li><p>Configuration::[parameter][i][j] replace with site type names</p></li>
+<li><p>Configuration::particle_type,group csv</p></li>
+<li><p>Configuration::add_particles_of_type[i]-&gt;add_num_[name]_particles</p></li>
+<li><p>Cuboid::site_length[i]-&gt;side_lengths csv</p></li>
+<li><p>Domain::side_length,periodic csv</p></li>
+<li><p>Group::site_type,particle_type,particle_index csv</p></li>
+<li><p>ModelTwoBodyFactory::model[i]-&gt;models csv</p></li>
+<li><p>Position::x,y,z-&gt;csv</p></li>
+<li><p>SelectParticleAVBDivalent::site_index-&gt;site_name</p></li>
+<li><p>SelectParticleAVBDivalent::target_site_index-&gt;target_site_name</p></li>
+<li><p>Remove::name,name_contains csv</p></li>
+<li><p>ThermoParams::chemical_potential csv</p></li>
+<li><p>Trial[Add,Remove,Transfer]Multiple::particle_type csv</p></li>
+<li><p>TrialMorph::particle_type,particle_type_morph csv</p></li>
+<li><p>VisitModelInnerServer::server_site[i]-&gt;server_sites csv</p></li>
+<li><p>TrialSelect, Group and NeighborIndex also use names instead of integers</p></li>
+</ul>
+</section>
+<section id="v0-25-11-to-v0-25-12">
+<h2>v0.25.11 to v0.25.12<a class="headerlink" href="#v0-25-11-to-v0-25-12" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>TablePotential <a class="reference external" href="https://github.com/usnistgov/feasst/pull/25">bug fix</a> for site types not in table.</p></li>
+</ul>
+</section>
+<section id="v0-25-9-to-v0-25-10">
+<h2>v0.25.9 to v0.25.10<a class="headerlink" href="#v0-25-9-to-v0-25-10" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>AngleSquareWell::minimum-&gt;min_degrees</p></li>
+<li><p>AngleSquareWell::maximum-&gt;max_degrees</p></li>
+<li><p>Random::seed, deprecated “time” and “default” options.</p></li>
+</ul>
+</section>
+<section id="v0-25-6-to-v0-25-7">
+<h2>v0.25.6 to v0.25.7<a class="headerlink" href="#v0-25-6-to-v0-25-7" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>LennardJonesAlpha::lambda fixed.</p></li>
+</ul>
+</section>
+<section id="v0-25-4-to-v0-25-5">
+<h2>v0.25.4 to v0.25.5<a class="headerlink" href="#v0-25-4-to-v0-25-5" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Criteria::num_iterations_to_complete-&gt;cycles_to_complete</p></li>
+<li><p>Metropolis/MayerSampling::num_trials_per_iteration-&gt;trials_per_cycle</p></li>
+<li><p>Stepper::stop_after_iteration-&gt;stop_after_cycle</p></li>
+<li><p>Stepper::start_after_iteration-&gt;start_after_cycle</p></li>
+<li><p>Remove[Trial,Analyze,Modify]-&gt;Remove</p></li>
+<li><p>Run::until_criteria_complete-&gt;until</p></li>
+</ul>
+</section>
+<section id="v0-25-3-to-v0-25-4">
+<h2>v0.25.3 to v0.25.4<a class="headerlink" href="#v0-25-3-to-v0-25-4" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>PressureFromTestVolume-&gt;GhostTrialVolume</p></li>
+</ul>
+</section>
+<section id="v0-24-6-to-v0-25-0">
+<h2>v0.24.6 to v0.25.0<a class="headerlink" href="#v0-24-6-to-v0-25-0" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Mie::n,m arguments replaced with mie_lambda_r,mie_lambda_a “Site Properties”</p></li>
+<li><p>TablePotential base class VisitModel-&gt;Model</p></li>
+<li><p>Trial::weight_per_number-&gt;weight_per_number_fraction</p></li>
+</ul>
+</section>
+<section id="v0-23-1-to-v0-24-0">
+<h2>v0.23.1 to v0.24.0<a class="headerlink" href="#v0-23-1-to-v0-24-0" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Stepper::file_name-&gt;output_file</p></li>
+<li><p>WriteModelParams::file_name-&gt;output_file</p></li>
+<li><p>Checkpoint::file_name-&gt;checkpoint_file</p></li>
+<li><p>GhostTrialGrow::trial_grow_file-&gt;grow_file</p></li>
+<li><p>TrialGrowFile::file_name-&gt;grow_file</p></li>
+<li><p>ReadConfigFromFile::file_name-&gt;input_file</p></li>
+<li><p>ShapeFile::file_name-&gt;shape_file</p></li>
+<li><p>ModelTableCart3DIntegr::file_name-&gt;table_file</p></li>
+<li><p>ModelTableCart3DIntegr::shape_file_name-&gt;shape_file</p></li>
+</ul>
+<p>The information available above is pruned from the <a class="reference internal" href="README.html"><span class="doc">C++ Interface</span></a> documentation, with only the class arguments and no member functions.
+Therefore, the <a class="reference internal" href="README.html"><span class="doc">C++ Interface</span></a> documentation represents all capabilities of FEASST, many of which are hidden from text users for various reasons (e.g., because the classes may be used only internally, in development, buggy, deprecated or debugging tools).</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../docs/source/physical_constants.html" class="btn btn-neutral float-left" title="physical_constants" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="README.html" class="btn btn-neutral float-right" title="C++ Interface" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+  
+
+
+  <br></br>
+  <footer class="nist-footer">
+  <div class="nist-footer__inner">
+    <div class="nist-footer__menu" role="navigation">
+      <ul>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy">Privacy Statement</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#privpolicy">Privacy Policy</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#secnot">Security Notice</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#accesstate">Accessibility Statement</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy">NIST Privacy Program</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/no-fear-act-policy">No Fear Act Policy</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/disclaimer">Disclaimer</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/office-director/freedom-information-act">FOIA</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/environmental-policy-statement">Environmental Policy Statement</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#cookie">Cookie Disclaimer</a>
+        </li>
+        <li class="nist-footer__menu-item ">
+          <a href="https://www.nist.gov/summary-report-scientific-integrity">Scientific Integrity Summary</a>
+        </li>
+        <li class="nist-footer__menu-item ">
+          <a href="https://www.nist.gov/nist-information-quality-standards">NIST Information Quality Standards</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://business.usa.gov/">Business USA</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.commerce.gov/">Commerce.gov</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.healthcare.gov/">Healthcare.gov</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="http://www.science.gov/">Science.gov</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="http://www.usa.gov/">USA.gov</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="nist-footer__logo">
+    <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
+    </a>
+  </div>
+</footer>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-115121490-6"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-115121490-6');
+  </script>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WN56CL762L"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-WN56CL762L');
+  </script>
+
+
+
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

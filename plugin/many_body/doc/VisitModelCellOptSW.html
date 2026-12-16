@@ -1,0 +1,345 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisitModelCellOptSW &mdash; FEASST 0.26.0 0.26.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/many_body/doc/VisitModelCellOptSW.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
+      <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
+      <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="../../../_static/mathjax/tex-svg.js?v=95651cd3"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+
+	<!-- frame blocking -->
+	<script type="text/javascript">
+		if (top !=self) {
+			top.location=self.location;
+		}
+	</script>
+
+	<!-- NIST header and footer -->
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
+
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            FEASST 0.26.0
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text_interface.html">Text Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">C++ Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">FEASST 0.26.0</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <header class="nist-header" id="nist-header" role="banner">
+
+  <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-header__logo-link" rel="home">
+    <svg aria-hidden="true" class="nist-header__logo-icon" version="1.1" xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 32">
+      <path d="M20.911 5.375l-9.482 9.482 9.482 9.482c0.446 0.446 0.446 1.161 0 1.607l-2.964 2.964c-0.446 0.446-1.161 0.446-1.607 0l-13.25-13.25c-0.446-0.446-0.446-1.161 0-1.607l13.25-13.25c0.446-0.446 1.161-0.446 1.607 0l2.964 2.964c0.446 0.446 0.446 1.161 0 1.607z"></path>
+    </svg>
+    <svg class="nist-header__logo-image" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="-237 385.7 109.7 29.3">
+      <title>National Institute of Standards and Technology</title>
+      <g>
+        <path class="st0" d="M-231,415h-6v-23.1c0,0,0-4.4,4.4-5.8c4-1.3,6.6,1.3,6.6,1.3l19.7,21.3c1,0.6,1.4,0,1.4-0.6v-22h6.1V409
+          c0,1.9-1.6,4.4-4,5.3c-2.4,0.9-4.9,0.9-7.9-1.7l-18.5-20c-0.5-0.5-1.8-0.6-1.8,0.4L-231,415L-231,415z"/>
+        <path class="st0" d="M-195,386.1h6.1v20.7c0,2.2,1.9,2.2,3.6,2.2h26.8c1.1,0,2.4-1.3,2.4-2.7c0-1.4-1.3-2.8-2.5-2.8H-176
+          c-3,0.1-9.2-2.7-9.2-8.5c0-7.1,5.9-8.8,8.6-9h49.4v6.1h-12.3V415h-6v-22.9h-30.2c-2.9-0.2-4.9,4.7-0.2,5.4h18.6
+          c2.8,0,7.4,2.4,7.5,8.4c0,6.1-3.6,9-7.5,9H-185c-4.5,0-6.2-1.1-7.8-2.5c-1.5-1.5-1.7-2.3-2.2-5.3L-195,386.1
+          C-194.9,386.1-195,386.1-195,386.1z"/>
+      </g>
+    </svg>
+  </a>
+
+</header>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../../index.html" class="icon icon-home"></a> &raquo;</li>
+        
+      <li>VisitModelCellOptSW</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="visitmodelcelloptsw">
+<h1>VisitModelCellOptSW<a class="headerlink" href="#visitmodelcelloptsw" title="Link to this heading"></a></h1>
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv4N6feasst19VisitModelCellOptSWE">
+<span class="target" id="classfeasst_1_1VisitModelCellOptSW"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">VisitModelCellOptSW</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../confinement/doc/trial_anywhere.html#_CPPv46feasst" title="feasst"><span class="n"><span class="pre">feasst</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../../system/doc/VisitModelCell.html#_CPPv4N6feasst14VisitModelCellE" title="feasst::VisitModelCell"><span class="n"><span class="pre">VisitModelCell</span></span></a><a class="headerlink" href="#_CPPv4N6feasst19VisitModelCellOptSWE" title="Link to this definition"></a><br /></dt>
+<dd><p>Optimize <a class="reference internal" href="../../system/doc/VisitModelCell.html#classfeasst_1_1VisitModelCell"><span class="std std-ref">VisitModelCell</span></a> for the energy of a single site that interacts with the <a class="reference internal" href="StillingerWeber.html#classfeasst_1_1StillingerWeber"><span class="std std-ref">StillingerWeber</span></a> model, as required for single-particle trials (e.g., translation, insertion and deletion of mW water).</p>
+<p><a class="reference internal" href="../../system/doc/VisitModelCell.html#classfeasst_1_1VisitModelCell"><span class="std std-ref">VisitModelCell</span></a> records every pair of sites that neighbor the selected site, and every pair of those neighbors with their own neighbors, and then searches all pairs of these pairs for those that share a site. This search scales as the square of the number of pairs. Instead, this visitor enumerates the triplets by their central site. <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> a selected site, <span class="math notranslate nohighlight">\(i\)</span>, with neighbors, <span class="math notranslate nohighlight">\(j\)</span>, within the cutoff, the energy is the sum of the following.</p>
+<p><ol class="loweralpha simple">
+<li><p>The two-body energy of each <span class="math notranslate nohighlight">\(j\)</span> with <span class="math notranslate nohighlight">\(i\)</span>.</p></li>
+<li><p>The three-body energy of each pair of neighbors, <span class="math notranslate nohighlight">\(j &lt; k\)</span>, with <span class="math notranslate nohighlight">\(i\)</span> as the central site.</p></li>
+<li><p><a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> each <span class="math notranslate nohighlight">\(j\)</span> as the central site, the three-body energy of <span class="math notranslate nohighlight">\(i\)</span> with each neighbor of <span class="math notranslate nohighlight">\(j\)</span>, <span class="math notranslate nohighlight">\(k \ne i\)</span>.</p></li>
+</ol>
+</p>
+<p>These are the same triplets as computed by <a class="reference internal" href="../../system/doc/VisitModelCell.html#classfeasst_1_1VisitModelCell"><span class="std std-ref">VisitModelCell</span></a>. <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> this, the coordinates of the sites in the cells that neighbor <span class="math notranslate nohighlight">\(i\)</span> and each <span class="math notranslate nohighlight">\(j\)</span> are first copied once into contiguous arrays. Then, for each central site, the separations to all of these sites are computed in a loop without branches or dependence between iterations, which compilers may vectorize without fast-math flags (e.g., with “-march=native” on x86). The radial part of the three-body term is computed once for each pair.</p>
+<p>This visitor is intended as an <a class="reference internal" href="../../actions/doc/OptPotential.html#classfeasst_1_1OptPotential"><span class="std std-ref">OptPotential</span></a> that is checked against a <a class="reference internal" href="../../system/doc/Potential.html#classfeasst_1_1Potential"><span class="std std-ref">Potential</span></a> with <a class="reference internal" href="../../system/doc/VisitModel.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a> or <a class="reference internal" href="../../system/doc/VisitModelCell.html#classfeasst_1_1VisitModelCell"><span class="std std-ref">VisitModelCell</span></a>, for example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Let</span> <span class="p">[</span><span class="n">SW</span><span class="p">]</span><span class="o">=</span><span class="n">Potential</span> <span class="n">Model</span><span class="o">=</span><span class="n">StillingerWeber</span> <span class="n">group</span><span class="o">=</span><span class="n">fluid</span>
+<span class="p">[</span><span class="n">SW</span><span class="p">]</span>
+<span class="n">Opt</span><span class="p">[</span><span class="n">SW</span><span class="p">]</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">VisitModelCellOptSW</span> <span class="n">cell_group</span><span class="o">=</span><span class="n">fluid</span> <span class="n">sw_table_size</span><span class="o">=</span><span class="mf">1e4</span>
+</pre></div>
+</div>
+<p>The energy is the same as <a class="reference internal" href="../../system/doc/VisitModelCell.html#classfeasst_1_1VisitModelCell"><span class="std std-ref">VisitModelCell</span></a> to within floating point round-off because the order of operations is different.</p>
+<p><a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> central_sums is true, then the third part above is not computed by finding the neighbors, <span class="math notranslate nohighlight">\(k\)</span>, of each <span class="math notranslate nohighlight">\(j\)</span>. With the unit vector from <span class="math notranslate nohighlight">\(j\)</span> to <span class="math notranslate nohighlight">\(k\)</span>, <span class="math notranslate nohighlight">\(\hat{u}_{jk}\)</span>, and the radial part of the three-body term, <span class="math notranslate nohighlight">\(g_{jk}\)</span>,  <span class="math notranslate nohighlight">\(\sum_k g_{jk}(\hat{u}_{ji}\cdot\hat{u}_{jk} - \cos\theta_0)^2 =
+\hat{u}_{ji}^T Q_j \hat{u}_{ji} - 2\cos\theta_0 \hat{u}_{ji}\cdot v_j +
+\cos^2\theta_0 s_j\)</span>, where the sums over the neighbors of <span class="math notranslate nohighlight">\(j\)</span>, <span class="math notranslate nohighlight">\(s_j=\sum_k g_{jk}\)</span>, <span class="math notranslate nohighlight">\(v_j=\sum_k g_{jk}\hat{u}_{jk}\)</span> and <span class="math notranslate nohighlight">\(Q_j=\sum_k g_{jk}\hat{u}_{jk}\hat{u}_{jk}^T\)</span>, do not depend on <span class="math notranslate nohighlight">\(i\)</span> after its own term is subtracted. These sums are stored for each site, with a copy of the position that they were computed for, and are updated in finalize when a trial is accepted. Thus, only the neighbors of <span class="math notranslate nohighlight">\(i\)</span> are found. The sums are computed from the <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> in the first finalize, and again after every 100000 updates so that round-off does not accumulate, or if the model or its parameters change (see <a class="reference internal" href="../../configuration/doc/Epsilon.html#classfeasst_1_1ModelParams_1ae5d5bcea975c03ea70f79abafa47e5e1"><span class="std std-ref">ModelParams::revision</span></a>). They are compared against the <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> in check(). Until the sums are available (e.g., while a site in the cells is not physical), or if they are not supported (e.g., a particle with more than one site in the cells), the energy is computed as described above.</p>
+<p>The cells and the sums are used only if they are consistent with the <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>, except for the selected particle. <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> this, the state of each particle (the position, type and physical status of each site in the group of the cells, and whether the particle is a ghost or in the group) is recorded with its revision (see <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration_1a365b6ae2f813ce9d05a0a2ebd304df63"><span class="std std-ref">Configuration::particle_revision</span></a>) whenever the cells are updated (e.g., finalize). Before the cells or sums are used, the particles that changed since (see <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration_1af9ace9a72808a1c3dc901cde0e8c85c7"><span class="std std-ref">Configuration::particles_changed_since</span></a>) are compared with their recorded states. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> another particle is not as recorded (e.g., it was changed in an earlier stage of a trial with more than one stage, by synchronization of <a class="reference internal" href="../../prefetch/doc/Prefetch.html#classfeasst_1_1Prefetch"><span class="std std-ref">Prefetch</span></a>, or by the user), or the <a class="reference internal" href="../../configuration/doc/Domain.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> changed, then the cells and sums are first made again from the <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>. Thus, the energy is exact even when <a class="reference internal" href="../../system/doc/VisitModelCell.html#classfeasst_1_1VisitModelCell"><span class="std std-ref">VisitModelCell</span></a> would use outdated cells.</p>
+<p>Pairs at zero distance have the two-body energy (NEAR_INFINITY), and no three-body terms, as in StillingerWeber::energy3body.</p>
+<p>The computation is given to <a class="reference internal" href="../../system/doc/VisitModelCell.html#classfeasst_1_1VisitModelCell"><span class="std std-ref">VisitModelCell</span></a> in the following cases.</p>
+<p><ul class="simple">
+<li><p>The selection is not a single site.</p></li>
+<li><p>The <a class="reference internal" href="../../system/doc/Model.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> is not <a class="reference internal" href="StillingerWeber.html#classfeasst_1_1StillingerWeber"><span class="std std-ref">StillingerWeber</span></a>.</p></li>
+<li><p>There is more than one site type among the selected site and the sites in the neighboring cells (<a class="reference internal" href="StillingerWeber.html#classfeasst_1_1StillingerWeber"><span class="std std-ref">StillingerWeber</span></a> assumes that <span class="math notranslate nohighlight">\(\epsilon_{ijk} = \epsilon_{ij}\)</span>, which depends on the order of the sites if the types are different).</p></li>
+<li><p>There is an <a class="reference internal" href="../../system/doc/EnergyMap.html#classfeasst_1_1EnergyMap"><span class="std std-ref">EnergyMap</span></a>. </p></li>
+</ul>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N6feasst19VisitModelCellOptSW10precomputeEP13ConfigurationP11ModelParams">
+<span class="target" id="classfeasst_1_1VisitModelCellOptSW_1ae3bb6fc2510e24e24ce5030d6e35ca01"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">precompute</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../../configuration/doc/Configuration.html#_CPPv4N6feasst13ConfigurationE" title="feasst::Configuration"><span class="n"><span class="pre">Configuration</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">config</span></span>, <a class="reference internal" href="../../configuration/doc/Epsilon.html#_CPPv4N6feasst11ModelParamsE" title="feasst::ModelParams"><span class="n"><span class="pre">ModelParams</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">params</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N6feasst19VisitModelCellOptSW10precomputeEP13ConfigurationP11ModelParams" title="Link to this definition"></a><br /></dt>
+<dd><p>Same as base class, but also prepare the cells. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N6feasst19VisitModelCellOptSW13change_volumeEKdKiP13Configuration">
+<span class="target" id="classfeasst_1_1VisitModelCellOptSW_1a8a6fa4924d4132a04c4897d0f1b6bb6f"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">change_volume</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">delta_volume</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">dimension</span></span>, <a class="reference internal" href="../../configuration/doc/Configuration.html#_CPPv4N6feasst13ConfigurationE" title="feasst::Configuration"><span class="n"><span class="pre">Configuration</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">config</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N6feasst19VisitModelCellOptSW13change_volumeEKdKiP13Configuration" title="Link to this definition"></a><br /></dt>
+<dd><p>Change the volume. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst19VisitModelCellOptSW21is_central_sums_readyEv">
+<span class="target" id="classfeasst_1_1VisitModelCellOptSW_1a2f5e8a86844f908762e187b1769b40d9"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">is_central_sums_ready</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst19VisitModelCellOptSW21is_central_sums_readyEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Return true if the sums over the neighbors of each site are available. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-arguments">Arguments</p>
+<p><ul class="simple">
+<li><p>central_sums: store sums over the neighbors of each site to compute the three-body energy with that site as the central site (default: true).</p></li>
+<li><p><a class="reference internal" href="../../system/doc/VisitModelCell.html#classfeasst_1_1VisitModelCell"><span class="std std-ref">VisitModelCell</span></a> arguments. </p></li>
+</ul>
+</p>
+</div>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+  
+
+
+  <br></br>
+  <footer class="nist-footer">
+  <div class="nist-footer__inner">
+    <div class="nist-footer__menu" role="navigation">
+      <ul>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy">Privacy Statement</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#privpolicy">Privacy Policy</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#secnot">Security Notice</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#accesstate">Accessibility Statement</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy">NIST Privacy Program</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/no-fear-act-policy">No Fear Act Policy</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/disclaimer">Disclaimer</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/office-director/freedom-information-act">FOIA</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/environmental-policy-statement">Environmental Policy Statement</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#cookie">Cookie Disclaimer</a>
+        </li>
+        <li class="nist-footer__menu-item ">
+          <a href="https://www.nist.gov/summary-report-scientific-integrity">Scientific Integrity Summary</a>
+        </li>
+        <li class="nist-footer__menu-item ">
+          <a href="https://www.nist.gov/nist-information-quality-standards">NIST Information Quality Standards</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://business.usa.gov/">Business USA</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.commerce.gov/">Commerce.gov</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.healthcare.gov/">Healthcare.gov</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="http://www.science.gov/">Science.gov</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="http://www.usa.gov/">USA.gov</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="nist-footer__logo">
+    <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
+    </a>
+  </div>
+</footer>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-115121490-6"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-115121490-6');
+  </script>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WN56CL762L"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-WN56CL762L');
+  </script>
+
+
+
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

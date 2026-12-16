@@ -1,0 +1,435 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisitModelFlat &mdash; FEASST 0.26.0 0.26.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/opt_lj/doc/VisitModelFlat.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
+      <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
+      <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Cluster" href="../../cluster/README.html" />
+    <link rel="prev" title="&lt;no title&gt;" href="toc.html" />
+
+	<!-- frame blocking -->
+	<script type="text/javascript">
+		if (top !=self) {
+			top.location=self.location;
+		}
+	</script>
+
+	<!-- NIST header and footer -->
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
+
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            FEASST 0.26.0
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text_interface.html">Text Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../README.html">C++ Interface</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../threads/README.html">Threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../utils/README.html">Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../math/README.html">Math</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../configuration/README.html">Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../system/README.html">System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../monte_carlo/README.html">Monte Carlo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../models/README.html">Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../steppers/README.html">Steppers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../actions/README.html">Actions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../flat_histogram/README.html">Flat histogram</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../patch/README.html">Patch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mayer/README.html">Mayer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../xtc/README.html">XTC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../chain/README.html">Chain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../shape/README.html">Shape</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../confinement/README.html">Confinement</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../charge/README.html">Charge</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../README.html">Optimized Lennard-Jones</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../README.html#feasst-plugin-dependencies">FEASST plugin dependencies</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../README.html#api">API</a><ul class="current">
+<li class="toctree-l4 current"><a class="current reference internal" href="#">VisitModelFlat</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../cluster/README.html">Cluster</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../egce/README.html">Expanded Grand Canonical Ensemble</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../morph/README.html">Morph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../beta_expanded/README.html">Beta expanded</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../prefetch/README.html">Prefetch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../aniso/README.html">Aniso</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../gibbs/README.html">Gibbs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../server/README.html">Server</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_expanded/README.html">Model Expanded</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../fftw/README.html">FFTW</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../netcdf/README.html">NetCDF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mpi/README.html">MPI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rxvb/README.html">Reaction Volume Bias</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">FEASST 0.26.0</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <header class="nist-header" id="nist-header" role="banner">
+
+  <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-header__logo-link" rel="home">
+    <svg aria-hidden="true" class="nist-header__logo-icon" version="1.1" xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 32">
+      <path d="M20.911 5.375l-9.482 9.482 9.482 9.482c0.446 0.446 0.446 1.161 0 1.607l-2.964 2.964c-0.446 0.446-1.161 0.446-1.607 0l-13.25-13.25c-0.446-0.446-0.446-1.161 0-1.607l13.25-13.25c0.446-0.446 1.161-0.446 1.607 0l2.964 2.964c0.446 0.446 0.446 1.161 0 1.607z"></path>
+    </svg>
+    <svg class="nist-header__logo-image" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="-237 385.7 109.7 29.3">
+      <title>National Institute of Standards and Technology</title>
+      <g>
+        <path class="st0" d="M-231,415h-6v-23.1c0,0,0-4.4,4.4-5.8c4-1.3,6.6,1.3,6.6,1.3l19.7,21.3c1,0.6,1.4,0,1.4-0.6v-22h6.1V409
+          c0,1.9-1.6,4.4-4,5.3c-2.4,0.9-4.9,0.9-7.9-1.7l-18.5-20c-0.5-0.5-1.8-0.6-1.8,0.4L-231,415L-231,415z"/>
+        <path class="st0" d="M-195,386.1h6.1v20.7c0,2.2,1.9,2.2,3.6,2.2h26.8c1.1,0,2.4-1.3,2.4-2.7c0-1.4-1.3-2.8-2.5-2.8H-176
+          c-3,0.1-9.2-2.7-9.2-8.5c0-7.1,5.9-8.8,8.6-9h49.4v6.1h-12.3V415h-6v-22.9h-30.2c-2.9-0.2-4.9,4.7-0.2,5.4h18.6
+          c2.8,0,7.4,2.4,7.5,8.4c0,6.1-3.6,9-7.5,9H-185c-4.5,0-6.2-1.1-7.8-2.5c-1.5-1.5-1.7-2.3-2.2-5.3L-195,386.1
+          C-194.9,386.1-195,386.1-195,386.1z"/>
+      </g>
+    </svg>
+  </a>
+
+</header>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../../index.html" class="icon icon-home"></a> &raquo;</li>
+        
+          <li><a href="../../README.html">C++ Interface</a> &raquo;</li>
+        
+          <li><a href="../README.html">Optimized Lennard-Jones</a> &raquo;</li>
+        
+          <li><a href="toc.html">&lt;no title&gt;</a> &raquo;</li>
+        
+      <li>VisitModelFlat</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="visitmodelflat">
+<h1>VisitModelFlat<a class="headerlink" href="#visitmodelflat" title="Link to this heading"></a></h1>
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv4N6feasst14VisitModelFlatE">
+<span class="target" id="classfeasst_1_1VisitModelFlat"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">VisitModelFlat</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../confinement/doc/trial_anywhere.html#_CPPv46feasst" title="feasst"><span class="n"><span class="pre">feasst</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../../system/doc/VisitModel.html#_CPPv4N6feasst10VisitModelE" title="feasst::VisitModel"><span class="n"><span class="pre">VisitModel</span></span></a><a class="headerlink" href="#_CPPv4N6feasst14VisitModelFlatE" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute isotropic two-body interactions in three dimensions from flat copies of the positions of the sites, in contiguous arrays, with simple loops over these arrays instead of by visiting each pair of sites through the <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>. This is intended for fluids (e.g., water) and for mobile particles in rigid particles (e.g., an adsorbate in a MOF or zeolite framework).</p>
+<p>Rigid particles (optional) are all particles of the rigid_particle_type, which are assumed to not move. The coordinates of their sites are cached once, and the energy of a mobile site with the rigid sites is computed as follows.</p>
+<p><ol class="loweralpha simple">
+<li><p>The rigid sites are sorted into cells, and only the sites in rows of cells that may be within the cutoff are considered. Thus, the cost does not increase with the number of rigid sites. The cells are not used (i.e., all sites are considered) if a dimension is not periodic or if the cutoff is too large for the domain.</p></li>
+<li><p>The squared distances to these sites are computed in a loop without branches or dependence between iterations, which compilers may vectorize without fast-math flags. With GCC and glibc on x86-64, AVX2 is chosen at run time if available. Otherwise, the compiler must be allowed to use an instruction set with vectorized rounding (e.g., “-march=native”, or at least “-msse4.1”, on x86).</p></li>
+<li><p><a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the <a class="reference internal" href="../../system/doc/Model.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> gives PairTerms (<a class="reference internal" href="../../system/doc/ModelTwoBody.html#classfeasst_1_1ModelTwoBody_1a2d9fdc696529795446f9c23392b361f9"><span class="std std-ref">ModelTwoBody::pair_terms</span></a>) of the same form for the mobile site type with each rigid site type (e.g., <a class="reference internal" href="../../system/doc/LennardJones.html#classfeasst_1_1LennardJones"><span class="std std-ref">LennardJones</span></a>, <a class="reference internal" href="../../models/doc/LennardJonesForceShift.html#classfeasst_1_1LennardJonesForceShift"><span class="std std-ref">LennardJonesForceShift</span></a>, <a class="reference internal" href="../../charge/doc/ChargeScreened.html#classfeasst_1_1ChargeScreened"><span class="std std-ref">ChargeScreened</span></a>, or a <a class="reference internal" href="../../system/doc/ModelTwoBodyFactory.html#classfeasst_1_1ModelTwoBodyFactory"><span class="std std-ref">ModelTwoBodyFactory</span></a> of these), then the parameters of the terms are stored for each rigid site, the squared distances within the cutoff are selected, and their energies are computed in loops without branches. Otherwise, the squared distances within the cutoff are given to <a class="reference internal" href="../../system/doc/ModelTwoBody.html#classfeasst_1_1ModelTwoBody_1a113eeaad8c7b894d5341c6567f32b903"><span class="std std-ref">ModelTwoBody::energies</span></a> for each rigid site type. Thus, any isotropic <a class="reference internal" href="../../system/doc/ModelTwoBody.html#classfeasst_1_1ModelTwoBody"><span class="std std-ref">ModelTwoBody</span></a> is supported.</p></li>
+</ol>
+</p>
+<p>The cached rigid sites are used only while the rigid particles have the same revisions (see <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration_1a365b6ae2f813ce9d05a0a2ebd304df63"><span class="std std-ref">Configuration::particle_revision</span></a>), the number of rigid particles and the <a class="reference internal" href="../../configuration/doc/Domain.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> are the same, and the group is the same. Otherwise, they are cached again. Thus, the rigid particles may change in any way (e.g., an accepted trial, or a change of the <a class="reference internal" href="../../configuration/doc/Domain.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> without change_volume) without giving wrong energies.</p>
+<p><a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> rigid_energy_cache is true, the energy with the rigid particles is also remembered for the last two positions of each mobile particle. Because the rigid particles do not move, this energy depends only on the positions and types of the sites of the particle. Thus, for example, the energy of the old position in a translation, or of a particle that is removed, is not computed again. The remembered energy is only used if the positions and types are exactly the same, and only if the energies of all of its site types with the rigid sites are given by PairTerms (otherwise, the energy may also depend on something else, such as the model index of <a class="reference internal" href="../../model_expanded/doc/ModelExpanded.html#classfeasst_1_1ModelExpanded"><span class="std std-ref">ModelExpanded</span></a>). It is forgotten if the rigid sites are cached again, if the <a class="reference internal" href="../../system/doc/Model.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> or <a class="reference internal" href="../../configuration/doc/Epsilon.html#classfeasst_1_1ModelParams"><span class="std std-ref">ModelParams</span></a> are not the same objects, if the <a class="reference internal" href="../../configuration/doc/Epsilon.html#classfeasst_1_1ModelParams"><span class="std std-ref">ModelParams</span></a> change (see <a class="reference internal" href="../../configuration/doc/Epsilon.html#classfeasst_1_1ModelParams_1ae5d5bcea975c03ea70f79abafa47e5e1"><span class="std std-ref">ModelParams::revision</span></a>), or after precompute (e.g., a <a class="reference internal" href="../../system/doc/Model.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> computed its parameters again).</p>
+<p>Interactions between mobile particles (mobile_pairs, the default) are computed from copies of the positions of the mobile sites, with one array for each site type, in blocks by particle index. <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> a selected site, only the arrays of the site types that it interacts with are visited, in the same loops as for the rigid sites (without cells). <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> each pair of site types, the <a class="reference internal" href="../../system/doc/Model.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> is asked for PairTerms. A term with parameters that make it zero (e.g., a Lennard-Jones epsilon of zero, or a product of charges of zero) is not computed, and the pair of site types is skipped if all of its terms are zero. <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> example, for TIP4P water, an oxygen only visits the oxygens (with Lennard-Jones only), and a hydrogen or the M site only visits the hydrogens and M sites (with <a class="reference internal" href="../../charge/doc/Coulomb.html#classfeasst_1_1Coulomb"><span class="std std-ref">Coulomb</span></a> only). <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the <a class="reference internal" href="../../system/doc/Model.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> does not give PairTerms, the squared distances within the cutoff are given to <a class="reference internal" href="../../system/doc/ModelTwoBody.html#classfeasst_1_1ModelTwoBody_1a113eeaad8c7b894d5341c6567f32b903"><span class="std std-ref">ModelTwoBody::energies</span></a>, as for the rigid sites. Before the copies are used, those of each particle that changed since they were made (see <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration_1a365b6ae2f813ce9d05a0a2ebd304df63"><span class="std std-ref">Configuration::particle_revision</span></a>) are made again. Thus, the copies are always the same as the <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>, including, for example, particles that were added, removed, moved or made unphysical in an earlier stage of a trial with more than one stage. Usually, only the particles in the last few changes are compared (see <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration_1af9ace9a72808a1c3dc901cde0e8c85c7"><span class="std std-ref">Configuration::particles_changed_since</span></a>). <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> more than one selected particle, the interactions between the selected particles and with the other mobile particles are computed as in <a class="reference internal" href="../../system/doc/VisitModel.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a>. These interactions are skipped entirely if all of their cutoffs are zero.</p>
+<p><a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> pair_energies is true (the default), the energy of each pair of mobile particles is also stored in a matrix, so that the energy of a particle that did not change (e.g., the old position in a translation, or a particle that is removed) is the sum of its row, instead of computed again. The row of a particle is stored when its energy is computed, for all of its sites even if only some are selected (e.g., without the anchor of <a class="reference internal" href="../../chain/doc/TrialParticlePivot.html#classfeasst_1_1TrialParticlePivot"><span class="std std-ref">TrialParticlePivot</span></a>). The energy of some of the sites of a particle that did not change is the sum of its row less the energy of its other sites, which is computed. When a particle moves and its energy is computed, its previous row (if it is valid) and positions are kept, so that if it returns to exactly the same positions (e.g., the trial was rejected), its previous row is used again. A particle that is removed has a row of zeros. A particle that is added is computed while it is still a ghost (e.g., <a class="reference internal" href="../../monte_carlo/doc/PerturbAdd.html#classfeasst_1_1PerturbAdd"><span class="std std-ref">PerturbAdd</span></a> with delay_add), so its row is kept, and used if it is added at the same positions. The kept rows are no longer used after another particle changes. Any other change (e.g., of more than one particle at once, or of a particle that is not then computed) makes all rows invalid, and each is computed again when it is needed. The rows are also invalid after the <a class="reference internal" href="../../system/doc/Model.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> or <a class="reference internal" href="../../configuration/doc/Epsilon.html#classfeasst_1_1ModelParams"><span class="std std-ref">ModelParams</span></a> change (as for rigid_energy_cache), or after the <a class="reference internal" href="../../configuration/doc/Domain.html#classfeasst_1_1Domain"><span class="std std-ref">Domain</span></a> changes. The pair energies are only used for the group of the entire <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a>, if every pair of site types is given by PairTerms (so that the energy depends only on the positions and types of the sites), and if there are no more than 4096 particle indices (including ghosts). Thus, the energy of a particle is the same as computed again to within floating point round-off, because the pair energies are summed in a different order.</p>
+<p>This visitor may replace <a class="reference internal" href="../../system/doc/VisitModel.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a> (e.g., <a class="reference internal" href="../../system/doc/VisitModelCutoffOuter.html#classfeasst_1_1VisitModelCutoffOuter"><span class="std std-ref">VisitModelCutoffOuter</span></a>) for a fluid, without rigid particles, for example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Potential</span> <span class="n">Model</span><span class="o">=</span><span class="n">ModelTwoBodyFactory</span> <span class="n">models</span><span class="o">=</span><span class="n">LennardJones</span><span class="p">,</span><span class="n">ChargeScreened</span> \
+  <span class="n">erfc_table_size</span><span class="o">=</span><span class="mf">2e4</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">VisitModelFlat</span>
+</pre></div>
+</div>
+<p>It may also be used as an <a class="reference internal" href="../../actions/doc/OptPotential.html#classfeasst_1_1OptPotential"><span class="std std-ref">OptPotential</span></a> that is checked against a <a class="reference internal" href="../../system/doc/Potential.html#classfeasst_1_1Potential"><span class="std std-ref">Potential</span></a> with the default <a class="reference internal" href="../../system/doc/VisitModel.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a>, for example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Configuration</span> <span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="n">particle_type</span><span class="o">=</span><span class="n">fluid</span><span class="p">:[</span><span class="o">...</span><span class="p">],</span><span class="n">mof</span><span class="p">:[</span><span class="o">...</span><span class="p">]</span> \
+  <span class="n">add_num_mof_particles</span><span class="o">=</span><span class="mi">1</span>
+<span class="n">Let</span> <span class="p">[</span><span class="n">LJ</span><span class="p">]</span><span class="o">=</span><span class="n">Potential</span> <span class="n">Model</span><span class="o">=</span><span class="n">LennardJones</span>
+<span class="p">[</span><span class="n">LJ</span><span class="p">]</span>
+<span class="n">Opt</span><span class="p">[</span><span class="n">LJ</span><span class="p">]</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">VisitModelFlat</span> <span class="n">rigid_particle_type</span><span class="o">=</span><span class="n">mof</span>
+</pre></div>
+</div>
+<p>With <a class="reference internal" href="../../charge/doc/Ewald.html#classfeasst_1_1Ewald"><span class="std std-ref">Ewald</span></a>, use the same potentials as <a class="reference internal" href="../../actions/doc/OptPotential.html#classfeasst_1_1OptPotential"><span class="std std-ref">OptPotential</span></a>, with this visitor for the real space part, and add them before <a class="reference internal" href="../../confinement/doc/ZeroBackground.html#classfeasst_1_1ZeroBackground"><span class="std std-ref">ZeroBackground</span></a>, for example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Potential</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">Ewald</span> <span class="n">alpha</span><span class="o">=</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="n">kmax_squared</span><span class="o">=</span><span class="p">[</span><span class="o">...</span><span class="p">]</span>
+<span class="n">Potential</span> <span class="n">Model</span><span class="o">=</span><span class="n">ModelTwoBodyFactory</span> <span class="n">models</span><span class="o">=</span><span class="n">LennardJones</span><span class="p">,</span><span class="n">ChargeScreened</span> \
+  <span class="n">erfc_table_size</span><span class="o">=</span><span class="mf">2e4</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">VisitModelCutoffOuter</span>
+<span class="n">Potential</span> <span class="n">Model</span><span class="o">=</span><span class="n">ChargeScreenedIntra</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">VisitModelBond</span>
+<span class="n">Potential</span> <span class="n">Model</span><span class="o">=</span><span class="n">ChargeSelf</span>
+<span class="n">Potential</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">LongRangeCorrections</span>
+<span class="n">OptPotential</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">Ewald</span> <span class="n">alpha</span><span class="o">=</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="n">kmax_squared</span><span class="o">=</span><span class="p">[</span><span class="o">...</span><span class="p">]</span>
+<span class="n">OptPotential</span> <span class="n">Model</span><span class="o">=</span><span class="n">ModelTwoBodyFactory</span> <span class="n">models</span><span class="o">=</span><span class="n">LennardJones</span><span class="p">,</span><span class="n">ChargeScreened</span> \
+  <span class="n">erfc_table_size</span><span class="o">=</span><span class="mf">2e4</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">VisitModelFlat</span> \
+  <span class="n">rigid_particle_type</span><span class="o">=</span><span class="n">mof</span>
+<span class="n">OptPotential</span> <span class="n">Model</span><span class="o">=</span><span class="n">ChargeScreenedIntra</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">VisitModelBond</span>
+<span class="n">OptPotential</span> <span class="n">Model</span><span class="o">=</span><span class="n">ChargeSelf</span>
+<span class="n">OptPotential</span> <span class="n">VisitModel</span><span class="o">=</span><span class="n">LongRangeCorrections</span>
+<span class="n">ZeroBackground</span>
+<span class="p">[</span><span class="o">...</span><span class="p">]</span>
+<span class="n">CheckEnergy</span> <span class="n">trials_per_update</span><span class="o">=</span><span class="mf">1e5</span> <span class="n">decimal_places</span><span class="o">=</span><span class="mi">8</span>
+</pre></div>
+</div>
+<p>The energy is the same as given by <a class="reference internal" href="../../system/doc/VisitModel.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a>, with the following caveats.</p>
+<p><ol class="loweralpha simple">
+<li><p>The order of summation is different, so the energies agree to within floating point round-off (e.g., a relative difference of about 1e-13) and are not bitwise identical. The summation order is fixed in the source code, and therefore does not depend on the vector width.</p></li>
+<li><p>The periodic image is found by multiplication with the inverse of the side length instead of division. This may only select a different image when a separation is within round-off of half the periodic length, which is beyond the cutoff when the minimum image convention applies.</p></li>
+<li><p>Pairs of site types with a cutoff of exactly zero are skipped, while <a class="reference internal" href="../../system/doc/VisitModel.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a> computes them if the two sites are at exactly the same position.</p></li>
+<li><p>Terms that are zero between mobile sites (see above) are skipped, while <a class="reference internal" href="../../system/doc/VisitModel.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a> gives NEAR_INFINITY for them within the hard sphere of the model (e.g., <a class="reference internal" href="../../charge/doc/ChargeScreened.html#classfeasst_1_1ChargeScreened"><span class="std std-ref">ChargeScreened</span></a> gives NEAR_INFINITY within its hard_sphere_threshold even if a charge is zero, and <a class="reference internal" href="../../system/doc/LennardJones.html#classfeasst_1_1LennardJones"><span class="std std-ref">LennardJones</span></a> if the two sites are at exactly the same position). Thus, the energy only differs for overlaps of sites without these terms. <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> TIP4P water, an oxygen and a hydrogen of different molecules within 0.2 Angstrom (the default hard_sphere_threshold) would also have oxygens within about 1.2 Angstrom, with a Lennard-Jones energy of about 4e5 kJ/mol.</p></li>
+</ol>
+</p>
+<p><a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> a rigid particle is in the selection (e.g., it was perturbed, added or removed), then the entire computation is given to <a class="reference internal" href="../../system/doc/VisitModel.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a> and the cached coordinates are updated before they are used again.</p>
+<p>The cached coordinates that are still valid are compared against the <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> in check(). <a class="reference internal" href="../../system/doc/EnergyMap.html#classfeasst_1_1EnergyMap"><span class="std std-ref">EnergyMap</span></a> and derived classes of <a class="reference internal" href="../../system/doc/VisitModelInner.html#classfeasst_1_1VisitModelInner"><span class="std std-ref">VisitModelInner</span></a> are not supported. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N6feasst14VisitModelFlat13change_volumeEKdKiP13Configuration">
+<span class="target" id="classfeasst_1_1VisitModelFlat_1a0acaa4f4c2458dd48eb4a668b0be1045"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">change_volume</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">delta_volume</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">dimension</span></span>, <a class="reference internal" href="../../configuration/doc/Configuration.html#_CPPv4N6feasst13ConfigurationE" title="feasst::Configuration"><span class="n"><span class="pre">Configuration</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">config</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N6feasst14VisitModelFlat13change_volumeEKdKiP13Configuration" title="Link to this definition"></a><br /></dt>
+<dd><p>Change the volume. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst14VisitModelFlat16num_cached_sitesEv">
+<span class="target" id="classfeasst_1_1VisitModelFlat_1a4a07104e87f6b9a7ad75077f43defc77"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_cached_sites</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst14VisitModelFlat16num_cached_sitesEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the number of rigid sites that are currently cached. This is zero until the first computation. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst14VisitModelFlat13num_pair_sumsEv">
+<span class="target" id="classfeasst_1_1VisitModelFlat_1ae090c97932c6da047b02799921a43f8c"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_pair_sums</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst14VisitModelFlat13num_pair_sumsEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the number of energies of a particle with the mobile particles that were given by the sum of its stored pair energies (for testing). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst14VisitModelFlat17num_pair_restoresEv">
+<span class="target" id="classfeasst_1_1VisitModelFlat_1a70e51a8eab39bb017be36809bad17f9c"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_pair_restores</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst14VisitModelFlat17num_pair_restoresEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the number of times that the stored pair energies of a particle were restored after it returned to its previous positions (e.g., in a rejected trial). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK6feasst14VisitModelFlat22num_pair_invalidationsEv">
+<span class="target" id="classfeasst_1_1VisitModelFlat_1a69a937a3abe1887baab007b21e4b8e8e"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_pair_invalidations</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst14VisitModelFlat22num_pair_invalidationsEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the number of times that all stored pair energies became invalid. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-arguments">Arguments</p>
+<p><ul class="simple">
+<li><p>rigid_particle_type: name of the particle type of the rigid particles (e.g., a framework). <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> empty (the default), there are no rigid particles, and all particles are mobile.</p></li>
+<li><p>rigid_energy_cache: remember the energy with the rigid particles for the last two positions of each mobile particle (default: true).</p></li>
+<li><p>mobile_pairs: compute the interactions between mobile particles from copies of their positions, as described above (default: true).</p></li>
+<li><p>pair_energies: if mobile_pairs, store the energy of each pair of mobile particles, as described above (default: true).</p></li>
+<li><p><a class="reference internal" href="../../system/doc/VisitModel.html#classfeasst_1_1VisitModel"><span class="std std-ref">VisitModel</span></a> arguments. </p></li>
+</ul>
+</p>
+</div>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="toc.html" class="btn btn-neutral float-left" title="&lt;no title&gt;" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../cluster/README.html" class="btn btn-neutral float-right" title="Cluster" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+  
+
+
+  <br></br>
+  <footer class="nist-footer">
+  <div class="nist-footer__inner">
+    <div class="nist-footer__menu" role="navigation">
+      <ul>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy">Privacy Statement</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#privpolicy">Privacy Policy</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#secnot">Security Notice</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#accesstate">Accessibility Statement</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy">NIST Privacy Program</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/no-fear-act-policy">No Fear Act Policy</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/disclaimer">Disclaimer</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/office-director/freedom-information-act">FOIA</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/environmental-policy-statement">Environmental Policy Statement</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.nist.gov/privacy-policy#cookie">Cookie Disclaimer</a>
+        </li>
+        <li class="nist-footer__menu-item ">
+          <a href="https://www.nist.gov/summary-report-scientific-integrity">Scientific Integrity Summary</a>
+        </li>
+        <li class="nist-footer__menu-item ">
+          <a href="https://www.nist.gov/nist-information-quality-standards">NIST Information Quality Standards</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://business.usa.gov/">Business USA</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.commerce.gov/">Commerce.gov</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="https://www.healthcare.gov/">Healthcare.gov</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="http://www.science.gov/">Science.gov</a>
+        </li>
+        <li class="nist-footer__menu-item">
+          <a href="http://www.usa.gov/">USA.gov</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="nist-footer__logo">
+    <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
+    </a>
+  </div>
+</footer>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-115121490-6"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-115121490-6');
+  </script>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WN56CL762L"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-WN56CL762L');
+  </script>
+
+
+
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -6,30 +6,31 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modify FEASST &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>Write your own class or plugin &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/example/README.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
       <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script defer="defer" src="../../_static/mathjax/tex-svg.js?v=95651cd3"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="&lt;no title&gt;" href="doc/toc.html" />
-    <link rel="prev" title="Particle files and units" href="../../particle/README.html" />
+    <link rel="prev" title="Backmap" href="../aniso/doc/Backmap.html" />
 
 	<!-- frame blocking -->
 	<script type="text/javascript">
@@ -39,7 +40,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../_static/feasst.css">
 
 
 </head>
@@ -53,29 +57,26 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../text_interface.html">Text Interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Modify FEASST</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="tutorial/tutorial_01_custom_model.html">Make your own custom two body model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial/tutorial_02_custom_analyze.html">Make your own custom analysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial/tutorial_03_custom_action.html">Make your own custom Action</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#feasst-plugin-dependencies">FEASST plugin dependencies</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#api">API</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="doc/ModelExample.html">ModelExample</a></li>
-<li class="toctree-l3"><a class="reference internal" href="doc/ActionExample.html">ActionExample</a></li>
-<li class="toctree-l3"><a class="reference internal" href="doc/AnalyzeExample.html">AnalyzeExample</a></li>
-<li class="toctree-l3"><a class="reference internal" href="doc/Gamma.html">Gamma</a></li>
-</ul>
-</li>
-</ul>
-</li>
 <li class="toctree-l1"><a class="reference internal" href="../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../README.html">C++ Interface</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../threads/README.html">Threads</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../utils/README.html">Utilities</a></li>
@@ -101,14 +102,18 @@
 <li class="toctree-l2"><a class="reference internal" href="../beta_expanded/README.html">Beta expanded</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../prefetch/README.html">Prefetch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../aniso/README.html">Aniso</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Modify FEASST</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tutorial/tutorial_01_custom_model.html">Make your own custom two body model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial/tutorial_02_custom_analyze.html">Make your own custom analysis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial/tutorial_03_custom_action.html">Make your own custom Action</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Write your own class or plugin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#new-class">New class</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#new-plugin">New plugin</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/tutorial_01_custom_model.html">Make your own custom two-body model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/tutorial_02_custom_analyze.html">Make your own custom analysis</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/tutorial_03_custom_action.html">Make your own custom Action</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#feasst-plugin-dependencies">FEASST plugin dependencies</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#api">API</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="doc/ModelExample.html">ModelExample</a></li>
 <li class="toctree-l4"><a class="reference internal" href="doc/ActionExample.html">ActionExample</a></li>
+<li class="toctree-l4"><a class="reference internal" href="doc/ModelExample.html">ModelExample</a></li>
 <li class="toctree-l4"><a class="reference internal" href="doc/AnalyzeExample.html">AnalyzeExample</a></li>
 <li class="toctree-l4"><a class="reference internal" href="doc/Gamma.html">Gamma</a></li>
 </ul>
@@ -124,10 +129,31 @@
 <li class="toctree-l2"><a class="reference internal" href="../rxvb/README.html">Reaction Volume Bias</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../../CONTACT.html">Contact</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Write your own class or plugin</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#new-class">New class</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#new-plugin">New plugin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorial/tutorial_01_custom_model.html">Make your own custom two-body model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tutorial/tutorial_02_custom_analyze.html">Make your own custom analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tutorial/tutorial_03_custom_action.html">Make your own custom Action</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#feasst-plugin-dependencies">FEASST plugin dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#api">API</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="doc/ActionExample.html">ActionExample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="doc/ModelExample.html">ModelExample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="doc/AnalyzeExample.html">AnalyzeExample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="doc/Gamma.html">Gamma</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -136,7 +162,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">FEASST 0.25.21</a>
+          <a href="../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -184,7 +210,9 @@
     
       <li><a href="../../index.html" class="icon icon-home"></a> &raquo;</li>
         
-      <li>Modify FEASST</li>
+          <li><a href="../README.html">C++ Interface</a> &raquo;</li>
+        
+      <li>Write your own class or plugin</li>
     
     
       <li class="wy-breadcrumbs-aside">
@@ -201,13 +229,15 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="modify-feasst">
-<h1>Modify FEASST<a class="headerlink" href="#modify-feasst" title="Link to this heading"></a></h1>
+  <section id="write-your-own-class-or-plugin">
+<h1>Write your own class or plugin<a class="headerlink" href="#write-your-own-class-or-plugin" title="Link to this heading"></a></h1>
 <p>This plugin contains example templates for creating your own custom FEASST Model, Action or Analyze.
 Users can make their own class by copy-pasting and renaming a pair of header (.h) and implementation (.cpp) files.
 Find an existing class that does something as close as possible to what you want to do, copy and rename it (as detailed below), make some changes and test it.
 If it turns out to be useful, you can become a developer/contributor by submitting a pull request on GitHub.</p>
-<p>Specifically, these are the steps required to copy and rename an existing class in FEASST.</p>
+<section id="new-class">
+<h2>New class<a class="headerlink" href="#new-class" title="Link to this heading"></a></h2>
+<p>To copy and rename an existing class:</p>
 <ol class="arabic simple">
 <li><p>Copy and paste this h file, and its corresponding cpp file with a new name. Replace ModelExample with NewName in the cpp and h files, and MODEL_EXAMPLE with NEW_NAME in the h file.</p></li>
 </ol>
@@ -224,8 +254,11 @@ sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">&quot;s/Mo
 file from the current 5023 to something else (in both places).</p></li>
 </ol>
 <p>This process can be used on many FEASST classes, not just the ones in the example plugin.
-Get started by reading /path/to/feasst/plugin/example/model_example.h</p>
-<p>In addition, use the example plugin as a template to create new plugins with the following steps:</p>
+Get started by reading /path/to/feasst/plugin/example/include/model_example.h.</p>
+</section>
+<section id="new-plugin">
+<h2>New plugin<a class="headerlink" href="#new-plugin" title="Link to this heading"></a></h2>
+<p>Use the example plugin as a template for a new plugin:</p>
 <ol class="arabic simple">
 <li><p>Copy and rename the entire plugin.</p></li>
 </ol>
@@ -235,17 +268,18 @@ cp<span class="w"> </span>-r<span class="w"> </span>example<span class="w"> </sp
 </div>
 <ol class="arabic simple" start="2">
 <li><p>Remove the classes (.h and .cpp files) that you do not need and make sure the ones you need are renamed to something unique, as described in the previous steps 1-3 for making a new class detailed above.</p></li>
-<li><p>Add one class present in the new_plugin near the bottom of /path/to/feasst/dev/tools/depend.py. For example, if there is a class NewName in new_plugin, add the following line near all of the similar lines near the end of depend.py: “if ‘new_plugin’ in include_plugin: select_classes.append(“NewName”)</p></li>
+<li><p>Add one class of new_plugin to the plugin_classes list in /path/to/feasst/dev/tools/depend.py. For example, if there is a class NewName in new_plugin, add the line <code class="docutils literal notranslate"><span class="pre">['new_plugin',</span> <span class="pre">&quot;NewName&quot;],</span></code> next to the similar lines.</p></li>
 <li><p>Find “set(FEASST_PLUGINS …)” in /path/to/feasst/CMakeLists.txt and add “new_plugin” to the semicolon-separated list, or use [cmake -DFEASST_PLUGINS=”threads;utils;…;new_plugin” ..]</p></li>
 <li><p>Reinstall FEASST with the “cmake -DEV=ON ..” option (clearing build directory recommended for fresh rebuild).</p></li>
 </ol>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="tutorial/tutorial_01_custom_model.html">Make your own custom two body model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial/tutorial_01_custom_model.html">Make your own custom two-body model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tutorial/tutorial_02_custom_analyze.html">Make your own custom analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tutorial/tutorial_03_custom_action.html">Make your own custom Action</a></li>
 </ul>
 </div>
+</section>
 <section id="feasst-plugin-dependencies">
 <h2>FEASST plugin dependencies<a class="headerlink" href="#feasst-plugin-dependencies" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -256,8 +290,8 @@ cp<span class="w"> </span>-r<span class="w"> </span>example<span class="w"> </sp
 <h2>API<a class="headerlink" href="#api" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="doc/ModelExample.html">ModelExample</a></li>
 <li class="toctree-l1"><a class="reference internal" href="doc/ActionExample.html">ActionExample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="doc/ModelExample.html">ModelExample</a></li>
 <li class="toctree-l1"><a class="reference internal" href="doc/AnalyzeExample.html">AnalyzeExample</a></li>
 <li class="toctree-l1"><a class="reference internal" href="doc/Gamma.html">Gamma</a></li>
 </ul>
@@ -269,7 +303,7 @@ cp<span class="w"> </span>-r<span class="w"> </span>example<span class="w"> </sp
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../../particle/README.html" class="btn btn-neutral float-left" title="Particle files and units" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../aniso/doc/Backmap.html" class="btn btn-neutral float-left" title="Backmap" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="doc/toc.html" class="btn btn-neutral float-right" title="&lt;no title&gt;" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -346,7 +380,7 @@ cp<span class="w"> </span>-r<span class="w"> </span>example<span class="w"> </sp
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

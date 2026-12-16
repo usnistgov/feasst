@@ -5,20 +5,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>fstio &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>fstio &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/_modules/fstio.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fc97db16"></script>
       <script src="../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -34,7 +35,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../_static/feasst.css">
 
 
 </head>
@@ -48,21 +52,35 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plugin/text_interface.html">Text Interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../plugin/example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugin/change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../plugin/README.html">C++ Interface</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugin/example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -71,7 +89,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">FEASST 0.25.21</a>
+          <a href="../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -141,13 +159,16 @@
 <span class="sd">This module provides some utility input / output functions for use with the FEASST simulation program.</span>
 <span class="sd">&quot;&quot;&quot;</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="c1">#import socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shlex</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">signal</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pool</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
@@ -155,6 +176,46 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">feasst</span><span class="w"> </span><span class="kn">import</span> <span class="n">file_reader</span>
+
+<div class="viewcode-block" id="run_feasst">
+<a class="viewcode-back" href="../docs/source/fstio.html#fstio.run_feasst">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_feasst</span><span class="p">(</span><span class="n">exe</span><span class="p">,</span> <span class="n">out_file</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">in_file</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Run the feasst executable without a shell and return its exit code.</span>
+<span class="sd">    exe may include arguments (e.g., &#39;mpirun -n 4 feasst&#39;).</span>
+<span class="sd">    Input is the file in_file or the string text; stdout goes to out_file (default: the terminal).</span>
+<span class="sd">    The exit code is negative if terminated by a signal (e.g., segmentation fault), which is also printed.</span>
+
+<span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
+<span class="sd">    &gt;&gt;&gt; fstio.run_feasst(&quot;sh -c &#39;kill -SEGV $$&#39;&quot;)</span>
+<span class="sd">    Error: sh was terminated by SIGSEGV</span>
+<span class="sd">    -11</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">inp</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">in_file</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">if</span> <span class="n">in_file</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">out_file</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">if</span> <span class="n">out_file</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">code</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">exe</span><span class="p">),</span> <span class="n">stdin</span><span class="o">=</span><span class="n">inp</span><span class="p">,</span> <span class="nb">input</span><span class="o">=</span><span class="n">text</span><span class="p">,</span> <span class="n">stdout</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">returncode</span>
+        <span class="k">if</span> <span class="n">code</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Error:&#39;</span><span class="p">,</span> <span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">exe</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="s1">&#39;was terminated by&#39;</span><span class="p">,</span> <span class="n">signal</span><span class="o">.</span><span class="n">Signals</span><span class="p">(</span><span class="o">-</span><span class="n">code</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">code</span>
+    <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;feasst executable not found:&#39;</span><span class="p">,</span> <span class="n">exe</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">127</span>  <span class="c1"># same as the shell</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">inp</span><span class="p">,</span> <span class="n">out</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">f</span><span class="p">:</span>
+                <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="submit">
+<a class="viewcode-back" href="../docs/source/fstio.html#fstio.submit">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">submit</span><span class="p">(</span><span class="n">queue_command</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Submit queue_command (e.g., sbatch ...) without a shell and return the job id, the last word it prints.&quot;&quot;&quot;</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">queue_command</span><span class="p">),</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">stdout</span>
+    <span class="k">return</span> <span class="n">output</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span></div>
+
 
 <div class="viewcode-block" id="dict_to_argparse">
 <a class="viewcode-back" href="../docs/source/fstio.html#fstio.dict_to_argparse">[docs]</a>
@@ -215,19 +276,17 @@
     <span class="k">return</span> <span class="n">checkpoint</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span></div>
 
 
-<div class="viewcode-block" id="all_sims_complete">
-<a class="viewcode-back" href="../docs/source/fstio.html#fstio.all_sims_complete">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">all_sims_complete</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">procs_per_job</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_all_sims_complete</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">num_sims</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    See if each job has a sim_id_file with as many lines as procs for ecah job.</span>
+<span class="sd">    See if the sim_id_file of a job has as many different simulations as given.</span>
 <span class="sd">    If no file is present, also consider the simulation incomplete.</span>
 
 <span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
-<span class="sd">    &gt;&gt;&gt; all_sims_complete(&#39;tests/lj_sim_ids.txt&#39;, 8)</span>
+<span class="sd">    &gt;&gt;&gt; _all_sims_complete(&#39;tests/lj_sim_ids.txt&#39;, 8)</span>
 <span class="sd">    True</span>
-<span class="sd">    &gt;&gt;&gt; all_sims_complete(&#39;tests/lj_sim_ids2.txt&#39;, 8)</span>
+<span class="sd">    &gt;&gt;&gt; _all_sims_complete(&#39;tests/lj_sim_ids2.txt&#39;, 8)</span>
 <span class="sd">    False</span>
-<span class="sd">    &gt;&gt;&gt; all_sims_complete(&#39;tests/not_a_file.txt&#39;, 1)</span>
+<span class="sd">    &gt;&gt;&gt; _all_sims_complete(&#39;tests/not_a_file.txt&#39;, 1)</span>
 <span class="sd">    False</span>
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
@@ -237,12 +296,21 @@
             <span class="n">lines</span> <span class="o">=</span> <span class="n">file1</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
     <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="o">==</span> <span class="n">procs_per_job</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">lines</span><span class="p">))</span> <span class="o">==</span> <span class="n">num_sims</span><span class="p">:</span> <span class="c1"># a restart may repeat a simulation</span>
         <span class="k">return</span> <span class="kc">True</span>
-    <span class="k">return</span> <span class="kc">False</span></div>
+    <span class="k">return</span> <span class="kc">False</span>
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_sims_in_job</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the indices of the simulations in the current job.</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="p">,</span> <span class="n">new_key</span><span class="p">):</span>
+<span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
+<span class="sd">    &gt;&gt;&gt; fstio._sims_in_job({&#39;num_sims&#39;: 4, &#39;num_jobs&#39;: 2, &#39;job&#39;: 1})</span>
+<span class="sd">    range(2, 4)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">_split</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_sims&#39;</span><span class="p">]),</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">]))[</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">]]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="p">,</span> <span class="n">new_key</span><span class="p">):</span>
     <span class="k">if</span> <span class="n">old_key</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;feasst.fstio&#39;</span><span class="p">,</span> <span class="n">old_key</span><span class="p">,</span> <span class="s1">&#39;is deprecated. Use&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">new_key</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
@@ -267,7 +335,12 @@
 <span class="sd">        job: job index.</span>
 <span class="sd">        Optional keys:</span>
 <span class="sd">        scratch: location of local scratch space on HPC node (disabled by default),</span>
-<span class="sd">        scratch_hours_per_sync: hours between synching scratch to destination (default: 5).</span>
+<span class="sd">        scratch_hours_per_sync: hours between synching scratch to destination</span>
+<span class="sd">        (default: hours_checkpoint if given, but no more than 5).</span>
+
+<span class="sd">    With scratch, only the files written by this job are copied back to the original directory.</span>
+<span class="sd">    The status of the jobs and the post_process are always in the original directory.</span>
+<span class="sd">    Links in scratch to the three directories above the original preserve relative paths (e.g., ../../../particle).</span>
 
 <span class="sd">    This function also adds the key &#39;queue_command&#39; to the params dictionary,</span>
 <span class="sd">    which is assumed to output the job id.</span>
@@ -275,25 +348,40 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="s1">&#39;max_restarts&#39;</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
         <span class="n">params</span><span class="p">[</span><span class="s1">&#39;max_restarts&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;0&#39;</span>
     <span class="n">params</span><span class="p">[</span><span class="s1">&#39;queue_command&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;sbatch --array=</span><span class="si">{queue_task}</span><span class="s2">-</span><span class="si">{max_restarts}</span><span class="s2">%1 </span><span class="si">{prefix}</span><span class="s2">_slurm.txt&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">)</span>
-    <span class="n">params</span><span class="p">[</span><span class="s1">&#39;command_to_queue_id&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot; | tail -1 | awk &#39;{print $4}&#39;&quot;</span>
-    <span class="n">deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="o">=</span><span class="s1">&#39;procs_per_node&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="o">=</span><span class="s1">&#39;procs_per_job&#39;</span><span class="p">)</span>
-    <span class="n">deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="o">=</span><span class="s1">&#39;node&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="o">=</span><span class="s1">&#39;job&#39;</span><span class="p">)</span>
+    <span class="n">_deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="o">=</span><span class="s1">&#39;procs_per_node&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="o">=</span><span class="s1">&#39;procs_per_job&#39;</span><span class="p">)</span>
+    <span class="n">_deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="o">=</span><span class="s1">&#39;node&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="o">=</span><span class="s1">&#39;job&#39;</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;None&#39;</span><span class="p">:</span>
         <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_slurm_preamble&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span>
         <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_slurm_postamble&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">if</span> <span class="s1">&#39;scratch_hours_per_sync&#39;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
-            <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_seconds_per_sync&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">5</span><span class="o">*</span><span class="mi">60</span><span class="o">*</span><span class="mi">60</span>
+            <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_seconds_per_sync&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mi">60</span><span class="o">*</span><span class="mi">60</span><span class="o">*</span><span class="nb">min</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;hours_checkpoint&#39;</span><span class="p">,</span> <span class="mi">5</span><span class="p">))))</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_seconds_per_sync&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">60</span><span class="o">*</span><span class="mi">60</span><span class="o">*</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_hours_per_sync&#39;</span><span class="p">]</span>
-        <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_slurm_preamble&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;original_dir=$PWD; echo $original_dir</span>
-<span class="s2">scratch=</span><span class="si">{scratch}</span><span class="s2">/$LOGNAME/${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}/; mkdir -p $scratch; cd $scratch; echo &quot;scratch:$scratch&quot;</span>
-<span class="s2">rsync -au $original_dir/* .</span>
-<span class="s2">echo &quot;while [ 1 -le 2 ]; do sleep </span><span class="si">{scratch_seconds_per_sync}</span><span class="s2">; rsync -au * $original_dir/; done&quot; &gt; </span><span class="si">{prefix}</span><span class="s2">_sync.sh</span>
-<span class="s2">chmod a+x </span><span class="si">{prefix}</span><span class="s2">_sync.sh</span>
-<span class="s2">./</span><span class="si">{prefix}</span><span class="s2">_sync.sh &amp;</span>
-<span class="s2">ls&quot;&quot;&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">)</span>
-        <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_slurm_postamble&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;rsync -au . $original_dir/&#39;</span>
+            <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_seconds_per_sync&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mi">60</span><span class="o">*</span><span class="mi">60</span><span class="o">*</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_hours_per_sync&#39;</span><span class="p">])</span>
+        <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_seconds_per_sync&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_seconds_per_sync&#39;</span><span class="p">])</span>
+        <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_slurm_preamble&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;export FEASST_ORIGINAL_DIR=&quot;$PWD&quot;; echo &quot;original:$FEASST_ORIGINAL_DIR&quot;</span>
+<span class="s2">top=&quot;$FEASST_ORIGINAL_DIR&quot;; rel=&quot;&quot;</span>
+<span class="s2">for level in 1 2 3; do</span>
+<span class="s2">  if [ &quot;$top&quot; != &quot;/&quot; ]; then rel=&quot;/$(basename &quot;$top&quot;)$rel&quot;; top=&quot;$(dirname &quot;$top&quot;)&quot;; fi</span>
+<span class="s2">done</span>
+<span class="s2">scratch_top=&quot;</span><span class="si">{scratch}</span><span class="s2">/$LOGNAME/${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}&quot;</span>
+<span class="s2">scratch=&quot;$scratch_top$rel&quot;</span>
+<span class="s2">mkdir -p &quot;$scratch&quot; &amp;&amp; cd &quot;$scratch&quot; || exit 1</span>
+<span class="s2">echo &quot;scratch:$scratch&quot;</span>
+<span class="s2">from=&quot;$FEASST_ORIGINAL_DIR&quot;; to=&quot;$scratch&quot;</span>
+<span class="s2">while [ &quot;$to&quot; != &quot;$scratch_top&quot; ]; do</span>
+<span class="s2">  from=&quot;$(dirname &quot;$from&quot;)&quot;; to=&quot;$(dirname &quot;$to&quot;)&quot;</span>
+<span class="s2">  for path in &quot;$from&quot;/*; do</span>
+<span class="s2">    if [ ! -e &quot;$to/$(basename &quot;$path&quot;)&quot; ]; then ln -s &quot;$path&quot; &quot;$to/&quot;; fi</span>
+<span class="s2">  done</span>
+<span class="s2">done</span>
+<span class="s2">rsync -a &quot;$FEASST_ORIGINAL_DIR&quot;/ . || exit 1</span>
+<span class="s2">touch .feasst_scratch_start</span>
+<span class="s2">while true; do sleep </span><span class="si">{scratch_seconds_per_sync}</span><span class="s2">; python -c &quot;from feasst import fstio; fstio.sync_scratch()&quot;; done &amp;</span>
+<span class="s2">sync_pid=$!&quot;&quot;&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">params</span><span class="p">[</span><span class="s1">&#39;scratch_slurm_postamble&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;kill $sync_pid</span>
+<span class="s2">python -c &quot;from feasst import fstio; fstio.sync_scratch()&quot; || status=1</span>
+<span class="s2">cd &quot;$FEASST_ORIGINAL_DIR</span><span class="se">\&quot;</span><span class="s2">&quot;&quot;&quot;</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="s1">&#39;queue_flags&#39;</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
         <span class="n">params</span><span class="p">[</span><span class="s1">&#39;queue_flags&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span>
     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="s1">&#39;_slurm.txt&#39;</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">myfile</span><span class="p">:</span>
@@ -309,9 +397,11 @@
 <span class="si">{scratch_slurm_preamble}</span>
 <span class="s2">export OMP_NUM_THREADS=</span><span class="si">{procs_per_sim}</span>
 <span class="s2">python </span><span class="si">{script}</span><span class="s2"> --run_type 0 --job </span><span class="si">{job}</span><span class="s2"> --queue_id $SLURM_ARRAY_JOB_ID --queue_task $SLURM_ARRAY_TASK_ID</span>
+<span class="s2">status=$?</span>
 <span class="si">{scratch_slurm_postamble}</span>
-<span class="s2">if [ $? == 0 ] &amp;&amp; [ ! -f </span><span class="si">{sim_id_file}</span><span class="s2"> ]; then</span>
+<span class="s2">if [ ! -f </span><span class="si">{sim_id_file}</span><span class="s2"> ]; then</span>
 <span class="s2">  echo &quot;Simulation complete. Cancelling restarts.&quot;</span>
+<span class="s2">  if [ $status != 0 ]; then echo &quot;Error: post_process or the copy from scratch FAILED&quot;; fi</span>
 <span class="s2">  scancel $SLURM_ARRAY_JOB_ID</span>
 <span class="s2">else</span>
 <span class="s2">  echo &quot;Job is terminating, to be restarted again&quot;</span>
@@ -320,11 +410,70 @@
 <span class="s2">&quot;&quot;&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">))</span></div>
 
 
+<div class="viewcode-block" id="sync_scratch">
+<a class="viewcode-back" href="../docs/source/fstio.html#fstio.sync_scratch">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sync_scratch</span><span class="p">(</span><span class="n">original_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Copy the files that were written in the current (scratch) directory to the original directory.</span>
+<span class="sd">    Files that were copied to scratch at the start are older than .feasst_scratch_start and are skipped,</span>
+<span class="sd">    because other jobs may have since replaced or removed them.</span>
+
+<span class="sd">    :param str original_dir: If None, use the environment variable FEASST_ORIGINAL_DIR.</span>
+
+<span class="sd">    &gt;&gt;&gt; import os, tempfile, time</span>
+<span class="sd">    &gt;&gt;&gt; from pathlib import Path</span>
+<span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
+<span class="sd">    &gt;&gt;&gt; original, scratch = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())</span>
+<span class="sd">    &gt;&gt;&gt; cwd = os.getcwd()</span>
+<span class="sd">    &gt;&gt;&gt; os.chdir(scratch)</span>
+<span class="sd">    &gt;&gt;&gt; _ = Path(&#39;from_other_job.csv&#39;).write_text(&#39;old&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; time.sleep(0.02)</span>
+<span class="sd">    &gt;&gt;&gt; Path(&#39;.feasst_scratch_start&#39;).touch()</span>
+<span class="sd">    &gt;&gt;&gt; time.sleep(0.02)</span>
+<span class="sd">    &gt;&gt;&gt; _ = Path(&#39;mine.csv&#39;).write_text(&#39;new&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; fstio.sync_scratch(original)</span>
+<span class="sd">    &gt;&gt;&gt; os.chdir(cwd)</span>
+<span class="sd">    &gt;&gt;&gt; sorted(path.name for path in original.iterdir())</span>
+<span class="sd">    [&#39;mine.csv&#39;]</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">original_dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">original_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;FEASST_ORIGINAL_DIR&#39;</span><span class="p">]</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="s1">&#39;.feasst_scratch_start&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">st_mtime_ns</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">Path</span><span class="p">(</span><span class="s1">&#39;.&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s1">&#39;*&#39;</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_mtime_ns</span> <span class="o">&gt;</span> <span class="n">start</span><span class="p">:</span>
+                <span class="n">names</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span> <span class="c1"># e.g., temporary checkpoint files</span>
+            <span class="k">pass</span>
+    <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s1">&#39;rsync&#39;</span><span class="p">,</span> <span class="s1">&#39;-a&#39;</span><span class="p">,</span> <span class="s1">&#39;--from0&#39;</span><span class="p">,</span> <span class="s1">&#39;--files-from=-&#39;</span><span class="p">,</span> <span class="s1">&#39;.&#39;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">original_dir</span><span class="p">)</span><span class="o">+</span><span class="s1">&#39;/&#39;</span><span class="p">],</span>
+                          <span class="nb">input</span><span class="o">=</span><span class="s1">&#39;</span><span class="se">\0</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">),</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">returncode</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">24</span><span class="p">):</span> <span class="c1"># 24: a file vanished</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">&#39;rsync from scratch failed with code &#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">returncode</span><span class="p">))</span></div>
+
+
+<span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_original_directory</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;If running in scratch, copy the files to the original directory and work there until exit.&quot;&quot;&quot;</span>
+    <span class="n">original_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;FEASST_ORIGINAL_DIR&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">original_dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">yield</span>
+        <span class="k">return</span>
+    <span class="n">sync_scratch</span><span class="p">(</span><span class="n">original_dir</span><span class="p">)</span>
+    <span class="n">scratch</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">()</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">original_dir</span><span class="p">)</span>
+    <span class="k">del</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;FEASST_ORIGINAL_DIR&#39;</span><span class="p">]</span> <span class="c1"># do not export to jobs submitted by post_process</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">yield</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">scratch</span><span class="p">)</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;FEASST_ORIGINAL_DIR&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">original_dir</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">slurm_single_node</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;feasst.fstio.slurm_single_node is deprecated. Use feasst.fstio.slurm_single_job.&#39;</span><span class="p">)</span>
     <span class="n">slurm_single_job</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">server</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_server</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">):</span>
     <span class="k">if</span> <span class="s1">&#39;port&#39;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
         <span class="n">params</span><span class="p">[</span><span class="s1">&#39;port&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">54321</span>
     <span class="k">if</span> <span class="s1">&#39;buffer_size&#39;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
@@ -332,89 +481,207 @@
     <span class="c1">#print(&#39;starting server localhost:&#39;, params[&#39;port&#39;])</span>
     <span class="n">params</span><span class="p">[</span><span class="s1">&#39;server_port&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;port&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim&#39;</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">write_feasst_script</span> <span class="o">==</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">syscode</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">call</span><span class="p">(</span>
-<span class="w">                </span><span class="sd">&quot;&quot;&quot;echo &quot;Server port {server_port} buffer_size {buffer_size}&quot; | {feasst_exe} &gt; {prefix}{sim:03d}_fstout.txt&quot;&quot;&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">),</span>
-            <span class="n">shell</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">executable</span><span class="o">=</span><span class="s1">&#39;/bin/bash&#39;</span><span class="p">)</span>
+        <span class="n">syscode</span> <span class="o">=</span> <span class="n">run_feasst</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;feasst_exe&#39;</span><span class="p">],</span>
+            <span class="n">text</span><span class="o">=</span><span class="s2">&quot;Server port </span><span class="si">{server_port}</span><span class="s2"> buffer_size </span><span class="si">{buffer_size}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">),</span>
+            <span class="n">out_file</span><span class="o">=</span><span class="s2">&quot;</span><span class="si">{prefix}{sim:03d}</span><span class="s2">_fstout.txt&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">syscode</span> <span class="o">=</span> <span class="n">seed_param_write_run</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim&#39;</span><span class="p">],</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">)</span>
+        <span class="n">syscode</span> <span class="o">=</span> <span class="n">_seed_param_write_run</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim&#39;</span><span class="p">],</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">syscode</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">reseed</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_reseed</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
     <span class="c1">#print(&#39;reseeding?&#39;, &#39;seed&#39; in params)</span>
     <span class="k">if</span> <span class="s1">&#39;seed&#39;</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;seed&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
             <span class="n">params</span><span class="p">[</span><span class="s1">&#39;seed&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randrange</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="mf">1e9</span><span class="p">))</span>
             <span class="c1">#print(&#39;reseeding&#39;, params[&#39;seed&#39;])</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">seed_param_write_run</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">):</span>
-    <span class="n">reseed</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_seed_param_write_run</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">):</span>
+    <span class="n">_reseed</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">sim_job_dependent_params</span><span class="p">:</span>
         <span class="n">sim_job_dependent_params</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
     <span class="n">file_name</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">{}{:03d}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span><span class="n">sim</span><span class="p">)</span>
     <span class="n">write_feasst_script</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">script_file</span><span class="o">=</span><span class="n">file_name</span><span class="o">+</span><span class="s1">&#39;_fstin.txt&#39;</span><span class="p">)</span>
-    <span class="n">syscode</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">call</span><span class="p">(</span>
-        <span class="n">params</span><span class="p">[</span><span class="s1">&#39;feasst_exe&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="s1">&#39; &lt; &#39;</span><span class="o">+</span><span class="n">file_name</span><span class="o">+</span><span class="s1">&#39;_fstin.txt  &gt; &#39;</span><span class="o">+</span><span class="n">file_name</span><span class="o">+</span><span class="s1">&#39;_fstout.txt&#39;</span><span class="p">,</span>
-        <span class="n">shell</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">executable</span><span class="o">=</span><span class="s1">&#39;/bin/bash&#39;</span><span class="p">)</span>
+    <span class="n">syscode</span> <span class="o">=</span> <span class="n">run_feasst</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;feasst_exe&#39;</span><span class="p">],</span> <span class="n">in_file</span><span class="o">=</span><span class="n">file_name</span><span class="o">+</span><span class="s1">&#39;_fstin.txt&#39;</span><span class="p">,</span> <span class="n">out_file</span><span class="o">=</span><span class="n">file_name</span><span class="o">+</span><span class="s1">&#39;_fstout.txt&#39;</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">syscode</span>
 
-<div class="viewcode-block" id="run_single">
-<a class="viewcode-back" href="../docs/source/fstio.html#fstio.run_single">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">run_single</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">,</span> <span class="n">post_process</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_result_file</span><span class="p">(</span><span class="n">prefix</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the name of the file with the result of post_process.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="o">+</span> <span class="s1">&#39;_result.json&#39;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_result</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">seconds</span><span class="o">=</span><span class="mf">0.</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">&#39;w&#39;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Write the status (PASS, FAIL, NO TEST or DID NOT FINISH) of the simulations for dev/tools/lnch_tutorials.py.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">_result_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">]),</span> <span class="n">mode</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
+        <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">&#39;status&#39;</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span> <span class="s1">&#39;message&#39;</span><span class="p">:</span> <span class="n">message</span><span class="p">,</span> <span class="s1">&#39;seconds&#39;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+                                <span class="s1">&#39;script&#39;</span><span class="p">:</span> <span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;script&#39;</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">)},</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_run_post_process</span><span class="p">(</span><span class="n">post_process</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Run post_process, if given, and write whether it raised an exception to [prefix]_result.json.</span>
+
+<span class="sd">    &gt;&gt;&gt; import json, os, tempfile</span>
+<span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
+<span class="sd">    &gt;&gt;&gt; params = {&#39;prefix&#39;: os.path.join(tempfile.mkdtemp(), &#39;lj&#39;)}</span>
+<span class="sd">    &gt;&gt;&gt; def status():</span>
+<span class="sd">    ...     with open(fstio._result_file(params[&#39;prefix&#39;])) as file1:</span>
+<span class="sd">    ...         result = json.load(file1)</span>
+<span class="sd">    ...     return result[&#39;status&#39;], result[&#39;message&#39;]</span>
+<span class="sd">    &gt;&gt;&gt; fstio._run_post_process(lambda params: None, params)</span>
+<span class="sd">    &gt;&gt;&gt; status()</span>
+<span class="sd">    (&#39;PASS&#39;, &#39;&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; fstio._run_post_process(None, params)</span>
+<span class="sd">    &gt;&gt;&gt; status()</span>
+<span class="sd">    (&#39;NO TEST&#39;, &#39;&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; fstio._run_post_process(lambda params: 1/0, params)</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">    ...</span>
+<span class="sd">    ZeroDivisionError: division by zero</span>
+<span class="sd">    &gt;&gt;&gt; status()</span>
+<span class="sd">    (&#39;FAIL&#39;, &#39;ZeroDivisionError: division by zero&#39;)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">post_process</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">_write_result</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="s1">&#39;NO TEST&#39;</span><span class="p">)</span>
+        <span class="k">return</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">post_process</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+        <span class="n">_write_result</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="s1">&#39;FAIL&#39;</span><span class="p">,</span> <span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">err</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="o">+</span><span class="s1">&#39;: &#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">err</span><span class="p">))</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span>
+        <span class="k">raise</span>
+    <span class="n">_write_result</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="s1">&#39;PASS&#39;</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_restart_status</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return what to do when the queue restarts a simulation:</span>
+<span class="sd">    &#39;restart&#39; from its checkpoint, &#39;start&#39; if it never started (e.g., the node was too slow),</span>
+<span class="sd">    or &#39;fail&#39; if it started but did not write a checkpoint.</span>
+<span class="sd">    Files older than the submission (e.g., params file) are from a previous run and are ignored,</span>
+<span class="sd">    unless the submission was itself a restart (e.g., --queue_task 1).</span>
+
+<span class="sd">    &gt;&gt;&gt; import os, tempfile</span>
+<span class="sd">    &gt;&gt;&gt; from argparse import Namespace</span>
+<span class="sd">    &gt;&gt;&gt; from pathlib import Path</span>
+<span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
+<span class="sd">    &gt;&gt;&gt; prefix = os.path.join(tempfile.mkdtemp(), &#39;lj&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; def touch(name, seconds):</span>
+<span class="sd">    ...     Path(prefix+name).touch()</span>
+<span class="sd">    ...     os.utime(prefix+name, (seconds, seconds))</span>
+<span class="sd">    &gt;&gt;&gt; def status(queue_task=0):</span>
+<span class="sd">    ...     return fstio._restart_status(prefix+&#39;000&#39;, {&#39;prefix&#39;: prefix, &#39;queue_task&#39;: queue_task}, Namespace(queue_id=7))</span>
+<span class="sd">    &gt;&gt;&gt; touch(&#39;000_checkpoint.fst&#39;, 50)</span>
+<span class="sd">    &gt;&gt;&gt; touch(&#39;000_fstout.txt&#39;, 50)</span>
+<span class="sd">    &gt;&gt;&gt; touch(&#39;_params7.json&#39;, 100)</span>
+<span class="sd">    &gt;&gt;&gt; status()</span>
+<span class="sd">    &#39;start&#39;</span>
+<span class="sd">    &gt;&gt;&gt; status(queue_task=1)</span>
+<span class="sd">    &#39;restart&#39;</span>
+<span class="sd">    &gt;&gt;&gt; touch(&#39;000_fstout.txt&#39;, 200)</span>
+<span class="sd">    &gt;&gt;&gt; status()</span>
+<span class="sd">    &#39;fail&#39;</span>
+<span class="sd">    &gt;&gt;&gt; touch(&#39;000_checkpoint.fst&#39;, 300)</span>
+<span class="sd">    &gt;&gt;&gt; status()</span>
+<span class="sd">    &#39;restart&#39;</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">submitted</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">params_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">]</span><span class="o">+</span><span class="s1">&#39;_params&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">queue_id</span><span class="p">)</span><span class="o">+</span><span class="s1">&#39;.json&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;queue_task&#39;</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">params_file</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="n">submitted</span> <span class="o">=</span> <span class="n">params_file</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_mtime</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_current</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">file_name</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_mtime</span> <span class="o">&gt;=</span> <span class="n">submitted</span>
+    <span class="k">if</span> <span class="n">is_current</span><span class="p">(</span><span class="s1">&#39;_checkpoint.fst&#39;</span><span class="p">)</span> <span class="ow">or</span> <span class="n">is_current</span><span class="p">(</span><span class="s1">&#39;_checkpoint.fst.bak&#39;</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s1">&#39;restart&#39;</span>
+    <span class="k">if</span> <span class="n">is_current</span><span class="p">(</span><span class="s1">&#39;_fstout.txt&#39;</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s1">&#39;fail&#39;</span>
+    <span class="k">return</span> <span class="s1">&#39;start&#39;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_claim_post_process</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return True only for the first caller, because jobs that end together may all find that they are the last.</span>
+<span class="sd">    The claim is the creation of the result file, which is removed when the simulations are submitted or restarted.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">_write_result</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="s1">&#39;DID NOT FINISH&#39;</span><span class="p">,</span> <span class="s1">&#39;post_process started but did not finish&#39;</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">FileExistsError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="kc">True</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_complete_job</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">post_process</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Remove the sim_id_file of the job. If there are none left from any job, then post process once.</span>
+
+<span class="sd">    &gt;&gt;&gt; import os, tempfile</span>
+<span class="sd">    &gt;&gt;&gt; from pathlib import Path</span>
+<span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
+<span class="sd">    &gt;&gt;&gt; params = {&#39;prefix&#39;: os.path.join(tempfile.mkdtemp(), &#39;lj&#39;), &#39;num_jobs&#39;: 2}</span>
+<span class="sd">    &gt;&gt;&gt; for job in range(2):</span>
+<span class="sd">    ...     Path(fstio._prefix_job_to_sim_id_file(params[&#39;prefix&#39;], job)).touch()</span>
+<span class="sd">    &gt;&gt;&gt; def post_process(params):</span>
+<span class="sd">    ...     print(&#39;post_process by job&#39;, params[&#39;job&#39;])</span>
+<span class="sd">    &gt;&gt;&gt; fstio._complete_job(dict(params, job=1), post_process)</span>
+<span class="sd">    &gt;&gt;&gt; fstio._complete_job(dict(params, job=0), post_process)</span>
+<span class="sd">    post_process by job 0</span>
+<span class="sd">    &gt;&gt;&gt; fstio._complete_job(dict(params, job=1), post_process) # ended together with job 0</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">Path</span><span class="p">(</span><span class="n">_prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">]))</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">_prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">job</span><span class="p">))</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
+               <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">]))</span> <span class="ow">and</span> <span class="n">_claim_post_process</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
+        <span class="n">_run_post_process</span><span class="p">(</span><span class="n">post_process</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_run_single</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">,</span> <span class="n">post_process</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot; Run a single simulation. If all simulations are complete, run PostProcess. &quot;&quot;&quot;</span>
-    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">queue_task</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">file_name</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">{}{:03d}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">sim</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s1">&#39;start&#39;</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">queue_task</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="n">_restart_status</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="s1">&#39;restart status:&#39;</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s1">&#39;start&#39;</span><span class="p">:</span>
         <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">sim</span>
-        <span class="n">syscode</span> <span class="o">=</span> <span class="n">seed_param_write_run</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span> <span class="c1"># if queue_task &lt; 1, restart from checkpoint</span>
-        <span class="n">syscode</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">call</span><span class="p">(</span><span class="s2">&quot;echo </span><span class="se">\&quot;</span><span class="s2">Restart checkpoint_file=</span><span class="si">{}{:03d}</span><span class="s2">_checkpoint.fst</span><span class="se">\&quot;</span><span class="s2"> | </span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;feasst_exe&#39;</span><span class="p">]),</span> <span class="n">shell</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">executable</span><span class="o">=</span><span class="s1">&#39;/bin/bash&#39;</span><span class="p">)</span>
+        <span class="n">syscode</span> <span class="o">=</span> <span class="n">_seed_param_write_run</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">status</span> <span class="o">==</span> <span class="s1">&#39;restart&#39;</span><span class="p">:</span>
+        <span class="n">syscode</span> <span class="o">=</span> <span class="n">run_feasst</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;feasst_exe&#39;</span><span class="p">],</span> <span class="n">text</span><span class="o">=</span><span class="s2">&quot;Restart checkpoint_file=</span><span class="si">{}</span><span class="s2">_checkpoint.fst</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">file_name</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Error:&#39;</span><span class="p">,</span> <span class="n">file_name</span><span class="p">,</span> <span class="s1">&#39;stopped before writing a checkpoint.&#39;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">syscode</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="k">if</span> <span class="n">syscode</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> <span class="c1"># if simulation finishes with no errors, write to sim id file</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">],</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
-            <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">sim</span><span class="p">)</span><span class="o">+</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
-        <span class="c1"># if all sims are complete in job, then remove sim_id_file</span>
-        <span class="n">sim_id_file</span> <span class="o">=</span> <span class="n">prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">])</span>
-        <span class="k">if</span> <span class="n">all_sims_complete</span><span class="p">(</span><span class="n">sim_id_file</span><span class="p">,</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;procs_per_job&#39;</span><span class="p">]):</span>
-            <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">sim_id_file</span><span class="p">)</span>
-            <span class="c1"># if all sim_id_files are removed, then post process</span>
-            <span class="n">all_complete</span> <span class="o">=</span> <span class="kc">True</span>
-            <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">]):</span>
-                <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">job</span><span class="p">))</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-                    <span class="n">all_complete</span> <span class="o">=</span> <span class="kc">False</span>
-            <span class="k">if</span> <span class="n">all_complete</span> <span class="ow">and</span> <span class="n">post_process</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">post_process</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">_original_directory</span><span class="p">():</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">],</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
+                <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">sim</span><span class="p">)</span><span class="o">+</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">_all_sims_complete</span><span class="p">(</span><span class="n">_prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">]),</span> <span class="nb">len</span><span class="p">(</span><span class="n">_sims_in_job</span><span class="p">(</span><span class="n">params</span><span class="p">))):</span>
+                <span class="n">_complete_job</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">post_process</span><span class="p">)</span>
 
 <span class="c1">#        # if all sims are complete, post process or test once (by removing sim id file)</span>
-<span class="c1">#        if all_sims_complete(prefix_job_to_sim_id_file(params[&#39;prefix&#39;], params[&#39;job&#39;]), params[&#39;procs_per_job&#39;]):</span>
+<span class="c1">#        if _all_sims_complete(_prefix_job_to_sim_id_file(params[&#39;prefix&#39;], params[&#39;job&#39;]), params[&#39;procs_per_job&#39;]):</span>
 <span class="c1">#            removed = False</span>
 <span class="c1">#            try:</span>
 <span class="c1">#                for job in range(params[&#39;num_jobs&#39;]):</span>
-<span class="c1">#                    os.remove(prefix_job_to_sim_id_file(params[&#39;prefix&#39;], job))</span>
+<span class="c1">#                    os.remove(_prefix_job_to_sim_id_file(params[&#39;prefix&#39;], job))</span>
 <span class="c1">#                removed = True</span>
 <span class="c1">#            except FileNotFoundError:</span>
 <span class="c1">#                pass</span>
 <span class="c1">#            if post_process is not None and removed:</span>
 <span class="c1">#                post_process(params)</span>
-    <span class="k">return</span> <span class="n">syscode</span></div>
+    <span class="k">return</span> <span class="n">syscode</span>
 
-
-<div class="viewcode-block" id="split">
-<a class="viewcode-back" href="../docs/source/fstio.html#fstio.split">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">split</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_split</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    From https://stackoverflow.com/questions/2130016/splitting-a-list-into-n-parts-of-approximately-equal-length</span>
 
 <span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
-<span class="sd">    &gt;&gt;&gt; list(fstio.split(range(11), 3))</span>
+<span class="sd">    &gt;&gt;&gt; list(fstio._split(range(11), 3))</span>
 <span class="sd">    [range(0, 4), range(4, 8), range(8, 11)]</span>
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="n">k</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="nb">divmod</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">n</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="o">*</span><span class="n">k</span><span class="o">+</span><span class="nb">min</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">m</span><span class="p">):(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">k</span><span class="o">+</span><span class="nb">min</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="n">m</span><span class="p">)]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span></div>
+    <span class="k">return</span> <span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="o">*</span><span class="n">k</span><span class="o">+</span><span class="nb">min</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">m</span><span class="p">):(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">k</span><span class="o">+</span><span class="nb">min</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="n">m</span><span class="p">)]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
 
-
-<span class="k">def</span><span class="w"> </span><span class="nf">read_write_params</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_write_params</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
     <span class="c1">#print(&#39;queue id&#39;, args.queue_id)</span>
     <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">queue_id</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span> <span class="c1"># if run from queue</span>
         <span class="c1">#print(&#39;args.queue_task&#39;, args.queue_task)</span>
-        <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">queue_task</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> <span class="c1"># read param file if not checkpoint</span>
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">]</span><span class="o">+</span><span class="s1">&#39;_params&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">queue_id</span><span class="p">)</span><span class="o">+</span><span class="s1">&#39;.json&#39;</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
+        <span class="n">params_file</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">]</span><span class="o">+</span><span class="s1">&#39;_params&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">queue_id</span><span class="p">)</span><span class="o">+</span><span class="s1">&#39;.json&#39;</span>
+        <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">queue_task</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">Path</span><span class="p">(</span><span class="n">params_file</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">params_file</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
                 <span class="n">params</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file1</span><span class="p">)</span>
             <span class="c1">#print(&#39;params&#39;, params)</span>
     <span class="k">else</span><span class="p">:</span>
@@ -422,7 +689,7 @@
             <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">params</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">job</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">job</span><span class="p">):</span>
     <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="o">+</span> <span class="s1">&#39;j&#39;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">job</span><span class="p">)</span> <span class="o">+</span> <span class="s1">&#39;_sim_ids.txt&#39;</span>
 
 <div class="viewcode-block" id="run_simulations">
@@ -463,21 +730,24 @@
         <span class="k">if</span> <span class="n">sim_job_dependent_params</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;do not use both sim_node_dependent_params and sim_job_dependent_params&#39;</span><span class="p">)</span>
         <span class="n">sim_job_dependent_params</span> <span class="o">=</span> <span class="n">sim_node_dependent_params</span>
-    <span class="n">deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="o">=</span><span class="s1">&#39;procs_per_node&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="o">=</span><span class="s1">&#39;procs_per_job&#39;</span><span class="p">)</span>
-    <span class="n">deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="o">=</span><span class="s1">&#39;node&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="o">=</span><span class="s1">&#39;job&#39;</span><span class="p">)</span>
-    <span class="n">deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="o">=</span><span class="s1">&#39;num_nodes&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="o">=</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">)</span>
+    <span class="n">_deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="o">=</span><span class="s1">&#39;procs_per_node&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="o">=</span><span class="s1">&#39;procs_per_job&#39;</span><span class="p">)</span>
+    <span class="n">_deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="o">=</span><span class="s1">&#39;node&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="o">=</span><span class="s1">&#39;job&#39;</span><span class="p">)</span>
+    <span class="n">_deprecate_warning</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">old_key</span><span class="o">=</span><span class="s1">&#39;num_nodes&#39;</span><span class="p">,</span> <span class="n">new_key</span><span class="o">=</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">run_type</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> <span class="c1"># run directly</span>
         <span class="c1">#print(&#39;getting params&#39;)</span>
-        <span class="n">params</span> <span class="o">=</span> <span class="n">read_write_params</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="n">_read_write_params</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
         <span class="c1">#if params[&#39;num_jobs&#39;] &gt; 1:</span>
         <span class="c1">#    print(&#39;Warning: requested num_jobs:&#39;, params[&#39;num_jobs&#39;], &#39;, but running interactively (e.g., --run_type 0 as default) will only run the first job. This means that post_process will return an error if it does not have all the required files.&#39;)</span>
-        <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">])</span>
+        <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">_prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">queue_id</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">or</span> <span class="n">args</span><span class="o">.</span><span class="n">queue_task</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span> <span class="c1"># from a previous run, or before a restart</span>
+            <span class="k">with</span> <span class="n">_original_directory</span><span class="p">():</span>
+                <span class="n">Path</span><span class="p">(</span><span class="n">_result_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">]))</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="c1">#print(&#39;have params&#39;, params[&#39;beta&#39;])</span>
         <span class="k">if</span> <span class="n">client</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1">#print(&#39;Run text interface&#39;)</span>
             <span class="k">with</span> <span class="n">Pool</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;procs_per_job&#39;</span><span class="p">])</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
-                <span class="n">sims</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">split</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_sims&#39;</span><span class="p">]),</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">]))[</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">]]</span>
-                <span class="n">codes</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">starmap</span><span class="p">(</span><span class="n">run_single</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sims</span><span class="p">,</span> <span class="n">repeat</span><span class="p">(</span><span class="n">params</span><span class="p">),</span> <span class="n">repeat</span><span class="p">(</span><span class="n">args</span><span class="p">),</span>
+                <span class="n">sims</span> <span class="o">=</span> <span class="n">_sims_in_job</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+                <span class="n">codes</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">starmap</span><span class="p">(</span><span class="n">_run_single</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sims</span><span class="p">,</span> <span class="n">repeat</span><span class="p">(</span><span class="n">params</span><span class="p">),</span> <span class="n">repeat</span><span class="p">(</span><span class="n">args</span><span class="p">),</span>
                                                      <span class="n">repeat</span><span class="p">(</span><span class="n">sim_job_dependent_params</span><span class="p">),</span>
                                                      <span class="n">repeat</span><span class="p">(</span><span class="n">write_feasst_script</span><span class="p">),</span>
                                                      <span class="n">repeat</span><span class="p">(</span><span class="n">post_process</span><span class="p">)))</span>
@@ -485,7 +755,7 @@
                     <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="c1">#print(&#39;Run in server client mode&#39;)</span>
-            <span class="n">sims</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">split</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_sims&#39;</span><span class="p">]),</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">]))[</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">]]</span>
+            <span class="n">sims</span> <span class="o">=</span> <span class="n">_sims_in_job</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
             <span class="c1">#procs = list()</span>
             <span class="n">seed</span> <span class="o">=</span> <span class="mi">0</span>
             <span class="c1">#print(&#39;beta&#39;, params[&#39;beta&#39;])</span>
@@ -496,7 +766,7 @@
             <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sims</span><span class="p">:</span>
                 <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">s</span>
                 <span class="c1">#print(&#39;s&#39;, s)</span>
-                <span class="n">proc</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">server</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">))</span>
+                <span class="n">proc</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">_server</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">))</span>
                 <span class="n">proc</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
                 <span class="n">server_procs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">proc</span><span class="p">)</span>
             <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="c1"># wait for servers to start before connecting client</span>
@@ -512,26 +782,32 @@
                 <span class="n">proc</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
             <span class="k">for</span> <span class="n">proc</span> <span class="ow">in</span> <span class="n">server_procs</span><span class="p">:</span>
                 <span class="n">proc</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>
-            <span class="k">if</span> <span class="n">post_process</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">post_process</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">exitcode</span> <span class="o">!=</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">proc</span> <span class="ow">in</span> <span class="n">client_procs</span><span class="p">):</span>
+                <span class="k">with</span> <span class="n">_original_directory</span><span class="p">():</span>
+                    <span class="n">_write_result</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="s1">&#39;FAIL&#39;</span><span class="p">,</span> <span class="s1">&#39;a client exited with an error&#39;</span><span class="p">)</span>
+                <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">with</span> <span class="n">_original_directory</span><span class="p">():</span>
+                <span class="n">_complete_job</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">post_process</span><span class="p">)</span>
 
     <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">run_type</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span> <span class="c1"># queue</span>
         <span class="n">queue_id_file</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">]</span><span class="o">+</span> <span class="s1">&#39;_queue_ids.txt&#39;</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">queue_id_file</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
             <span class="n">file1</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1"># empty file contents</span>
+        <span class="n">Path</span><span class="p">(</span><span class="n">_result_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">]))</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="c1"># from a previous run</span>
+        <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">]):</span> <span class="c1"># before any job is submitted, because the last to complete finds none</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">_prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">job</span><span class="p">),</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
+                <span class="n">file1</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1"># clear file, then append sim id when complete</span>
         <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">]):</span>
             <span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">job</span>
-            <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span><span class="si">{prefix}</span><span class="s2">j</span><span class="si">{job}</span><span class="s2">_sim_ids.txt&quot;&quot;&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">)</span>
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">],</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
-                <span class="n">file1</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1"># clear file, then append sim id when complete</span>
+            <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">_prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">job</span><span class="p">)</span>
             <span class="n">queue_function</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
-            <span class="n">subprocess</span><span class="o">.</span><span class="n">check_call</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;queue_command&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;command_to_queue_id&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="s2">&quot; &gt;&gt; &quot;</span> <span class="o">+</span> <span class="n">queue_id_file</span><span class="p">,</span> <span class="n">shell</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">executable</span><span class="o">=</span><span class="s1">&#39;/bin/bash&#39;</span><span class="p">)</span>
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">queue_id_file</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
-                <span class="n">queue_id</span> <span class="o">=</span> <span class="n">file1</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">queue_id</span> <span class="o">=</span> <span class="n">submit</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;queue_command&#39;</span><span class="p">])</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">queue_id_file</span><span class="p">,</span> <span class="s1">&#39;a&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
+                <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">queue_id</span><span class="o">+</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
             <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">]</span><span class="o">+</span><span class="s1">&#39;_params&#39;</span><span class="o">+</span><span class="n">queue_id</span><span class="o">+</span><span class="s1">&#39;.json&#39;</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
                 <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
     <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">run_type</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span> <span class="c1"># post process</span>
-        <span class="n">post_process</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">_run_post_process</span><span class="p">(</span><span class="n">post_process</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">assert</span> <span class="kc">False</span>  <span class="c1"># unrecognized run_type</span></div>
 
@@ -558,9 +834,9 @@
 <span class="s2">echo &quot;Time is $(date)&quot;</span>
 <span class="s2">&quot;&quot;&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">))</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">run_multiple</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">,</span> <span class="n">post_process</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_run_multiple</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">,</span> <span class="n">post_process</span><span class="p">):</span>
     <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">sim</span>
-    <span class="n">syscode</span> <span class="o">=</span> <span class="n">seed_param_write_run</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">)</span>
+    <span class="n">syscode</span> <span class="o">=</span> <span class="n">_seed_param_write_run</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">sim_job_dependent_params</span><span class="p">,</span> <span class="n">write_feasst_script</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">syscode</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> <span class="c1"># if simulation finishes with no errors, write to sim id file</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">],</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
             <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">sim</span><span class="p">)</span><span class="o">+</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
@@ -569,12 +845,12 @@
     <span class="k">if</span> <span class="s1">&#39;feasst_exe&#39;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
         <span class="n">params</span><span class="p">[</span><span class="s1">&#39;feasst_exe&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;feasst&#39;</span>
     <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">run_type</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> <span class="c1"># run directly</span>
-        <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">])</span>
+        <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">_prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">])</span>
         <span class="k">if</span> <span class="n">client</span><span class="p">:</span>
             <span class="k">assert</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;not implemented&#39;</span>
         <span class="k">with</span> <span class="n">Pool</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;procs_per_job&#39;</span><span class="p">])</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
-            <span class="n">sims</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">split</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_sims&#39;</span><span class="p">]),</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">]))[</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;job&#39;</span><span class="p">]]</span>
-            <span class="n">codes</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">starmap</span><span class="p">(</span><span class="n">run_multiple</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sims</span><span class="p">,</span> <span class="n">repeat</span><span class="p">(</span><span class="n">params</span><span class="p">),</span> <span class="n">repeat</span><span class="p">(</span><span class="n">args</span><span class="p">),</span>
+            <span class="n">sims</span> <span class="o">=</span> <span class="n">_sims_in_job</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+            <span class="n">codes</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">starmap</span><span class="p">(</span><span class="n">_run_multiple</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sims</span><span class="p">,</span> <span class="n">repeat</span><span class="p">(</span><span class="n">params</span><span class="p">),</span> <span class="n">repeat</span><span class="p">(</span><span class="n">args</span><span class="p">),</span>
                                                <span class="n">repeat</span><span class="p">(</span><span class="n">sim_job_dependent_params</span><span class="p">),</span>
                                                <span class="n">repeat</span><span class="p">(</span><span class="n">write_feasst_script</span><span class="p">),</span>
                                                <span class="n">repeat</span><span class="p">(</span><span class="n">post_process</span><span class="p">)))</span>
@@ -590,15 +866,15 @@
             <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim_id_file&#39;</span><span class="p">],</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
                 <span class="n">file1</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1"># clear file, then append sim id when complete</span>
             <span class="n">queue_function</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
-            <span class="n">subprocess</span><span class="o">.</span><span class="n">check_call</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;queue_command&#39;</span><span class="p">],</span> <span class="n">shell</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">executable</span><span class="o">=</span><span class="s1">&#39;/bin/bash&#39;</span><span class="p">)</span>
+            <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;queue_command&#39;</span><span class="p">]),</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="c1"># wait for jobs to complete, then run post process just once</span>
         <span class="n">complete</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="k">while</span> <span class="ow">not</span> <span class="n">complete</span> <span class="ow">and</span> <span class="n">post_process</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
             <span class="n">all_complete</span> <span class="o">=</span> <span class="kc">True</span>
             <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;num_jobs&#39;</span><span class="p">]):</span>
-                <span class="n">sim_id_file</span> <span class="o">=</span> <span class="n">prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">job</span><span class="p">)</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">all_sims_complete</span><span class="p">(</span><span class="n">sim_id_file</span><span class="p">,</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;procs_per_job&#39;</span><span class="p">]):</span>
+                <span class="n">sim_id_file</span> <span class="o">=</span> <span class="n">_prefix_job_to_sim_id_file</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;prefix&#39;</span><span class="p">],</span> <span class="n">job</span><span class="p">)</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">_all_sims_complete</span><span class="p">(</span><span class="n">sim_id_file</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">_sims_in_job</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">job</span><span class="o">=</span><span class="n">job</span><span class="p">)))):</span>
                     <span class="n">all_complete</span> <span class="o">=</span> <span class="kc">False</span>
             <span class="k">if</span> <span class="n">all_complete</span><span class="p">:</span>
                 <span class="n">post_process</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
@@ -639,23 +915,40 @@
             <span class="k">assert</span> <span class="n">itr</span> <span class="o">&lt;</span> <span class="mf">1e50</span></div>
 
 
-<span class="c1">#def connect_to_port(params, max_attempts=5):</span>
-<span class="c1">#    &quot;&quot;&quot;Attempt to connect to port for server-client interface.&quot;&quot;&quot;</span>
-<span class="c1">#    port = params[&#39;port&#39;]+params[&#39;sim&#39;]</span>
-<span class="c1">#    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)</span>
-<span class="c1">#    connected = False</span>
-<span class="c1">#    attempts = 0</span>
-<span class="c1">#    max_attempts = 5</span>
-<span class="c1">#    while not connected:</span>
-<span class="c1">#        try:</span>
-<span class="c1">#            sock.connect((&quot;localhost&quot;, port))</span>
-<span class="c1">#            connected = True</span>
-<span class="c1">#        except:</span>
-<span class="c1">#            time.sleep(1)</span>
-<span class="c1">#            print(&#39;sim&#39;, params[&#39;sim&#39;], &#39;failed to connect to port&#39;, port)</span>
-<span class="c1">#            attempts += 1</span>
-<span class="c1">#            assert attempts &lt; max_attempts, &quot;Could not connect to port.&quot;</span>
-<span class="c1">#    return sock</span>
+<div class="viewcode-block" id="connect_to_port">
+<a class="viewcode-back" href="../docs/source/fstio.html#fstio.connect_to_port">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">connect_to_port</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return a socket connected to the server on localhost at params[&#39;port&#39;] + params[&#39;sim&#39;].</span>
+<span class="sd">    Retry for up to timeout seconds, because the server may not be listening yet.</span>
+<span class="sd">    For example, ModelServer and VisitModelInnerServer listen only once an energy is computed.</span>
+
+<span class="sd">    &gt;&gt;&gt; import socket, threading</span>
+<span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
+<span class="sd">    &gt;&gt;&gt; server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)</span>
+<span class="sd">    &gt;&gt;&gt; server.bind((&#39;127.0.0.1&#39;, 0)) # refuses connections until listen</span>
+<span class="sd">    &gt;&gt;&gt; timer = threading.Timer(0.3, server.listen)</span>
+<span class="sd">    &gt;&gt;&gt; timer.start()</span>
+<span class="sd">    &gt;&gt;&gt; sock = fstio.connect_to_port({&#39;port&#39;: server.getsockname()[1], &#39;sim&#39;: 0})</span>
+<span class="sd">    &gt;&gt;&gt; sock.getpeername() == server.getsockname()</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; sock.close()</span>
+<span class="sd">    &gt;&gt;&gt; server.close()</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">port</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;port&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;sim&#39;</span><span class="p">]</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">sock</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_STREAM</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">sock</span><span class="o">.</span><span class="n">connect</span><span class="p">((</span><span class="s1">&#39;localhost&#39;</span><span class="p">,</span> <span class="n">port</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">sock</span>
+        <span class="k">except</span> <span class="ne">ConnectionRefusedError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+            <span class="n">sock</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1"># a socket cannot be reliably reused after a failed connect</span>
+            <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span> <span class="o">&gt;</span> <span class="n">timeout</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ConnectionRefusedError</span><span class="p">(</span><span class="s1">&#39;No server on localhost:&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">port</span><span class="p">)</span><span class="o">+</span><span class="s1">&#39; after &#39;</span><span class="o">+</span>
+                    <span class="nb">str</span><span class="p">(</span><span class="n">timeout</span><span class="p">)</span><span class="o">+</span><span class="s1">&#39; seconds. Check the feasst output file for errors.&#39;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.2</span><span class="p">)</span></div>
+
 
 <div class="viewcode-block" id="num_sites_in_fstprt">
 <a class="viewcode-back" href="../docs/source/fstio.html#fstio.num_sites_in_fstprt">[docs]</a>
@@ -670,11 +963,11 @@
 <span class="sd">        fstprt_file which begins with the characters &#39;/feasst&#39; to the feasst directory.</span>
 
 <span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
-<span class="sd">    &gt;&gt;&gt; fstio.num_sites_in_fstprt(&#39;../particle/lj.txt&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; fstio.num_sites_in_fstprt(&#39;../../particle/lj.txt&#39;)</span>
 <span class="sd">    1</span>
-<span class="sd">    &gt;&gt;&gt; fstio.num_sites_in_fstprt(&#39;../particle/n-butane.txt&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; fstio.num_sites_in_fstprt(&#39;../../particle/n-butane.txt&#39;)</span>
 <span class="sd">    4</span>
-<span class="sd">    &gt;&gt;&gt; fstio.num_sites_in_fstprt(&#39;/feasst/particle/n-butane.txt&#39;, &#39;./&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; fstio.num_sites_in_fstprt(&#39;/feasst/particle/n-butane.txt&#39;, &#39;../&#39;)</span>
 <span class="sd">    4</span>
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="k">if</span> <span class="n">fstprt_file</span><span class="p">[:</span><span class="mi">7</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;/feasst&#39;</span><span class="p">:</span>
@@ -682,7 +975,7 @@
             <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;feasst_install:&#39;</span><span class="p">,</span> <span class="n">feasst_install</span><span class="p">,</span> <span class="s1">&#39;should be used given as the path to the&#39;</span><span class="p">,</span>
                   <span class="s1">&#39;feasst build directory in order to convert /feasst in the fstprt_file&#39;</span><span class="p">)</span>
         <span class="n">fstprt_file</span> <span class="o">=</span> <span class="n">feasst_install</span> <span class="o">+</span> <span class="s1">&#39;..&#39;</span> <span class="o">+</span> <span class="n">fstprt_file</span><span class="p">[</span><span class="mi">7</span><span class="p">:]</span>
-    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">fstprt_file</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_reader</span><span class="o">.</span><span class="n">renamed_particle_file</span><span class="p">(</span><span class="n">fstprt_file</span><span class="p">),</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
         <span class="n">lines</span> <span class="o">=</span> <span class="n">file1</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
     <span class="n">num_sites</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">phase</span> <span class="o">=</span> <span class="mi">0</span>
@@ -706,7 +999,7 @@
 
 
 <span class="c1"># For use in function below only</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">write_bond_</span><span class="p">(</span><span class="n">btype</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">,</span> <span class="n">num_steps_override</span><span class="o">=-</span><span class="mi">1</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_bond</span><span class="p">(</span><span class="n">btype</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">,</span> <span class="n">num_steps_override</span><span class="o">=-</span><span class="mi">1</span><span class="p">):</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
     <span class="k">if</span> <span class="n">num_steps_override</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">descript</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">descript</span><span class="p">)</span>
@@ -726,7 +1019,7 @@
 
 <div class="viewcode-block" id="write_linear_grow_file">
 <a class="viewcode-back" href="../docs/source/fstio.html#fstio.write_linear_grow_file">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">write_linear_grow_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">num_sites</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">gce</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ref</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">num_steps</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">base_weight</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">conf</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">conf2</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">particle_type</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">angle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dihedral</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">particle_file</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">feasst_install</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_linear_grow_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">num_sites</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">gce</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ref</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">num_steps</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">base_weight</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">config2</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">particle_type</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">angle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dihedral</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">particle_file</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">feasst_install</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Write TrialGrowFile input files for linear chain particles.</span>
 
@@ -747,12 +1040,13 @@
 <span class="sd">        The number of steps to be used for (dual-cut) configurational bias.</span>
 <span class="sd">    :param float base_weight:</span>
 <span class="sd">        The weight used for determining the probability of attempting a trial.</span>
-<span class="sd">    :param int conf:</span>
-<span class="sd">        The configuration name for the trial (see System).</span>
-<span class="sd">    :param int conf2:</span>
-<span class="sd">        The second configuration name for the trial used with gibbs transfers only.</span>
-<span class="sd">    :param int particle_type:</span>
-<span class="sd">        Type of particle in configuration.</span>
+<span class="sd">    :param str config:</span>
+<span class="sd">        The Configuration name for the trial. If None, use the default Configuration.</span>
+<span class="sd">    :param str config2:</span>
+<span class="sd">        The second Configuration name, required for Gibbs particle transfers (gce=3).</span>
+<span class="sd">    :param str particle_type:</span>
+<span class="sd">        The particle type name in the Configuration.</span>
+<span class="sd">        If a particle file is given in Configuration without a name, the names are 0, 1, etc.</span>
 <span class="sd">    :param bool angle:</span>
 <span class="sd">        True if there are angle potentials present in the linear chain.</span>
 <span class="sd">    :param bool dihedral:</span>
@@ -778,20 +1072,34 @@
 <span class="sd">    &#39;\\n&#39;</span>
 <span class="sd">    &gt;&gt;&gt; lines[2]</span>
 <span class="sd">    &#39;particle_type=0 weight=1 transfer=true site=2 num_steps=4 ref=noixn\\n&#39;</span>
-<span class="sd">    &gt;&gt;&gt; fstio.write_linear_grow_file(&quot;grow_grand_canonical.txt&quot;, gce=1, ref=&quot;dccb&quot;, num_steps=4, particle_file=&#39;../particle/spce_new.txt&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; fstio.write_linear_grow_file(&quot;grow_grand_canonical.txt&quot;, gce=1, ref=&quot;dccb&quot;, num_steps=4, particle_file=&#39;../../particle/spce.txt&#39;)</span>
 <span class="sd">    &gt;&gt;&gt; with open(&#39;grow_grand_canonical.txt&#39;) as file1:</span>
 <span class="sd">    ...     lines = file1.readlines()</span>
 <span class="sd">    &gt;&gt;&gt; lines[2]</span>
 <span class="sd">    &#39;particle_type=0 weight=1 transfer=true site=H2 num_steps=4 ref=dccb\\n&#39;</span>
 <span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">&#39;conf&#39;</span><span class="p">,</span> <span class="s1">&#39;config&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;conf2&#39;</span><span class="p">,</span> <span class="s1">&#39;config2&#39;</span><span class="p">)]:</span>
+        <span class="k">if</span> <span class="n">old</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">&#39;feasst.fstio.write_linear_grow_file &#39;</span><span class="o">+</span><span class="n">old</span><span class="o">+</span><span class="s1">&#39; is deprecated. Use &#39;</span><span class="o">+</span><span class="n">new</span><span class="o">+</span><span class="s1">&#39;.&#39;</span><span class="p">,</span>
+                          <span class="ne">DeprecationWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s1">&#39;conf&#39;</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+        <span class="n">conf</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">&#39;conf&#39;</span><span class="p">)</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">conf</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">conf</span>
+    <span class="k">if</span> <span class="s1">&#39;conf2&#39;</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+        <span class="n">conf2</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">&#39;conf2&#39;</span><span class="p">)</span>
+        <span class="n">config2</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">conf2</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span> <span class="k">else</span> <span class="n">conf2</span>
+    <span class="k">if</span> <span class="n">kwargs</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;write_linear_grow_file got unexpected arguments: &#39;</span><span class="o">+</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">kwargs</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">gce</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">config2</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;write_linear_grow_file requires config2 for Gibbs transfers (gce=3).&#39;</span><span class="p">)</span>
     <span class="n">descript</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;ref&#39;</span><span class="p">:</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="s1">&#39;num_steps&#39;</span><span class="p">:</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="s1">&#39;weight&#39;</span><span class="p">:</span><span class="n">base_weight</span><span class="p">,</span> <span class="s1">&#39;conf&#39;</span><span class="p">:</span><span class="s1">&#39;&#39;</span><span class="p">,</span>
-                <span class="s1">&#39;particle_type&#39;</span><span class="p">:</span><span class="n">particle_type</span><span class="p">,</span> <span class="s1">&#39;conf2&#39;</span><span class="p">:</span><span class="n">conf2</span><span class="p">,</span> <span class="s1">&#39;rept_weight&#39;</span><span class="p">:</span><span class="n">base_weight</span><span class="o">/</span><span class="mf">4.</span><span class="p">}</span>
+                <span class="s1">&#39;particle_type&#39;</span><span class="p">:</span><span class="n">particle_type</span><span class="p">,</span> <span class="s1">&#39;conf2&#39;</span><span class="p">:</span><span class="n">config2</span><span class="p">,</span> <span class="s1">&#39;rept_weight&#39;</span><span class="p">:</span><span class="n">base_weight</span><span class="o">/</span><span class="mf">4.</span><span class="p">}</span>
     <span class="k">if</span> <span class="n">ref</span> <span class="o">!=</span> <span class="s2">&quot;&quot;</span><span class="p">:</span>
         <span class="n">descript</span><span class="p">[</span><span class="s1">&#39;ref&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39; ref=&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">num_steps</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
         <span class="n">descript</span><span class="p">[</span><span class="s1">&#39;num_steps&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39; num_steps=&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">num_steps</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">conf</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">descript</span><span class="p">[</span><span class="s1">&#39;conf&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39; config=&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">conf</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">config</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">descript</span><span class="p">[</span><span class="s1">&#39;conf&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39; config=&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
     <span class="n">site_names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">particle_file</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">num_sites</span> <span class="o">==</span> <span class="kc">None</span><span class="p">:</span>
@@ -802,7 +1110,7 @@
                 <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;feasst_install:&#39;</span><span class="p">,</span> <span class="n">feasst_install</span><span class="p">,</span> <span class="s1">&#39;should be used given as the path to the&#39;</span><span class="p">,</span>
                       <span class="s1">&#39;feasst build directory in order to convert /feasst in the particle_file&#39;</span><span class="p">)</span>
             <span class="n">particle_file</span> <span class="o">=</span> <span class="n">feasst_install</span> <span class="o">+</span> <span class="s1">&#39;..&#39;</span> <span class="o">+</span> <span class="n">particle_file</span><span class="p">[</span><span class="mi">7</span><span class="p">:]</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">particle_file</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_reader</span><span class="o">.</span><span class="n">renamed_particle_file</span><span class="p">(</span><span class="n">particle_file</span><span class="p">),</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
             <span class="n">lines</span> <span class="o">=</span> <span class="n">file1</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
         <span class="n">iline</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="k">while</span> <span class="n">lines</span><span class="p">[</span><span class="n">iline</span><span class="p">]</span> <span class="o">!=</span> <span class="s1">&#39;Sites</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">:</span>
@@ -844,33 +1152,33 @@
                                 <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;particle_type=</span><span class="si">{particle_type}</span><span class="s2"> weight=</span><span class="si">{weight}</span><span class="s2"> transfer=true site=</span><span class="si">{site0}{num_steps}{ref}{conf}</span><span class="se">\n</span><span class="s2">&quot;&quot;&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">descript</span><span class="p">))</span>
                             <span class="n">wrote</span> <span class="o">=</span> <span class="kc">True</span>
                         <span class="k">elif</span> <span class="n">site</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-                            <span class="n">wrote</span> <span class="o">=</span> <span class="n">write_bond_</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
+                            <span class="n">wrote</span> <span class="o">=</span> <span class="n">_write_bond</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
                         <span class="k">elif</span> <span class="n">site</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
                             <span class="k">if</span> <span class="n">angle</span><span class="p">:</span>
-                                <span class="n">wrote</span> <span class="o">=</span> <span class="n">write_bond_</span><span class="p">(</span><span class="s1">&#39;angle&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
+                                <span class="n">wrote</span> <span class="o">=</span> <span class="n">_write_bond</span><span class="p">(</span><span class="s1">&#39;angle&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
                             <span class="k">else</span><span class="p">:</span>
-                                <span class="n">wrote</span> <span class="o">=</span> <span class="n">write_bond_</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
+                                <span class="n">wrote</span> <span class="o">=</span> <span class="n">_write_bond</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
                         <span class="k">else</span><span class="p">:</span>
                             <span class="k">if</span> <span class="n">dihedral</span><span class="p">:</span>
-                                <span class="n">wrote</span> <span class="o">=</span> <span class="n">write_bond_</span><span class="p">(</span><span class="s1">&#39;dihedral&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
+                                <span class="n">wrote</span> <span class="o">=</span> <span class="n">_write_bond</span><span class="p">(</span><span class="s1">&#39;dihedral&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
                             <span class="k">else</span><span class="p">:</span>
-                                <span class="n">wrote</span> <span class="o">=</span> <span class="n">write_bond_</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
+                                <span class="n">wrote</span> <span class="o">=</span> <span class="n">_write_bond</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
 
 <span class="c1">#                    # reptation (must have num_steps 1)</span>
 <span class="c1">#                    elif trial_type == 0 and gce == 0:</span>
 <span class="c1">#                        if site == num_sites - 1:</span>
 <span class="c1">#                            if num_sites == 2:</span>
-<span class="c1">#                                wrote = write_bond_(&#39;bond&#39;, file1, descript, num_steps_override=1)</span>
+<span class="c1">#                                wrote = _write_bond(&#39;bond&#39;, file1, descript, num_steps_override=1)</span>
 <span class="c1">#                            elif num_sites == 3:</span>
 <span class="c1">#                                if angle:</span>
-<span class="c1">#                                    wrote = write_bond_(&#39;angle&#39;, file1, descript, num_steps_override=1)</span>
+<span class="c1">#                                    wrote = _write_bond(&#39;angle&#39;, file1, descript, num_steps_override=1)</span>
 <span class="c1">#                                else:</span>
-<span class="c1">#                                    wrote = write_bond_(&#39;bond&#39;, file1, descript, num_steps_override=1)</span>
+<span class="c1">#                                    wrote = _write_bond(&#39;bond&#39;, file1, descript, num_steps_override=1)</span>
 <span class="c1">#                            elif num_sites &gt; 3:</span>
 <span class="c1">#                                if dihedral:</span>
-<span class="c1">#                                    wrote = write_bond_(&#39;dihedral&#39;, file1, descript, num_steps_override=1)</span>
+<span class="c1">#                                    wrote = _write_bond(&#39;dihedral&#39;, file1, descript, num_steps_override=1)</span>
 <span class="c1">#                                else:</span>
-<span class="c1">#                                    wrote = write_bond_(&#39;bond&#39;, file1, descript, num_steps_override=1)</span>
+<span class="c1">#                                    wrote = _write_bond(&#39;bond&#39;, file1, descript, num_steps_override=1)</span>
 <span class="c1">#                            else:</span>
 <span class="c1">#                                print(&#39;unrecognized num_sites&#39;, num_sites)</span>
 <span class="c1">#                                assert False</span>
@@ -888,17 +1196,17 @@
                                 <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">&#39;particle_type=&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">descript</span><span class="p">[</span><span class="s1">&#39;particle_type&#39;</span><span class="p">])</span><span class="o">+</span><span class="s1">&#39; weight=&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">descript</span><span class="p">[</span><span class="s1">&#39;weight&#39;</span><span class="p">]</span><span class="o">/</span><span class="p">(</span><span class="n">trial_type</span><span class="o">-</span><span class="mi">2</span><span class="p">))</span><span class="o">+</span><span class="n">descript</span><span class="p">[</span><span class="s1">&#39;conf&#39;</span><span class="p">]</span><span class="o">+</span><span class="s1">&#39; &#39;</span><span class="p">)</span>
                                 <span class="n">wrote</span> <span class="o">=</span> <span class="kc">True</span>
                             <span class="k">if</span> <span class="n">site</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-                                <span class="n">wrote</span> <span class="o">=</span> <span class="n">write_bond_</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
+                                <span class="n">wrote</span> <span class="o">=</span> <span class="n">_write_bond</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
                             <span class="k">elif</span> <span class="n">site</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
                                 <span class="k">if</span> <span class="n">angle</span><span class="p">:</span>
-                                    <span class="n">wrote</span> <span class="o">=</span> <span class="n">write_bond_</span><span class="p">(</span><span class="s1">&#39;angle&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
+                                    <span class="n">wrote</span> <span class="o">=</span> <span class="n">_write_bond</span><span class="p">(</span><span class="s1">&#39;angle&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
                                 <span class="k">else</span><span class="p">:</span>
-                                    <span class="n">wrote</span> <span class="o">=</span> <span class="n">write_bond_</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
+                                    <span class="n">wrote</span> <span class="o">=</span> <span class="n">_write_bond</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
                             <span class="k">elif</span> <span class="n">site</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
                                 <span class="k">if</span> <span class="n">dihedral</span><span class="p">:</span>
-                                    <span class="n">wrote</span> <span class="o">=</span> <span class="n">write_bond_</span><span class="p">(</span><span class="s1">&#39;dihedral&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
+                                    <span class="n">wrote</span> <span class="o">=</span> <span class="n">_write_bond</span><span class="p">(</span><span class="s1">&#39;dihedral&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
                                 <span class="k">else</span><span class="p">:</span>
-                                    <span class="n">wrote</span> <span class="o">=</span> <span class="n">write_bond_</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
+                                    <span class="n">wrote</span> <span class="o">=</span> <span class="n">_write_bond</span><span class="p">(</span><span class="s1">&#39;bond&#39;</span><span class="p">,</span> <span class="n">file1</span><span class="p">,</span> <span class="n">descript</span><span class="p">)</span>
 
                 <span class="k">if</span> <span class="n">wrote</span><span class="p">:</span>
                     <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span></div>
@@ -951,10 +1259,9 @@
 
 <span class="sd">    &gt;&gt;&gt; import os</span>
 <span class="sd">    &gt;&gt;&gt; from pathlib import Path</span>
-<span class="sd">    &gt;&gt;&gt; import subprocess</span>
-<span class="sd">    &gt;&gt;&gt; from feasst import cd</span>
-<span class="sd">    &gt;&gt;&gt; code = subprocess.call(&quot;mkdir -p tmp&quot;, shell=True, executable=&#39;/bin/bash&#39;)</span>
-<span class="sd">    &gt;&gt;&gt; with cd.cd(&quot;tmp&quot;): print(Path(os.getcwd()).name)</span>
+<span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
+<span class="sd">    &gt;&gt;&gt; os.makedirs(&quot;tmp&quot;, exist_ok=True)</span>
+<span class="sd">    &gt;&gt;&gt; with fstio.cd(&quot;tmp&quot;): print(Path(os.getcwd()).name)</span>
 <span class="sd">    tmp</span>
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">new_path</span><span class="p">):</span>
@@ -969,18 +1276,16 @@
         <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_saved_path</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="write_if_file_DNE">
-<a class="viewcode-back" href="../docs/source/fstio.html#fstio.write_if_file_DNE">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">write_if_file_DNE</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">content</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_if_file_DNE</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">content</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Write to a file if that file does not exist. Otherwise, do nothing.</span>
 
 <span class="sd">    &gt;&gt;&gt; from feasst import fstio</span>
-<span class="sd">    &gt;&gt;&gt; file1 = fstio.write_if_file_DNE(&#39;does_not_exist&#39;, &#39;content&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; file1 = fstio._write_if_file_DNE(&#39;does_not_exist&#39;, &#39;content&#39;)</span>
 <span class="sd">    &gt;&gt;&gt; with open(&#39;does_not_exist&#39;, &#39;r&#39;, encoding=&#39;utf-8&#39;) as file1:</span>
 <span class="sd">    ...     file1.readlines()</span>
 <span class="sd">    [&#39;content&#39;]</span>
-<span class="sd">    &gt;&gt;&gt; file1 = fstio.write_if_file_DNE(&#39;tests/gr.csv&#39;, &#39;content&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; file1 = fstio._write_if_file_DNE(&#39;tests/gr.csv&#39;, &#39;content&#39;)</span>
 <span class="sd">    &gt;&gt;&gt; with open(&#39;tests/gr.csv&#39;, &#39;r&#39;, encoding=&#39;utf-8&#39;) as file1:</span>
 <span class="sd">    ...     file1.readlines()[1][:5]</span>
 <span class="sd">    &#39;0.025&#39;</span>
@@ -988,8 +1293,17 @@
     <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="k">return</span>
     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file1</span><span class="p">:</span>
-        <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">content</span><span class="p">)</span></div>
+        <span class="n">file1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
 
+
+<span class="n">_PRIVATE</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;sims_in_job&#39;</span><span class="p">:</span> <span class="s1">&#39;_sims_in_job&#39;</span><span class="p">,</span> <span class="s1">&#39;deprecate_warning&#39;</span><span class="p">:</span> <span class="s1">&#39;_deprecate_warning&#39;</span><span class="p">,</span> <span class="s1">&#39;reseed&#39;</span><span class="p">:</span> <span class="s1">&#39;_reseed&#39;</span><span class="p">,</span> <span class="s1">&#39;result_file&#39;</span><span class="p">:</span> <span class="s1">&#39;_result_file&#39;</span><span class="p">,</span> <span class="s1">&#39;write_result&#39;</span><span class="p">:</span> <span class="s1">&#39;_write_result&#39;</span><span class="p">,</span> <span class="s1">&#39;run_post_process&#39;</span><span class="p">:</span> <span class="s1">&#39;_run_post_process&#39;</span><span class="p">,</span> <span class="s1">&#39;restart_status&#39;</span><span class="p">:</span> <span class="s1">&#39;_restart_status&#39;</span><span class="p">,</span> <span class="s1">&#39;claim_post_process&#39;</span><span class="p">:</span> <span class="s1">&#39;_claim_post_process&#39;</span><span class="p">,</span> <span class="s1">&#39;complete_job&#39;</span><span class="p">:</span> <span class="s1">&#39;_complete_job&#39;</span><span class="p">,</span> <span class="s1">&#39;run_single&#39;</span><span class="p">:</span> <span class="s1">&#39;_run_single&#39;</span><span class="p">,</span> <span class="s1">&#39;run_multiple&#39;</span><span class="p">:</span> <span class="s1">&#39;_run_multiple&#39;</span><span class="p">,</span> <span class="s1">&#39;split&#39;</span><span class="p">:</span> <span class="s1">&#39;_split&#39;</span><span class="p">,</span> <span class="s1">&#39;read_write_params&#39;</span><span class="p">:</span> <span class="s1">&#39;_read_write_params&#39;</span><span class="p">,</span> <span class="s1">&#39;prefix_job_to_sim_id_file&#39;</span><span class="p">:</span> <span class="s1">&#39;_prefix_job_to_sim_id_file&#39;</span><span class="p">,</span> <span class="s1">&#39;seed_param_write_run&#39;</span><span class="p">:</span> <span class="s1">&#39;_seed_param_write_run&#39;</span><span class="p">,</span> <span class="s1">&#39;write_bond_&#39;</span><span class="p">:</span> <span class="s1">&#39;_write_bond&#39;</span><span class="p">,</span> <span class="s1">&#39;write_if_file_DNE&#39;</span><span class="p">:</span> <span class="s1">&#39;_write_if_file_DNE&#39;</span><span class="p">,</span> <span class="s1">&#39;original_directory&#39;</span><span class="p">:</span> <span class="s1">&#39;_original_directory&#39;</span><span class="p">,</span> <span class="s1">&#39;all_sims_complete&#39;</span><span class="p">:</span> <span class="s1">&#39;_all_sims_complete&#39;</span><span class="p">,</span> <span class="s1">&#39;server&#39;</span><span class="p">:</span> <span class="s1">&#39;_server&#39;</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Deprecated public names of internal helpers (v0.26.0): warn and return the private version.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_PRIVATE</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">&#39;feasst.fstio.&#39;</span><span class="o">+</span><span class="n">name</span><span class="o">+</span><span class="s1">&#39; is internal and deprecated.&#39;</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">globals</span><span class="p">()[</span><span class="n">_PRIVATE</span><span class="p">[</span><span class="n">name</span><span class="p">]]</span>
+    <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="s2">&quot;module &#39;feasst.fstio&#39; has no attribute &#39;&quot;</span><span class="o">+</span><span class="n">name</span><span class="o">+</span><span class="s2">&quot;&#39;&quot;</span><span class="p">)</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">doctest</span>
@@ -1073,7 +1387,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

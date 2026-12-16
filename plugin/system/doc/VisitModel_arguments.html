@@ -6,20 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VisitModel &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>VisitModel &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/system/doc/VisitModel_arguments.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -37,7 +38,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
 
 
 </head>
@@ -51,23 +55,28 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../text_interface.html">Text Interface</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../utils/doc/Checkpoint_arguments.html">Checkpoint</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#checkpoints">Checkpoints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#loops">Loops</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#random-number-generators">Random Number Generators</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#configuration">Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#nonbonded-isotropic-models">Nonbonded Isotropic Models</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../../text_interface.html#nonbonded-potentials">Nonbonded Potentials</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="Potential_arguments.html">Potential</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">VisitModel</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N6feasst10VisitModelE"><code class="docutils literal notranslate"><span class="pre">VisitModel</span></code></a></li>
-</ul>
-</li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">VisitModel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="DontVisitModel_arguments.html">DontVisitModel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="VisitModelBond_arguments.html">VisitModelBond</a></li>
 <li class="toctree-l3"><a class="reference internal" href="VisitModelCell_arguments.html">VisitModelCell</a></li>
@@ -90,17 +99,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#actions">Actions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#flat-histogram">Flat Histogram</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#gibbs-ensemble">Gibbs Ensemble</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text_interface.html#change-log">Change Log</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../README.html">C++ Interface</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -109,7 +124,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">FEASST 0.25.21</a>
+          <a href="../../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -179,16 +194,16 @@
   <section id="visitmodel">
 <h1>VisitModel<a class="headerlink" href="#visitmodel" title="Link to this heading"></a></h1>
 <dl class="cpp class">
-<dt class="sig sig-object cpp" id="_CPPv4N6feasst10VisitModelE">
-<span class="target" id="classfeasst_1_1VisitModel"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">VisitModel</span></span></span><br /></dt>
-<dd><p>This class loops a <a class="reference internal" href="Model_arguments.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> over a <a class="reference internal" href="../../configuration/doc/Configuration_arguments.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> or <a class="reference internal" href="../../configuration/doc/Select_arguments.html#classfeasst_1_1Select"><span class="std std-ref">Select</span></a>.</p>
-<p>See <a class="reference internal" href="Model_arguments.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> for a description of the compute methods. These are mirrored by simply switching the calling object and the first argument (.e.g, Model.compute(Visitor, …) vs Visitor.compute(Model, …) </p>
-<p>Subclassed by <a class="reference internal" href="../../confinement/doc/Background_arguments.html#classfeasst_1_1Background"><span class="std std-ref">feasst::Background</span></a>, <a class="reference internal" href="DontVisitModel_arguments.html#classfeasst_1_1DontVisitModel"><span class="std std-ref">feasst::DontVisitModel</span></a>, <a class="reference internal" href="../../charge/doc/Ewald_arguments.html#classfeasst_1_1Ewald"><span class="std std-ref">feasst::Ewald</span></a>, <a class="reference internal" href="LongRangeCorrections_arguments.html#classfeasst_1_1LongRangeCorrections"><span class="std std-ref">feasst::LongRangeCorrections</span></a>, <a class="reference internal" href="../../charge/doc/SlabCorrection_arguments.html#classfeasst_1_1SlabCorrection"><span class="std std-ref">feasst::SlabCorrection</span></a>, <a class="reference internal" href="VisitModelBond_arguments.html#classfeasst_1_1VisitModelBond"><span class="std std-ref">feasst::VisitModelBond</span></a>, <a class="reference internal" href="VisitModelCell_arguments.html#classfeasst_1_1VisitModelCell"><span class="std std-ref">feasst::VisitModelCell</span></a>, <a class="reference internal" href="VisitModelCutoffOuter_arguments.html#classfeasst_1_1VisitModelCutoffOuter"><span class="std std-ref">feasst::VisitModelCutoffOuter</span></a>, <a class="reference internal" href="VisitModelIntra_arguments.html#classfeasst_1_1VisitModelIntra"><span class="std std-ref">feasst::VisitModelIntra</span></a>, <a class="reference internal" href="VisitModelIntraMap_arguments.html#classfeasst_1_1VisitModelIntraMap"><span class="std std-ref">feasst::VisitModelIntraMap</span></a>, <a class="reference internal" href="../../opt_lj/doc/VisitModelOptLJ_arguments.html#classfeasst_1_1VisitModelOptLJ"><span class="std std-ref">feasst::VisitModelOptLJ</span></a>, <a class="reference internal" href="../../opt_lj/doc/VisitModelOptRPM_arguments.html#classfeasst_1_1VisitModelOptRPM"><span class="std std-ref">feasst::VisitModelOptRPM</span></a></p>
+<dt class="sig sig-object cpp">
+<span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">VisitModel</span></span></span><br /></dt>
+<dd><p>This class loops a <a class="reference internal" href="Model.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> over a <a class="reference internal" href="../../configuration/doc/Configuration.html#classfeasst_1_1Configuration"><span class="std std-ref">Configuration</span></a> or <a class="reference internal" href="../../configuration/doc/Select.html#classfeasst_1_1Select"><span class="std std-ref">Select</span></a>.</p>
+<p>See <a class="reference internal" href="Model.html#classfeasst_1_1Model"><span class="std std-ref">Model</span></a> for a description of the compute methods. These are mirrored by simply switching the calling object and the first argument (e.g., Model.compute(Visitor, …) vs Visitor.compute(Model, …)). </p>
+<p>Subclassed by <a class="reference internal" href="../../confinement/doc/Background.html#classfeasst_1_1Background"><span class="std std-ref">feasst::Background</span></a>, <a class="reference internal" href="DontVisitModel.html#classfeasst_1_1DontVisitModel"><span class="std std-ref">feasst::DontVisitModel</span></a>, <a class="reference internal" href="../../charge/doc/Ewald.html#classfeasst_1_1Ewald"><span class="std std-ref">feasst::Ewald</span></a>, <a class="reference internal" href="LongRangeCorrections.html#classfeasst_1_1LongRangeCorrections"><span class="std std-ref">feasst::LongRangeCorrections</span></a>, <a class="reference internal" href="../../charge/doc/SlabCorrection.html#classfeasst_1_1SlabCorrection"><span class="std std-ref">feasst::SlabCorrection</span></a>, <a class="reference internal" href="VisitModelBond.html#classfeasst_1_1VisitModelBond"><span class="std std-ref">feasst::VisitModelBond</span></a>, <a class="reference internal" href="VisitModelCell.html#classfeasst_1_1VisitModelCell"><span class="std std-ref">feasst::VisitModelCell</span></a>, <a class="reference internal" href="VisitModelCutoffOuter.html#classfeasst_1_1VisitModelCutoffOuter"><span class="std std-ref">feasst::VisitModelCutoffOuter</span></a>, <a class="reference internal" href="../../opt_lj/doc/VisitModelFlat.html#classfeasst_1_1VisitModelFlat"><span class="std std-ref">feasst::VisitModelFlat</span></a>, <a class="reference internal" href="VisitModelIntra.html#classfeasst_1_1VisitModelIntra"><span class="std std-ref">feasst::VisitModelIntra</span></a>, <a class="reference internal" href="VisitModelIntraMap.html#classfeasst_1_1VisitModelIntraMap"><span class="std std-ref">feasst::VisitModelIntraMap</span></a></p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-arguments">Arguments</p>
 <p><ul class="simple">
-<li><p>energy_cutoff: energy above this value will immediately end loop without computing the energy of the remaining sites in the loop. Must be &gt; 1e10 because too low could result in an accepted trial. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, ignore energy_cutoff (default: -1).</p></li>
-<li><p><a class="reference internal" href="VisitModelInner_arguments.html#classfeasst_1_1VisitModelInner"><span class="std std-ref">VisitModelInner</span></a>: derived class <a class="reference internal" href="VisitModelInner_arguments.html#classfeasst_1_1VisitModelInner"><span class="std std-ref">VisitModelInner</span></a> (default: <a class="reference internal" href="VisitModelInner_arguments.html#classfeasst_1_1VisitModelInner"><span class="std std-ref">VisitModelInner</span></a>). </p></li>
+<li><p>energy_cutoff: energy above this value will immediately end loop without computing the energy of the remaining sites in the loop. Must be &gt; 1e10 because too low could result in an accepted trial. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> -1, ignore energy_cutoff (default: -1).</p></li>
+<li><p><a class="reference internal" href="VisitModelInner.html#classfeasst_1_1VisitModelInner"><span class="std std-ref">VisitModelInner</span></a>: derived class <a class="reference internal" href="VisitModelInner.html#classfeasst_1_1VisitModelInner"><span class="std std-ref">VisitModelInner</span></a> (default: <a class="reference internal" href="VisitModelInner.html#classfeasst_1_1VisitModelInner"><span class="std std-ref">VisitModelInner</span></a>). </p></li>
 </ul>
 </p>
 </div>
@@ -277,7 +292,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>

@@ -1,0 +1,54 @@
+# FEASST
+
+> The Free Energy and Advanced Sampling Simulation Toolkit (FEASST) is free software from NIST for Monte Carlo simulations of molecules, colloids and coarse-grained models. Install with `pip install feasst`. A simulation is a text script that is run with `feasst < script.txt` or from Python.
+
+Find the classes, arguments and particle files of the installed version with `feasst-menu --search "cell list"` and `feasst-menu --doc TrialTranslate`.
+
+- Developed and maintained at the National Institute of Standards and Technology (NIST), a US federal agency, with public releases since 2017.
+- The [NIST license](https://feasst.nist.gov/LICENSE.html) has no copyleft: FEASST may be used, modified and redistributed, including in commercial and closed-source software, free of charge. As a work of NIST employees it is considered to be in the public domain in the United States, and royalty-free rights are granted worldwide. It asks for acknowledgment of NIST and a notice on modified versions.
+
+## Start here
+
+- [Skill for agents](https://feasst.nist.gov/SKILL.md): installation, complete example scripts with reference values, common mistakes, and tutorials by task
+- [Overview and installation](https://feasst.nist.gov/README_html.html)
+- [First tutorial](https://feasst.nist.gov/tutorial/tutorial.html): energy of a Lennard-Jones fluid
+- [All tutorials](https://feasst.nist.gov/tutorial/README.html)
+
+## Reference
+
+- [Text interface](https://feasst.nist.gov/plugin/text_interface.html): all classes and arguments
+- [Change log](https://feasst.nist.gov/plugin/change_log.html): changes between versions
+- [Particle files and units](https://feasst.nist.gov/particle/README.html)
+- [Python modules](https://feasst.nist.gov/README_python.html): analysis and job scripts
+- [New models, analysis and actions in C++](https://feasst.nist.gov/plugin/example/README.html)
+- [Citation](https://feasst.nist.gov/dev/sphinx/CITATION.html), [manuscript](https://doi.org/10.1063/5.0224283), [source](https://github.com/usnistgov/feasst), [questions](https://github.com/usnistgov/feasst/discussions)
+
+## Tutorials by task
+
+### Thermodynamic ensembles
+
+- [Canonical](https://feasst.nist.gov/tutorial/tutorial.html)
+- [Isothermal-isobaric](https://feasst.nist.gov/plugin/monte_carlo/tutorial/tutorial_1_lj_npt.html)
+- [Grand canonical](https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_01_lj_gcmc.html)
+- [Gibbs](https://feasst.nist.gov/plugin/gibbs/tutorial/tutorial_1_lj_gibbs.html)
+
+### Free energies and vapor-liquid equilibria with flat histogram methods (Wang-Landau, transition matrix)
+
+- [Lennard-Jones](https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_04_lj_tm_parallel.html)
+- [SPC/E water](https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_05_spce_tm_parallel.html)
+- [TraPPE alkanes](https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_11_trappe_alkane.html)
+
+### Adsorption and confinement
+
+- [CO2 in ZIF-8](https://feasst.nist.gov/plugin/confinement/tutorial/tutorial_2_co2_zif8.html)
+- [Porous networks](https://feasst.nist.gov/plugin/confinement/tutorial/tutorial_1_wca_pore.html)
+
+### Second virial coefficients
+
+- [Square well](https://feasst.nist.gov/plugin/mayer/tutorial/tutorial_0_square_well.html)
+- [Proteins](https://feasst.nist.gov/plugin/mayer/tutorial/tutorial_8_b2_pdb.html)
+
+### Colloids and coarse-grained proteins
+
+- [Patchy particles](https://feasst.nist.gov/plugin/flat_histogram/tutorial/tutorial_09_kf_tm_parallel.html)
+- [Antibodies](https://feasst.nist.gov/plugin/mayer/tutorial/tutorial_4_cgmab.html)

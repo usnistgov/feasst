@@ -6,30 +6,31 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VisitModelInnerTable &mdash; FEASST 0.25.21 0.25.21 documentation</title>
+  <title>VisitModelInnerTable &mdash; FEASST 0.26.0 0.26.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://feasst.nist.gov/plugin/aniso/doc/VisitModelInnerTable.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7cb1913a"></script>
+      <script src="../../../_static/documentation_options.js?v=4aa2dafa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script src="https://pages.nist.gov/nist-header-footer/js/jquery-1.9.0.min.js"></script>
-      <script src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=fc97db16"></script>
       <script src="../../../_static/leave_notice.js?v=3dcabf29"></script>
       <script src="../../../_static/redirect_alert.js?v=e1b45f61"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
       <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script defer="defer" src="../../../_static/mathjax/tex-svg.js?v=95651cd3"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="RecursiveTable" href="RecursiveTable.html" />
-    <link rel="prev" title="CombineParallelFiles" href="CombineParallelFiles.html" />
+    <link rel="next" title="VisitModelInnerNN" href="VisitModelInnerNN.html" />
+    <link rel="prev" title="Anisotropic" href="Anisotropic.html" />
 
 	<!-- frame blocking -->
 	<script type="text/javascript">
@@ -39,7 +40,10 @@
 	</script>
 
 	<!-- NIST header and footer -->
-	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+	<!-- load from NIST for updates, else (e.g., offline) use the copy -->
+	<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css" onerror="this.onerror=null; this.href='../../../_static/nist-combined.css'">
+
+	<link rel="stylesheet" href="../../../_static/feasst.css">
 
 
 </head>
@@ -53,16 +57,26 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            FEASST 0.25.21
+            FEASST 0.26.0
           </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../../README_html.html">Overview</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Use FEASST</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorial/README.html">Tutorials</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../text_interface.html">Text Interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../particle/README.html">Particle files and units</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../README_python.html">Python Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../change_log.html">Change log</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop</span></p>
+<ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../../README.html">C++ Interface</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../../threads/README.html">Threads</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../utils/README.html">Utilities</a></li>
@@ -88,24 +102,24 @@
 <li class="toctree-l2"><a class="reference internal" href="../../beta_expanded/README.html">Beta expanded</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../prefetch/README.html">Prefetch</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../README.html">Aniso</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="Anisotropic.html">Anisotropic</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ModelRecursiveTable.html">ModelRecursiveTable</a></li>
-<li class="toctree-l3"><a class="reference internal" href="Backmap.html">Backmap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="CombineParallelFiles.html">CombineParallelFiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ModelRecursiveTable.html">ModelRecursiveTable</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Anisotropic.html">Anisotropic</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">VisitModelInnerTable</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N6feasst20VisitModelInnerTableE"><code class="docutils literal notranslate"><span class="pre">VisitModelInnerTable</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N6feasst20VisitModelInnerTableE"><code class="docutils literal notranslate"><span class="pre">feasst::VisitModelInnerTable</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="RecursiveTable.html">RecursiveTable</a></li>
 <li class="toctree-l3"><a class="reference internal" href="VisitModelInnerNN.html">VisitModelInnerNN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="RecursiveTable.html">RecursiveTable</a></li>
 <li class="toctree-l3"><a class="reference internal" href="Rotator.html">Rotator</a></li>
 <li class="toctree-l3"><a class="reference internal" href="TabulateTwoRigidBody3D.html">TabulateTwoRigidBody3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="BuildRecursiveTable.html">BuildRecursiveTable</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Backmap.html">Backmap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../README.html#tutorial">Tutorial</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../README.html#feasst-plugin-dependencies">FEASST plugin dependencies</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../example/README.html">Modify FEASST</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../gibbs/README.html">Gibbs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../server/README.html">Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../model_expanded/README.html">Model Expanded</a></li>
@@ -115,10 +129,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../../rxvb/README.html">Reaction Volume Bias</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../example/README.html">Write your own class or plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CONTRIBUTING.html">Contributing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/CITATION.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/sphinx/ACKNOWLEDGEMENT.html">Acknowledgement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTACT.html">Contact</a></li>
 </ul>
 
         </div>
@@ -127,7 +145,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">FEASST 0.25.21</a>
+          <a href="../../../index.html">FEASST 0.26.0</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -202,29 +220,29 @@
 <h1>VisitModelInnerTable<a class="headerlink" href="#visitmodelinnertable" title="Link to this heading"></a></h1>
 <dl class="cpp class">
 <dt class="sig sig-object cpp" id="_CPPv4N6feasst20VisitModelInnerTableE">
-<span class="target" id="classfeasst_1_1VisitModelInnerTable"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">VisitModelInnerTable</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../charge/doc/utils.html#_CPPv46feasst" title="feasst"><span class="n"><span class="pre">feasst</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../../system/doc/VisitModelInner.html#_CPPv4N6feasst15VisitModelInnerE" title="feasst::VisitModelInner"><span class="n"><span class="pre">VisitModelInner</span></span></a><a class="headerlink" href="#_CPPv4N6feasst20VisitModelInnerTableE" title="Link to this definition"></a><br /></dt>
+<span class="target" id="classfeasst_1_1VisitModelInnerTable"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">VisitModelInnerTable</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../confinement/doc/trial_anywhere.html#_CPPv46feasst" title="feasst"><span class="n"><span class="pre">feasst</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../../system/doc/VisitModelInner.html#_CPPv4N6feasst15VisitModelInnerE" title="feasst::VisitModelInner"><span class="n"><span class="pre">VisitModelInner</span></span></a><a class="headerlink" href="#_CPPv4N6feasst20VisitModelInnerTableE" title="Link to this definition"></a><br /></dt>
 <dd><p>Represent anisotropic sites using a tabular potential that is precomputed and read from a file.</p>
 <p>The relative position and orientation of an arbitrary rigid body is given by 5 orientational degrees of freedom and the radial distance, r between the centers of the two bodies.</p>
-<p>The spherical coordinate azimuthal angle [0, 2pi] and polar angle [0, pi] are denoted s1 and s2, and are as described in the <a class="reference internal" href="../../math/doc/Position_arguments.html#classfeasst_1_1Position"><span class="std std-ref">Position</span></a> class. Note that there is increased resolution at the poles. While something resembling a Fibonacci lattice could more uniformly represent a spherical surface, interpolation would be more complicated.</p>
-<p>The <a class="reference internal" href="../../math/doc/Euler_arguments.html#classfeasst_1_1Euler"><span class="std std-ref">Euler</span></a> angles, [e1, e2, e3], in order, are as described in the <a class="reference internal" href="../../math/doc/Euler_arguments.html#classfeasst_1_1Euler"><span class="std std-ref">Euler</span></a> class.</p>
+<p>The spherical coordinate azimuthal angle [0, 2pi] and polar angle [0, pi] are denoted s1 and s2, and are as described in the <a class="reference internal" href="../../math/doc/Position.html#classfeasst_1_1Position"><span class="std std-ref">Position</span></a> class. Note that there is increased resolution at the poles. While something resembling a Fibonacci lattice could more uniformly represent a spherical surface, interpolation would be more complicated.</p>
+<p>The <a class="reference internal" href="../../math/doc/Euler.html#classfeasst_1_1Euler"><span class="std std-ref">Euler</span></a> angles, [e1, e2, e3], in order, are as described in the <a class="reference internal" href="../../math/doc/Euler.html#classfeasst_1_1Euler"><span class="std std-ref">Euler</span></a> class.</p>
 <p>The radial distance, r, is transformed into z which varies from z=0 at the hard contact distance, r_h, to z=1 at the cutoff, r_c. A stretching parameter, <span class="math notranslate nohighlight">\(\gamma\)</span>, increases the resolution at shorter distances when negative.</p>
 <p><span class="math notranslate nohighlight">\(z=[(r^\gamma - r_h^\gamma)/(r_c^\gamma - r_h^\gamma)]\)</span>.</p>
 <p>The format of the tabular potential stored in a file is as follows.</p>
 <p>The first line should be ‘site_types’ followed by the number of site types and then the identity of each of those site types in order of the tables given below. (e.g., “site_types n i” where n is the number of site types and each following number is the type of each anisotropic site.)</p>
-<p>There is a table for each unique pair of site types. <a class="reference internal" href="../../utils/doc/For_arguments.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> example, if the first line is as follows: “site_types 2 1 7” then the first table will be for interactions of site type 1 with site type 1 (i.e., 1-1), the second table will be for 1-7 interactions, and the third table will be for 7-7 interactions.</p>
-<p><a class="reference internal" href="../../utils/doc/For_arguments.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> each pair of site types, i &lt;= j, a table is given by the following lines.</p>
-<p><ol class="arabic">
+<p>There is a table for each unique pair of site types. <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> example, if the first line is as follows: “site_types 2 1 7” then the first table will be for interactions of site type 1 with site type 1 (i.e., 1-1), the second table will be for 1-7 interactions, and the third table will be for 7-7 interactions.</p>
+<p><a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> each pair of site types, i &lt;= j, a table is given by the following lines.</p>
+<p><ol class="loweralpha">
 <li><p>“num_orientations_per_pi [value]” is used to determine the resolution of all 5 orientational degrees of freedom.</p></li>
-<li><p>”gamma [value]” is the expononent for the definition of z. But, if gamma==0, then use a square well potential.</p></li>
+<li><p>”gamma [value]” is the exponent for the definition of z. But, if gamma==0, then use a square well potential.</p></li>
 <li><p>”delta [value]” is the distance between the hard particle inner cutoff and the outer cutoff when the potential goes to zero (e.g., delta = r_c - r_h).</p></li>
 <li><p>”num_z [value]” is the number of energy values along the z parameter.</p></li>
-<li><p>”smoothing_distance [value]” is the distance to linearly interpolate the energy to zero. Specifically, r_c - smoothing_distance is the z=1 value. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> smoothing_distance is &lt;= 0, then it is not used at all.</p></li>
-<li><p>The remaining lines are for each unique set of the five angles separated by spaces. The outer loop is s1, with range [-pi, pi]. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> i == j, the range is [0, pi] for i-j swap symmetry (e.g., swap i and j if s1 &lt; 0). The next loop is s2 in [0, pi], then e1 in [-pi, pi], e2 and [0, pi], and finally e3 in [-pi, pi]. The number of lines should be (k+1)^3(2k+1)^2 for i==j, and (k+1)^2(2k+1)^3 lines for i!=j, where k=num_orientations_per_pi. Each line then reports the contact distance, r_h, followed by num_z values of the potential energy uniformly in the z range of [0, 1]. <a class="reference internal" href="../../utils/doc/If_arguments.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the orientation is duplicate, then the first number is -1 and the second is the integer number of the orientation that it is a duplicate of.</p>
-<p>Finally, the contact and cutoff are scaled by the <a class="reference internal" href="../../configuration/doc/Epsilon_arguments.html#classfeasst_1_1Sigma"><span class="std std-ref">Sigma</span></a> of an anisotropic <a class="reference internal" href="../../configuration/doc/Site_arguments.html#classfeasst_1_1Site"><span class="std std-ref">Site</span></a>, and the energy is scaled by the <a class="reference internal" href="../../configuration/doc/Epsilon_arguments.html#classfeasst_1_1Epsilon"><span class="std std-ref">Epsilon</span></a>. </p>
+<li><p>”smoothing_distance [value]” is the distance to linearly interpolate the energy to zero. Specifically, r_c - smoothing_distance is the z=1 value. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> smoothing_distance is &lt;= 0, then it is not used at all.</p></li>
+<li><p>The remaining lines are for each unique set of the five angles separated by spaces. The outer loop is s1, with range [-pi, pi]. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> i == j, the range is [0, pi] for i-j swap symmetry (e.g., swap i and j if s1 &lt; 0). The next loop is s2 in [0, pi], then e1 in [-pi, pi], e2 and [0, pi], and finally e3 in [-pi, pi]. The number of lines should be (k+1)^3(2k+1)^2 for i==j, and (k+1)^2(2k+1)^3 lines for i!=j, where k=num_orientations_per_pi. Each line then reports the contact distance, r_h, followed by num_z values of the potential energy uniformly in the z range of [0, 1]. <a class="reference internal" href="../../utils/doc/If.html#classfeasst_1_1If"><span class="std std-ref">If</span></a> the orientation is duplicate, then the first number is -1 and the second is the integer number of the orientation that it is a duplicate of.</p>
+<p>Finally, the contact and cutoff are scaled by the <a class="reference internal" href="../../configuration/doc/Epsilon.html#classfeasst_1_1Sigma"><span class="std std-ref">Sigma</span></a> of an anisotropic site, and the energy is scaled by the <a class="reference internal" href="../../configuration/doc/Epsilon.html#classfeasst_1_1Epsilon"><span class="std std-ref">Epsilon</span></a>. </p>
 </li>
 </ol>
 </p>
-<p>Subclassed by <a class="reference internal" href="RecursiveTable_arguments.html#classfeasst_1_1RecursiveTable"><span class="std std-ref">feasst::RecursiveTable</span></a>, <a class="reference internal" href="VisitModelInnerNN_arguments.html#classfeasst_1_1VisitModelInnerNN"><span class="std std-ref">feasst::VisitModelInnerNN</span></a></p>
+<p>Subclassed by <a class="reference internal" href="RecursiveTable.html#classfeasst_1_1RecursiveTable"><span class="std std-ref">feasst::RecursiveTable</span></a>, <a class="reference internal" href="VisitModelInnerNN.html#classfeasst_1_1VisitModelInnerNN"><span class="std std-ref">feasst::VisitModelInnerNN</span></a></p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
 <dl class="cpp function">
@@ -236,14 +254,14 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK6feasst20VisitModelInnerTable25second_virial_coefficientERK13Configuration7argtype">
 <span class="target" id="classfeasst_1_1VisitModelInnerTable_1ad3c96024022743d681869d4e44c2643e"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">second_virial_coefficient</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../../configuration/doc/Configuration.html#_CPPv4N6feasst13ConfigurationE" title="feasst::Configuration"><span class="n"><span class="pre">Configuration</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">config</span></span>, <a class="reference internal" href="../../utils/doc/arguments.html#_CPPv4N6feasst7argtypeE" title="feasst::argtype"><span class="n"><span class="pre">argtype</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">args</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../utils/doc/arguments.html#_CPPv4N6feasst7argtypeE" title="feasst::argtype"><span class="n"><span class="pre">argtype</span></span></a><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK6feasst20VisitModelInnerTable25second_virial_coefficientERK13Configuration7argtype" title="Link to this definition"></a><br /></dt>
-<dd><p>Compute the second virial coefficient between anisotropic sites by table integration. See <a class="reference external" href="https://doi.org/10.1063/1.5040252">https://doi.org/10.1063/1.5040252</a> <a class="reference internal" href="../../utils/doc/For_arguments.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> the hard particle interaction, see Eq D5.</p>
-<p><a class="reference internal" href="../../utils/doc/For_arguments.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> the Jacobian in integration, see <a class="reference external" href="https://doi.org/10.1021%2Facs.jpcb.9b06808">https://doi.org/10.1021%2Facs.jpcb.9b06808</a> <a class="reference external" href="https://doi.org/10.1063/1.432162">https://doi.org/10.1063/1.432162</a> (missing alpha integration?) <a class="reference external" href="https://doi.org/10.1098/rspa.1948.0009">https://doi.org/10.1098/rspa.1948.0009</a> <a class="reference external" href="https://doi.org/10.1063/1.4961541">https://doi.org/10.1063/1.4961541</a></p>
+<dd><p>Compute the second virial coefficient between anisotropic sites by table integration. See <a class="reference external" href="https://doi.org/10.1063/1.5040252">https://doi.org/10.1063/1.5040252</a> <a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> the hard particle interaction, see Eq D5.</p>
+<p><a class="reference internal" href="../../utils/doc/For.html#classfeasst_1_1For"><span class="std std-ref">For</span></a> the Jacobian in integration, see <a class="reference external" href="https://doi.org/10.1021%2Facs.jpcb.9b06808">https://doi.org/10.1021%2Facs.jpcb.9b06808</a> <a class="reference external" href="https://doi.org/10.1063/1.432162">https://doi.org/10.1063/1.432162</a> (missing alpha integration?) <a class="reference external" href="https://doi.org/10.1098/rspa.1948.0009">https://doi.org/10.1098/rspa.1948.0009</a> <a class="reference external" href="https://doi.org/10.1063/1.4961541">https://doi.org/10.1063/1.4961541</a></p>
 <p>args:<ul class="simple">
 <li><p>site_type1: type of first site (default: 0).</p></li>
 <li><p>site_type2: type of second site (default: 0).</p></li>
 <li><p>expand_t: increase orientation points by this factor (default: 1).</p></li>
 <li><p>expand_z: increase translation points by this factor (default: 1).</p></li>
-<li><p>beta: see <a class="reference internal" href="../../system/doc/ThermoParams_arguments.html#classfeasst_1_1ThermoParams"><span class="std std-ref">ThermoParams</span></a> (default: 1). </p></li>
+<li><p>beta: see <a class="reference internal" href="../../system/doc/ThermoParams.html#classfeasst_1_1ThermoParams"><span class="std std-ref">ThermoParams</span></a> (default: 1). </p></li>
 </ul>
 </p>
 </dd></dl>
@@ -265,8 +283,8 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="CombineParallelFiles.html" class="btn btn-neutral float-left" title="CombineParallelFiles" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="RecursiveTable.html" class="btn btn-neutral float-right" title="RecursiveTable" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="Anisotropic.html" class="btn btn-neutral float-left" title="Anisotropic" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="VisitModelInnerNN.html" class="btn btn-neutral float-right" title="VisitModelInnerNN" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
@@ -342,7 +360,7 @@
   </div>
   <div class="nist-footer__logo">
     <a href="https://www.nist.gov/" title="National Institute of Standards and Technology" class="nist-footer__logo-link" rel="home">
-      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" alt="National Institute of Standards and Technology logo" />
+      <img src="https://pages.nist.gov/nist-header-footer/images/nist_logo_centered_rev.svg" onerror="this.onerror=null; this.src='../../../_static/nist_logo_centered_rev.svg'" alt="National Institute of Standards and Technology logo" />
     </a>
   </div>
 </footer>
